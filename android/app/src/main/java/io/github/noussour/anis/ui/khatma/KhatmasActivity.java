@@ -1,14 +1,18 @@
 package io.github.noussour.anis.ui.khatma;
 
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
+import android.widget.ListView;
 import com.google.android.material.button.MaterialButton;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
 import io.github.noussour.anis.databinding.ActivityKhatmasBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Khatma;
@@ -17,6 +21,7 @@ import io.github.noussour.anis.domain.KhatmaFilter.Sort;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.account.SignUpActivity;
 import java.time.LocalDate;
@@ -29,10 +34,23 @@ public class KhatmasActivity extends MemberScreen {
     private static final String TO = "to";
     private static final String DESCENDING = "descending";
     private static final String FILTERS_OPEN = "filtersOpen";
+    private static final String OPENED = "opened";
+    private static final String CHOSEN = "chosen";
 
     private final KhatmaAdapter adapter = new KhatmaAdapter();
     private ActivityKhatmasBinding views;
     private Account account;
+
+    /** The khatma beside the list, null in a window that has no room for both. */
+    private KhatmaPane beside;
+
+    /** Id of the khatma that the person opened beside the list, 0 before that. */
+    private long opened;
+
+    /** Id of the khatma that is shown beside the list. */
+    private long shown;
+
+    private int chosen;
     private LocalDate from;
     private LocalDate to;
     private boolean descending = true;
@@ -41,26 +59,93 @@ public class KhatmasActivity extends MemberScreen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityKhatmasBinding.inflate(getLayoutInflater());
+        if (Room.isWide(this) && Room.isLow(this)) {
+            putFiltersOnTwoLines();
+        }
         LargeText.stack(views.filterGrid);
-        showSection(views.getRoot(), views.sections.getRoot(), R.id.section_khatmas);
+        showSection(views.getRoot(), R.id.section_khatmas);
         if (savedInstanceState != null) {
             from = (LocalDate) savedInstanceState.getSerializable(FROM);
             to = (LocalDate) savedInstanceState.getSerializable(TO);
             descending = savedInstanceState.getBoolean(DESCENDING);
             views.filter.setChecked(savedInstanceState.getBoolean(FILTERS_OPEN));
+            opened = savedInstanceState.getLong(OPENED);
+            chosen = savedInstanceState.getInt(CHOSEN);
+        }
+        if (Room.hasListAndDetail(this)) {
+            setUpDetail();
+        } else if (opened != 0) { // The window became narrow. What was being read stays.
+            KhatmaActivity.open(this, opened);
+            opened = 0;
         }
         views.khatmas.setAdapter(adapter);
-        views.khatmas.setOnItemClickListener(
-                (list, row, position, id) -> KhatmaActivity.open(this, id));
+        views.khatmas.setOnItemClickListener((list, row, position, id) -> {
+            if (beside == null) {
+                KhatmaActivity.open(this, id);
+            } else {
+                opened = id;
+                showBeside(id, 0);
+            }
+        });
         views.create.setOnClickListener(view -> create());
         views.example.setOnClickListener(view -> KhatmaActivity.open(this, 0));
         views.clear.setOnClickListener(view -> clearFilters());
         setUpFilters();
     }
 
+    /** Three lines would cover the list in a low window. The lists are above the buttons. */
+    private void putFiltersOnTwoLines() {
+        View sort = (View) views.sort.getParent();
+        views.filterGrid.removeView(sort);
+        views.filterGrid.setColumnCount(3);
+        views.filterGrid.addView(sort, 2);
+    }
+
+    private void setUpDetail() {
+        Context part = Room.putBeside(views.list, views.detail);
+        ActivityKhatmaBinding khatma =
+                ActivityKhatmaBinding.inflate(LayoutInflater.from(part), views.detail, true);
+        khatma.toolbar.setNavigationIcon(null);
+        beside = new KhatmaPane(this, khatma, this::refresh, this::refresh);
+        views.khatmas.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
+    }
+
+    private void showBeside(long id, int night) {
+        if (id == shown) {
+            beside.refresh();
+        } else {
+            shown = id;
+            beside.open(id, night);
+        }
+    }
+
+    /** After every search, the khatma beside the list is one of the list. */
+    private void showDetail(List<Khatma> khatmas) {
+        Room.showBeside(views.list, views.detail, !khatmas.isEmpty());
+        if (khatmas.isEmpty()) {
+            shown = 0;
+            return;
+        }
+        long wanted = shown == 0 ? opened : shown;
+        int position = 0;
+        for (int i = 0; i < khatmas.size(); i++) {
+            if (khatmas.get(i).id() == wanted) {
+                position = i;
+            }
+        }
+        long id = khatmas.get(position).id();
+        if (id != wanted) {
+            opened = 0; // Deleted, or not in this search.
+        }
+        views.khatmas.setItemChecked(position, true);
+        showBeside(id, id == opened ? chosen : 0);
+    }
+
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putLong(OPENED, opened);
+        state.putInt(CHOSEN, beside == null || opened != shown ? chosen : beside.chosen());
         state.putSerializable(FROM, from);
         state.putSerializable(TO, to);
         state.putBoolean(DESCENDING, descending);
@@ -216,6 +301,9 @@ public class KhatmasActivity extends MemberScreen {
         views.emptyCreate.setOnClickListener(view -> create());
         views.example.setVisibility(View.GONE);
         views.clear.setVisibility(filtered ? View.VISIBLE : View.GONE);
+        if (beside != null) {
+            showDetail(khatmas);
+        }
     }
 
     /** A guest sees what the app does before creating an account. */
@@ -224,6 +312,7 @@ public class KhatmasActivity extends MemberScreen {
         views.khatmas.setVisibility(View.GONE);
         views.tools.setVisibility(View.GONE);
         views.clear.setVisibility(View.GONE);
+        Room.showBeside(views.list, views.detail, false);
         views.empty.setVisibility(View.VISIBLE);
         views.example.setVisibility(View.VISIBLE);
         views.emptyCreate.setText(R.string.sign_up_action);

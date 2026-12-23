@@ -34,7 +34,8 @@ public final class EvenGrid extends ViewGroup {
             shown += getChildAt(i).getVisibility() == GONE ? 0 : 1;
         }
         columns = Math.max(1, (inside + gap) / (columnMinWidth + gap));
-        if (fillRow && shown > 0) {
+        // One row has no other row to line up with, so it always fills the width.
+        if (shown > 0 && (fillRow || shown <= columns)) {
             // Four tiles in two rows of two, not three and one.
             int rows = divideUp(shown, columns);
             columns = divideUp(shown, rows);

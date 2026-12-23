@@ -2,7 +2,7 @@ package io.github.noussour.anis.ui;
 
 import android.app.Activity;
 import android.content.Intent;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
@@ -14,7 +14,7 @@ import io.github.noussour.anis.ui.quran.QuranActivity;
 final class Sections {
     private Sections() {}
 
-    static void attach(Activity from, BottomNavigationView bar, int section) {
+    static void attach(Activity from, NavigationBarView bar, int section) {
         bar.setSelectedItemId(section);
         bar.setOnItemSelectedListener(item -> {
             if (item.getItemId() == section) {

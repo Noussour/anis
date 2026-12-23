@@ -109,7 +109,7 @@ public class PrepareActivity extends Screen {
         views.toolbar.setTitle(words.range(state.khatma().index(), draft.verses()));
         views.firstVerse.setTypeface(state.font());
         views.firstVerse.setVerse(state.first().drawable());
-        views.content.setVisibility(View.VISIBLE);
+        views.panes.setVisibility(View.VISIBLE);
         views.start.setEnabled(true);
         views.start.setOnClickListener(view -> {
             app.drafts().save(draft.startedAt(app.instant()));

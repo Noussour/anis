@@ -16,157 +16,158 @@
         app:menu="@menu/khatma"
         tools:title="@string/khatma_default_name" />
 
-    <ScrollView
-        android:id="@+id/content"
+    <io.github.noussour.anis.ui.TwoPanes
+        android:id="@+id/panes"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/anis_background"
         android:visibility="invisible">
 
-        <LinearLayout
+        <io.github.noussour.anis.ui.sky.NightScene
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingTop="@dimen/space_2"
+            android:paddingBottom="@dimen/space_3"
+            app:stars="false">
 
-            <io.github.noussour.anis.ui.sky.NightScene
+            <TextView
+                android:id="@+id/status"
+                style="@style/Widget.Anis.Text.Fact.Sky"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_3"
+                android:visibility="gone"
+                tools:text="@string/status_paused" />
+
+            <io.github.noussour.anis.ui.EvenGrid
+                android:id="@+id/nights"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:paddingHorizontal="@dimen/space_4"
-                android:paddingTop="@dimen/space_2"
-                android:paddingBottom="@dimen/space_3"
-                app:stars="false">
+                app:columnMinWidth="50sp"
+                app:gap="@dimen/space_1"
+                app:rowGap="@dimen/space_2" />
+        </io.github.noussour.anis.ui.sky.NightScene>
 
-                <TextView
-                    android:id="@+id/status"
-                    style="@style/Widget.Anis.Text.Fact.Sky"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_3"
-                    android:visibility="gone"
-                    tools:text="@string/status_paused" />
+        <io.github.noussour.anis.ui.Column
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
+            android:padding="@dimen/space_5">
 
-                <io.github.noussour.anis.ui.EvenGrid
-                    android:id="@+id/nights"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:columnMinWidth="50sp"
-                    app:gap="@dimen/space_1"
-                    app:rowGap="@dimen/space_2" />
-            </io.github.noussour.anis.ui.sky.NightScene>
+            <TextView
+                android:id="@+id/day"
+                style="@style/Widget.Anis.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/anis_text_muted"
+                tools:text="@string/night" />
+
+            <TextView
+                android:id="@+id/range"
+                style="@style/Widget.Anis.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite"
+                tools:targetApi="28"
+                tools:text="@string/place" />
 
             <LinearLayout
+                android:id="@+id/facts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/pages"
+                    style="@style/Widget.Anis.Text.Fact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_5"
+                    app:drawableStartCompat="@drawable/ic_quran"
+                    tools:text="84 – 106" />
+
+                <TextView
+                    android:id="@+id/rakaat"
+                    style="@style/Widget.Anis.Text.Fact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_5"
+                    app:drawableStartCompat="@drawable/ic_arch"
+                    tools:text="8" />
+
+                <TextView
+                    android:id="@+id/minutes"
+                    style="@style/Widget.Anis.Text.Fact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:drawableStartCompat="@drawable/ic_clock"
+                    tools:text="45 min" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/log"
+                style="@style/Widget.Anis.Button.Quiet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/night_log"
+                app:icon="@drawable/ic_check" />
+
+            <io.github.noussour.anis.ui.EvenGrid
+                android:id="@+id/arches"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/space_5">
+                android:layout_marginTop="@dimen/space_4"
+                app:columnMinWidth="72sp"
+                app:gap="@dimen/space_2"
+                app:rowGap="@dimen/space_4" />
 
-                <TextView
-                    android:id="@+id/day"
-                    style="@style/Widget.Anis.Text.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/anis_text_muted"
-                    tools:text="@string/night" />
+            <TextView
+                android:id="@+id/note"
+                style="@style/Widget.Anis.Text.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                tools:text="At home, after Isha" />
 
-                <TextView
-                    android:id="@+id/range"
-                    style="@style/Widget.Anis.Text.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_1"
-                    android:accessibilityHeading="true"
-                    android:accessibilityLiveRegion="polite"
-                    tools:targetApi="28"
-                    tools:text="@string/place" />
+            <LinearLayout
+                android:id="@+id/people"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:orientation="vertical" />
+        </io.github.noussour.anis.ui.Column>
 
-                <LinearLayout
-                    android:id="@+id/facts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/pages"
-                        style="@style/Widget.Anis.Text.Fact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_5"
-                        app:drawableStartCompat="@drawable/ic_quran"
-                        tools:text="84 – 106" />
-
-                    <TextView
-                        android:id="@+id/rakaat"
-                        style="@style/Widget.Anis.Text.Fact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_5"
-                        app:drawableStartCompat="@drawable/ic_arch"
-                        tools:text="8" />
-
-                    <TextView
-                        android:id="@+id/minutes"
-                        style="@style/Widget.Anis.Text.Fact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:drawableStartCompat="@drawable/ic_clock"
-                        tools:text="45 min" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/log"
-                    style="@style/Widget.Anis.Button.Quiet"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/night_log"
-                    app:icon="@drawable/ic_check" />
-
-                <io.github.noussour.anis.ui.EvenGrid
-                    android:id="@+id/arches"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    app:columnMinWidth="72sp"
-                    app:gap="@dimen/space_2"
-                    app:rowGap="@dimen/space_4" />
-
-                <TextView
-                    android:id="@+id/note"
-                    style="@style/Widget.Anis.Text.Muted"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_5"
-                    tools:text="At home, after Isha" />
-
-                <LinearLayout
-                    android:id="@+id/people"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:orientation="vertical" />
-            </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
-
-    <FrameLayout
-        android:id="@+id/bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/anis_background">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/pray"
-            style="@style/Widget.Anis.Button.Accent"
+        <FrameLayout
+            android:id="@+id/bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_5"
-            android:layout_marginVertical="@dimen/space_2"
-            android:text="@string/home_pray"
-            android:visibility="gone"
-            app:icon="@drawable/ic_arch"
-            tools:visibility="visible" />
-    </FrameLayout>
+            android:background="@color/anis_background">
+
+            <io.github.noussour.anis.ui.Column
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:maxWidth="@dimen/width_form">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pray"
+                    style="@style/Widget.Anis.Button.Accent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_5"
+                    android:layout_marginVertical="@dimen/space_2"
+                    android:text="@string/home_pray"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_arch"
+                    tools:visibility="visible" />
+            </io.github.noussour.anis.ui.Column>
+        </FrameLayout>
+    </io.github.noussour.anis.ui.TwoPanes>
 </LinearLayout>

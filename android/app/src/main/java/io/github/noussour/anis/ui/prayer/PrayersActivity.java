@@ -16,10 +16,8 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityPrayersBinding;
-import io.github.noussour.anis.databinding.ItemPrayerBinding;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Moon;
-import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerTimes;
 import io.github.noussour.anis.ui.Ask;
@@ -54,7 +52,7 @@ public class PrayersActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityPrayersBinding.inflate(getLayoutInflater());
-        showSection(views.getRoot(), views.sections.getRoot(), R.id.section_prayers);
+        showSection(views.getRoot(), R.id.section_prayers);
         permission =
                 registerForActivityResult(
                         new ActivityResultContracts.RequestPermission(),
@@ -136,24 +134,7 @@ public class PrayersActivity extends Screen {
         views.nextTime.setText(words.time(next.time()));
         views.nextLeft.setText(getString(R.string.prayers_in, words.duration(next.left())));
         views.arc.show(times, clock.hour(now), next.prayer(), Moon.ofEvening(today));
-        views.times.removeAllViews();
-        for (Prayer prayer : Prayer.values()) {
-            ItemPrayerBinding row =
-                    ItemPrayerBinding.inflate(getLayoutInflater(), views.times, false);
-            row.icon.setImageResource(PrayerIcon.of(prayer));
-            row.name.setText(words.prayer(prayer));
-            row.time.setText(words.time(times.of(prayer)));
-            if (prayer == next.prayer()) {
-                row.icon.setImageTintList(getColorStateList(R.color.anis_accent_text));
-                row.name.setTextAppearance(R.style.TextAppearance_Anis_Heading);
-                row.time.setTextAppearance(R.style.TextAppearance_Anis_Heading);
-            }
-            if (prayer == Prayer.SUNRISE) { // The end of Fajr, not a prayer.
-                row.name.setTextColor(getColor(R.color.anis_text_muted));
-                row.time.setTextColor(getColor(R.color.anis_text_muted));
-            }
-            views.times.addView(row.getRoot());
-        }
+        PrayerRows.show(views.times, times, next.prayer());
     }
 
     private void setUpReminder() {

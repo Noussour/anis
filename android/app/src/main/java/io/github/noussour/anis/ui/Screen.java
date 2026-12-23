@@ -13,6 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.QuranDatabase;
+import io.github.noussour.anis.databinding.ScreenSectionsBinding;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
@@ -43,13 +44,6 @@ public abstract class Screen extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
     }
 
-    /** Like {@link #show}, for a screen that starts in the night sky and ends on {@code bottom}. */
-    protected final void showSky(View root, MaterialToolbar toolbar, View bottom) {
-        show(root, toolbar);
-        Insets.pad(root, bottom);
-        darkenStatusBar();
-    }
-
     /** The sky is dark in both themes, so the clock and the battery are always light on it. */
     protected final void darkenStatusBar() {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -57,20 +51,19 @@ public abstract class Screen extends AppCompatActivity {
     }
 
     /** Shows the layout of one of the five main screens. */
-    protected final void showSection(
-            View root,
-            com.google.android.material.bottomnavigation.BottomNavigationView bar,
-            int section) {
-        setContentView(root);
-        Insets.pad(root, bar);
-        Sections.attach(this, bar, section);
+    protected final void showSection(View content, int section) {
+        ScreenSectionsBinding views = ScreenSectionsBinding.inflate(getLayoutInflater());
+        views.sectionContent.addView(content);
+        setContentView(views.getRoot());
+        Insets.pad(views.getRoot(), content, views.sections);
+        Sections.attach(this, views.sections, section);
     }
 
     /**
      * Runs {@code work} in the background, then {@code then} on the main thread, unless the screen
      * was closed meanwhile.
      */
-    protected final <T> void load(Callable<T> work, Consumer<T> then) {
+    public final <T> void load(Callable<T> work, Consumer<T> then) {
         app.background()
                 .execute(() -> {
                     T result;

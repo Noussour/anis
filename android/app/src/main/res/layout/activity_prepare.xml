@@ -16,199 +16,208 @@
         app:navigationIcon="@drawable/ic_close"
         tools:title="@string/from_to" />
 
-    <ScrollView
-        android:id="@+id/content"
+    <io.github.noussour.anis.ui.TwoPanes
+        android:id="@+id/panes"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:visibility="invisible">
 
-        <LinearLayout
+        <!-- A window on the text, exactly as it will look. A text that is taller is cut. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/preview"
+            android:background="@color/anis_prayer_background"
+            android:importantForAccessibility="noHideDescendants">
+
+            <io.github.noussour.anis.ui.quran.QuranTextView
+                android:id="@+id/first_verse"
+                style="@style/Widget.Anis.Quran"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/space_4"
+                android:textColor="@color/anis_prayer_text" />
+        </FrameLayout>
+
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
+            android:padding="@dimen/space_5">
 
-            <!-- A window on the text, exactly as it will look. A text that is taller is cut. -->
-            <FrameLayout
+            <TextView
+                android:id="@+id/distance"
+                style="@style/Widget.Anis.Text.Fact"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:textAppearance="@style/TextAppearance.Anis.Heading"
+                android:textColor="@color/anis_text"
+                app:drawableStartCompat="@drawable/ic_distance"
+                app:drawableTint="@color/anis_text"
+                tools:text="@string/tarawih_distance" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/size"
+                style="@style/Widget.Anis.Slider"
                 android:layout_width="match_parent"
-                android:layout_height="210dp"
-                android:background="@color/anis_prayer_background"
-                android:importantForAccessibility="noHideDescendants">
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/tarawih_size" />
 
-                <io.github.noussour.anis.ui.quran.QuranTextView
-                    android:id="@+id/first_verse"
-                    style="@style/Widget.Anis.Quran"
-                    android:layout_width="match_parent"
+            <LinearLayout
+                android:id="@+id/advance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <io.github.noussour.anis.ui.TileView
+                    android:id="@+id/advance_tap"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/space_4"
-                    android:textColor="@color/anis_prayer_text" />
-            </FrameLayout>
+                    android:layout_weight="1"
+                    android:text="@string/advance_tap"
+                    app:icon="@drawable/ic_tap" />
+
+                <io.github.noussour.anis.ui.TileView
+                    android:id="@+id/advance_scroll"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/advance_scroll"
+                    app:icon="@drawable/ic_scroll" />
+
+                <io.github.noussour.anis.ui.TileView
+                    android:id="@+id/advance_voice"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/advance_voice"
+                    app:icon="@drawable/ic_voice" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/speed_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/speed_label"
+                    style="@style/Widget.Anis.Text.Fact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/advance_speed"
+                    android:textColor="@color/anis_text"
+                    app:drawableStartCompat="@drawable/ic_scroll"
+                    app:drawableTint="@color/anis_text" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/speed"
+                    style="@style/Widget.Anis.Slider"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/advance_speed" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="@dimen/space_5">
+                android:layout_marginTop="@dimen/space_6"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/distance"
-                    style="@style/Widget.Anis.Text.Fact"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:textAppearance="@style/TextAppearance.Anis.Heading"
-                    android:textColor="@color/anis_text"
-                    app:drawableStartCompat="@drawable/ic_distance"
-                    app:drawableTint="@color/anis_text"
-                    tools:text="@string/tarawih_distance" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/size"
-                    style="@style/Widget.Anis.Slider"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/tarawih_size" />
-
+                <!-- The screen as two halves: what a tap does on each of them. -->
                 <LinearLayout
-                    android:id="@+id/advance"
-                    android:layout_width="match_parent"
+                    android:layout_width="104dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <io.github.noussour.anis.ui.TileView
-                        android:id="@+id/advance_tap"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/advance_tap"
-                        app:icon="@drawable/ic_tap" />
-
-                    <io.github.noussour.anis.ui.TileView
-                        android:id="@+id/advance_scroll"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/advance_scroll"
-                        app:icon="@drawable/ic_scroll" />
-
-                    <io.github.noussour.anis.ui.TileView
-                        android:id="@+id/advance_voice"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/advance_voice"
-                        app:icon="@drawable/ic_voice" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/speed_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:visibility="gone"
-                    tools:visibility="visible">
+                    android:layout_marginEnd="@dimen/space_6"
+                    android:background="@drawable/bg_zones"
+                    android:orientation="vertical"
+                    android:padding="2dp">
 
                     <TextView
-                        android:id="@+id/speed_label"
-                        style="@style/Widget.Anis.Text.Fact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/advance_speed"
-                        android:textColor="@color/anis_text"
-                        app:drawableStartCompat="@drawable/ic_scroll"
-                        app:drawableTint="@color/anis_text" />
+                        android:id="@+id/zone_upper"
+                        style="@style/Widget.Anis.Text.Zone"
+                        tools:text="@string/prayer_back" />
 
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/speed"
-                        style="@style/Widget.Anis.Slider"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/advance_speed" />
+                    <View style="@style/Widget.Anis.Line" />
+
+                    <TextView
+                        android:id="@+id/zone_lower"
+                        style="@style/Widget.Anis.Text.Zone"
+                        android:background="@drawable/bg_zone_lower"
+                        android:textColor="@color/anis_text"
+                        app:drawableTint="@color/anis_text"
+                        tools:text="@string/prayer_forward" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_6"
-                    android:baselineAligned="false"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                    <!-- The screen as two halves: what a tap does on each of them. -->
-                    <LinearLayout
-                        android:layout_width="104dp"
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/silence"
+                        style="@style/Widget.Anis.Button.Row"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/space_6"
-                        android:background="@drawable/bg_zones"
-                        android:orientation="vertical"
-                        android:padding="2dp">
+                        android:text="@string/tarawih_silence"
+                        app:icon="@drawable/ic_silent" />
 
-                        <TextView
-                            android:id="@+id/zone_upper"
-                            style="@style/Widget.Anis.Text.Zone"
-                            tools:text="@string/prayer_back" />
-
-                        <View style="@style/Widget.Anis.Line" />
-
-                        <TextView
-                            android:id="@+id/zone_lower"
-                            style="@style/Widget.Anis.Text.Zone"
-                            android:background="@drawable/bg_zone_lower"
-                            android:textColor="@color/anis_text"
-                            app:drawableTint="@color/anis_text"
-                            tools:text="@string/prayer_forward" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    <TextView
+                        style="@style/Widget.Anis.Text.Fact"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/silence"
-                            style="@style/Widget.Anis.Button.Row"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/tarawih_silence"
-                            app:icon="@drawable/ic_silent" />
-
-                        <TextView
-                            style="@style/Widget.Anis.Text.Fact"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:drawablePadding="@dimen/space_4"
-                            android:minHeight="@dimen/size_row"
-                            android:text="@string/tarawih_finish_hint"
-                            android:textColor="@color/anis_text"
-                            app:drawableStartCompat="@drawable/ic_close" />
-                    </LinearLayout>
+                        android:drawablePadding="@dimen/space_4"
+                        android:minHeight="@dimen/size_row"
+                        android:text="@string/tarawih_finish_hint"
+                        android:textColor="@color/anis_text"
+                        app:drawableStartCompat="@drawable/ic_close" />
                 </LinearLayout>
+            </LinearLayout>
 
-                <TextView
-                    android:id="@+id/notice"
-                    style="@style/Widget.Anis.Text.Explained"
+            <TextView
+                android:id="@+id/notice"
+                style="@style/Widget.Anis.Text.Explained"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/tarawih_voluntary" />
+        </io.github.noussour.anis.ui.Column>
+
+        <FrameLayout
+            android:id="@+id/bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/anis_background">
+
+            <io.github.noussour.anis.ui.Column
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:maxWidth="@dimen/width_form">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/start"
+                    style="@style/Widget.Anis.Button.Accent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    android:text="@string/tarawih_voluntary" />
-            </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/start"
-        style="@style/Widget.Anis.Button.Accent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_5"
-        android:layout_marginVertical="@dimen/space_2"
-        android:enabled="false"
-        android:text="@string/tarawih_start"
-        app:icon="@drawable/ic_arch" />
+                    android:layout_marginHorizontal="@dimen/space_5"
+                    android:layout_marginVertical="@dimen/space_2"
+                    android:enabled="false"
+                    android:text="@string/tarawih_start"
+                    app:icon="@drawable/ic_arch" />
+            </io.github.noussour.anis.ui.Column>
+        </FrameLayout>
+    </io.github.noussour.anis.ui.TwoPanes>
 </LinearLayout>

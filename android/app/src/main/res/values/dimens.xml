@@ -2,4 +2,14 @@
 <resources>
     <dimen name="size_row">60dp</dimen>
     <dimen name="moon_large">48dp</dimen>
+    <!-- The piece of text shown before the prayer -->
+    <dimen name="preview">210dp</dimen>
+
+    <!-- Largest widths, for a tablet. See "Every screen size" in docs/design-system.md. -->
+    <dimen name="width_readable">672dp</dimen>
+    <!-- With its margins, so that a button is not wider than width_button. -->
+    <dimen name="width_form">520dp</dimen>
+    <dimen name="width_button">480dp</dimen>
+    <dimen name="width_list">320dp</dimen>
+    <dimen name="width_sections">80dp</dimen>
 </resources>

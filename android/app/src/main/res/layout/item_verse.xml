@@ -5,4 +5,5 @@
     style="@style/Widget.Anis.Quran"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/space_2"
     android:paddingVertical="@dimen/space_2" />

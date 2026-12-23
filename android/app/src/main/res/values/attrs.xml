@@ -29,4 +29,15 @@
         <attr name="to" format="integer" />
         <attr name="step" format="integer" />
     </declare-styleable>
+    <declare-styleable name="Column">
+        <attr name="android:maxWidth" />
+    </declare-styleable>
+    <declare-styleable name="ReadableList">
+        <!-- Without it, a row is as wide as the list. -->
+        <attr name="android:maxWidth" />
+    </declare-styleable>
+    <declare-styleable name="TwoPanes">
+        <!-- Only a low window has no room for one part under the other. -->
+        <attr name="onlyWhenLow" format="boolean" />
+    </declare-styleable>
 </resources>

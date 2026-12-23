@@ -96,6 +96,18 @@
         <item name="elevation">0dp</item>
     </style>
 
+    <!-- The same sections beside the content of a wide window -->
+    <style name="Widget.Anis.Sections.Aside" parent="Widget.Material3.NavigationRailView">
+        <item name="android:background">@color/anis_surface</item>
+        <item name="itemIconTint">@color/section_item</item>
+        <item name="itemTextColor">@color/section_item</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Anis.Caption</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Anis.Caption</item>
+        <item name="elevation">0dp</item>
+        <item name="menuGravity">center</item>
+    </style>
+
     <!-- Text: size and colour together -->
     <style name="Widget.Anis.Text" parent="Widget.AppCompat.TextView">
         <item name="android:textAppearance">@style/TextAppearance.Anis.Body</item>
@@ -367,9 +379,10 @@
     <style name="Widget.Anis.List" parent="Widget.AppCompat.ListView">
         <item name="android:clipToPadding">false</item>
         <item name="android:divider">@null</item>
-        <item name="android:listSelector">@android:color/transparent</item>
-        <item name="android:paddingStart">@dimen/space_4</item>
-        <item name="android:paddingEnd">@dimen/space_4</item>
+        <item name="android:listSelector">@drawable/row_touch</item>
+        <item name="android:maxWidth">@dimen/width_readable</item>
+        <item name="android:paddingStart">@dimen/space_2</item>
+        <item name="android:paddingEnd">@dimen/space_2</item>
         <item name="android:paddingBottom">@dimen/space_6</item>
         <item name="android:scrollbarStyle">outsideOverlay</item>
     </style>

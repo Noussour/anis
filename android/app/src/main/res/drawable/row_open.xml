@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The row whose content is shown beside the list. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape>
+            <corners android:radius="@dimen/radius_card" />
+            <solid android:color="@color/anis_surface" />
+        </shape>
+    </item>
+</selector>

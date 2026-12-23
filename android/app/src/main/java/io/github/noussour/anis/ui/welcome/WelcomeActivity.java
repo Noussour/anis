@@ -21,7 +21,7 @@ public class WelcomeActivity extends Screen {
         }
         ActivityWelcomeBinding views = ActivityWelcomeBinding.inflate(getLayoutInflater());
         setContentView(views.getRoot());
-        Insets.pad(views.getRoot(), views.bottom);
+        Insets.pad(views.getRoot());
         darkenStatusBar();
         ActivityResultLauncher<Intent> login =
                 registerForActivityResult(

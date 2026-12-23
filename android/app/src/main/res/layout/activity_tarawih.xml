@@ -9,7 +9,7 @@
     tools:context=".ui.tarawih.TarawihActivity"
     tools:ignore="UnusedNamespace">
 
-    <ListView
+    <io.github.noussour.anis.ui.ReadableList
         android:id="@+id/text"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

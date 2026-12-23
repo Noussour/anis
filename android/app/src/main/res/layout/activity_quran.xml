@@ -5,49 +5,68 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
     tools:context=".ui.quran.QuranActivity">
 
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.Anis.Search"
+    <LinearLayout
+        android:id="@+id/list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_4"
-        android:layout_marginVertical="@dimen/space_3">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/search"
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/quran_search"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="text" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable">
 
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Anis.Search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginVertical="@dimen/space_3">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:hint="@string/quran_search"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </io.github.noussour.anis.ui.Column>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <io.github.noussour.anis.ui.ReadableList
+                android:id="@+id/results"
+                style="@style/Widget.Anis.List"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                tools:listitem="@layout/item_surah" />
+
+            <TextView
+                android:id="@+id/empty"
+                style="@style/Widget.Anis.Text.Empty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/search_nothing"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- What was opened in the list, in a window that has room for both. -->
     <FrameLayout
+        android:id="@+id/detail"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <ListView
-            android:id="@+id/results"
-            style="@style/Widget.Anis.List"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            tools:listitem="@layout/item_surah" />
-
-        <TextView
-            android:id="@+id/empty"
-            style="@style/Widget.Anis.Text.Empty"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/search_nothing"
-            android:visibility="gone" />
-    </FrameLayout>
-
-    <include
-        android:id="@+id/sections"
-        layout="@layout/bar_sections" />
+        android:layout_height="match_parent"
+        android:visibility="gone" />
 </LinearLayout>

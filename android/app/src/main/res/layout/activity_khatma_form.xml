@@ -21,10 +21,11 @@
         android:clipToPadding="false"
         android:fillViewport="true">
 
-        <LinearLayout
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
             android:paddingHorizontal="@dimen/space_5"
             android:paddingBottom="@dimen/space_6">
 
@@ -151,16 +152,23 @@
                     android:importantForAutofill="no"
                     android:inputType="textMultiLine|textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
+        </io.github.noussour.anis.ui.Column>
     </ScrollView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/submit"
-        style="@style/Widget.Anis.Button.Accent"
+    <io.github.noussour.anis.ui.Column
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_5"
-        android:layout_marginVertical="@dimen/space_2"
-        android:text="@string/save"
-        app:icon="@drawable/ic_check" />
+        android:layout_gravity="center_horizontal"
+        android:maxWidth="@dimen/width_form">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/submit"
+            style="@style/Widget.Anis.Button.Accent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_5"
+            android:layout_marginVertical="@dimen/space_2"
+            android:text="@string/save"
+            app:icon="@drawable/ic_check" />
+    </io.github.noussour.anis.ui.Column>
 </LinearLayout>

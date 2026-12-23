@@ -20,10 +20,11 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <LinearLayout
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
             android:padding="@dimen/space_5">
 
             <TextView
@@ -50,16 +51,23 @@
                 app:icon="@drawable/ic_clock"
                 app:step="5"
                 app:to="600" />
-        </LinearLayout>
+        </io.github.noussour.anis.ui.Column>
     </ScrollView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/submit"
-        style="@style/Widget.Anis.Button.Accent"
+    <io.github.noussour.anis.ui.Column
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_5"
-        android:layout_marginVertical="@dimen/space_2"
-        android:text="@string/night_save"
-        app:icon="@drawable/ic_check" />
+        android:layout_gravity="center_horizontal"
+        android:maxWidth="@dimen/width_form">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/submit"
+            style="@style/Widget.Anis.Button.Accent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_5"
+            android:layout_marginVertical="@dimen/space_2"
+            android:text="@string/night_save"
+            app:icon="@drawable/ic_check" />
+    </io.github.noussour.anis.ui.Column>
 </LinearLayout>

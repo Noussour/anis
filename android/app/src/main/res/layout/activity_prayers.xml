@@ -1,128 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The day as an arc, then the same times in words. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.noussour.anis.ui.TwoPanes xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/panes"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     tools:context=".ui.prayer.PrayersActivity">
 
-    <ScrollView
+    <io.github.noussour.anis.ui.sky.NightScene
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/anis_background">
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/space_5"
+        android:paddingBottom="@dimen/space_2"
+        app:stars="false"
+        app:town="false">
 
-        <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/city"
+            style="@style/Widget.Anis.Button.Sky"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            app:icon="@drawable/ic_place"
+            tools:text="Alger" />
+
+        <TextView
+            android:id="@+id/next_name"
+            style="@style/Widget.Anis.Text.Sky.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginTop="@dimen/space_1"
+            android:accessibilityHeading="true"
+            tools:targetApi="28"
+            tools:text="@string/prayer_isha" />
 
-            <io.github.noussour.anis.ui.sky.NightScene
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/space_5"
-                android:paddingBottom="@dimen/space_2"
-                app:stars="false"
-                app:town="false">
+        <TextView
+            android:id="@+id/next_time"
+            style="@style/Widget.Anis.Text.Sky.Display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="19:36" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/city"
-                    style="@style/Widget.Anis.Button.Sky"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    app:icon="@drawable/ic_place"
-                    tools:text="Alger" />
+        <TextView
+            android:id="@+id/next_left"
+            style="@style/Widget.Anis.Text.Sky.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="@string/prayers_in" />
 
-                <TextView
-                    android:id="@+id/next_name"
-                    style="@style/Widget.Anis.Text.Sky.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_1"
-                    android:accessibilityHeading="true"
-                    tools:targetApi="28"
-                    tools:text="@string/prayer_isha" />
+        <io.github.noussour.anis.ui.sky.DayArc
+            android:id="@+id/arc"
+            android:layout_width="match_parent"
+            android:layout_height="170dp"
+            android:layout_marginTop="@dimen/space_3" />
+    </io.github.noussour.anis.ui.sky.NightScene>
 
-                <TextView
-                    android:id="@+id/next_time"
-                    style="@style/Widget.Anis.Text.Sky.Display"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    tools:text="19:36" />
+    <io.github.noussour.anis.ui.Column
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:maxWidth="@dimen/width_readable"
+        android:paddingHorizontal="@dimen/space_5"
+        android:paddingBottom="@dimen/space_6">
 
-                <TextView
-                    android:id="@+id/next_left"
-                    style="@style/Widget.Anis.Text.Sky.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    tools:text="@string/prayers_in" />
+        <TableLayout
+            android:id="@+id/times"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:divider="@drawable/divider"
+            android:showDividers="middle|end"
+            android:stretchColumns="1" />
 
-                <io.github.noussour.anis.ui.sky.DayArc
-                    android:id="@+id/arc"
-                    android:layout_width="match_parent"
-                    android:layout_height="170dp"
-                    android:layout_marginTop="@dimen/space_3" />
-            </io.github.noussour.anis.ui.sky.NightScene>
+        <TextView
+            android:id="@+id/unverified"
+            style="@style/Widget.Anis.Text.Explained"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/prayers_unverified" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/space_5"
-                android:paddingBottom="@dimen/space_6">
+        <View style="@style/Widget.Anis.Line" />
 
-                <TableLayout
-                    android:id="@+id/times"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:divider="@drawable/divider"
-                    android:showDividers="middle|end"
-                    android:stretchColumns="1" />
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/reminder"
+            style="@style/Widget.Anis.Switch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reminder_title"
+            app:drawableStartCompat="@drawable/ic_bell" />
 
-                <TextView
-                    android:id="@+id/unverified"
-                    style="@style/Widget.Anis.Text.Explained"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/prayers_unverified" />
+        <Spinner
+            android:id="@+id/lead"
+            style="@style/Widget.Anis.Spinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_3"
+            android:contentDescription="@string/reminder_title"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
-                <View style="@style/Widget.Anis.Line" />
+        <View style="@style/Widget.Anis.Line" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/reminder"
-                    style="@style/Widget.Anis.Switch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reminder_title"
-                    app:drawableStartCompat="@drawable/ic_bell" />
-
-                <Spinner
-                    android:id="@+id/lead"
-                    style="@style/Widget.Anis.Spinner"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_3"
-                    android:contentDescription="@string/reminder_title"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-
-                <View style="@style/Widget.Anis.Line" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/qibla"
-                    style="@style/Widget.Anis.Button.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/qibla_title"
-                    app:icon="@drawable/ic_kaaba" />
-            </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
-
-    <include
-        android:id="@+id/sections"
-        layout="@layout/bar_sections" />
-</LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/qibla"
+            style="@style/Widget.Anis.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/qibla_title"
+            app:icon="@drawable/ic_kaaba" />
+    </io.github.noussour.anis.ui.Column>
+</io.github.noussour.anis.ui.TwoPanes>

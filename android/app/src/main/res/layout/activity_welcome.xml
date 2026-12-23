@@ -1,58 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.noussour.anis.ui.TwoPanes xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/root"
+    android:id="@+id/panes"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    app:onlyWhenLow="true"
     tools:context=".ui.welcome.WelcomeActivity">
 
+    <!-- Its own height at least, then the room that is left. -->
     <io.github.noussour.anis.ui.sky.NightScene
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="@dimen/space_6"
+        tools:ignore="InefficientWeight">
 
-        <ScrollView
+        <io.github.noussour.anis.ui.sky.MoonView
+            android:layout_width="@dimen/moon_large"
+            android:layout_height="@dimen/moon_large"
+            app:phase="45"
+            app:seas="true" />
+
+        <TextView
+            style="@style/Widget.Anis.Text.Sky.Display"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/space_6">
-
-                <io.github.noussour.anis.ui.sky.MoonView
-                    android:layout_width="@dimen/moon_large"
-                    android:layout_height="@dimen/moon_large"
-                    app:phase="45"
-                    app:seas="true" />
-
-                <TextView
-                    style="@style/Widget.Anis.Text.Sky.Display"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_6"
-                    android:accessibilityHeading="true"
-                    android:text="@string/welcome_title"
-                    tools:targetApi="28" />
-            </LinearLayout>
-        </ScrollView>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_6"
+            android:accessibilityHeading="true"
+            android:text="@string/welcome_title"
+            tools:targetApi="28" />
     </io.github.noussour.anis.ui.sky.NightScene>
 
     <FrameLayout
-        android:id="@+id/bottom"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/anis_background">
+        android:layout_height="wrap_content">
 
-        <LinearLayout
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:maxWidth="@dimen/width_form"
             android:paddingHorizontal="@dimen/space_6"
             android:paddingBottom="@dimen/space_3">
 
@@ -70,6 +59,6 @@
                 android:layout_height="wrap_content"
                 android:text="@string/welcome_login"
                 android:textColor="@color/anis_text" />
-        </LinearLayout>
+        </io.github.noussour.anis.ui.Column>
     </FrameLayout>
-</LinearLayout>
+</io.github.noussour.anis.ui.TwoPanes>

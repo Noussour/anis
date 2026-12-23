@@ -21,10 +21,11 @@
         android:clipToPadding="false"
         android:fillViewport="true">
 
-        <LinearLayout
+        <io.github.noussour.anis.ui.Column
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
             android:paddingHorizontal="@dimen/space_5"
             android:paddingBottom="@dimen/space_6">
 
@@ -154,6 +155,6 @@
                 style="@style/Widget.Anis.Text.About"
                 android:text="@string/prayers_about"
                 app:drawableStartCompat="@drawable/ic_clock" />
-        </LinearLayout>
+        </io.github.noussour.anis.ui.Column>
     </ScrollView>
 </LinearLayout>

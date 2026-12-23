@@ -22,7 +22,7 @@ public class ProfileActivity extends MemberScreen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityProfileBinding.inflate(getLayoutInflater());
-        showSection(views.getRoot(), views.sections.getRoot(), R.id.section_profile);
+        showSection(views.getRoot(), R.id.section_profile);
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
         views.person.setOnClickListener(view -> open(EditProfileActivity.class));
         views.password.setOnClickListener(view -> open(ChangePasswordActivity.class));

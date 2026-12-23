@@ -6,6 +6,7 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.AdapterView;
@@ -14,9 +15,11 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityQuranBinding;
+import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
@@ -25,12 +28,19 @@ import java.util.List;
 /** The surahs of the mushaf, and the search in names and verses. */
 public class QuranActivity extends Screen {
     private static final String SEARCH = "search";
+    private static final String OPENED = "opened";
 
     /** Enough to scroll through. A longer query finds fewer verses. */
     private static final int VERSES_SHOWN = 200;
 
     private ActivityQuranBinding views;
     private boolean ready;
+
+    /** The text beside the list, null in a window that has no room for both. */
+    private ReaderPane beside;
+
+    /** Something was opened beside the list. */
+    private boolean opened;
 
     private record Found(List<Object> rows, Typeface font) {}
 
@@ -43,7 +53,19 @@ public class QuranActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityQuranBinding.inflate(getLayoutInflater());
-        showSection(views.getRoot(), views.sections.getRoot(), R.id.section_quran);
+        showSection(views.getRoot(), R.id.section_quran);
+        opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
+        if (Room.hasListAndDetail(this)) {
+            Context part = Room.putBeside(views.list, views.detail);
+            ActivityReaderBinding reader =
+                    ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
+            reader.toolbar.setNavigationIcon(null);
+            beside = new ReaderPane(this, reader);
+            beside.open(0);
+        } else if (opened) { // The window became narrow. What was being read stays.
+            ReaderActivity.open(this, 0);
+            opened = false;
+        }
         views.results.setOnItemClickListener(this::open);
         views.search.addTextChangedListener(
                 new TextWatcher() {
@@ -69,6 +91,20 @@ public class QuranActivity extends Screen {
     protected void onResume() {
         super.onResume();
         refresh();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (beside != null) {
+            beside.savePlace();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(OPENED, opened);
     }
 
     /** Searches run one after the other, so the last answer is always the last question. */
@@ -123,17 +159,29 @@ public class QuranActivity extends Screen {
     private void open(AdapterView<?> list, View view, int position, long id) {
         Object row = list.getItemAtPosition(position);
         if (row instanceof Surah surah) {
-            ReaderActivity.open(this, surah.firstVerse());
+            read(surah.firstVerse());
         } else if (row instanceof Verse verse) {
-            ReaderActivity.open(this, verse.id());
+            read(verse.id());
         } else if (row instanceof QuranAdapter.Place place) {
-            ReaderActivity.open(this, place.verse());
+            read(place.verse());
+        }
+    }
+
+    private void read(int verse) {
+        if (beside == null) {
+            ReaderActivity.open(this, verse);
+        } else {
+            opened = true;
+            beside.open(verse);
         }
     }
 
     /** AC-040-1. */
     @Override
     protected void onFailure(Exception e) {
+        if (beside != null) {
+            beside.hide();
+        }
         views.results.setVisibility(View.GONE);
         views.empty.setVisibility(View.GONE);
         super.onFailure(e);

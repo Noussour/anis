@@ -1,0 +1,160 @@
+package io.github.noussour.anis.ui.quran;
+
+import android.graphics.Typeface;
+import android.view.KeyEvent;
+import android.view.View;
+import android.widget.AbsListView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.noussour.anis.App;
+import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.MushafIndex;
+import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Verse;
+import io.github.noussour.anis.databinding.ActivityReaderBinding;
+import io.github.noussour.anis.databinding.DialogSizeBinding;
+import io.github.noussour.anis.domain.Account;
+import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.Screen;
+import io.github.noussour.anis.ui.Words;
+import java.util.List;
+
+/**
+ * The whole text, verse after verse. It fills its own screen, or the place beside the surahs in a
+ * wide window.
+ */
+final class ReaderPane {
+    private final Screen screen;
+    private final App app;
+    private final ActivityReaderBinding views;
+    private MushafIndex index;
+    private long userId;
+    private ReaderAdapter adapter;
+    private int asked;
+
+    private record Text(long userId, MushafIndex index, List<Verse> verses, Typeface font) {}
+
+    ReaderPane(Screen screen, ActivityReaderBinding views) {
+        this.screen = screen;
+        this.app = App.of(screen);
+        this.views = views;
+        views.toolbar.setOnMenuItemClickListener(item -> {
+            askForSize();
+            return true;
+        });
+        views.verses.setOnKeyListener((view, key, event) -> turn(event));
+    }
+
+    /** {@code verse} is 0 to continue where the reader stopped. */
+    void open(int verse) {
+        asked = verse;
+        if (adapter != null) {
+            goTo(verse);
+            return;
+        }
+        screen.load(
+                () -> {
+                    Account account = app.accounts().current();
+                    MushafIndex index = app.quran().index();
+                    return new Text(
+                            account == null ? 0 : account.id(),
+                            index,
+                            app.quran().between(0, index.verses()),
+                            QuranFont.get(screen));
+                },
+                this::show);
+    }
+
+    boolean isOpen() {
+        return adapter != null;
+    }
+
+    private void show(Text text) {
+        index = text.index();
+        userId = text.userId();
+        adapter =
+                new ReaderAdapter(text.verses(), index, text.font(), app.settings().readingSize());
+        views.loading.setVisibility(View.GONE);
+        views.verses.setAdapter(adapter);
+        goTo(asked > 0 ? asked : Math.max(app.settings().readingVerse(userId), 1));
+        views.verses.setOnScrollListener(
+                new AbsListView.OnScrollListener() {
+                    @Override
+                    public void onScrollStateChanged(AbsListView list, int state) {}
+
+                    @Override
+                    public void onScroll(AbsListView list, int top, int visible, int total) {
+                        showPlace(adapter.verseAt(top));
+                    }
+                });
+    }
+
+    private void goTo(int verse) {
+        views.verses.setSelection(adapter.positionOf(Math.min(verse, index.verses())));
+    }
+
+    private void showPlace(int verse) {
+        Words words = new Words(screen);
+        views.toolbar.setTitle(words.surah(index.surahOf(verse)));
+        views.toolbar.setSubtitle(screen.getString(R.string.page, index.firstPageOf(verse)));
+    }
+
+    /** The system may close the app at any moment after a pause, so the place is saved there. */
+    void savePlace() {
+        if (adapter != null) {
+            app.settings()
+                    .setReadingVerse(
+                            userId, adapter.verseAt(views.verses.getFirstVisiblePosition()));
+        }
+    }
+
+    /**
+     * A keyboard moves by almost a screen, so that the last line is still there to read on, or by a
+     * few lines with the arrows. At the end of the text, the key keeps its usual meaning.
+     */
+    boolean turn(KeyEvent event) {
+        int fifths =
+                switch (event.getKeyCode()) {
+                    case KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_SPACE -> 4;
+                    case KeyEvent.KEYCODE_PAGE_UP -> -4;
+                    case KeyEvent.KEYCODE_DPAD_DOWN -> 1;
+                    case KeyEvent.KEYCODE_DPAD_UP -> -1;
+                    default -> 0;
+                };
+        if (fifths == 0 || !views.verses.canScrollList(fifths)) {
+            return false;
+        }
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            views.verses.scrollListBy(fifths * views.verses.getHeight() / 5);
+        }
+        return true;
+    }
+
+    private void askForSize() {
+        if (adapter == null) {
+            return;
+        }
+        DialogSizeBinding form = DialogSizeBinding.inflate(screen.getLayoutInflater());
+        Fields.slide(
+                form.size,
+                Settings.READING_SIZE_MIN,
+                Settings.READING_SIZE_MAX,
+                app.settings().readingSize(),
+                size -> {
+                    int top = views.verses.getFirstVisiblePosition();
+                    app.settings().setReadingSize(size);
+                    adapter.setSize(size);
+                    views.verses.setSelection(top);
+                });
+        new MaterialAlertDialogBuilder(screen)
+                .setTitle(R.string.reader_size)
+                .setView(form.getRoot())
+                .setPositiveButton(R.string.close, null)
+                .show();
+    }
+
+    /** AC-040-1. Nothing of a wrong text is shown. */
+    void hide() {
+        views.loading.setVisibility(View.GONE);
+        views.verses.setVisibility(View.GONE);
+    }
+}

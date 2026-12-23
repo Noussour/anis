@@ -13,6 +13,7 @@ import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.LargeText;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.group.GroupsActivity;
@@ -20,6 +21,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
+import io.github.noussour.anis.ui.prayer.PrayerRows;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
@@ -41,13 +43,17 @@ public class HomeActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityHomeBinding.inflate(getLayoutInflater());
-        showSection(views.getRoot(), views.sections.getRoot(), R.id.section_home);
+        showSection(views.getRoot(), R.id.section_home);
         darkenStatusBar();
         LargeText.stack(views.nextPrayer);
         views.tonight.setVisibility(View.INVISIBLE);
         views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
         views.nextPrayer.setOnClickListener(view -> open(PrayersActivity.class));
+        views.times.setOnClickListener(view -> open(PrayersActivity.class));
+        boolean wholeDay = views.panes.isBeside() ? !Room.isLow(this) : Room.isTall(this);
+        views.nextPrayer.setVisibility(wholeDay ? View.GONE : View.VISIBLE);
+        views.times.setVisibility(wholeDay ? View.VISIBLE : View.GONE);
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
     }
 
@@ -75,7 +81,9 @@ public class HomeActivity extends Screen {
 
     private void showNextPrayer() {
         Words words = new Words(this);
-        PrayerClock.Next next = Reminder.clock(app).next(app.instant());
+        PrayerClock clock = Reminder.clock(app);
+        PrayerClock.Next next = clock.next(app.instant());
+        PrayerRows.show(views.times, clock.times(clock.today(app.instant())), next.prayer());
         views.nextIcon.setImageResource(PrayerIcon.of(next.prayer()));
         views.nextName.setText(words.prayer(next.prayer()));
         views.nextTime.setText(words.time(next.time()));

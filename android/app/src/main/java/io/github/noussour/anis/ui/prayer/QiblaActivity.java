@@ -8,11 +8,13 @@ import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.Surface;
 import android.view.View;
+import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityQiblaBinding;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Qibla;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 
@@ -42,6 +44,25 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         sensors = getSystemService(SensorManager.class);
         compass = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         darkenStatusBar();
+        if (Room.isWide(this)) {
+            putWordsBeside();
+        }
+    }
+
+    /** In a low window, words under the dial would leave it too small to follow. */
+    private void putWordsBeside() {
+        int parent = ConstraintSet.PARENT_ID;
+        ConstraintSet places = new ConstraintSet();
+        places.clone(views.found);
+        places.connect(R.id.dial, ConstraintSet.BOTTOM, parent, ConstraintSet.BOTTOM);
+        places.connect(R.id.dial, ConstraintSet.END, R.id.turn, ConstraintSet.START);
+        places.connect(R.id.turn, ConstraintSet.START, R.id.dial, ConstraintSet.END);
+        places.connect(R.id.turn, ConstraintSet.TOP, parent, ConstraintSet.TOP);
+        places.connect(R.id.angle, ConstraintSet.START, R.id.turn, ConstraintSet.START);
+        places.connect(R.id.angle, ConstraintSet.END, R.id.turn, ConstraintSet.END);
+        places.connect(R.id.angle, ConstraintSet.TOP, R.id.turn, ConstraintSet.BOTTOM);
+        places.setVerticalChainStyle(R.id.turn, ConstraintSet.CHAIN_PACKED);
+        places.applyTo(views.found);
     }
 
     @Override
