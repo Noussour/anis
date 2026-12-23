@@ -8,34 +8,6 @@
     tools:context=".ui.khatma.KhatmasActivity">
 
     <LinearLayout
-        android:id="@+id/header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_4"
-        android:paddingTop="@dimen/space_4">
-
-        <TextView
-            style="@style/Widget.Anis.Text.Title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:text="@string/khatmas_title"
-            tools:targetApi="28" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/create"
-            style="@style/Widget.Anis.Button.Quiet"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/khatmas_new"
-            app:icon="@drawable/ic_plus" />
-    </LinearLayout>
-
-    <LinearLayout
         android:id="@+id/tools"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -43,18 +15,14 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_4"
-        android:paddingTop="@dimen/space_2">
+        android:paddingVertical="@dimen/space_3">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/search_layout"
-            style="@style/Widget.Anis.Field"
+            style="@style/Widget.Anis.Search"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:endIconMode="clear_text"
-            app:errorEnabled="false"
-            app:hintEnabled="false"
-            app:startIconDrawable="@drawable/ic_search">
+            android:layout_weight="1">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/search"
@@ -75,6 +43,14 @@
             android:checkable="true"
             android:contentDescription="@string/khatmas_filter"
             app:icon="@drawable/ic_filter" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/create"
+            style="@style/Widget.Anis.Button.Step"
+            android:layout_width="@dimen/size_touch"
+            android:layout_height="@dimen/size_touch"
+            android:contentDescription="@string/khatmas_new"
+            app:icon="@drawable/ic_plus" />
     </LinearLayout>
 
     <!-- Scrolls when very large text makes it higher than the screen. -->
@@ -208,6 +184,8 @@
             style="@style/Widget.Anis.List"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:divider="@drawable/divider"
+            android:dividerHeight="@dimen/stroke_hairline"
             tools:listitem="@layout/item_khatma" />
 
         <ScrollView
@@ -237,16 +215,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/khatmas_empty_title"
-                    android:textAlignment="center" />
-
-                <TextView
-                    android:id="@+id/empty_body"
-                    style="@style/Widget.Anis.Text.Muted"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/khatmas_empty_body"
+                    android:text="@string/khatmas_first"
                     android:textAlignment="center" />
 
                 <com.google.android.material.button.MaterialButton
@@ -255,7 +224,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_5"
-                    android:text="@string/khatma_create" />
+                    android:text="@string/khatmas_new" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/example"
+                    style="@style/Widget.Anis.Button.Quiet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/home_example"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_moon" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/clear"

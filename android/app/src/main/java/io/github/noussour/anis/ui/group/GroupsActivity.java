@@ -96,8 +96,7 @@ public class GroupsActivity extends MemberScreen {
         public View getView(int position, View recycled, ViewGroup parent) {
             ItemPersonBinding views = PersonRow.of(recycled, parent);
             Group group = getItem(position);
-            String people = parent.getContext().getString(R.string.group_people, group.people());
-            PersonRow.fill(views, group.name(), people, group.role());
+            PersonRow.fill(views, group.name(), group.role(), group.people());
             return views.getRoot();
         }
     }

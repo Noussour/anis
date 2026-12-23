@@ -38,11 +38,16 @@ public abstract class MemberScreen extends Screen {
                 () -> app.accounts().current(),
                 account -> {
                     if (account == null) {
-                        login.launch(new Intent(this, LoginActivity.class));
+                        onGuest();
                     } else {
                         onAccount(account);
                     }
                 });
+    }
+
+    /** A screen that has something to show without an account does it here. */
+    protected void onGuest() {
+        login.launch(new Intent(this, LoginActivity.class));
     }
 
     /** Called every time the screen appears, with the person who is logged in. */

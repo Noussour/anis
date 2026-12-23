@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A thin line between two rows. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/anis_outline" />
+    <size android:height="@dimen/stroke_hairline" />
+</shape>

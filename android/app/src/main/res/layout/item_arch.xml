@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One rak'a to confirm. Gold means prayed. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Anis.Text.Heading"
+    android:layout_width="match_parent"
+    android:layout_height="64sp"
+    android:background="@drawable/bg_arch"
+    android:backgroundTint="@color/arch_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:paddingTop="@dimen/space_3"
+    android:textAlignment="gravity"
+    android:textColor="@color/arch_text"
+    tools:text="1" />

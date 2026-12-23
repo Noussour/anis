@@ -7,8 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.TextView;
-import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
@@ -113,21 +111,18 @@ final class ReaderAdapter extends BaseAdapter {
                             ? ItemSurahTitleBinding.inflate(inflater, parent, false)
                             : ItemSurahTitleBinding.bind(recycled);
             Surah surah = index.surahOf(verseAt(position));
-            views.name.setText(
-                    context.getString(R.string.reader_surah, new Words(context).surah(surah)));
-            views.facts.setText(
-                    context.getString(R.string.quran_surah_facts, surah.verses(), surah.page()));
+            views.name.setText(new Words(context).surah(surah));
             return views.getRoot();
         }
-        TextView text;
+        QuranTextView text;
         if (recycled == null) {
             text = ItemVerseBinding.inflate(inflater, parent, false).getRoot();
             text.setTypeface(font);
         } else {
-            text = (TextView) recycled;
+            text = (QuranTextView) recycled;
         }
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
-        text.setText(getItem(position).drawable());
+        text.setVerse(getItem(position).drawable());
         return text;
     }
 }

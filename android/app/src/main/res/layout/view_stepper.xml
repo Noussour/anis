@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A value that moves by steps, so a wrong one cannot be typed. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <TextView
+        android:id="@+id/stepper_label"
+        style="@style/Widget.Anis.Text.Fact"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:drawablePadding="@dimen/space_4"
+        android:textColor="@color/anis_text"
+        tools:text="@string/khatma_nights" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/stepper_less"
+        style="@style/Widget.Anis.Button.Step"
+        android:layout_width="@dimen/size_touch"
+        android:layout_height="@dimen/size_touch"
+        app:icon="@drawable/ic_minus"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/stepper_value"
+        style="@style/Widget.Anis.Text.Heading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:minWidth="56sp"
+        android:textAlignment="center"
+        tools:text="29" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/stepper_more"
+        style="@style/Widget.Anis.Button.Step"
+        android:layout_width="@dimen/size_touch"
+        android:layout_height="@dimen/size_touch"
+        app:icon="@drawable/ic_plus"
+        tools:ignore="ContentDescription" />
+</merge>

@@ -1,24 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One line of the table of prayers. -->
 <TableRow xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/size_touch"
+    android:minHeight="56dp"
     tools:ignore="UnusedNamespace">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="@dimen/size_icon"
+        android:layout_height="@dimen/size_icon"
+        android:layout_marginEnd="@dimen/space_4"
+        android:importantForAccessibility="no"
+        app:tint="@color/anis_text_muted"
+        tools:src="@drawable/ic_isha" />
 
     <TextView
         android:id="@+id/name"
         style="@style/Widget.Anis.Text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         tools:text="@string/prayer_isha" />
 
     <TextView
         android:id="@+id/time"
-        style="@style/Widget.Anis.Text.Label"
+        style="@style/Widget.Anis.Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textAlignment="viewEnd"
         tools:text="19:36" />
 </TableRow>

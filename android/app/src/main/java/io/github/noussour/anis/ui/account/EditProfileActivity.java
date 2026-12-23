@@ -1,23 +1,29 @@
 package io.github.noussour.anis.ui.account;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.AccountRepository.Deletion;
 import io.github.noussour.anis.data.AccountRepository.EmailTakenException;
 import io.github.noussour.anis.databinding.ActivityEditProfileBinding;
+import io.github.noussour.anis.databinding.DialogPasswordBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.MemberScreen;
+import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/** Changes the name, email, city and school of the person who is logged in. */
+/** Changes the details of the person who is logged in, or deletes the account. */
 public class EditProfileActivity extends MemberScreen {
     private static final String FILLED = "filled";
 
@@ -39,6 +45,7 @@ public class EditProfileActivity extends MemberScreen {
         filled = savedInstanceState != null && savedInstanceState.getBoolean(FILLED);
         views.submit.setEnabled(false);
         views.submit.setOnClickListener(view -> submit());
+        views.delete.setOnClickListener(view -> askForPassword());
     }
 
     @Override
@@ -83,6 +90,56 @@ public class EditProfileActivity extends MemberScreen {
                     Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
                     finish();
                 });
+    }
+
+    private void askForPassword() {
+        if (account == null) {
+            return;
+        }
+        DialogPasswordBinding form = DialogPasswordBinding.inflate(getLayoutInflater());
+        AlertDialog dialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.delete_account_title)
+                        .setMessage(R.string.delete_account_body)
+                        .setView(form.getRoot())
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.delete, null)
+                        .show();
+        // Replaces the default click, which closes the dialog even with a wrong password.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(button -> {
+                    button.setEnabled(false);
+                    char[] password = Fields.password(form.password);
+                    load(
+                            () -> app.accounts().delete(account.id(), password),
+                            result -> {
+                                button.setEnabled(true);
+                                onDeletion(result, dialog, form);
+                            });
+                });
+    }
+
+    private void onDeletion(Deletion result, AlertDialog dialog, DialogPasswordBinding form) {
+        if (result == Deletion.WRONG_PASSWORD) {
+            form.passwordLayout.setError(getString(R.string.problem_wrong_password));
+            return;
+        }
+        dialog.dismiss();
+        if (result == Deletion.LEADS_A_GROUP) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.delete_account_leader_title)
+                    .setMessage(R.string.delete_account_leader_body)
+                    .setNegativeButton(R.string.close, null)
+                    .setPositiveButton(
+                            R.string.delete_account_leader_action,
+                            (question, button) ->
+                                    startActivity(new Intent(this, GroupsActivity.class)))
+                    .show();
+            return;
+        }
+        app.drafts().clear(account.id());
+        app.settings().forget(account.id());
+        ProfileActivity.leave(this, R.string.delete_account_done);
     }
 
     @Override

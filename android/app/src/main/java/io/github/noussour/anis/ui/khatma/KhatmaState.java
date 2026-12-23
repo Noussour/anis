@@ -56,6 +56,11 @@ public record KhatmaState(
         return new KhatmaState(khatma, logs, schedule, today, app.quran().index());
     }
 
+    /** The plan of a guest belongs to nobody and is not saved. */
+    public boolean isExample() {
+        return khatma.id() == 0;
+    }
+
     public LocalDate dateOf(int night) {
         return khatma.firstEvening().plusDays(night - 1L);
     }

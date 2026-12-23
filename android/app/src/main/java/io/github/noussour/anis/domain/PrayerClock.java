@@ -23,6 +23,10 @@ public final class PrayerClock {
         return LocalDateTime.ofInstant(now, method.zone()).toLocalDate();
     }
 
+    public LocalTime hour(Instant now) {
+        return LocalDateTime.ofInstant(now, method.zone()).toLocalTime();
+    }
+
     public PrayerTimes times(LocalDate date) {
         return PrayerTimes.of(date, city.latitude(), city.longitude(), method);
     }

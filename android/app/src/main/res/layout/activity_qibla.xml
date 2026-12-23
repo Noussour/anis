@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Turn the phone until the Kaaba reaches the mark at the top. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -9,74 +10,84 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
-        style="@style/Widget.Anis.Toolbar.Back"
+        style="@style/Widget.Anis.Toolbar.Sky"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:title="@string/qibla_title" />
 
-    <ScrollView
+    <io.github.noussour.anis.ui.sky.NightScene
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:gravity="center"
+        android:padding="@dimen/space_5"
+        app:town="false">
 
-        <LinearLayout
+        <!-- The dial takes the biggest square above the text. -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/found"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/space_6">
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            tools:visibility="visible">
 
-            <ImageView
-                android:id="@+id/compass"
-                android:layout_width="match_parent"
-                android:layout_height="300dp"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/art_qibla" />
+            <io.github.noussour.anis.ui.sky.QiblaDial
+                android:id="@+id/dial"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toTopOf="@id/turn"
+                app:layout_constraintDimensionRatio="1:1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
                 android:id="@+id/turn"
-                style="@style/Widget.Anis.Text.Title"
-                android:layout_width="match_parent"
+                style="@style/Widget.Anis.Text.Sky.Title"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
-                android:textAlignment="center"
+                android:layout_marginTop="@dimen/space_4"
+                app:layout_constraintBottom_toTopOf="@id/angle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 tools:text="@string/qibla_turn_right" />
 
             <TextView
                 android:id="@+id/angle"
-                style="@style/Widget.Anis.Text"
-                android:layout_width="match_parent"
+                style="@style/Widget.Anis.Text.Sky.Label"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:textAlignment="center"
+                android:layout_marginVertical="@dimen/space_2"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 tools:text="@string/qibla_angle" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <LinearLayout
+            android:id="@+id/calibration"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_figure_eight"
+                app:tint="@color/anis_on_sky" />
 
             <TextView
-                android:id="@+id/place"
-                style="@style/Widget.Anis.Text.Caption"
+                style="@style/Widget.Anis.Text.Sky"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:textAlignment="center"
-                tools:text="@string/qibla_place" />
-
-            <TextView
-                android:id="@+id/accuracy"
-                style="@style/Widget.Anis.Text.Note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
+                android:layout_marginTop="@dimen/space_5"
                 android:accessibilityLiveRegion="polite"
-                android:text="@string/qibla_hold_flat" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/city"
-                style="@style/Widget.Anis.Button.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/qibla_change_city" />
+                android:text="@string/qibla_calibrate"
+                android:textAppearance="@style/TextAppearance.Anis.Heading" />
         </LinearLayout>
-    </ScrollView>
+    </io.github.noussour.anis.ui.sky.NightScene>
 </LinearLayout>

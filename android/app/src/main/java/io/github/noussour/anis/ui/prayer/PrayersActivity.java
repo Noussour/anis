@@ -18,13 +18,16 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityPrayersBinding;
 import io.github.noussour.anis.databinding.ItemPrayerBinding;
 import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerTimes;
+import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,9 +65,13 @@ public class PrayersActivity extends Screen {
                                 explainBlocked();
                             }
                         });
+        darkenStatusBar();
         cities = app.prayers().cities();
         views.unverified.setVisibility(
                 app.prayers().method().verified() ? View.GONE : View.VISIBLE);
+        views.unverified.setOnClickListener(
+                view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
+        views.city.setOnClickListener(view -> chooseCity());
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
         setUpReminder();
@@ -89,37 +96,61 @@ public class PrayersActivity extends Screen {
     @Override
     protected void onResume() {
         super.onResume();
-        views.city.setOnItemSelectedListener(null);
-        Fields.fillCities(views.city, cities, app.settings().city());
-        views.city.setOnItemSelectedListener(
-                new OnChoice(position -> {
-                    Reminder.useCity(app, cities.get(position).code());
-                    showTimes();
-                }));
         showTimes();
         showReminder();
+    }
+
+    private void chooseCity() {
+        Words words = new Words(this);
+        String[] names = new String[cities.size()];
+        int current = 0;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = words.city(cities.get(i));
+            if (cities.get(i).code().equals(app.settings().city())) {
+                current = i;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.field_city)
+                .setSingleChoiceItems(
+                        names,
+                        current,
+                        (dialog, position) -> {
+                            Reminder.useCity(app, cities.get(position).code());
+                            showTimes();
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void showTimes() {
         Words words = new Words(this);
         PrayerClock clock = Reminder.clock(app);
-        LocalDate today = clock.today(app.instant());
+        Instant now = app.instant();
+        LocalDate today = clock.today(now);
         PrayerTimes times = clock.times(today);
-        PrayerClock.Next next = clock.next(app.instant());
-        views.day.setText(words.day(today));
-        views.next.setText(
-                getString(
-                        R.string.two_facts, words.prayer(next.prayer()), words.time(next.time())));
-        views.nextIn.setText(getString(R.string.prayers_in, words.duration(next.left())));
+        PrayerClock.Next next = clock.next(now);
+        views.city.setText(words.city(app.prayers().city(app.settings().city())));
+        views.nextName.setText(words.prayer(next.prayer()));
+        views.nextTime.setText(words.time(next.time()));
+        views.nextLeft.setText(getString(R.string.prayers_in, words.duration(next.left())));
+        views.arc.show(times, clock.hour(now), next.prayer(), Moon.ofEvening(today));
         views.times.removeAllViews();
         for (Prayer prayer : Prayer.values()) {
             ItemPrayerBinding row =
                     ItemPrayerBinding.inflate(getLayoutInflater(), views.times, false);
+            row.icon.setImageResource(PrayerIcon.of(prayer));
             row.name.setText(words.prayer(prayer));
             row.time.setText(words.time(times.of(prayer)));
             if (prayer == next.prayer()) {
-                row.name.setTextColor(getColor(R.color.anis_primary));
-                row.time.setTextColor(getColor(R.color.anis_primary));
+                row.icon.setImageTintList(getColorStateList(R.color.anis_accent_text));
+                row.name.setTextAppearance(R.style.TextAppearance_Anis_Heading);
+                row.time.setTextAppearance(R.style.TextAppearance_Anis_Heading);
+            }
+            if (prayer == Prayer.SUNRISE) { // The end of Fajr, not a prayer.
+                row.name.setTextColor(getColor(R.color.anis_text_muted));
+                row.time.setTextColor(getColor(R.color.anis_text_muted));
             }
             views.times.addView(row.getRoot());
         }

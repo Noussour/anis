@@ -16,12 +16,12 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ListView;
-import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.PrayerDraft;
@@ -54,6 +54,8 @@ public class TarawihActivityTest {
         ShadowChoreographer.setPaused(true); // Frames follow the clock of the test.
         ShadowChoreographer.setFrameDelay(Duration.ofMillis(16));
         app = ApplicationProvider.getApplicationContext();
+        // The screen of the test is tiny.
+        app.settings().setTarawihSize(Settings.TARAWIH_SIZE_MIN);
         // Two long rak'at of the second surah, then a short one.
         Night night = new Night(100, 142, List.of(120, 140, 142));
         app.drafts().save(new PrayerDraft(7, 3, 5, night, 0, 0, START, START));
@@ -113,7 +115,7 @@ public class TarawihActivityTest {
                 int last = text.getAdapter().getCount() - 1;
                 int taps = 0;
                 assertEquals(0, app.drafts().read(7).rakaat());
-                while (text.getLastVisiblePosition() < last && taps < 120) {
+                while (lastFullyVisible(text) < last && taps < 200) {
                     int seen = lastFullyVisible(text);
                     tap(activity, 0.9f);
                     taps++;
@@ -121,7 +123,7 @@ public class TarawihActivityTest {
                             "tap " + taps + " skipped a row",
                             text.getFirstVisiblePosition() <= seen + 1);
                 }
-                assertTrue("the end was not reached", taps < 120);
+                assertTrue("the end was not reached", taps < 200);
                 activity.getOnBackPressedDispatcher().onBackPressed();
                 assertEquals(3, app.drafts().read(7).rakaat());
             });
@@ -171,7 +173,7 @@ public class TarawihActivityTest {
                 tap(activity, 0.9f);
                 assertEquals(
                         activity.getString(R.string.prayer_rakaa, 2, 3),
-                        activity.<TextView>findViewById(R.id.rakaa).getText().toString());
+                        activity.findViewById(R.id.rakaa).getContentDescription());
             });
         }
     }
@@ -224,6 +226,20 @@ public class TarawihActivityTest {
     private static float part(ListView text) {
         View first = text.getChildAt(0);
         return -first.getTop() / (float) first.getHeight();
+    }
+
+    /** QR-007: opening the text writes nothing before the place is on the screen. */
+    @Test
+    public void openingKeepsTheSavedPlace() {
+        PrayerDraft draft = app.drafts().read(7);
+        app.drafts().save(draft.at(25, 1, START));
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                assertEquals(25, app.drafts().read(7).row());
+                assertEquals(
+                        25, activity.<ListView>findViewById(R.id.text).getFirstVisiblePosition());
+            });
+        }
     }
 
     /** QR-007: the place is kept when the system closes the app. */

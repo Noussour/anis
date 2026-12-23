@@ -5,23 +5,18 @@ import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.AdapterView;
-import androidx.appcompat.app.AlertDialog;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityQuranBinding;
-import io.github.noussour.anis.databinding.DialogTextBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaForm;
-import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
-import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
@@ -48,11 +43,8 @@ public class QuranActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityQuranBinding.inflate(getLayoutInflater());
-        LargeText.stack(views.header);
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_quran);
         views.results.setOnItemClickListener(this::open);
-        views.clear.setOnClickListener(view -> views.search.setText(""));
-        views.page.setOnClickListener(view -> askForPage());
         views.search.addTextChangedListener(
                 new TextWatcher() {
                     @Override
@@ -93,37 +85,29 @@ public class QuranActivity extends Screen {
             Account account = app.accounts().current();
             int last = app.settings().readingVerse(account == null ? 0 : account.id());
             if (last > 0 && last <= index.verses()) {
-                rows.add(new QuranAdapter.Place(last, words.place(index, last)));
+                rows.add(
+                        new QuranAdapter.Place(
+                                last, words.place(index, last), R.drawable.ic_bookmark));
             }
             rows.addAll(index.surahs());
             return rows;
         }
-        List<Surah> surahs = index.search(query);
-        if (!surahs.isEmpty()) {
-            rows.add(label(R.string.quran_found_surahs, surahs.size()));
-            rows.addAll(surahs);
+        int page = KhatmaForm.number(query);
+        if (page >= 1 && page <= index.pages()) {
+            rows.add(
+                    new QuranAdapter.Place(
+                            app.quran().firstVerseOfPage(page),
+                            getString(R.string.page, page),
+                            R.drawable.ic_quran));
         }
+        rows.addAll(index.search(query));
         int numbered = index.verseAt(query);
         if (numbered > 0) {
-            rows.add(label(R.string.quran_found_verses, 1));
             rows.add(app.quran().verse(numbered));
             return rows;
         }
-        List<Verse> verses = app.quran().search(query, VERSES_SHOWN);
-        if (!verses.isEmpty()) {
-            rows.add(
-                    label(
-                            verses.size() == VERSES_SHOWN
-                                    ? R.string.quran_found_first
-                                    : R.string.quran_found_verses,
-                            verses.size()));
-            rows.addAll(verses);
-        }
+        rows.addAll(app.quran().search(query, VERSES_SHOWN));
         return rows;
-    }
-
-    private QuranAdapter.Label label(int text, int count) {
-        return new QuranAdapter.Label(getString(text, count));
     }
 
     private void show(Found found, String query) {
@@ -147,36 +131,11 @@ public class QuranActivity extends Screen {
         }
     }
 
-    private void askForPage() {
-        load(
-                () -> app.quran().index().pages(),
-                pages ->
-                        Ask.text(
-                                this,
-                                R.string.quran_page_go,
-                                0,
-                                getString(R.string.quran_page_number, pages),
-                                InputType.TYPE_CLASS_NUMBER,
-                                "",
-                                R.string.quran_page_open,
-                                (text, dialog, form) -> openPage(text, pages, dialog, form)));
-    }
-
-    private void openPage(String text, int pages, AlertDialog dialog, DialogTextBinding form) {
-        int page = KhatmaForm.number(text);
-        if (page < 1 || page > pages) {
-            form.textLayout.setError(getString(R.string.quran_bad_page));
-            return;
-        }
-        dialog.dismiss();
-        load(() -> app.quran().firstVerseOfPage(page), verse -> ReaderActivity.open(this, verse));
-    }
-
     /** AC-040-1. */
     @Override
     protected void onFailure(Exception e) {
         views.results.setVisibility(View.GONE);
         views.empty.setVisibility(View.GONE);
-        views.failure.getRoot().setVisibility(View.VISIBLE);
+        super.onFailure(e);
     }
 }

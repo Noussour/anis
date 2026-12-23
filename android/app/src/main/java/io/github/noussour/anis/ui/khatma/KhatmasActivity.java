@@ -18,6 +18,7 @@ import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.account.SignUpActivity;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
@@ -40,7 +41,6 @@ public class KhatmasActivity extends MemberScreen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityKhatmasBinding.inflate(getLayoutInflater());
-        LargeText.stack(views.header);
         LargeText.stack(views.filterGrid);
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_khatmas);
         if (savedInstanceState != null) {
@@ -52,10 +52,8 @@ public class KhatmasActivity extends MemberScreen {
         views.khatmas.setAdapter(adapter);
         views.khatmas.setOnItemClickListener(
                 (list, row, position, id) -> KhatmaActivity.open(this, id));
-        View.OnClickListener create =
-                view -> startActivity(new Intent(this, KhatmaFormActivity.class));
-        views.create.setOnClickListener(create);
-        views.emptyCreate.setOnClickListener(create);
+        views.create.setOnClickListener(view -> create());
+        views.example.setOnClickListener(view -> KhatmaActivity.open(this, 0));
         views.clear.setOnClickListener(view -> clearFilters());
         setUpFilters();
     }
@@ -210,12 +208,30 @@ public class KhatmasActivity extends MemberScreen {
         views.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
         views.tools.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
         views.create.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
-        views.emptyTitle.setText(
-                filtered ? R.string.khatmas_no_match : R.string.khatmas_empty_title);
+        views.emptyTitle.setText(filtered ? R.string.search_nothing : R.string.khatmas_first);
         int first = filtered ? View.GONE : View.VISIBLE;
         views.emptyArt.setVisibility(first);
-        views.emptyBody.setVisibility(first);
         views.emptyCreate.setVisibility(first);
+        views.emptyCreate.setText(R.string.khatmas_new);
+        views.emptyCreate.setOnClickListener(view -> create());
+        views.example.setVisibility(View.GONE);
         views.clear.setVisibility(filtered ? View.VISIBLE : View.GONE);
+    }
+
+    /** A guest sees what the app does before creating an account. */
+    @Override
+    protected void onGuest() {
+        views.khatmas.setVisibility(View.GONE);
+        views.tools.setVisibility(View.GONE);
+        views.clear.setVisibility(View.GONE);
+        views.empty.setVisibility(View.VISIBLE);
+        views.example.setVisibility(View.VISIBLE);
+        views.emptyCreate.setText(R.string.sign_up_action);
+        views.emptyCreate.setOnClickListener(
+                view -> startActivity(new Intent(this, SignUpActivity.class)));
+    }
+
+    private void create() {
+        startActivity(new Intent(this, KhatmaFormActivity.class));
     }
 }

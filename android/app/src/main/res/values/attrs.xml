@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="NightScene">
+        <!-- Stars only where no text can meet them. -->
+        <attr name="stars" format="boolean" />
+        <attr name="town" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="MoonView">
+        <!-- The dark seas, for a large moon. -->
+        <attr name="seas" format="boolean" />
+        <attr name="phase" format="float" />
+    </declare-styleable>
+    <declare-styleable name="EvenGrid">
+        <!-- Narrowest column. In sp, so that larger text gives fewer columns. -->
+        <attr name="columnMinWidth" format="dimension" />
+        <attr name="gap" format="dimension" />
+        <attr name="rowGap" format="dimension" />
+        <!-- Few children share the whole width. -->
+        <attr name="fillRow" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="TileView">
+        <attr name="icon" />
+        <attr name="android:text" />
+    </declare-styleable>
+    <declare-styleable name="StepperView">
+        <attr name="icon" />
+        <attr name="android:text" />
+        <attr name="from" format="integer" />
+        <attr name="to" format="integer" />
+        <attr name="step" format="integer" />
+    </declare-styleable>
+</resources>

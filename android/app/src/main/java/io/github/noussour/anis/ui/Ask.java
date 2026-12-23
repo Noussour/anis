@@ -8,7 +8,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.DialogTextBinding;
 
-/** The two small dialogs of the app: confirm an action, and ask for one line of text. */
+/** The small dialogs of the app: explain, confirm an action, and ask for one line of text. */
 public final class Ask {
     /** What to do with the text. Close the dialog when it is right, or show an error in it. */
     public interface OnText {
@@ -16,6 +16,14 @@ public final class Ask {
     }
 
     private Ask() {}
+
+    public static void tell(Context context, int title, int body) {
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(title)
+                .setMessage(body)
+                .setPositiveButton(R.string.close, null)
+                .show();
+    }
 
     public static void confirm(
             Context context, String title, int body, int action, Runnable onConfirmed) {

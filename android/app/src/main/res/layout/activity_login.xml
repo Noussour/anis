@@ -37,23 +37,10 @@
                 app:srcCompat="@drawable/art_mark" />
 
             <TextView
-                style="@style/Widget.Anis.Text.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_4"
-                android:text="@string/login_body" />
-
-            <TextView
                 android:id="@+id/refused"
-                style="@style/Widget.Anis.Text.Note"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/Widget.Anis.Text.Problem"
                 android:layout_marginBottom="@dimen/space_2"
-                android:accessibilityLiveRegion="polite"
                 android:text="@string/login_wrong"
-                android:visibility="gone"
-                app:drawableStartCompat="@drawable/ic_warning"
-                app:drawableTint="@color/anis_danger"
                 tools:visibility="visible" />
 
             <com.google.android.material.textfield.TextInputLayout
@@ -61,7 +48,8 @@
                 style="@style/Widget.Anis.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/field_email">
+                android:hint="@string/field_email"
+                app:startIconDrawable="@drawable/ic_mail">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/email"
@@ -77,6 +65,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/field_password"
+                app:startIconDrawable="@drawable/ic_key"
                 app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText

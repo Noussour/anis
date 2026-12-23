@@ -1,15 +1,14 @@
 package io.github.noussour.anis.ui.tarawih;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
 import android.os.Looper;
-import android.widget.EditText;
-import android.widget.Spinner;
+import android.view.ViewGroup;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -20,6 +19,7 @@ import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.School;
+import io.github.noussour.anis.ui.khatma.VersePicker;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -73,13 +73,12 @@ public class SummaryActivityTest {
     @Test
     public void savesACorrection() throws Exception {
         try (ActivityScenario<SummaryActivity> screen = open()) {
-            screen.onActivity(
-                    activity -> activity.<Spinner>findViewById(R.id.rakaat).setSelection(3));
-            waitForWork();
             screen.onActivity(activity -> {
-                EditText verse = activity.findViewById(R.id.verse);
-                assertEquals("verse 30 is 2:23", "23", verse.getText().toString());
-                verse.setText("25");
+                // The third arch, then two verses more.
+                activity.<ViewGroup>findViewById(R.id.arches).getChildAt(2).performClick();
+                VersePicker verse = activity.findViewById(R.id.verse);
+                assertEquals(30, verse.verse());
+                verse.select(32);
                 activity.findViewById(R.id.submit).performClick();
             });
             waitForWork();
@@ -87,18 +86,32 @@ public class SummaryActivityTest {
         assertEquals(32, app.khatmas().logs(user, khatma).get(0).end());
     }
 
-    /** A verse that does not exist keeps the draft. */
+    @Test
+    public void aSecondTapOnTheLastArchTakesItAway() throws Exception {
+        try (ActivityScenario<SummaryActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                ViewGroup arches = activity.findViewById(R.id.arches);
+                arches.getChildAt(1).performClick();
+                assertTrue(arches.getChildAt(0).isSelected());
+                assertFalse(arches.getChildAt(1).isSelected());
+                arches.getChildAt(0).performClick();
+                assertFalse("nothing to save", activity.findViewById(R.id.submit).isEnabled());
+            });
+        }
+    }
+
+    /** The wheels stop at the last verse, so a verse that does not exist cannot be saved. */
     @Test
     public void refusesAWrongVerse() throws Exception {
         try (ActivityScenario<SummaryActivity> screen = open()) {
             screen.onActivity(activity -> {
-                activity.<EditText>findViewById(R.id.verse).setText("999");
-                activity.findViewById(R.id.submit).performClick();
+                VersePicker verse = activity.findViewById(R.id.verse);
+                verse.select(99999);
+                assertTrue(verse.verse() <= 6214);
+                verse.select(-1);
+                assertEquals(1, verse.verse());
             });
-            waitForWork();
         }
-        assertTrue(app.khatmas().logs(user, khatma).isEmpty());
-        assertNotNull(app.drafts().read(user));
     }
 
     /** Otherwise the person could never start another prayer. */

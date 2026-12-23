@@ -4,34 +4,41 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_3"
+    android:focusable="true"
     android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/space_2">
+
+    <TextView
+        android:id="@+id/initial"
+        style="@style/Widget.Anis.Text.Initial"
+        tools:text="S" />
 
     <TextView
         android:id="@+id/name"
         style="@style/Widget.Anis.Text"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_3"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
         tools:text="Sara" />
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/progress"
-        style="@style/Widget.Anis.Progress"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_3"
-        android:layout_weight="1"
-        android:importantForAccessibility="no"
-        tools:progress="30" />
 
     <TextView
         android:id="@+id/percent"
         style="@style/Widget.Anis.Text.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_3"
         tools:text="@string/percent" />
+
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progress"
+        style="@style/Widget.Anis.Ring"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_3"
+        android:importantForAccessibility="no"
+        app:indicatorSize="32dp"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        tools:progress="30" />
 </LinearLayout>

@@ -11,7 +11,6 @@ import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
@@ -20,7 +19,9 @@ import io.github.noussour.anis.databinding.ActivityPrepareBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Schedule;
+import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
@@ -52,13 +53,15 @@ public class PrepareActivity extends Screen {
                         new ActivityResultContracts.RequestPermission(),
                         granted -> {
                             if (!granted) {
-                                views.advance.check(R.id.advance_scroll);
+                                choose(Advance.SCROLL);
                                 explainRefusal();
                             }
                         });
         setUpText();
         setUpAdvance();
-        views.soundSettings.setOnClickListener(
+        views.notice.setOnClickListener(
+                view -> Ask.tell(this, R.string.tarawih_voluntary, R.string.tarawih_notice));
+        views.silence.setOnClickListener(
                 view -> startActivity(new Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)));
         load(this::read, this::show);
     }
@@ -103,21 +106,9 @@ public class PrepareActivity extends Screen {
         }
         Words words = new Words(this);
         PrayerDraft draft = state.draft();
-        views.night.setText(
-                getString(R.string.night_of, draft.night(), state.khatma().khatma().nights()));
-        views.range.setText(
-                words.range(state.khatma().index(), draft.verses().start(), draft.verses().end()));
-        views.facts.setText(
-                getString(
-                        R.string.two_facts,
-                        words.pages(
-                                state.khatma().index(),
-                                draft.verses().start(),
-                                draft.verses().end()),
-                        getString(R.string.rakaat_count, draft.verses().rakaaEnds().size())));
-        views.example.setVisibility(draft.isExample() ? View.VISIBLE : View.GONE);
+        views.toolbar.setTitle(words.range(state.khatma().index(), draft.verses()));
         views.firstVerse.setTypeface(state.font());
-        views.firstVerse.setText(state.first().drawable());
+        views.firstVerse.setVerse(state.first().drawable());
         views.content.setVisibility(View.VISIBLE);
         views.start.setEnabled(true);
         views.start.setOnClickListener(view -> {
@@ -128,17 +119,17 @@ public class PrepareActivity extends Screen {
     }
 
     private void setUpText() {
-        int size = app.settings().tarawihSize();
-        views.firstVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        showSize(app.settings().tarawihSize());
         Fields.slide(
                 views.size,
                 Settings.TARAWIH_SIZE_MIN,
                 Settings.TARAWIH_SIZE_MAX,
-                size,
-                chosen -> {
-                    app.settings().setTarawihSize(chosen);
-                    views.firstVerse.setTextSize(TypedValue.COMPLEX_UNIT_SP, chosen);
+                app.settings().tarawihSize(),
+                size -> {
+                    app.settings().setTarawihSize(size);
+                    showSize(size);
                 });
+        LargeText.stack(views.speedRow);
         Fields.slide(
                 views.speed,
                 Settings.SPEED_MIN,
@@ -147,36 +138,42 @@ public class PrepareActivity extends Screen {
                 app.settings()::setSpeed);
     }
 
-    private void setUpAdvance() {
-        Advance advance = app.settings().advance();
-        if (advance == Advance.SCROLL_WITH_VOICE && !mayListen()) {
-            advance = Advance.SCROLL; // The permission was taken back in the phone settings.
-        }
-        views.advance.setOnCheckedChangeListener((group, id) -> choose(id));
-        views.advance.check(
-                switch (advance) {
-                    case TAP -> R.id.advance_tap;
-                    case SCROLL -> R.id.advance_scroll;
-                    case SCROLL_WITH_VOICE -> R.id.advance_scroll_with_voice;
-                });
+    /** The size is for a distance, so the text size of the phone does not change it. */
+    private void showSize(int size) {
+        views.firstVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
+        String metres = new Words(this).metres((double) size / Settings.TARAWIH_SIZE_PER_METRE);
+        views.distance.setText(getString(R.string.tarawih_distance, metres));
+        views.size.setLabelFormatter(value -> metres);
     }
 
-    private void choose(int id) {
-        Advance advance = Advance.TAP;
-        int help = R.string.advance_tap_help;
-        if (id == R.id.advance_scroll) {
-            advance = Advance.SCROLL;
-            help = R.string.advance_scroll_help;
-        } else if (id == R.id.advance_scroll_with_voice) {
-            advance = Advance.SCROLL_WITH_VOICE;
-            help = R.string.advance_voice_help;
+    private void setUpAdvance() {
+        Advance advance = app.settings().advance();
+        // The permission may have been taken back in the settings of the phone.
+        boolean refused = advance == Advance.SCROLL_WITH_VOICE && !mayListen();
+        choose(refused ? Advance.SCROLL : advance);
+        views.advanceTap.setOnClickListener(view -> choose(Advance.TAP));
+        views.advanceScroll.setOnClickListener(view -> choose(Advance.SCROLL));
+        views.advanceVoice.setOnClickListener(view -> {
+            choose(Advance.SCROLL_WITH_VOICE);
             if (!mayListen()) {
                 microphone.launch(Manifest.permission.RECORD_AUDIO);
             }
-        }
+        });
+    }
+
+    private void choose(Advance advance) {
         app.settings().setAdvance(advance);
-        views.advanceHelp.setText(help);
-        views.speedRow.setVisibility(advance == Advance.TAP ? View.GONE : View.VISIBLE);
+        views.advanceTap.setSelected(advance == Advance.TAP);
+        views.advanceScroll.setSelected(advance == Advance.SCROLL);
+        views.advanceVoice.setSelected(advance == Advance.SCROLL_WITH_VOICE);
+        boolean scrolls = advance != Advance.TAP;
+        views.speedRow.setVisibility(scrolls ? View.VISIBLE : View.GONE);
+        views.zoneUpper.setText(scrolls ? R.string.zone_stop : R.string.prayer_back);
+        views.zoneUpper.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, scrolls ? R.drawable.ic_pause : R.drawable.ic_collapse, 0, 0);
+        views.zoneLower.setText(scrolls ? R.string.zone_play : R.string.prayer_forward);
+        views.zoneLower.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                0, scrolls ? R.drawable.ic_play : R.drawable.ic_expand, 0, 0);
     }
 
     private boolean mayListen() {
@@ -185,10 +182,6 @@ public class PrepareActivity extends Screen {
     }
 
     private void explainRefusal() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.microphone_refused_title)
-                .setMessage(R.string.microphone_refused_body)
-                .setPositiveButton(R.string.close, null)
-                .show();
+        Ask.tell(this, R.string.microphone_refused_title, R.string.microphone_refused_body);
     }
 }

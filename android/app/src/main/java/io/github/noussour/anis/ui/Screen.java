@@ -7,6 +7,7 @@ import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
@@ -40,6 +41,19 @@ public abstract class Screen extends AppCompatActivity {
         setContentView(root);
         Insets.pad(root);
         toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+    }
+
+    /** Like {@link #show}, for a screen that starts in the night sky and ends on {@code bottom}. */
+    protected final void showSky(View root, MaterialToolbar toolbar, View bottom) {
+        show(root, toolbar);
+        Insets.pad(root, bottom);
+        darkenStatusBar();
+    }
+
+    /** The sky is dark in both themes, so the clock and the battery are always light on it. */
+    protected final void darkenStatusBar() {
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
     }
 
     /** Shows the layout of one of the five main screens. */

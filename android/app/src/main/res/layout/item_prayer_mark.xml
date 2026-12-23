@@ -1,32 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Where a rak'a stops: a gold arch between two lines, readable from a distance. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="132dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="@dimen/space_5"
     tools:ignore="UnusedNamespace">
 
     <View
         android:layout_width="0dp"
-        android:layout_height="2dp"
+        android:layout_height="3dp"
         android:layout_weight="1"
-        android:background="@color/anis_prayer_dim" />
+        android:background="@color/anis_sky_accent" />
 
     <TextView
         android:id="@+id/mark"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/space_4"
-        android:textAppearance="@style/TextAppearance.Anis.Heading"
-        android:textColor="@color/anis_prayer_dim"
-        tools:text="@string/prayer_stop" />
+        android:layout_width="76dp"
+        android:layout_height="96dp"
+        android:layout_marginHorizontal="@dimen/space_4"
+        android:background="@drawable/bg_arch"
+        android:backgroundTint="@color/anis_sky_accent"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_5"
+        android:textAppearance="@style/TextAppearance.Anis.Display"
+        android:textColor="@color/anis_on_sky_accent"
+        android:textSize="40dp"
+        tools:ignore="SpUsage"
+        tools:text="1" />
 
     <View
         android:layout_width="0dp"
-        android:layout_height="2dp"
+        android:layout_height="3dp"
         android:layout_weight="1"
-        android:background="@color/anis_prayer_dim" />
+        android:background="@color/anis_sky_accent" />
 </LinearLayout>

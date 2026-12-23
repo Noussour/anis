@@ -28,9 +28,10 @@
         style="@style/Widget.Anis.Button.Accent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_4"
+        android:layout_marginHorizontal="@dimen/space_5"
+        android:layout_marginVertical="@dimen/space_2"
         android:text="@string/group_add"
         android:visibility="gone"
-        app:icon="@drawable/ic_plus"
+        app:icon="@drawable/ic_user_plus"
         tools:visibility="visible" />
 </LinearLayout>

@@ -1,79 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     tools:context=".ui.welcome.WelcomeActivity">
 
-    <ScrollView
-        android:layout_width="0dp"
+    <io.github.noussour.anis.ui.sky.NightScene
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@id/start"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_weight="1">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="@dimen/space_6">
+
+                <io.github.noussour.anis.ui.sky.MoonView
+                    android:layout_width="@dimen/moon_large"
+                    android:layout_height="@dimen/moon_large"
+                    app:phase="45"
+                    app:seas="true" />
+
+                <TextView
+                    style="@style/Widget.Anis.Text.Sky.Display"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_6"
+                    android:accessibilityHeading="true"
+                    android:text="@string/welcome_title"
+                    tools:targetApi="28" />
+            </LinearLayout>
+        </ScrollView>
+    </io.github.noussour.anis.ui.sky.NightScene>
+
+    <FrameLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/anis_background">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:orientation="vertical"
-            android:padding="@dimen/space_6">
+            android:paddingHorizontal="@dimen/space_6"
+            android:paddingBottom="@dimen/space_3">
 
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
-                android:importantForAccessibility="no"
-                android:maxHeight="380dp"
-                app:srcCompat="@drawable/art_hero_dusk" />
-
-            <TextView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/start"
+                style="@style/Widget.Anis.Button.Accent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
-                android:accessibilityHeading="true"
-                android:text="@string/welcome_title"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.Anis.Display"
-                android:textColor="@color/anis_text"
-                tools:targetApi="28" />
+                android:text="@string/welcome_start" />
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/login"
+                style="@style/Widget.Anis.Button.Text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:text="@string/welcome_body"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.Anis.Body"
-                android:textColor="@color/anis_text_muted" />
+                android:text="@string/welcome_login"
+                android:textColor="@color/anis_text" />
         </LinearLayout>
-    </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/start"
-        style="@style/Widget.Anis.Button.Accent"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_6"
-        android:layout_marginBottom="@dimen/space_1"
-        android:text="@string/welcome_start"
-        app:layout_constraintBottom_toTopOf="@id/login"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/login"
-        style="@style/Widget.Anis.Button.Text"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_6"
-        android:layout_marginBottom="@dimen/space_2"
-        android:text="@string/welcome_login"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </FrameLayout>
+</LinearLayout>

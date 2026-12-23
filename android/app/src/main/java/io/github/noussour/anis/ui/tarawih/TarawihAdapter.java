@@ -11,6 +11,7 @@ import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ItemPrayerMarkBinding;
 import io.github.noussour.anis.databinding.ItemPrayerVerseBinding;
 import io.github.noussour.anis.domain.PrayerText;
+import io.github.noussour.anis.ui.Words;
 import java.util.List;
 
 /** The verses of the night and the marks where each rak'a stops. */
@@ -76,14 +77,17 @@ final class TarawihAdapter extends BaseAdapter {
                     recycled == null
                             ? ItemPrayerMarkBinding.inflate(inflater, parent, false)
                             : ItemPrayerMarkBinding.bind(recycled);
-            views.mark.setText(parent.getContext().getString(R.string.prayer_stop, row.rakaa()));
+            views.mark.setText(new Words(parent.getContext()).number(row.rakaa()));
+            views.mark.setContentDescription(
+                    parent.getContext().getString(R.string.prayer_stop, row.rakaa()));
             return views.getRoot();
         }
         ItemPrayerVerseBinding views;
         if (recycled == null) {
             views = ItemPrayerVerseBinding.inflate(inflater, parent, false);
             views.verse.setTypeface(font);
-            views.verse.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+            // The size is for a distance, so the text size of the phone does not change it.
+            views.verse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
             views.getRoot().setTag(views);
         } else {
             views = (ItemPrayerVerseBinding) recycled.getTag();
@@ -92,7 +96,7 @@ final class TarawihAdapter extends BaseAdapter {
         views.surah.setVisibility(verse.number() == 1 ? View.VISIBLE : View.GONE);
         views.surah.setText(
                 parent.getContext().getString(R.string.reader_surah, verse.surahNameArabic()));
-        views.verse.setText(verse.drawable());
+        views.verse.setVerse(verse.drawable());
         return views.getRoot();
     }
 }

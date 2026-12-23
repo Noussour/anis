@@ -5,6 +5,7 @@ import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.google.android.material.textfield.TextInputLayout;
@@ -21,7 +22,6 @@ import io.github.noussour.anis.domain.KhatmaForm.Field;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Problem;
 import io.github.noussour.anis.ui.Fields;
-import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
 import java.time.LocalDate;
@@ -72,25 +72,35 @@ public class KhatmaFormActivity extends MemberScreen {
                         : null;
         khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
         views = ActivityKhatmaFormBinding.inflate(getLayoutInflater());
-        LargeText.stack(views.counts);
         show(views.getRoot(), views.toolbar);
         fields.put(Field.NAME, views.nameLayout);
-        fields.put(Field.NIGHTS, views.nightsLayout);
-        fields.put(Field.RAKAAT, views.rakaatLayout);
         if (khatmaId != 0) {
-            views.toolbar.setTitle(R.string.khatma_form_edit);
-            views.submit.setText(R.string.save);
+            views.toolbar.setTitle(R.string.khatma_edit);
         }
         if (savedInstanceState == null) {
-            views.type.check(R.id.type_alone);
             views.name.setText(R.string.khatma_default_name);
-            views.nights.setText(new Words(this).number(KhatmaForm.DEFAULT_NIGHTS));
-            views.rakaat.setText(new Words(this).number(KhatmaForm.DEFAULT_RAKAAT));
+            views.nights.setValue(KhatmaForm.DEFAULT_NIGHTS);
+            views.rakaat.setValue(KhatmaForm.DEFAULT_RAKAAT);
             showDate(app.now().toLocalDate());
         } else {
             showDate((LocalDate) savedInstanceState.getSerializable(FIRST_EVENING));
         }
-        views.type.setOnCheckedChangeListener((group, id) -> showGroups());
+        views.nights.setOnChange(nights -> showPages());
+        AdapterView.OnItemSelectedListener onRange =
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, View view, int position, long id) {
+                        showPages();
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                        showPages();
+                    }
+                };
+        views.from.setOnItemSelectedListener(onRange);
+        views.to.setOnItemSelectedListener(onRange);
         views.firstEvening.setOnClickListener(view -> pickDate());
         views.submit.setEnabled(false);
         views.submit.setOnClickListener(view -> submit());
@@ -129,6 +139,7 @@ public class KhatmaFormActivity extends MemberScreen {
     private void fill(Choices choices) {
         this.choices = choices;
         List<String> groups = new ArrayList<>();
+        groups.add(getString(R.string.khatma_alone));
         for (Group group : choices.groups()) {
             groups.add(group.name());
         }
@@ -145,31 +156,42 @@ public class KhatmaFormActivity extends MemberScreen {
             from = index.surahOf(khatma.start() + 1).number() - 1;
             to = index.surahOf(khatma.target()).number() - 1;
             // The owner never changes, and a start already recited stays.
-            views.type.setVisibility(View.GONE);
             views.from.setEnabled(choices.logs().isEmpty());
         }
         if (restored == null && khatma != null) {
             views.name.setText(khatma.name());
-            views.nights.setText(words.number(khatma.nights()));
-            views.rakaat.setText(words.number(khatma.rakaat()));
+            views.nights.setValue(khatma.nights());
+            views.rakaat.setValue(khatma.rakaat());
             views.note.setText(khatma.note());
             showDate(khatma.firstEvening());
         }
         Fields.fill(views.group, groups, restored == null ? 0 : restored.getInt(GROUP));
         Fields.fill(views.from, surahs, restored == null ? from : restored.getInt(FROM));
         Fields.fill(views.to, surahs, restored == null ? to : restored.getInt(TO));
-        showGroups();
+        boolean canShare = khatmaId == 0 && !choices.groups().isEmpty();
+        views.group.setVisibility(canShare ? View.VISIBLE : View.GONE);
+        showPages();
         views.submit.setEnabled(true);
     }
 
-    private boolean wantsGroup() {
-        return khatmaId == 0 && views.type.getCheckedRadioButtonId() == R.id.type_group;
-    }
-
-    private void showGroups() {
-        boolean none = choices == null || choices.groups().isEmpty();
-        views.group.setVisibility(wantsGroup() && !none ? View.VISIBLE : View.GONE);
-        views.groupProblem.setVisibility(wantsGroup() && none ? View.VISIBLE : View.GONE);
+    /** What the plan asks for each night. */
+    private void showPages() {
+        if (choices == null
+                || views.from.getSelectedItemPosition() < 0
+                || views.to.getSelectedItemPosition() < 0) {
+            return;
+        }
+        MushafIndex index = choices.index();
+        int from = index.surahs().get(views.from.getSelectedItemPosition()).firstVerse();
+        int to = index.surahs().get(views.to.getSelectedItemPosition()).end();
+        views.pages.setVisibility(from <= to ? View.VISIBLE : View.GONE);
+        if (from <= to) {
+            int pages = index.lastPageOf(to) - index.firstPageOf(from) + 1;
+            int nights = views.nights.value();
+            int each = (pages + nights - 1) / nights;
+            views.pages.setText(
+                    getResources().getQuantityString(R.plurals.khatma_pages, each, each));
+        }
     }
 
     private void pickDate() {
@@ -189,21 +211,19 @@ public class KhatmaFormActivity extends MemberScreen {
 
     private void submit() {
         List<Surah> surahs = choices.index().surahs();
-        boolean group = wantsGroup() && !choices.groups().isEmpty();
+        int group = views.group.getSelectedItemPosition();
         KhatmaDraft draft =
                 new KhatmaDraft(
                         Fields.text(views.name),
-                        group
-                                ? choices.groups().get(views.group.getSelectedItemPosition()).id()
-                                : 0,
+                        group == 0 ? 0 : choices.groups().get(group - 1).id(),
                         firstEvening,
-                        KhatmaForm.number(Fields.text(views.nights)),
-                        KhatmaForm.number(Fields.text(views.rakaat)),
+                        views.nights.value(),
+                        views.rakaat.value(),
                         surahs.get(views.from.getSelectedItemPosition()).start(),
                         surahs.get(views.to.getSelectedItemPosition()).end(),
                         Fields.text(views.note));
-        Map<Field, Problem> problems = KhatmaForm.check(draft, wantsGroup(), choices.logs());
-        showProblem(views.groupProblem, problems.get(Field.GROUP));
+        Map<Field, Problem> problems = KhatmaForm.check(draft, group != 0, choices.logs());
+        showProblem(views.nightsProblem, problems.get(Field.NIGHTS));
         showProblem(views.rangeProblem, problems.get(Field.RANGE));
         if (!Fields.report(fields, problems)) {
             return;
@@ -230,10 +250,7 @@ public class KhatmaFormActivity extends MemberScreen {
     private void showProblem(TextView view, Problem problem) {
         view.setVisibility(problem == null ? View.GONE : View.VISIBLE);
         if (problem != null) {
-            view.setText(
-                    problem == Problem.NO_GROUP
-                            ? getString(R.string.khatma_no_group)
-                            : new Words(this).problem(problem));
+            view.setText(new Words(this).problem(problem));
         }
     }
 

@@ -133,6 +133,6 @@ public class ReaderActivity extends Screen {
     protected void onFailure(Exception e) {
         views.loading.setVisibility(View.GONE);
         views.verses.setVisibility(View.GONE);
-        views.failure.getRoot().setVisibility(View.VISIBLE);
+        super.onFailure(e);
     }
 }

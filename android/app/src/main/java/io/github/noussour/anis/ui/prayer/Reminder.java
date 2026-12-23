@@ -57,7 +57,7 @@ public final class Reminder {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), alarm);
     }
 
-    static PrayerClock clock(App app) {
+    public static PrayerClock clock(App app) {
         Settings settings = app.settings();
         return new PrayerClock(app.prayers().city(settings.city()), app.prayers().method());
     }

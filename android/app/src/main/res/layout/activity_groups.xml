@@ -33,7 +33,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
-            android:visibility="gone">
+            android:visibility="gone"
+            tools:ignore="UseCompoundDrawables">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -55,14 +56,6 @@
                     android:layout_marginTop="@dimen/space_4"
                     android:text="@string/groups_empty_title"
                     android:textAlignment="center" />
-
-                <TextView
-                    style="@style/Widget.Anis.Text.Muted"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/groups_empty_body"
-                    android:textAlignment="center" />
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
@@ -72,7 +65,8 @@
         style="@style/Widget.Anis.Button.Accent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_4"
+        android:layout_marginHorizontal="@dimen/space_5"
+        android:layout_marginVertical="@dimen/space_2"
         android:text="@string/groups_new"
         app:icon="@drawable/ic_plus" />
 </LinearLayout>

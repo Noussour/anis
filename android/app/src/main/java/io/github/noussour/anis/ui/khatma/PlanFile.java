@@ -23,19 +23,13 @@ final class PlanFile {
     static String text(Context context, KhatmaState state) {
         Words words = new Words(context);
         Khatma khatma = state.khatma();
-        StringBuilder text =
-                new StringBuilder(context.getString(R.string.share_heading, khatma.name()))
-                        .append('\n')
-                        .append(
-                                context.getString(
-                                        R.string.share_facts, khatma.nights(), khatma.rakaat()))
-                        .append("\n\n");
+        String title = state.isExample() ? context.getString(R.string.home_example) : khatma.name();
+        StringBuilder text = new StringBuilder(title).append("\n\n");
         for (Schedule.Entry entry : state.schedule().nights()) {
             if (entry.verses() == null || entry.verses().isEmpty()) {
                 continue;
             }
-            String verses =
-                    words.range(state.index(), entry.verses().start(), entry.verses().end());
+            String verses = words.range(state.index(), entry.verses());
             text.append(
                             context.getString(
                                     R.string.share_night,

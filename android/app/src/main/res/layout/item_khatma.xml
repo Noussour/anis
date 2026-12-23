@@ -1,75 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- A khatma: the ring says how far, a tick says it is finished. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/space_3">
+    android:paddingVertical="@dimen/space_4">
 
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Anis.Card"
+    <FrameLayout
+        android:id="@+id/ring"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progress"
+            style="@style/Widget.Anis.Ring"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            app:indicatorSize="48dp"
+            tools:progress="30" />
+
+        <ImageView
+            android:id="@+id/state"
+            android:layout_width="@dimen/size_icon"
+            android:layout_height="@dimen/size_icon"
+            android:layout_gravity="center"
+            app:tint="@color/anis_accent_text"
+            tools:ignore="ContentDescription"
+            tools:src="@drawable/ic_check" />
+    </FrameLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="@dimen/space_4"
+        android:layout_toEndOf="@id/ring"
+        android:orientation="vertical">
 
-        <RelativeLayout
+        <TextView
+            android:id="@+id/name"
+            style="@style/Widget.Anis.Text.Heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="@dimen/space_4">
+            tools:text="@string/khatma_default_name" />
 
-            <TextView
-                android:id="@+id/status"
-                style="@style/Widget.Anis.Text.Pill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                tools:text="@string/status_active" />
+        <TextView
+            android:id="@+id/facts"
+            style="@style/Widget.Anis.Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="@string/two_facts" />
 
-            <TextView
-                android:id="@+id/name"
-                style="@style/Widget.Anis.Text.Heading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_3"
-                android:layout_toStartOf="@id/status"
-                android:ellipsize="end"
-                android:maxLines="2"
-                tools:text="@string/khatma_default_name" />
-
-            <TextView
-                android:id="@+id/facts"
-                style="@style/Widget.Anis.Text.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/name"
-                android:layout_marginTop="@dimen/space_1"
-                android:drawablePadding="@dimen/space_2"
-                android:gravity="center_vertical"
-                tools:text="@string/khatma_facts" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@id/facts"
-                android:layout_marginTop="@dimen/space_3"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/progress"
-                    style="@style/Widget.Anis.Progress"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    tools:progress="30" />
-
-                <TextView
-                    android:id="@+id/percent"
-                    style="@style/Widget.Anis.Text.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_3"
-                    tools:text="@string/percent" />
-            </LinearLayout>
-        </RelativeLayout>
-    </com.google.android.material.card.MaterialCardView>
-</FrameLayout>
+        <TextView
+            android:id="@+id/group"
+            style="@style/Widget.Anis.Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawablePadding="@dimen/space_2"
+            android:gravity="center_vertical"
+            app:drawableStartCompat="@drawable/ic_group"
+            app:drawableTint="@color/anis_text_muted"
+            tools:text="Family" />
+    </LinearLayout>
+</RelativeLayout>

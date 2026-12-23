@@ -5,8 +5,13 @@ public final class Qibla {
     private static final double KAABA_LATITUDE = Math.toRadians(21.4225241);
     private static final double KAABA_LONGITUDE = 39.8261818;
 
-    /** The person faces the Kaaba within this many degrees. */
-    public static final int AHEAD = 3;
+    /**
+     * The person faces the Kaaba within this many degrees, and leaves it further away, so that a
+     * hand that shakes does not make the screen blink.
+     */
+    private static final int ENTER = 4;
+
+    private static final int LEAVE = 7;
 
     private Qibla() {}
 
@@ -17,6 +22,11 @@ public final class Qibla {
             return turn - 360;
         }
         return turn < -180 ? turn + 360 : turn;
+    }
+
+    /** {@code already} says if the person was facing the Kaaba just before. */
+    public static boolean isAhead(double turn, boolean already) {
+        return Math.abs(turn) <= (already ? LEAVE : ENTER);
     }
 
     public static double trueBearing(double latitude, double longitude) {

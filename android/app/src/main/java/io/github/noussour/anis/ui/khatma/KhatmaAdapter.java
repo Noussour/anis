@@ -5,11 +5,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.RelativeLayout;
+import android.widget.ImageView;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ItemKhatmaBinding;
 import io.github.noussour.anis.domain.Khatma;
-import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,12 +45,6 @@ final class KhatmaAdapter extends BaseAdapter {
             views =
                     ItemKhatmaBinding.inflate(
                             LayoutInflater.from(parent.getContext()), parent, false);
-            if (LargeText.isOn(parent.getContext())) {
-                RelativeLayout.LayoutParams name =
-                        (RelativeLayout.LayoutParams) views.name.getLayoutParams();
-                name.removeRule(RelativeLayout.START_OF);
-                name.addRule(RelativeLayout.BELOW, R.id.status);
-            }
             views.getRoot().setTag(views);
         } else {
             views = (ItemKhatmaBinding) recycled.getTag();
@@ -60,24 +53,25 @@ final class KhatmaAdapter extends BaseAdapter {
         Context context = parent.getContext();
         Words words = new Words(context);
         views.name.setText(khatma.name());
-        views.status.setText(status(khatma.status()));
         views.facts.setText(
                 context.getString(
-                        R.string.khatma_facts,
-                        khatma.isGroup()
-                                ? khatma.groupName()
-                                : context.getString(R.string.type_alone),
+                        R.string.two_facts,
+                        words.percent(khatma.percent()),
                         words.date(khatma.firstEvening())));
-        views.percent.setText(words.percent(khatma.percent()));
+        views.group.setText(khatma.groupName());
+        views.group.setVisibility(khatma.isGroup() ? View.VISIBLE : View.GONE);
+        showState(views.state, khatma.status());
         views.progress.setProgress(khatma.percent());
         return views.getRoot();
     }
 
-    static int status(Khatma.Status status) {
-        return switch (status) {
-            case ACTIVE -> R.string.status_active;
-            case PAUSED -> R.string.status_paused;
-            case FINISHED -> R.string.status_finished;
-        };
+    /** Inside the ring. An active khatma needs no mark. */
+    private static void showState(ImageView view, Khatma.Status status) {
+        view.setVisibility(status == Khatma.Status.ACTIVE ? View.GONE : View.VISIBLE);
+        boolean paused = status == Khatma.Status.PAUSED;
+        view.setImageResource(paused ? R.drawable.ic_pause : R.drawable.ic_check);
+        view.setContentDescription(
+                view.getContext()
+                        .getString(paused ? R.string.status_paused : R.string.status_finished));
     }
 }

@@ -1,12 +1,18 @@
 package io.github.noussour.anis.ui;
 
 import android.content.Context;
+import android.icu.text.MeasureFormat;
+import android.icu.util.Measure;
+import android.icu.util.MeasureUnit;
 import android.text.format.DateFormat;
+import android.view.View;
+import android.widget.TextView;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Problem;
 import io.github.noussour.anis.domain.School;
@@ -35,6 +41,25 @@ public final class Words {
 
     public String number(int value) {
         return NumberFormat.getIntegerInstance(locale()).format(value);
+    }
+
+    /** A place in a count, such as the second rak'a of eight. */
+    public String of(int part, int total) {
+        return context.getString(R.string.part_of, number(part), number(total));
+    }
+
+    /** A distance in a room, to ten centimetres. */
+    public String metres(double metres) {
+        android.icu.text.NumberFormat tenths = android.icu.text.NumberFormat.getInstance(locale());
+        tenths.setMinimumFractionDigits(1);
+        tenths.setMaximumFractionDigits(1);
+        // The Arabic word for "two metres" would need another case after "from", so only its
+        // letter.
+        boolean arabic = locale().getLanguage().equals("ar");
+        MeasureFormat.FormatWidth width =
+                arabic ? MeasureFormat.FormatWidth.NARROW : MeasureFormat.FormatWidth.SHORT;
+        return MeasureFormat.getInstance(locale(), width, tenths)
+                .format(new Measure(metres, MeasureUnit.METER));
     }
 
     public String percent(int value) {
@@ -72,6 +97,11 @@ public final class Words {
                 : context.getString(R.string.duration_hours, minutes / 60, minutes % 60);
     }
 
+    /** For the length of a prayer, which the person may leave out. */
+    public String minutes(int minutes) {
+        return minutes == 0 ? "–" : duration(Duration.ofMinutes(minutes));
+    }
+
     public String prayer(Prayer prayer) {
         return context.getString(
                 switch (prayer) {
@@ -94,12 +124,6 @@ public final class Words {
                 R.string.place, surah(index.surahOf(verse)), index.numberOf(verse));
     }
 
-    /** Where a recitation stops, for the boundary after {@code verse}. */
-    public String placeTo(MushafIndex index, int verse) {
-        return context.getString(
-                R.string.place_to, surah(index.surahOf(verse)), index.numberOf(verse));
-    }
-
     public String place(Verse verse) {
         return context.getString(
                 R.string.place,
@@ -107,33 +131,43 @@ public final class Words {
                 verse.number());
     }
 
-    /** The verses after boundary {@code start} up to boundary {@code end}. */
-    public String range(MushafIndex index, int start, int end) {
-        if (start == end) {
+    /**
+     * From the first verse of a night to its last one. The surah is written again if it changes.
+     */
+    public String range(MushafIndex index, Night night) {
+        if (night.isEmpty()) {
             return context.getString(R.string.night_nothing);
         }
-        Surah first = index.surahOf(start + 1);
-        if (first.number() == index.surahOf(end).number()) {
-            return context.getString(
-                    R.string.place_same_surah,
-                    surah(first),
-                    index.numberOf(start + 1),
-                    index.numberOf(end));
+        String first = place(index, night.start() + 1);
+        if (night.start() + 1 == night.end()) {
+            return first;
         }
+        boolean oneSurah = index.surahOf(night.start() + 1).equals(index.surahOf(night.end()));
         return context.getString(
-                R.string.place_from_to, place(index, start + 1), place(index, end));
+                R.string.from_to,
+                first,
+                oneSurah ? number(index.numberOf(night.end())) : place(index, night.end()));
     }
 
-    /** Empty when there is no verse. */
-    public String pages(MushafIndex index, int start, int end) {
-        if (start == end) {
-            return "";
-        }
-        int first = index.firstPageOf(start + 1);
-        int last = index.lastPageOf(end);
-        return first == last
-                ? context.getString(R.string.page, first)
-                : context.getString(R.string.pages, first, last);
+    /** The pages of a night, next to their icon. A screen reader says the whole word. */
+    public void showPages(TextView view, MushafIndex index, Night night) {
+        int first = index.firstPageOf(night.start() + 1);
+        int last = index.lastPageOf(night.end());
+        // Digits have no direction: the mark keeps the first page on the right in Arabic.
+        String pages =
+                first == last
+                        ? number(first)
+                        : (english() ? "" : "\u200F")
+                                + context.getString(R.string.from_to, number(first), number(last));
+        view.setText(pages);
+        view.setContentDescription(context.getString(R.string.night_pages, pages));
+    }
+
+    /** The number of rak'at, next to an arch. */
+    public void showRakaat(TextView view, int rakaat) {
+        view.setVisibility(rakaat == 0 ? View.GONE : View.VISIBLE);
+        view.setText(number(rakaat));
+        view.setContentDescription(context.getString(R.string.rakaat_count, rakaat));
     }
 
     public String city(City city) {

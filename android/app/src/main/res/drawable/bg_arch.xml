@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A mihrab arch: one rak'a. Tint it for another state. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="50dp"
+    android:viewportWidth="40"
+    android:viewportHeight="50">
+    <path
+        android:fillColor="@color/anis_surface_tint"
+        android:pathData="M0,50 L0,24.8 Q0,7.2 20,0 Q40,7.2 40,24.8 L40,50 Z" />
+</vector>

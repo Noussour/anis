@@ -6,7 +6,7 @@
         android:title="@string/section_home" />
     <item
         android:id="@+id/section_khatmas"
-        android:icon="@drawable/ic_khatma"
+        android:icon="@drawable/ic_moon"
         android:title="@string/section_khatmas" />
     <item
         android:id="@+id/section_quran"

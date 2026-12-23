@@ -7,7 +7,6 @@
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
-    <string name="not_now">Not now</string>
     <string name="failure_title">That did not work</string>
     <string name="failure_body">Nothing changed. Try again, and restart the app if it happens again.</string>
     <string name="not_allowed">Only the leader of the group can do this.</string>
@@ -23,13 +22,8 @@
     <string name="section_profile">Account</string>
 
     <!-- Places in the mushaf -->
-    <string name="place">%1$s, verse %2$d</string>
-    <string name="place_to">To %1$s, verse %2$d</string>
-    <string name="place_from_to">From %1$s to %2$s</string>
+    <string name="place">%1$s %2$d</string>
     <string name="page">Page %1$d</string>
-    <string name="place_same_surah">%1$s, verses %2$d to %3$d</string>
-    <string name="pages">Pages %1$d to %2$d</string>
-    <string name="verses_done">Verse %1$d of %2$d</string>
     <string name="percent">%1$d%%</string>
     <string name="night_of">Night %1$d of %2$d</string>
     <string name="night">Night %1$d</string>
@@ -55,20 +49,18 @@
 
     <!-- Start -->
     <string name="welcome_title">Finish the Quran this Ramadan</string>
-    <string name="welcome_body">Pray at home from large, clear text, with a plan worked out for every rak’a. No internet, and no account needed to begin.</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_login">I have an account</string>
 
     <!-- Accounts -->
     <string name="login_title">Log in</string>
-    <string name="login_body">Your account keeps your khatmas, nights and groups on this phone only.</string>
     <string name="login_action">Log in</string>
     <string name="login_wrong">The email or the password is not right</string>
     <string name="login_no_account">Create an account</string>
     <string name="login_done">Welcome, %1$s</string>
     <string name="sign_up_title">New account</string>
-    <string name="sign_up_body">The account stays on this phone. Nothing is sent, and nobody can recover the password for you.</string>
-    <string name="sign_up_action">Create the account</string>
+    <string name="sign_up_body">Stays on this phone. The password cannot be recovered.</string>
+    <string name="sign_up_action">Create an account</string>
     <string name="sign_up_done">Your account is ready</string>
     <string name="field_name">Name</string>
     <string name="field_email">Email</string>
@@ -86,10 +78,8 @@
 
     <!-- Profile -->
     <string name="profile_title">My account</string>
-    <string name="profile_edit">Edit my details</string>
-    <string name="profile_groups">My groups</string>
+    <string name="profile_edit">My details</string>
     <string name="profile_password">Change the password</string>
-    <string name="profile_settings">Settings</string>
     <string name="profile_logout">Log out</string>
     <string name="profile_logout_done">You are logged out</string>
     <string name="profile_delete">Delete the account</string>
@@ -98,47 +88,23 @@
     <string name="password_action">Change the password</string>
     <string name="password_done">Your password has changed</string>
     <string name="delete_account_title">Delete the account?</string>
-    <string name="delete_account_body">Your khatmas and nights go with it, for good. Type your password to confirm.</string>
+    <string name="delete_account_body">Your khatmas and nights go for good. Type your password to confirm.</string>
     <string name="delete_account_done">Your account and all its data are deleted</string>
     <string name="delete_account_leader_title">You lead a group</string>
-    <string name="delete_account_leader_body">Hand the group over to another member or delete it, then delete your account.</string>
+    <string name="delete_account_leader_body">Hand over or delete the groups you lead first.</string>
     <string name="delete_account_leader_action">Open my groups</string>
 
     <!-- Home -->
-    <string name="home_greeting">Peace be upon you</string>
-    <string name="home_greeting_name">Peace be upon you, %1$s</string>
-    <string name="home_tonight">Tonight</string>
-    <string name="home_example">Example: a khatma in 29 nights</string>
-    <string name="home_pray">Pray now</string>
-    <string name="home_see_plan">See the plan</string>
-    <string name="home_no_khatma">No khatma in progress</string>
-    <string name="home_no_khatma_body">Create a khatma to know where to stop each night.</string>
-    <string name="home_create">Create a khatma</string>
-    <string name="home_reading">Continue reading</string>
-    <string name="home_reading_start">Read the mushaf</string>
-    <string name="home_qibla">Qibla</string>
-    <string name="home_groups">Groups</string>
-    <string name="home_search">Search the Quran</string>
-    <string name="home_next_prayer">%1$s %2$s · in %3$s</string>
-    <string name="home_unconfirmed">A prayer is not saved yet</string>
-    <string name="home_unconfirmed_body">Confirm where you stopped to keep your plan right.</string>
-    <string name="home_unconfirmed_action">Confirm</string>
+    <string name="home_example">Example plan</string>
+    <string name="home_pray">Pray</string>
     <string name="settings">Settings</string>
 
     <!-- Example plan -->
     <string name="plan_title">Khatma plan</string>
-    <string name="plan_example">Example for one full khatma</string>
-    <string name="plan_nights">Nights</string>
-    <string name="plan_rakaat">Rak’at each night</string>
-    <string name="plan_pages">Pages</string>
-    <string name="plan_verified">The Warsh text matches its reference copy.</string>
 
     <!-- Khatmas -->
     <string name="khatmas_title">My khatmas</string>
     <string name="khatmas_new">New khatma</string>
-    <string name="khatmas_empty_title">Start your first khatma</string>
-    <string name="khatmas_empty_body">A khatma is one full reading of the Quran. Anis divides it over your nights and rak’at, so you know where to stop each night.</string>
-    <string name="khatmas_no_match">No khatma matches</string>
     <string name="khatmas_clear">Clear search and filters</string>
     <string name="khatmas_search">Name, date or member</string>
     <string name="khatmas_filter">Filter and sort</string>
@@ -159,66 +125,44 @@
     <string name="status_active">Active</string>
     <string name="status_paused">Paused</string>
     <string name="status_finished">Finished</string>
-    <string name="khatma_facts">%1$s · %2$s</string>
     <string name="khatma_edit">Edit</string>
     <string name="khatma_pause">Pause</string>
     <string name="khatma_resume">Resume</string>
     <string name="khatma_share">Share the plan</string>
     <string name="khatma_deleted">The khatma is deleted</string>
-    <string name="khatma_delete_title">Delete “%1$s”?</string>
+    <string name="khatma_delete_title">Delete “%1$s” and all its nights for good?</string>
     <string name="khatma_delete_body">The plan and every logged night go for good.</string>
     <string name="khatma_log">Log this night</string>
-    <string name="khatma_finished_title">The khatma is finished</string>
-    <string name="khatma_over_title">The planned nights are over</string>
-    <string name="khatma_over_body">Change the start date or the number of nights to finish the rest.</string>
-    <string name="khatma_paused_title">The khatma is paused</string>
-    <string name="khatma_paused_body">Your plan stays as it is. Resume whenever you want.</string>
-    <string name="khatma_heavier">The rest is spread again: each night is about %1$s longer than first planned.</string>
-    <string name="khatma_lighter">The rest is spread again: each night is about %1$s shorter than first planned.</string>
-    <string name="khatma_change_nights">Change the number of nights</string>
-    <string name="night_missed">Not logged</string>
     <string name="night_nothing">Nothing planned</string>
     <string name="night_state_recited">Logged</string>
     <string name="night_state_next">Next night</string>
-    <string name="night_state_tonight">Tonight</string>
 
     <!-- Khatma form -->
     <string name="khatma_form_new">New khatma</string>
-    <string name="khatma_form_edit">Edit the khatma</string>
     <string name="khatma_default_name">Ramadan khatma</string>
     <string name="khatma_name">Name of the khatma</string>
     <string name="khatma_group">Group</string>
-    <string name="khatma_no_group">Create a group first in “My groups”.</string>
-    <string name="khatma_first_evening">Evening of the first night</string>
-    <string name="khatma_nights">Number of nights</string>
-    <string name="khatma_nights_help">From 1 to 30</string>
-    <string name="khatma_rakaat">Rak’at each night</string>
-    <string name="khatma_rakaat_help">An even number</string>
+    <string name="khatma_nights">Nights</string>
+    <string name="khatma_rakaat">Rak’at</string>
     <string name="khatma_from">From surah</string>
     <string name="khatma_to">To the end of surah</string>
-    <string name="khatma_note">Note (optional)</string>
-    <string name="khatma_form_nights_hint">Ramadan has 29 or 30 nights. With 29, the last one stays as a reserve.</string>
-    <string name="khatma_create">Create the khatma</string>
+    <string name="khatma_note">Note</string>
     <string name="khatma_created">The khatma is created</string>
     <string name="khatma_saved">The khatma is saved</string>
 
     <!-- One night -->
     <string name="night_where">Where did you stop?</string>
     <string name="night_surah">Surah</string>
-    <string name="night_verse">Verse number</string>
-    <string name="night_minutes">Minutes (optional)</string>
+    <string name="night_verse">Verse</string>
+    <string name="night_minutes">Duration</string>
     <string name="night_save">Save the night</string>
     <string name="night_saved">The night is saved</string>
-    <string name="night_planned">Planned</string>
-    <string name="night_recited">Recited</string>
-    <string name="night_rakaat">Where each rak’a stops</string>
     <string name="rakaa">Rak’a %1$d</string>
 
     <!-- Groups -->
-    <string name="groups_title">My groups</string>
+    <string name="groups_title">Groups</string>
     <string name="groups_new">New group</string>
     <string name="groups_empty_title">Finish a khatma together</string>
-    <string name="groups_empty_body">A group gathers accounts of this phone, like a family that shares a tablet. Everyone keeps their own nights and progress.</string>
     <string name="group_people">People: %1$d</string>
     <string name="group_name">Name of the group</string>
     <string name="group_create">Create the group</string>
@@ -226,13 +170,13 @@
     <string name="group_rename">Rename</string>
     <string name="group_add">Add a member</string>
     <string name="group_add_action">Add</string>
-    <string name="group_add_body">The person needs an account on this phone first.</string>
+    <string name="group_add_body">The person needs an account on this phone.</string>
     <string name="group_added">The member is added</string>
     <string name="group_unknown_email">No account on this phone has this email</string>
     <string name="group_already_member">This person is already in the group</string>
     <string name="group_delete">Delete the group</string>
     <string name="group_delete_title">Delete “%1$s”?</string>
-    <string name="group_delete_body">The group, its khatmas and every night logged in them go for good.</string>
+    <string name="group_delete_body">The khatmas of the group and their nights go for good.</string>
     <string name="group_deleted">The group is deleted</string>
     <string name="group_leave">Leave the group</string>
     <string name="group_leave_title">Leave “%1$s”?</string>
@@ -246,13 +190,8 @@
     <string name="group_you">%1$s (you)</string>
     <string name="group_member_actions">Actions for %1$s</string>
     <string name="role_leader">Leader</string>
-    <string name="role_member">Member</string>
-    <string name="khatma_people">Progress of the group</string>
 
     <!-- Shared plan -->
-    <string name="share_no_app">No app can receive the file</string>
-    <string name="share_heading">Plan of %1$s</string>
-    <string name="share_facts">Nights: %1$d. Rak’at each night: %2$d.</string>
     <string name="share_night">Night %1$d, %2$s: %3$s</string>
     <string name="share_footer">Riwaya of Warsh from Nafi’. From Anis.</string>
 
@@ -267,32 +206,16 @@
     <string name="language_system">Same as the phone</string>
     <string name="settings_reading_size">Size of the Quran text</string>
     <string name="settings_about">About Anis</string>
-    <string name="settings_about_body">Anis works offline and sends nothing. The text is the riwaya of Warsh from Nafi’, from the King Fahd Complex, and it is compared with its reference digest before it is shown.</string>
-    <string name="settings_about_rulings">Anis is a reading aid and gives no religious ruling.</string>
+    <string name="settings_about_rulings">Anis helps you read. It gives no religious ruling.</string>
 
     <!-- Quran -->
     <string name="quran_title">Quran</string>
-    <string name="quran_riwaya">Riwaya of Warsh from Nafi’</string>
-    <string name="quran_continue">Continue reading</string>
-    <string name="quran_search">Surah, word or 2:255</string>
-    <string name="quran_page_go">Open a page</string>
-    <string name="quran_page_number">Page number, from 1 to %1$d</string>
-    <string name="quran_page_open">Open</string>
-    <string name="quran_bad_page">There is no page with this number</string>
-    <string name="quran_surah_facts">Verses: %1$d · Page %2$d</string>
-    <string name="quran_found_surahs">Surahs: %1$d</string>
-    <string name="quran_found_verses">Verses: %1$d</string>
-    <string name="quran_found_first">First verses found: %1$d</string>
-    <string name="quran_no_match_title">Nothing found</string>
-    <string name="quran_no_match_body">Try a shorter word, the name of a surah or its number.</string>
-    <string name="quran_clear">Clear the search</string>
+    <string name="quran_search">Surah, 2:255, page or word</string>
     <string name="reader_title">Reading</string>
     <string name="reader_size">Text size</string>
     <string name="reader_surah">Surah %1$s</string>
 
     <!-- Home tiles -->
-    <string name="home_groups_detail">Finish together</string>
-    <string name="home_qibla_detail">%1$d° from north</string>
 
     <!-- Prayer times -->
     <string name="prayers_title">Prayer times</string>
@@ -302,14 +225,11 @@
     <string name="prayer_asr">Asr</string>
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
-    <string name="prayers_next">Next prayer</string>
     <string name="prayers_in">In %1$s</string>
-    <string name="prayers_unverified">These times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
-    <string name="prayers_qibla">Direction of the qibla</string>
+    <string name="prayers_unverified">Estimated times, follow your local adhan</string>
     <string name="duration_hours">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
-    <string name="reminder_title">Reminder before tarawih</string>
-    <string name="reminder_body">It comes every evening about this long before Isha. The phone may delay it to save battery.</string>
+    <string name="reminder_title">Reminder before Isha</string>
     <string name="reminder_lead">%1$s before Isha</string>
     <string name="reminder_blocked_title">Notifications are off</string>
     <string name="reminder_blocked_body">Allow notifications for Anis in the settings of the phone to get the reminder.</string>
@@ -320,38 +240,22 @@
 
     <!-- Qibla -->
     <string name="qibla_title">Qibla</string>
-    <string name="qibla_angle">%1$d° from true north</string>
-    <string name="qibla_place">Calculated from the centre of %1$s</string>
-    <string name="qibla_turn_right">Turn right %1$d°</string>
-    <string name="qibla_turn_left">Turn left %1$d°</string>
-    <string name="qibla_ahead">The qibla is ahead of you</string>
-    <string name="qibla_hold_flat">Hold the phone flat and follow the arrow.</string>
-    <string name="qibla_accuracy_good">The compass is accurate</string>
-    <string name="qibla_accuracy_medium">The compass is fairly accurate</string>
-    <string name="qibla_accuracy_low">The compass is not accurate. Move away from metal and draw a figure 8 with the phone.</string>
-    <string name="qibla_no_compass">This phone has no compass. The drawing takes the top of the screen as north.</string>
-    <string name="qibla_change_city">Change the city</string>
+    <string name="qibla_angle">%1$d° from north, %2$s</string>
+    <string name="qibla_turn_right">%1$d° right</string>
+    <string name="qibla_turn_left">%1$d° left</string>
+    <string name="qibla_ahead">The qibla is ahead</string>
+    <string name="qibla_no_compass">This phone has no compass. The top of the drawing is north.</string>
 
     <!-- Tarawih: before -->
     <string name="tarawih_title">Prepare tarawih</string>
     <string name="tarawih_mode">Tarawih</string>
-    <string name="tarawih_guest">This is an example plan and it is not saved. Create an account and a khatma to keep your nights.</string>
     <string name="tarawih_size">Text size</string>
-    <string name="tarawih_size_help">Put the phone in its place and read the line from where you stand.</string>
-    <string name="tarawih_advance">How does the text move?</string>
-    <string name="advance_tap">By a tap</string>
-    <string name="advance_scroll">Slow scrolling</string>
-    <string name="advance_scroll_with_voice">Slow scrolling while your voice is heard</string>
-    <string name="advance_tap_help">Tap the lower half to move on, the upper half to go back. The last two lines stay visible.</string>
-    <string name="advance_scroll_help">Tap the lower half after al-Fatiha to start scrolling, the upper half to stop it. The text stops at the end of each rak’a.</string>
-    <string name="advance_voice_help">Like slow scrolling, and the text stops when you are silent. The phone only measures how loud the sound is and records nothing.</string>
+    <string name="advance_tap">Tap</string>
+    <string name="advance_scroll">Slow scroll</string>
     <string name="advance_speed">Speed</string>
     <string name="microphone_refused_title">The microphone is not available</string>
-    <string name="microphone_refused_body">We chose slow scrolling instead. You can allow the microphone in the settings of the phone.</string>
-    <string name="tarawih_before">Before you start</string>
-    <string name="tarawih_silence">Silence the phone. Anis makes no sound and no vibration during the prayer.</string>
-    <string name="tarawih_silence_open">Sound settings</string>
-    <string name="tarawih_leave">To finish, go back as usual. Nothing is saved before you confirm it.</string>
+    <string name="microphone_refused_body">We chose slow scrolling. You can allow it in the settings of the phone.</string>
+    <string name="tarawih_silence">Silence the phone</string>
     <string name="tarawih_notice">Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
     <string name="tarawih_start">Start</string>
 
@@ -361,16 +265,48 @@
 
     <!-- Tarawih: after -->
     <string name="summary_title">Confirm what you recited</string>
-    <string name="summary_body">This is an estimate from the place of the text. Correct it if needed, then save it.</string>
-    <string name="summary_rakaat">Rak’at</string>
     <string name="summary_last_verse">Last verse you recited</string>
-    <string name="summary_back">Go back to the text</string>
+    <string name="summary_back">Back to the text</string>
     <string name="summary_discard">Do not save</string>
     <string name="summary_discard_title">Leave this night without saving it?</string>
     <string name="summary_discard_body">Your plan stays as it was.</string>
-    <string name="summary_guest">This prayer comes from the example plan, so it is not saved.</string>
+    <string name="summary_guest">From the example plan, so it is not saved.</string>
     <string name="summary_done">Finish</string>
     <string name="prayer_forward">Move on</string>
     <string name="prayer_back">Go back</string>
     <string name="rakaat_count">Rak’at: %1$d</string>
+    <string name="home_read">Read</string>
+    <string name="home_month">My nights</string>
+    <string name="home_waiting">A prayer is not saved yet</string>
+    <string name="home_confirm">Confirm</string>
+    <string name="khatmas_first">Start your first khatma</string>
+    <string name="khatma_over">The planned nights are over</string>
+    <string name="from_to">%1$s – %2$s</string>
+    <string name="night_pages">Pages %1$s</string>
+    <string name="less">Less: %1$s</string>
+    <string name="more">More: %1$s</string>
+    <string name="night_log">Log it</string>
+    <string name="night_state_missed">Not logged</string>
+    <string name="night_state_later">Later</string>
+    <string name="khatma_load">%1$s each night</string>
+    <string name="khatma_alone">On my own</string>
+    <plurals name="khatma_pages">
+        <item quantity="one">About %1$d page each night</item>
+        <item quantity="other">About %1$d pages each night</item>
+    </plurals>
+    <string name="rakaa_stop">Rak’a %1$d to %2$s</string>
+    <string name="part_of">%1$s of %2$s</string>
+    <string name="advance_voice">Voice</string>
+    <string name="tarawih_distance">Readable from %1$s</string>
+    <string name="tarawih_finish">Finish the prayer</string>
+    <string name="tarawih_finish_hint">To finish, at the top</string>
+    <string name="tarawih_voluntary">For voluntary prayers only</string>
+    <string name="zone_play">Start</string>
+    <string name="zone_stop">Stop</string>
+    <string name="prayers_about">The times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
+    <string name="qibla_north">N</string>
+    <string name="qibla_calibrate">Move the phone in a figure 8</string>
+    <string name="search_nothing">Nothing found</string>
+    <string name="about_offline">Works without internet and sends nothing.</string>
+    <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
 </resources>

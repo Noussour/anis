@@ -1,37 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- A verse that holds the searched word. It is never cut. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/space_3"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/space_3"
     tools:ignore="UnusedNamespace">
 
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.Anis.Card"
+    <io.github.noussour.anis.ui.quran.QuranTextView
+        android:id="@+id/text"
+        style="@style/Widget.Anis.Quran"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:textSize="24sp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/space_4">
-
-            <TextView
-                android:id="@+id/text"
-                style="@style/Widget.Anis.Quran"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="22sp" />
-
-            <TextView
-                android:id="@+id/place"
-                style="@style/Widget.Anis.Text.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                tools:text="@string/place" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-</FrameLayout>
+    <TextView
+        android:id="@+id/place"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_1"
+        tools:text="@string/place" />
+</LinearLayout>

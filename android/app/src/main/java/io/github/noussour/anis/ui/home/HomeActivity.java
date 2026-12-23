@@ -1,164 +1,138 @@
 package io.github.noussour.anis.ui.home;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
 import io.github.noussour.anis.R;
-import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
-import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.PrayerClock;
-import io.github.noussour.anis.domain.Qibla;
 import io.github.noussour.anis.domain.Schedule;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
-import io.github.noussour.anis.ui.khatma.PlanActivity;
+import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
-import io.github.noussour.anis.ui.quran.QuranActivity;
+import io.github.noussour.anis.ui.prayer.Reminder;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
-import io.github.noussour.anis.ui.settings.SettingsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 
-/** Main screen: tonight first, then the other parts of the app. */
+/** Main screen: where the person stands tonight, then the tools of the app. */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
-     * person without an active khatma.
+     * person without an active khatma. {@code waiting} is true when a prayer was not confirmed.
      */
-    private record State(Account account, KhatmaState khatma, MushafIndex index) {}
+    private record State(Account account, KhatmaState khatma, boolean waiting) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityHomeBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_home);
+        darkenStatusBar();
+        LargeText.stack(views.nextPrayer);
         views.tonight.setVisibility(View.INVISIBLE);
-        views.settings.setOnClickListener(
-                view -> startActivity(new Intent(this, SettingsActivity.class)));
         views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
-        views.search.setOnClickListener(view -> QuranActivity.openSearch(this));
-        views.qibla.setOnClickListener(
-                view -> startActivity(new Intent(this, QiblaActivity.class)));
-        views.nextPrayer.setOnClickListener(
-                view -> startActivity(new Intent(this, PrayersActivity.class)));
-        views.groups.setOnClickListener(
-                view -> startActivity(new Intent(this, GroupsActivity.class)));
+        views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
+        views.nextPrayer.setOnClickListener(view -> open(PrayersActivity.class));
+        views.groups.setOnClickListener(view -> open(GroupsActivity.class));
+    }
+
+    private void open(Class<? extends Activity> screen) {
+        startActivity(new Intent(this, screen));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        views.day.setText(new Words(this).day(app.now().toLocalDate()));
-        showPrayers();
+        views.moon.show(Moon.ofEvening(app.now().toLocalDate()));
+        showNextPrayer();
         load(this::read, this::show);
     }
 
     private State read() throws Exception {
         Account account = app.accounts().current();
-        return new State(
-                account,
-                account == null ? KhatmaState.example(app) : KhatmaState.current(app, account.id()),
-                app.quran().index());
+        return account == null
+                ? new State(null, KhatmaState.example(app), false)
+                : new State(
+                        account,
+                        KhatmaState.current(app, account.id()),
+                        app.drafts().read(account.id()) != null);
+    }
+
+    private void showNextPrayer() {
+        Words words = new Words(this);
+        PrayerClock.Next next = Reminder.clock(app).next(app.instant());
+        views.nextIcon.setImageResource(PrayerIcon.of(next.prayer()));
+        views.nextName.setText(words.prayer(next.prayer()));
+        views.nextTime.setText(words.time(next.time()));
+        views.nextLeft.setText(words.duration(next.left()));
     }
 
     private void show(State state) {
-        views.greeting.setText(
-                state.account() == null
-                        ? getString(R.string.home_greeting)
-                        : getString(R.string.home_greeting_name, state.account().name()));
-        showTonight(state);
-        showReading(state);
-        boolean waiting =
-                state.account() != null && app.drafts().read(state.account().id()) != null;
-        views.confirm.setOnClickListener(view -> SummaryActivity.open(this, state.account().id()));
-        views.unconfirmed.setVisibility(waiting ? View.VISIBLE : View.GONE);
+        KhatmaState khatma = state.khatma();
+        views.groups.setVisibility(state.account() == null ? View.GONE : View.VISIBLE);
+        views.month.setVisibility(khatma == null ? View.GONE : View.VISIBLE);
+        views.month.setOnClickListener(view -> KhatmaActivity.open(this, khatma.khatma().id()));
+        Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
+        if (state.waiting()) {
+            showOnly(R.string.home_waiting);
+            offer(
+                    R.string.home_confirm,
+                    R.drawable.ic_check,
+                    view -> SummaryActivity.open(this, state.account().id()));
+        } else if (next == null) {
+            showOnly(khatma == null ? R.string.khatmas_first : R.string.khatma_over);
+            offer(R.string.khatmas_new, R.drawable.ic_plus, view -> open(KhatmaFormActivity.class));
+        } else if (next.verses().isEmpty()) {
+            showOnly(R.string.night_nothing);
+            views.pray.setVisibility(View.GONE);
+        } else {
+            showNight(khatma, next);
+            offer(
+                    R.string.home_pray,
+                    R.drawable.ic_arch,
+                    view -> PrepareActivity.open(this, khatma.khatma().id()));
+        }
         views.tonight.setVisibility(View.VISIBLE);
     }
 
-    private void showPrayers() {
+    private void showNight(KhatmaState khatma, Schedule.Entry next) {
         Words words = new Words(this);
-        City city = app.prayers().city(app.settings().city());
-        PrayerClock.Next next = new PrayerClock(city, app.prayers().method()).next(app.instant());
-        views.nextPrayerText.setText(
-                getString(
-                        R.string.home_next_prayer,
-                        words.prayer(next.prayer()),
-                        words.time(next.time()),
-                        words.duration(next.left())));
-        long bearing = Math.round(Qibla.trueBearing(city.latitude(), city.longitude()));
-        views.qiblaDetail.setText(getString(R.string.home_qibla_detail, bearing));
-    }
-
-    private void showReading(State state) {
-        MushafIndex index = state.index();
-        long userId = state.account() == null ? 0 : state.account().id();
-        int last = app.settings().readingVerse(userId);
-        boolean started = last > 0 && last <= index.verses();
-        views.readingTitle.setText(started ? R.string.home_reading : R.string.home_reading_start);
-        views.readingDetail.setText(
-                started ? new Words(this).place(index, last) : getString(R.string.quran_riwaya));
-    }
-
-    private void showTonight(State state) {
-        KhatmaState khatma = state.khatma();
-        Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
-        boolean guest = state.account() == null;
-        views.tonightProgress.setVisibility(khatma == null || guest ? View.GONE : View.VISIBLE);
-        if (khatma == null) {
-            views.tonightLabel.setText(R.string.home_tonight);
-            views.tonightRange.setText(R.string.home_no_khatma);
-            views.tonightPages.setText(R.string.home_no_khatma_body);
-            views.plan.setVisibility(View.GONE);
-            views.pray.setVisibility(View.VISIBLE);
-            views.pray.setText(R.string.home_create);
-            views.pray.setIconResource(R.drawable.ic_plus);
-            views.pray.setOnClickListener(
-                    view -> startActivity(new Intent(this, KhatmaFormActivity.class)));
-            return;
-        }
-        Words words = new Words(this);
-        views.pray.setVisibility(
-                next == null || next.verses().isEmpty() ? View.GONE : View.VISIBLE);
-        views.pray.setText(R.string.home_pray);
-        views.pray.setIconResource(R.drawable.ic_arch);
-        views.pray.setOnClickListener(view -> PrepareActivity.open(this, khatma.khatma().id()));
-        views.plan.setVisibility(View.VISIBLE);
-        views.plan.setOnClickListener(view -> {
-            if (guest) {
-                startActivity(new Intent(this, PlanActivity.class));
-            } else {
-                KhatmaActivity.open(this, khatma.khatma().id());
-            }
-        });
-        if (next == null) {
-            views.tonightLabel.setText(khatma.khatma().name());
-            views.tonightRange.setText(R.string.khatma_over_title);
-            views.tonightPages.setText(R.string.khatma_over_body);
-            return;
-        }
+        views.tonightLabel.setVisibility(View.VISIBLE);
         views.tonightLabel.setText(
-                guest
+                khatma.isExample()
                         ? getString(R.string.home_example)
-                        : getString(
-                                R.string.two_facts,
-                                khatma.khatma().name(),
-                                getString(
-                                        R.string.night_of,
-                                        next.night(),
-                                        khatma.khatma().nights())));
-        views.tonightRange.setText(
-                words.range(khatma.index(), next.verses().start(), next.verses().end()));
-        views.tonightPages.setText(
-                words.pages(khatma.index(), next.verses().start(), next.verses().end()));
-        views.tonightProgress.setProgress(khatma.khatma().percent());
+                        : getString(R.string.night_of, next.night(), khatma.khatma().nights()));
+        views.tonightRange.setText(words.range(khatma.index(), next.verses()));
+        views.facts.setVisibility(View.VISIBLE);
+        words.showPages(views.pages, khatma.index(), next.verses());
+        words.showRakaat(views.rakaat, next.verses().rakaaEnds().size());
+    }
+
+    private void showOnly(@StringRes int title) {
+        views.tonightLabel.setVisibility(View.GONE);
+        views.facts.setVisibility(View.GONE);
+        views.tonightRange.setText(title);
+    }
+
+    private void offer(@StringRes int action, @DrawableRes int icon, View.OnClickListener run) {
+        views.pray.setVisibility(View.VISIBLE);
+        views.pray.setText(action);
+        views.pray.setIconResource(icon);
+        views.pray.setOnClickListener(run);
     }
 }

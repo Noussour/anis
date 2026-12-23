@@ -10,8 +10,12 @@ public final class Settings {
 
     public static final int READING_SIZE_MIN = 20;
     public static final int READING_SIZE_MAX = 48;
-    public static final int TARAWIH_SIZE_MIN = 28;
-    public static final int TARAWIH_SIZE_MAX = 72;
+    public static final int TARAWIH_SIZE_MIN = 44;
+    public static final int TARAWIH_SIZE_MAX = 174;
+
+    /** Size of the text that is readable from one metre, see docs/design-system.md. */
+    public static final int TARAWIH_SIZE_PER_METRE = 87;
+
     public static final int SPEED_MIN = 1;
     public static final int SPEED_MAX = 10;
 
@@ -64,7 +68,7 @@ public final class Settings {
 
     /** Size of the mushaf text in tarawih mode, in sp. */
     public int tarawihSize() {
-        return store.getInt("tarawihSize", 40);
+        return Math.max(store.getInt("tarawihSize", TARAWIH_SIZE_PER_METRE), TARAWIH_SIZE_MIN);
     }
 
     public void setTarawihSize(int size) {

@@ -31,7 +31,8 @@
 
         <activity
             android:name=".ui.welcome.WelcomeActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.Anis.Sky">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -39,14 +40,10 @@
         </activity>
 
         <activity
-            android:name=".ui.khatma.PlanActivity"
-            android:exported="false"
-            android:label="@string/plan_title" />
-
-        <activity
             android:name=".ui.home.HomeActivity"
             android:exported="false"
-            android:label="@string/section_home" />
+            android:label="@string/section_home"
+            android:theme="@style/Theme.Anis.Sky" />
 
         <activity
             android:name=".ui.account.LoginActivity"
@@ -81,7 +78,8 @@
         <activity
             android:name=".ui.khatma.KhatmaActivity"
             android:exported="false"
-            android:label="@string/plan_title" />
+            android:label="@string/plan_title"
+            android:theme="@style/Theme.Anis.Sky" />
 
         <activity
             android:name=".ui.khatma.KhatmaFormActivity"
@@ -121,12 +119,14 @@
         <activity
             android:name=".ui.prayer.PrayersActivity"
             android:exported="false"
-            android:label="@string/prayers_title" />
+            android:label="@string/prayers_title"
+            android:theme="@style/Theme.Anis.Sky" />
 
         <activity
             android:name=".ui.prayer.QiblaActivity"
             android:exported="false"
-            android:label="@string/qibla_title" />
+            android:label="@string/qibla_title"
+            android:theme="@style/Theme.Anis.Sky" />
 
         <activity
             android:name=".ui.tarawih.PrepareActivity"

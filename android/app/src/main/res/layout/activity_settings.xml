@@ -120,18 +120,11 @@
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/settings_reading_size" />
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.Anis.Card"
+            <io.github.noussour.anis.ui.quran.QuranTextView
+                android:id="@+id/example"
+                style="@style/Widget.Anis.Quran"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <TextView
-                    android:id="@+id/example"
-                    style="@style/Widget.Anis.Quran"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="@dimen/space_4" />
-            </com.google.android.material.card.MaterialCardView>
+                android:layout_height="wrap_content" />
 
             <TextView
                 style="@style/Widget.Anis.Text.Heading"
@@ -143,18 +136,24 @@
                 tools:targetApi="28" />
 
             <TextView
-                style="@style/Widget.Anis.Text.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/settings_about_body" />
+                style="@style/Widget.Anis.Text.About"
+                android:text="@string/about_offline"
+                app:drawableStartCompat="@drawable/ic_lock" />
 
             <TextView
-                style="@style/Widget.Anis.Text.Muted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/settings_about_rulings" />
+                style="@style/Widget.Anis.Text.About"
+                android:text="@string/about_text"
+                app:drawableStartCompat="@drawable/ic_quran" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.About"
+                android:text="@string/settings_about_rulings"
+                app:drawableStartCompat="@drawable/ic_info" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.About"
+                android:text="@string/prayers_about"
+                app:drawableStartCompat="@drawable/ic_clock" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

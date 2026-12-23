@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two wheels: the surah, then the verse. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <NumberPicker
+        android:id="@+id/picker_surah"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:layout_weight="2"
+        android:descendantFocusability="blocksDescendants"
+        android:theme="@style/ThemeOverlay.Anis.Wheel" />
+
+    <NumberPicker
+        android:id="@+id/picker_verse"
+        android:layout_width="0dp"
+        android:layout_height="180dp"
+        android:layout_marginStart="@dimen/space_4"
+        android:layout_weight="1"
+        android:theme="@style/ThemeOverlay.Anis.Wheel" />
+</merge>

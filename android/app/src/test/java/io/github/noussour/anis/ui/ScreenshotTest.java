@@ -36,7 +36,6 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
-import io.github.noussour.anis.ui.khatma.PlanActivity;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
@@ -92,7 +91,7 @@ public class ScreenshotTest {
 
     @Test
     public void plan() throws Exception {
-        draw("plan", new Intent(app, PlanActivity.class));
+        draw("plan", new Intent(app, KhatmaActivity.class));
     }
 
     @Test
@@ -103,6 +102,16 @@ public class ScreenshotTest {
     @Test
     public void signUp() throws Exception {
         draw("sign_up", new Intent(app, SignUpActivity.class));
+    }
+
+    @Test
+    public void profileForAGuest() throws Exception {
+        draw("profile_guest", new Intent(app, ProfileActivity.class));
+    }
+
+    @Test
+    public void khatmasForAGuest() throws Exception {
+        draw("khatmas_guest", new Intent(app, KhatmasActivity.class));
     }
 
     @Test

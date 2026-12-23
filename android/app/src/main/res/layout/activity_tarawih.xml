@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only the text, the rak'a and the stop marks (FR-051). No bar, no button, no clock. -->
+<!-- Only the text, the rak'a and the stop marks (FR-051). No bar and no clock. One quiet cross finishes. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -13,7 +13,7 @@
         android:id="@+id/text"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="@dimen/size_touch"
         android:cacheColorHint="@android:color/transparent"
         android:clipToPadding="false"
         android:divider="@null"
@@ -26,12 +26,25 @@
 
     <TextView
         android:id="@+id/rakaa"
+        style="@style/Widget.Anis.Text.Fact"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:layout_gravity="top|start"
-        android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/space_5"
-        android:textAppearance="@style/TextAppearance.Anis.Label"
+        android:layout_height="@dimen/size_touch"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="@dimen/space_5"
         android:textColor="@color/anis_prayer_dim"
-        tools:text="@string/prayer_rakaa" />
+        app:drawableStartCompat="@drawable/ic_arch"
+        app:drawableTint="@color/anis_prayer_dim"
+        tools:text="1 / 8" />
+
+    <ImageButton
+        android:id="@+id/finish"
+        android:layout_width="@dimen/size_touch"
+        android:layout_height="@dimen/size_touch"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="@dimen/space_2"
+        android:background="@null"
+        android:contentDescription="@string/tarawih_finish"
+        android:soundEffectsEnabled="false"
+        android:src="@drawable/ic_close"
+        app:tint="@color/anis_prayer_dim" />
 </FrameLayout>

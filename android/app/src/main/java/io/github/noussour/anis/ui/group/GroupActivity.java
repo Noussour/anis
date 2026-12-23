@@ -259,7 +259,7 @@ public class GroupActivity extends MemberScreen {
                     member.id() == userId
                             ? parent.getContext().getString(R.string.group_you, member.name())
                             : member.name();
-            PersonRow.fill(views, name, null, member.role());
+            PersonRow.fill(views, name, member.role(), 0);
             return views.getRoot();
         }
     }

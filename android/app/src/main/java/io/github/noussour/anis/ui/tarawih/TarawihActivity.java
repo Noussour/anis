@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.IBinder;
@@ -34,6 +35,7 @@ import io.github.noussour.anis.domain.PrayerText;
 import io.github.noussour.anis.domain.SlowScroll;
 import io.github.noussour.anis.ui.Insets;
 import io.github.noussour.anis.ui.Screen;
+import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.quran.QuranFont;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,12 +106,16 @@ public class TarawihActivity extends Screen {
                                 finish();
                             }
                         });
+        views.finish.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
         taps =
                 new GestureDetector(
                         this,
                         new GestureDetector.SimpleOnGestureListener() {
                             @Override
                             public boolean onSingleTapUp(MotionEvent event) {
+                                if (isOnFinish(event)) {
+                                    return false;
+                                }
                                 if (event.getY() > views.getRoot().getHeight() / 2f) {
                                     onLowerHalf();
                                 } else {
@@ -127,6 +133,12 @@ public class TarawihActivity extends Screen {
                 this::show);
     }
 
+    private boolean isOnFinish(MotionEvent event) {
+        Rect place = new Rect();
+        views.finish.getGlobalVisibleRect(place);
+        return place.contains((int) event.getX(), (int) event.getY());
+    }
+
     private void hideBars() {
         WindowInsetsControllerCompat bars =
                 WindowCompat.getInsetsController(getWindow(), views.getRoot());
@@ -141,7 +153,9 @@ public class TarawihActivity extends Screen {
                 new TarawihAdapter(
                         text, loaded.verses(), loaded.font(), app.settings().tarawihSize()));
         makeRoomBelow();
-        views.text.setSelection(Math.min(draft.row(), text.rows().size() - 1));
+        int row = Math.min(draft.row(), text.rows().size() - 1);
+        views.text.setSelection(row);
+        showRakaa(text.rows().get(row).rakaa());
         views.text.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
                     @Override
@@ -153,7 +167,7 @@ public class TarawihActivity extends Screen {
 
                     @Override
                     public void onScroll(AbsListView list, int top, int visible, int total) {
-                        showRakaa();
+                        onRakaaChanged();
                     }
                 });
         ViewCompat.addAccessibilityAction(
@@ -211,20 +225,29 @@ public class TarawihActivity extends Screen {
         views.text.setSelectionFromTop(row, -Math.round(part * measured.getMeasuredHeight()));
     }
 
-    private void showRakaa() {
+    private void onRakaaChanged() {
+        if (views.text.getChildCount() == 0) {
+            return; // Nothing is drawn yet, so the first row would replace the saved place.
+        }
         int rakaa = text.rows().get(topRow()).rakaa();
         if (rakaa != shownRakaa) {
-            shownRakaa = rakaa;
-            views.rakaa.setText(getString(R.string.prayer_rakaa, rakaa, text.rakaat()));
+            showRakaa(rakaa);
             remember();
         }
+    }
+
+    private void showRakaa(int rakaa) {
+        shownRakaa = rakaa;
+        views.rakaa.setText(new Words(this).of(rakaa, text.rakaat()));
+        views.rakaa.setContentDescription(getString(R.string.prayer_rakaa, rakaa, text.rakaat()));
     }
 
     // Movement
 
     /**
-     * The whole screen is one button, whatever is drawn under the finger. The list handles the
-     * touch first, because it cancels a movement that starts before it sees the finger leave.
+     * Except the cross, the whole screen is one button, whatever is drawn under the finger. The
+     * list handles the touch first, because it cancels a movement that starts before it sees the
+     * finger leave.
      */
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {

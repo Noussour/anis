@@ -1,25 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TableRow xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- One rak'a as an arch. The verse under it is where it stops. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:minHeight="40dp"
-    tools:ignore="UnusedNamespace">
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
 
     <TextView
-        android:id="@+id/rakaa"
-        style="@style/Widget.Anis.Text.Caption"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/space_4"
-        tools:text="@string/rakaa" />
+        android:id="@+id/number"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="40sp"
+        android:layout_height="50sp"
+        android:background="@drawable/bg_arch"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:paddingTop="@dimen/space_3"
+        android:textAlignment="gravity"
+        tools:text="1" />
 
     <TextView
         android:id="@+id/stop"
-        style="@style/Widget.Anis.Text.Label"
-        android:layout_width="wrap_content"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="@string/place_to" />
-</TableRow>
+        android:layout_marginTop="@dimen/space_1"
+        android:importantForAccessibility="no"
+        android:textAlignment="center"
+        tools:text="106" />
+</LinearLayout>
