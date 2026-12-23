@@ -14,6 +14,10 @@ import androidx.appcompat.widget.AppCompatTextView;
  */
 public final class QuranTextView extends AppCompatTextView {
     private CharSequence verse = "";
+
+    /** What the view holds: the verse, or the verse with its widest words made smaller. */
+    private CharSequence shown = "";
+
     private int fittedRoom;
     private float fittedSize;
     private boolean fitting;
@@ -25,6 +29,7 @@ public final class QuranTextView extends AppCompatTextView {
     /** Set the font before. */
     public void setVerse(CharSequence verse) {
         this.verse = verse;
+        shown = verse;
         fittedRoom = 0;
         setText(verse);
     }
@@ -35,9 +40,13 @@ public final class QuranTextView extends AppCompatTextView {
         if (room > 0 && (room != fittedRoom || getTextSize() != fittedSize)) {
             fittedRoom = room;
             fittedSize = getTextSize();
-            fitting = true;
-            setText(fit(room));
-            fitting = false;
+            CharSequence fitted = fit(room);
+            if (fitted != shown) { // Setting the same text again would lay it out twice.
+                shown = fitted;
+                fitting = true;
+                setText(fitted);
+                fitting = false;
+            }
         }
         super.onMeasure(width, height);
     }
