@@ -6,6 +6,7 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.databinding.ActivityPlanBinding;
 import io.github.noussour.anis.databinding.FooterPlanBinding;
 import io.github.noussour.anis.databinding.HeaderPlanBinding;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 
@@ -20,6 +21,7 @@ public class PlanActivity extends Screen {
         views = ActivityPlanBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
         header = HeaderPlanBinding.inflate(getLayoutInflater(), views.nights, false);
+        LargeText.stack(header.figures);
         views.nights.addHeaderView(header.getRoot(), null, false);
         views.nights.addFooterView(
                 FooterPlanBinding.inflate(getLayoutInflater(), views.nights, false).getRoot(),

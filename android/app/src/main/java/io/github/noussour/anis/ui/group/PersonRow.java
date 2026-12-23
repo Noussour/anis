@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ItemPersonBinding;
 import io.github.noussour.anis.domain.Role;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Words;
 
 /** Fills the row shared by the list of groups and the list of people. */
@@ -18,6 +19,7 @@ final class PersonRow {
         }
         ItemPersonBinding views =
                 ItemPersonBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        LargeText.stack(views.row);
         views.getRoot().setTag(views);
         return views;
     }

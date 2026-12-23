@@ -21,6 +21,7 @@ import io.github.noussour.anis.domain.KhatmaForm.Field;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Problem;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
 import java.time.LocalDate;
@@ -64,6 +65,7 @@ public class KhatmaFormActivity extends MemberScreen {
         restored = savedInstanceState;
         khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
         views = ActivityKhatmaFormBinding.inflate(getLayoutInflater());
+        LargeText.stack(views.counts);
         show(views.getRoot(), views.toolbar);
         fields.put(Field.NAME, views.nameLayout);
         fields.put(Field.NIGHTS, views.nightsLayout);

@@ -103,6 +103,7 @@
                 tools:text="7 February 2027" />
 
             <LinearLayout
+                android:id="@+id/counts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_4"

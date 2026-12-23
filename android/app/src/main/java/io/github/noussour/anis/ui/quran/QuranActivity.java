@@ -20,6 +20,7 @@ import io.github.noussour.anis.databinding.DialogTextBinding;
 import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
@@ -46,6 +47,7 @@ public class QuranActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityQuranBinding.inflate(getLayoutInflater());
+        LargeText.stack(views.header);
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_quran);
         views.results.setOnItemClickListener(this::open);
         views.clear.setOnClickListener(view -> views.search.setText(""));

@@ -14,6 +14,7 @@
         android:textColor="@color/anis_on_hero" />
 
     <LinearLayout
+        android:id="@+id/figures"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_4"

@@ -15,6 +15,7 @@ import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
 import java.time.LocalDate;
@@ -39,6 +40,8 @@ public class KhatmasActivity extends MemberScreen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityKhatmasBinding.inflate(getLayoutInflater());
+        LargeText.stack(views.header);
+        LargeText.stack(views.filterGrid);
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_khatmas);
         if (savedInstanceState != null) {
             from = (LocalDate) savedInstanceState.getSerializable(FROM);

@@ -5,9 +5,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.RelativeLayout;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ItemKhatmaBinding;
 import io.github.noussour.anis.domain.Khatma;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +46,12 @@ final class KhatmaAdapter extends BaseAdapter {
             views =
                     ItemKhatmaBinding.inflate(
                             LayoutInflater.from(parent.getContext()), parent, false);
+            if (LargeText.isOn(parent.getContext())) {
+                RelativeLayout.LayoutParams name =
+                        (RelativeLayout.LayoutParams) views.name.getLayoutParams();
+                name.removeRule(RelativeLayout.START_OF);
+                name.addRule(RelativeLayout.BELOW, R.id.status);
+            }
             views.getRoot().setTag(views);
         } else {
             views = (ItemKhatmaBinding) recycled.getTag();
