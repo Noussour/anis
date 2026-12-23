@@ -30,6 +30,9 @@ final class PrayerTextController: UIViewController {
     private let lineHeight: Double
     /// Heights of the rows for one width.
     private var heights: [Int: CGFloat] = [:]
+    /// Verses ready to draw at this width. Every word was measured for the height, so a verse that comes on the screen
+    /// while the text scrolls is not measured again.
+    private var styledVerses: [Int: NSAttributedString] = [:]
     /// Of the text, after the last layout.
     private var laidOut = CGSize.zero
     /// Before the first touch, the estimate of the last time stays.
@@ -105,6 +108,7 @@ final class PrayerTextController: UIViewController {
         table.frame = room
         laidOut = room.size
         heights = [:]
+        styledVerses = [:]
         // Room below the last mark, so that it can also come to the middle.
         table.contentInset.bottom = table.bounds.height / 2
         table.reloadData()
@@ -322,6 +326,7 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
     }
 
     private func styled(_ id: Int) -> NSAttributedString {
+        if let ready = styledVerses[id] { return ready }
         let style = NSMutableParagraphStyle()
         style.baseWritingDirection = .rightToLeft
         style.alignment = .right
@@ -334,6 +339,7 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         text.addAttributes(
             [.paragraphStyle: style, .foregroundColor: UIColor(resource: .anisPrayerText)],
             range: NSRange(location: 0, length: text.length))
+        styledVerses[id] = text
         return text
     }
 }
