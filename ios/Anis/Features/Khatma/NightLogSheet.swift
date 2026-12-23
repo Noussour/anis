@@ -19,8 +19,7 @@ struct NightLogSheet: View {
         self.night = night
         limits = NightLimits(of: night, khatma: plan.khatma, logs: plan.logs)
         let log = plan.log(ofNight: night)
-        let planned = log?.end ?? plan.schedule.nights[night - 1].verses?.end ?? limits.end
-        verse = planned.clamped(to: min(limits.start + 1, limits.end)...limits.end)
+        verse = limits.proposal(logged: log?.end, planned: plan.schedule.nights[night - 1].verses?.end)
         minutes = log?.minutes ?? 0
     }
 
@@ -45,7 +44,8 @@ struct NightLogSheet: View {
         let (khatma, night, verse, minutes) = (plan.khatma.id, night, verse, minutes)
         do {
             try await app.write {
-                try $0.khatmas.logNight(night, of: khatma, by: user, end: verse, minutes: minutes == 0 ? nil : minutes)
+                try $0.khatmas.correctNight(
+                    night, of: khatma, by: user, end: verse, minutes: minutes == 0 ? nil : minutes)
             }
             dismiss()
         } catch {

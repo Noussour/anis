@@ -205,6 +205,14 @@ public struct KhatmaRepository: Sendable {
         }
     }
 
+    /// Saves a night from its form. The rak'at confirmed after a prayer stay when only the minutes change.
+    public func correctNight(_ night: Int, of khatmaID: Int64, by user: Int64, end: Int, minutes: Int?) throws {
+        let confirmed = try rakaaEnds(ofNight: night, khatma: khatmaID, by: user)
+        try logNight(
+            night, of: khatmaID, by: user, end: end, minutes: minutes, rakaaEnds: confirmed.last == end ? confirmed : []
+        )
+    }
+
     /// End of each rak'a confirmed on one night, empty when the night was logged by hand.
     public func rakaaEnds(ofNight night: Int, khatma: Int64, by user: Int64) throws -> [Int] {
         try writer.read { db in

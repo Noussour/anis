@@ -143,4 +143,10 @@ public struct NightLimits: Equatable, Sendable {
         if verse < start { return .beforeNightStart }
         return verse > end ? .afterLimit : nil
     }
+
+    /// The verse that the form shows first: what was logged, else what was planned, else where the night starts. Never
+    /// the furthest verse, because saving it without a look would finish the khatma.
+    public func proposal(logged: Int?, planned: Int?) -> Int {
+        min(max(logged ?? planned ?? start, min(start + 1, end)), end)
+    }
 }
