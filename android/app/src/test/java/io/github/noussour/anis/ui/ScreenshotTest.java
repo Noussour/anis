@@ -34,6 +34,8 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.khatma.PlanActivity;
+import io.github.noussour.anis.ui.prayer.PrayersActivity;
+import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
@@ -255,6 +257,16 @@ public class ScreenshotTest {
     @Test
     public void settings() throws Exception {
         draw("settings", new Intent(app, SettingsActivity.class));
+    }
+
+    @Test
+    public void prayers() throws Exception {
+        draw("prayers", new Intent(app, PrayersActivity.class));
+    }
+
+    @Test
+    public void qiblaWithoutACompass() throws Exception {
+        draw("qibla", new Intent(app, QiblaActivity.class));
     }
 
     /** Four nights of a full khatma recited as planned. Returns the khatma. */

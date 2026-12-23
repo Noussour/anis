@@ -7,9 +7,11 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Problem;
 import io.github.noussour.anis.domain.School;
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -61,6 +63,25 @@ public final class Words {
         return name.isEmpty()
                 ? ""
                 : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT);
+    }
+
+    public String duration(Duration duration) {
+        long minutes = duration.plusSeconds(59).toMinutes(); // "0 min" would mean now.
+        return minutes < 60
+                ? context.getString(R.string.duration_minutes, minutes)
+                : context.getString(R.string.duration_hours, minutes / 60, minutes % 60);
+    }
+
+    public String prayer(Prayer prayer) {
+        return context.getString(
+                switch (prayer) {
+                    case FAJR -> R.string.prayer_fajr;
+                    case SUNRISE -> R.string.prayer_sunrise;
+                    case DHUHR -> R.string.prayer_dhuhr;
+                    case ASR -> R.string.prayer_asr;
+                    case MAGHRIB -> R.string.prayer_maghrib;
+                    case ISHA -> R.string.prayer_isha;
+                });
     }
 
     public String surah(Surah surah) {

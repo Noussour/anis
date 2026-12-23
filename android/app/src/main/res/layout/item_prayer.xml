@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TableRow xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/size_touch"
+    tools:ignore="UnusedNamespace">
+
+    <TextView
+        android:id="@+id/name"
+        style="@style/Widget.Anis.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="@string/prayer_isha" />
+
+    <TextView
+        android:id="@+id/time"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="19:36" />
+</TableRow>

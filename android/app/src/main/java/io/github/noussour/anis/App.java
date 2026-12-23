@@ -14,6 +14,7 @@ import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.UserDatabase;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -23,6 +24,7 @@ import java.util.concurrent.Executors;
 public class App extends Application {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private Clock clock = Clock.systemDefaultZone();
+    private boolean praying;
     private Settings settings;
     private QuranDatabase quran;
     private PrayerSpec prayers;
@@ -79,6 +81,19 @@ public class App extends Application {
     /** The only source of "now", so that a test can choose the evening. */
     public LocalDateTime now() {
         return LocalDateTime.now(clock);
+    }
+
+    public Instant instant() {
+        return clock.instant();
+    }
+
+    /** True while the tarawih screen is open: nothing may make a sound or appear then. */
+    public boolean isPraying() {
+        return praying;
+    }
+
+    public void setPraying(boolean praying) {
+        this.praying = praying;
     }
 
     @VisibleForTesting

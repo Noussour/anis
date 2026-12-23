@@ -2,6 +2,7 @@ package io.github.noussour.anis.domain;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 
 /**
  * Prayer times of one day, computed on the phone. Same formulas as shared/reference/prayer.py, from
@@ -26,7 +27,23 @@ public record PrayerTimes(
             double ishaAngle,
             double asrShadow,
             double maghribOffsetMinutes,
-            boolean verified) {}
+            boolean verified) {
+        /** Algeria keeps the same offset all year. */
+        public ZoneOffset zone() {
+            return ZoneOffset.ofTotalSeconds((int) Math.round(utcOffsetHours * 3600));
+        }
+    }
+
+    public LocalTime of(Prayer prayer) {
+        return switch (prayer) {
+            case FAJR -> fajr;
+            case SUNRISE -> sunrise;
+            case DHUHR -> dhuhr;
+            case ASR -> asr;
+            case MAGHRIB -> maghrib;
+            case ISHA -> isha;
+        };
+    }
 
     private interface Altitude {
         double at(double declination);

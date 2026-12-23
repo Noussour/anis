@@ -3,6 +3,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- The reminder before tarawih, off until the person turns it on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-feature
+        android:name="android.hardware.sensor.compass"
+        android:required="false" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -103,6 +111,28 @@
             android:name=".ui.settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings" />
+
+        <activity
+            android:name=".ui.prayer.PrayersActivity"
+            android:exported="false"
+            android:label="@string/prayers_title" />
+
+        <activity
+            android:name=".ui.prayer.QiblaActivity"
+            android:exported="false"
+            android:label="@string/qibla_title" />
+
+        <!-- Not exported: only the system and Anis itself reach it. -->
+        <receiver
+            android:name=".ui.prayer.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Keeps the language chosen in the app before Android 13. -->
         <service

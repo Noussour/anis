@@ -7,6 +7,9 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
+import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.domain.Qibla;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
@@ -15,6 +18,8 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.khatma.PlanActivity;
+import io.github.noussour.anis.ui.prayer.PrayersActivity;
+import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
@@ -39,6 +44,10 @@ public class HomeActivity extends Screen {
                 view -> startActivity(new Intent(this, SettingsActivity.class)));
         views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
         views.search.setOnClickListener(view -> QuranActivity.openSearch(this));
+        views.qibla.setOnClickListener(
+                view -> startActivity(new Intent(this, QiblaActivity.class)));
+        views.nextPrayer.setOnClickListener(
+                view -> startActivity(new Intent(this, PrayersActivity.class)));
         views.groups.setOnClickListener(
                 view -> startActivity(new Intent(this, GroupsActivity.class)));
     }
@@ -47,6 +56,7 @@ public class HomeActivity extends Screen {
     protected void onResume() {
         super.onResume();
         views.day.setText(new Words(this).day(app.now().toLocalDate()));
+        showPrayers();
         load(this::read, this::show);
     }
 
@@ -66,6 +76,20 @@ public class HomeActivity extends Screen {
         showTonight(state);
         showReading(state.index());
         views.tonight.setVisibility(View.VISIBLE);
+    }
+
+    private void showPrayers() {
+        Words words = new Words(this);
+        City city = app.prayers().city(app.settings().city());
+        PrayerClock.Next next = new PrayerClock(city, app.prayers().method()).next(app.instant());
+        views.nextPrayerText.setText(
+                getString(
+                        R.string.home_next_prayer,
+                        words.prayer(next.prayer()),
+                        words.time(next.time()),
+                        words.duration(next.left())));
+        long bearing = Math.round(Qibla.trueBearing(city.latitude(), city.longitude()));
+        views.qiblaDetail.setText(getString(R.string.home_qibla_detail, bearing));
     }
 
     private void showReading(MushafIndex index) {

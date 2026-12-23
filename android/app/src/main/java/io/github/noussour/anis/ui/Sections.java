@@ -7,6 +7,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
+import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 
 /** The five main screens. Back always returns to Home, then leaves the app. */
@@ -38,6 +39,8 @@ final class Sections {
             return KhatmasActivity.class;
         } else if (section == R.id.section_quran) {
             return QuranActivity.class;
+        } else if (section == R.id.section_prayers) {
+            return PrayersActivity.class;
         } else if (section == R.id.section_profile) {
             return ProfileActivity.class;
         }
