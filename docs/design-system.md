@@ -1,8 +1,10 @@
 # Design system
 
-**Direction: the sky after Maghrib.** Night indigo at the top, violet in the middle, one warm line of light on the horizon. It should feel calm enough for prayer and warm enough for every day.
+**Direction: the month as a sky.** The anchor is one real object: the moon of Ramadan over an Algerian town. Flat shapes, like cut paper. No decoration that says nothing.
 
-**Dark first.** The app is used at night, so dark is the default theme and the one to design first. Light and "same as the phone" are choices in the settings.
+**Signature:** a khatma is 29 moons. Each one has the real phase of its evening, and a gold tick when the night is recited. This is the only bold element. Everything else stays quiet.
+
+**No design decision without a source.** A new screen, colour or component starts from evidence: platform guidance, a study, or what a real app does and what its reviews say. Write the source here. An opinion counts as an opinion.
 
 Source of truth: [`shared/design`](../shared/design). Run `make design` after a change. Both apps then receive the same colours, sizes, icons and illustrations.
 
@@ -16,27 +18,46 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 - Never rotate it, outline it, recolour it or put it on a photo.
 - Files: `brand/icon.svg` (app icon), `brand/mark.svg` (symbol alone), `brand/banner.svg` (README).
 
+## What the evidence says
+
+| Rule in Anis | Why |
+|---|---|
+| Home answers one question: where do I stand tonight? One action | Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
+| Show, then name. No sentence that repeats a picture or a title | People read about 20% of the words of a page ([NN/g](https://www.nngroup.com/articles/how-little-do-users-read/)) |
+| An icon has a word next to it, except for the few that everyone knows | [NN/g on icons](https://www.nngroup.com/articles/icon-usability/), [Apple on tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
+| Details wait behind one tap, never two | [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |
+| No gradient, glow, or card around everything. Space and thin lines separate | The usual signs of a generated interface ([list](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design), opinion) |
+| Dark by default, with larger and heavier text, and a light theme | Small text on a dark screen is harder to read ([NN/g](https://www.nngroup.com/articles/dark-mode/)) |
+| The moon shows the date, never the progress | It shrinks after night 15, which would look like losing ground |
+| The moon is never mirrored in Arabic. The order of the nights is | [Apple on right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) |
+| No streak, no ranking. A missed night is a quiet outline, never red | Users call streaks discouraging after an illness ([Quranly](https://apps.apple.com/ca/app/quranly/id1559233786) reviews) |
+| The day is an arc, with the name and the time of every prayer | The arc alone is hard to read ([Helios](https://apps.apple.com/us/app/helios-golden-hour-forecast/id1260649184) reviews) |
+| The qibla dial disappears when the compass is not accurate | A [study of 25 apps](https://ijps.um.edu.my/index.php/fiqh/article/download/61089/18534/173953) found 32% off by 3° or more |
+| No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
+
+**Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.
+
 ## Colour
 
 Use the role, never the palette and never a hex value.
 
 | Role | Use | Light | Dark |
 |---|---|---|---|
-| `background` | Screen | `#faf7ff` | `#140b2e` |
-| `surface` | Cards, fields, bars | `#ffffff` | `#231549` |
-| `surface-tint` | Selected row, quiet panel | `#f0e9fe` | `#2e1d60` |
-| `text`, `text-muted` | Main and secondary text | `#1b0f3f`, `#5a4b85` | `#faf7ff`, `#bcaee0` |
-| `primary` | Main actions, selected state | `#6139c9` | `#a98bf5` |
-| `accent` | **One** warm action per screen | `#f58a4a` | `#ffa86e` |
-| `outline`, `outline-strong` | Decoration, edge of a control | | |
+| `background` | Screen | `#f8f5fc` | `#161026` |
+| `surface` | Fields, sheets, bars | `#ffffff` | `#221938` |
+| `surface-tint` | Selected row, quiet button | `#f0e9fe` | `#30254c` |
+| `text`, `text-muted` | Main and secondary text | `#1d1433`, `#5a4b85` | `#f8f3e8`, `#c6bcdb` |
+| `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
+| `accent` | **Tonight, now or done** | `#eeb52f` | `#f7c548` |
+| `outline`, `outline-strong` | Thin lines, edge of a control | | |
 | `success`, `danger` | Confirmation, error, deletion | | |
-| `hero-*` | The dusk card | | |
-| `prayer-*` | Tarawih mode, same in both themes | | |
+| `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
+| `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
 
-- **One gradient only:** the dusk card, once per screen, to show tonight. No gradient on text, buttons or icons.
-- **One accent per screen.** If two buttons need it, one of them is not the main action.
-- Colour never carries meaning alone. Add a word or an icon.
-- The build stops when a text pair falls under 4.5:1 or a control edge under 3:1.
+- **Flat colours only.** The build has no gradient to offer.
+- **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
+- Colour never carries meaning alone: a recited night also has a tick.
+- The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
 
 ## Type
 
@@ -47,11 +68,13 @@ Interface: **Readex Pro**, one family for Arabic and Latin (SIL Open Font Licens
 | Display | 34 | SemiBold | One number or one short title |
 | Title | 26 | SemiBold | Screen title |
 | Heading | 20 | SemiBold | Card title, main button |
-| Body | 16 | Regular | Text |
-| Label | 15 | Medium | Fields, secondary buttons |
-| Caption | 13 | Regular | Details |
+| Body | 17 | Regular | Text |
+| Label | 16 | Medium | Fields, secondary buttons |
+| Caption | 14 | Regular | Details |
 
-Quran text: **only** the Complex's Warsh font, size `mushaf-reading` (28) or `mushaf-tarawih` (40), adjustable by the person. At 1.5 metres, letters need about 6 mm, close to 38 dp. Test it on the real phone and stand.
+Quran text: **only** the Complex's Warsh font. The person sets the size.
+
+**Size for tarawih.** Reading at full speed needs letters of about 0.2° or more ([Legge and Bigelow, 2011](https://legge.dl8.umn.edu/sites/legge.psych.umn.edu/files/2020-08/Legge%20Bigelow%202011%20Does%20size%20matter%20for%20reading%3F%20A%20review%20of%20findings%20from%20vision%20science%20and%20typography.pdf)). The body of a letter in the Warsh font is 0.25 of the size, and one point is about 0.16 mm, so **a size of 87 is readable from 1 metre**, 131 from 1.5 metres. The slider shows this distance. The numbers were measured on Latin letters: confirm them on a real phone and a stand.
 
 - Never set letter spacing on Arabic: it breaks the joined letters.
 - Never fix the height of a view that holds Arabic.
@@ -60,17 +83,21 @@ Quran text: **only** the Complex's Warsh font, size `mushaf-reading` (28) or `mu
 ## Space, shape, motion
 
 - Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20, between cards 16, inside cards 20.
-- Radius: `small` 8, `control` 14, `card` 22, `sheet` 30, `pill` for the main button. Nested corners get smaller, never equal.
-- Depth comes from a one-pixel outline and tint, not from shadows.
+- Radius: `small` 8, `control` 14, `card` 22, `sheet` 30, `pill` for the main button.
+- Lists are rows with a thin line, not a stack of cards. No shadow.
 - Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
 
 ## Our own images
 
 | Kind | Files | Rule |
 |---|---|---|
-| Icons | `design/icons`, 38 files | 24 × 24, stroke 1.75, round ends. Coloured by the app |
-| Illustrations | `design/illustrations`, 6 files | One per empty screen or first use. No people, no Quran text |
-| Star badge | Drawn in code | Eight points. Only around night, surah and verse numbers |
+| Icons | `design/icons` | 24 × 24, stroke 1.75, round ends. Coloured by the app |
+| Night scene | `illustrations/stars`, `hills`, `town`, `town-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen |
+| Illustrations | `illustrations/empty-khatma`, `group-khatma` | One per empty screen. No people, no Quran text |
+| Moon, arch, day arc, qibla dial | Drawn in code | They show data. The arch is one rak'a |
+| Star badge | Drawn in code | Eight points. Only around surah numbers |
+
+The minaret is square with a lantern on top, as in Algeria.
 
 New icon: draw it as SVG with strokes, no text, filter or mask, save it in `design/icons`, run `make design`. Do not use another icon set, or two styles will mix.
 
@@ -79,8 +106,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Need | Android | iPhone |
 |---|---|---|
 | Main action | `Widget.Anis.Button.Accent` | `.buttonStyle(.accent)` |
-| Card | `Widget.Anis.Card` | `Color(.anisSurface)` with `Radius.card` |
-| Dusk card | `@drawable/bg_dusk` | `.background(.dusk)` |
+| Night scene | `ui/sky/NightScene` | `NightScene` |
+| Moon, moons of a khatma | `ui/sky/MoonView`, `MoonGrid` | `MoonView`, `MoonGrid` |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger` | |
 | Field, list, note | `Widget.Anis.Field`, `.List`, `.Text.Note` | |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |
@@ -94,6 +121,7 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 - `prayer-background`, `prayer-text`, nothing else bright. Contrast above 7:1.
 - Text in the middle, stop mark, rak'a number in a corner. No bar, no button, no clock.
 - Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
+- It works in both orientations. Long lines help: about 13 characters or more on a line ([Atilgan and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720185)).
 
 ## Every screen, before it is done
 

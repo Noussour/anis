@@ -8,31 +8,14 @@
     android:viewportHeight="512">
     <path
         android:pathData="M256.00 121.60A149.97 149.97 0 0 1 360.16 264.40V366.88C316.41 353.44 287.25 374.02 256.00 395.44C224.75 374.02 195.59 353.44 151.84 366.88V264.40A149.97 149.97 0 0 1 256.00 121.60Z"
-        android:fillColor="#F7F1FF" />
+        android:fillColor="#F8F3E8" />
     <path
-        android:pathData="M256.00 166.96A110.35 110.35 0 0 1 329.92 271.12V321.52C298.87 309.76 278.18 328.66 256.00 350.08C233.82 328.66 213.13 309.76 182.08 321.52V271.12A110.35 110.35 0 0 1 256.00 166.96Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="256" android:startY="166.96"
-                android:endX="256" android:endY="350.08">
-                <item android:offset="0" android:color="#24144F" />
-                <item android:offset="0.55" android:color="#7440C4" />
-                <item android:offset="1" android:color="#F2905A" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:pathData="M256.00 166.96A110.35 110.35 0 0 1 329.92 271.12V321.52C298.87 309.76 278.18 328.66 256.00 350.08C233.82 328.66 213.13 309.76 182.08 321.52V271.12A110.35 110.35 0 0 1 256.00 166.96Z"
+        android:fillColor="#3A2A78" />
     <path
-        android:pathData="M214 311.44a42 42 0 1 0 84 0a42 42 0 1 0 -84 0Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="256" android:startY="269.44"
-                android:endX="256" android:endY="353.44">
-                <item android:offset="0" android:color="#FFD2AC" />
-                <item android:offset="1" android:color="#F58A4A" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:pathData="M214 311.44a42 42 0 1 0 84 0a42 42 0 1 0 -84 0Z"
+        android:fillColor="#F7C548" />
     <path
         android:pathData="M177.04 321.52H182.08C213.13 309.76 233.82 328.66 256.00 350.08C278.18 328.66 298.87 309.76 329.92 321.52H334.96V356.80H177.04Z"
-        android:fillColor="#F7F1FF" />
+        android:fillColor="#F8F3E8" />
 </vector>

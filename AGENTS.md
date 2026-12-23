@@ -65,7 +65,8 @@ Agreed places for tests: shared fixtures, public methods of `domain` and `data` 
 ## A step is done when
 
 1. Its acceptance criteria have tests and `make lint`, `make check` and `make test` pass.
-2. You looked at each new screen in Arabic dark and English light, and it matches `docs/design-system.md`.
+2. Every design choice has a source in `docs/design-system.md`: platform guidance, a study or real reviews. No gradient, no card around everything, no sentence that repeats a picture.
+3. You looked at each new screen in Arabic dark and English light, and it matches `docs/design-system.md`.
 3. `docs/implementation-plan.md` is ticked, and `docs/course-map.md` for Android.
 4. Documents that became wrong are fixed in the same change.
 

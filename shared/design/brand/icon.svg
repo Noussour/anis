@@ -1,23 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
-  <defs>
-    <linearGradient id="night" gradientUnits="userSpaceOnUse" x1="256.0" y1="0" x2="256.0" y2="512">
-      <stop offset="0" stop-color="#1B0F3F"/>
-      <stop offset="0.6" stop-color="#46259A"/>
-      <stop offset="1" stop-color="#7A45CC"/>
-    </linearGradient>
-    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="256" y1="134.1" x2="256" y2="384.8">
-      <stop offset="0" stop-color="#24144F"/>
-      <stop offset="0.55" stop-color="#7440C4"/>
-      <stop offset="1" stop-color="#F2905A"/>
-    </linearGradient>
-    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="256" y1="274.4" x2="256" y2="389.4">
-      <stop offset="0" stop-color="#FFD2AC"/>
-      <stop offset="1" stop-color="#F58A4A"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="114" fill="url(#night)"/>
-  <path d="M256.00 72.00A205.31 205.31 0 0 1 398.60 267.50V407.80C338.71 389.40 298.78 417.57 256.00 446.90C213.22 417.57 173.29 389.40 113.40 407.80V267.50A205.31 205.31 0 0 1 256.00 72.00Z" fill="#F7F1FF"/>
-  <path d="M256.00 134.10A151.07 151.07 0 0 1 357.20 276.70V345.70C314.70 329.60 286.36 355.47 256.00 384.80C225.64 355.47 197.30 329.60 154.80 345.70V276.70A151.07 151.07 0 0 1 256.00 134.10Z" fill="url(#sky)"/>
-  <path d="M198.5 331.9a57.5 57.5 0 1 0 115 0a57.5 57.5 0 1 0 -115 0Z" fill="url(#sun)"/>
-  <path d="M147.90 345.70H154.80C197.30 329.60 225.64 355.47 256.00 384.80C286.36 355.47 314.70 329.60 357.20 345.70H364.10V394.00H147.90Z" fill="#F7F1FF"/>
+  <rect width="512" height="512" rx="114" fill="#2B1D5E"/>
+  <path d="M256.00 72.00A205.31 205.31 0 0 1 398.60 267.50V407.80C338.71 389.40 298.78 417.57 256.00 446.90C213.22 417.57 173.29 389.40 113.40 407.80V267.50A205.31 205.31 0 0 1 256.00 72.00Z" fill="#F8F3E8"/>
+  <path d="M256.00 134.10A151.07 151.07 0 0 1 357.20 276.70V345.70C314.70 329.60 286.36 355.47 256.00 384.80C225.64 355.47 197.30 329.60 154.80 345.70V276.70A151.07 151.07 0 0 1 256.00 134.10Z" fill="#3A2A78"/>
+  <path d="M198.5 331.9a57.5 57.5 0 1 0 115 0a57.5 57.5 0 1 0 -115 0Z" fill="#F7C548"/>
+  <path d="M147.90 345.70H154.80C197.30 329.60 225.64 355.47 256.00 384.80C286.36 355.47 314.70 329.60 357.20 345.70H364.10V394.00H147.90Z" fill="#F8F3E8"/>
 </svg>

@@ -30,7 +30,7 @@ nonisolated enum Size {
     static let touch: CGFloat = 48
     static let icon: CGFloat = 24
     static let mushafReading: CGFloat = 28
-    static let mushafTarawih: CGFloat = 40
+    static let mushafTarawih: CGFloat = 87
 }
 
 nonisolated enum Motion {
@@ -46,9 +46,9 @@ nonisolated enum TypeStyle: CaseIterable {
         case .display: 34
         case .title: 26
         case .heading: 20
-        case .body: 16
-        case .label: 15
-        case .caption: 13
+        case .body: 17
+        case .label: 16
+        case .caption: 14
         }
     }
 
@@ -57,9 +57,9 @@ nonisolated enum TypeStyle: CaseIterable {
         case .display: 42
         case .title: 34
         case .heading: 28
-        case .body: 26
-        case .label: 22
-        case .caption: 20
+        case .body: 27
+        case .label: 24
+        case .caption: 21
         }
     }
 

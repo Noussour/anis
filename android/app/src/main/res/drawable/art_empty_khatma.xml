@@ -8,40 +8,31 @@
     android:viewportHeight="200">
     <path
         android:pathData="M42 178V100A93.26 93.26 0 0 1 120 8A93.26 93.26 0 0 1 198 100V178Z"
-        android:fillAlpha="0.18">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="120" android:startY="10"
-                android:endX="120" android:endY="190">
-                <item android:offset="0" android:color="#7C55E6" />
-                <item android:offset="1" android:color="#F2905A" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:fillColor="#3A2A78" />
     <path
         android:pathData="M42 178V100A93.26 93.26 0 0 1 120 8A93.26 93.26 0 0 1 198 100V178"
-        android:strokeColor="#9F7FF2"
+        android:strokeColor="#574796"
         android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M76 77Q76.80 81.20 81 82Q76.80 82.80 76 87Q75.20 82.80 71 82Q75.20 81.20 76 77Z"
-        android:fillColor="#F58A4A" />
+        android:fillColor="#F7C548" />
     <path
         android:pathData="M164 68Q164.96 73.04 170 74Q164.96 74.96 164 80Q163.04 74.96 158 74Q163.04 73.04 164 68Z"
-        android:fillColor="#F58A4A" />
+        android:fillColor="#F7C548" />
     <path
         android:pathData="M120 38Q121.28 44.72 128 46Q121.28 47.28 120 54Q118.72 47.28 112 46Q118.72 44.72 120 38Z"
-        android:fillColor="#F58A4A" />
+        android:fillColor="#F7C548" />
     <path
         android:pathData="M54.00 131.92L61.92 131.92L160.92 182.08H146.40L51.36 137.20Z"
         android:fillColor="#5B34BE" />
     <path
         android:pathData="M186.00 131.92L178.08 131.92L79.08 182.08H93.60L188.64 137.20Z"
-        android:fillColor="#7C55E6" />
+        android:fillColor="#574796" />
     <path
         android:pathData="M116.7 159.64a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z"
-        android:fillColor="#FFD2AC" />
+        android:fillColor="#FFDC85" />
     <path
         android:pathData="M120.00 144.44C102.84 132.56 79.08 128.60 51.36 132.56V92.96H188.64V132.56C160.92 128.60 137.16 132.56 120.00 144.44Z"
         android:fillColor="#46259A" />
@@ -104,7 +95,7 @@
         android:strokeLineJoin="round" />
     <path
         android:pathData="M56.64 129.26C81.72 125.96 104.16 129.92 120.00 140.48C135.84 129.92 158.28 125.96 183.36 129.26"
-        android:strokeColor="#F58A4A"
+        android:strokeColor="#F7C548"
         android:strokeWidth="1.98"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
