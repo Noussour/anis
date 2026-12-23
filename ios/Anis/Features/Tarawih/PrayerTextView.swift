@@ -159,9 +159,9 @@ final class PrayerTextController: UIViewController {
         let isLast = mark == rows.count - 1
         if content.advance == .tap {
             if let mark, !isLast {
-                move(rect(mark).maxY)
+                scroll(by: rect(mark).maxY)
             } else if !isLast {
-                move(Blocks.forward(lines, height: table.bounds.height))
+                scroll(by: Blocks.forward(lines, height: table.bounds.height))
             }
         } else if frames == nil {
             // The first tap only starts: a short rak'a may already show its mark.
@@ -170,10 +170,10 @@ final class PrayerTextController: UIViewController {
             }
             play()
         } else if let mark {
-            move(rect(mark).minY - table.bounds.height / 2)  // Straight to the end of the rak'a.
+            scroll(by: rect(mark).minY - table.bounds.height / 2)  // Straight to the end of the rak'a.
         } else {
             // The person does not want to wait, or the microphone does not hear them.
-            move(Blocks.forward(lines, height: table.bounds.height))
+            scroll(by: Blocks.forward(lines, height: table.bounds.height))
         }
         report()
     }
@@ -184,11 +184,12 @@ final class PrayerTextController: UIViewController {
         if frames != nil {
             pause()
         } else {
-            move(-Blocks.back(lines, height: table.bounds.height))
+            scroll(by: -Blocks.back(lines, height: table.bounds.height))
         }
     }
 
-    private func move(_ distance: Double) {
+    /// Not called `move`: UIKit has `move(_:)` for any value, and Swift chose it for a `CGFloat`, which crashed.
+    private func scroll(by distance: CGFloat) {
         let target = clamped(table.contentOffset.y + distance)
         table.setContentOffset(CGPoint(x: 0, y: target), animated: !UIAccessibility.isReduceMotionEnabled)
     }
