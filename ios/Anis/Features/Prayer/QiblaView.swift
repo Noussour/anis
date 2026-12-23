@@ -58,8 +58,8 @@ struct QiblaView: View {
 
     private var calibration: some View {
         VStack(spacing: Space.x6) {
-            Image(.iconFigureEight).resizable().scaledToFit().frame(width: 160).accessibilityHidden(true)
-            Text("qibla.calibrate").anisText(.heading).multilineTextAlignment(.center)
+            Image(.iconFigureEight).resizable().scaledToFit().frame(width: 120).accessibilityHidden(true)
+            Text("qibla.calibrate").anisText(.body).multilineTextAlignment(.center)
         }
         .padding(Space.x8)
         .scrollsWhenShort()
@@ -94,8 +94,8 @@ private struct DialRoom<Content: View>: View {
         let height = pane.height ?? 0
         let isAlone = pane.isBeside || pane.isShort
         dial
-            .frame(maxWidth: (isAlone ? height - 2 * Space.x5 : height * 0.55).clamped(to: 160...480))
-            .frame(maxWidth: .infinity, minHeight: isAlone ? height : height * 0.68)
+            .frame(maxWidth: (isAlone ? height - 2 * Space.x5 : height * 0.45).clamped(to: 160...400))
+            .frame(maxWidth: .infinity, minHeight: isAlone ? height : height * 0.55)
             .padding(.horizontal, Space.x5)
     }
 }
@@ -164,8 +164,8 @@ private struct QiblaDial: View {
                     Image(.iconKaaba)
                         .resizable()
                         .foregroundStyle(isAligned ? Color(.anisOnSkyAccent) : Color(.anisOnSky))
-                        .padding(13)
-                        .frame(width: 60, height: 60)
+                        .padding(10)
+                        .frame(width: 48, height: 48)
                         .background(isAligned ? Color(.anisSkyAccent) : Color(.anisSkyShape), in: .circle)
                         .rotationEffect(.degrees(-bearing - turned))
                         .offset(y: -radius)

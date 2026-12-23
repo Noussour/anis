@@ -21,17 +21,11 @@ struct PrayersView: View {
                 NavigationLink {
                     QiblaView()
                 } label: {
-                    HStack {
-                        IconLabel("qibla.title", .iconKaaba)
-                        Spacer()
-                        Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
-                    }
-                    .frame(minHeight: 60)
-                    .contentShape(.rect)
+                    LinkRow("qibla.title", .iconKaaba)
                 }
                 .buttonStyle(.plain)
             }
-            .anisText(.body)
+            .anisText(.label)
             .foregroundStyle(Color(.anisText))
             .padding(.horizontal, Space.x5)
             .padding(.bottom, Space.x6)
@@ -89,8 +83,8 @@ private struct NextPrayer: View {
         TimelineView(.everyMinute) { context in
             let now = context.date
             let next = clock.next(after: now)
-            VStack(spacing: Space.x1) {
-                Text(next.prayer.name).anisText(.title)
+            VStack(spacing: 0) {
+                Text(next.prayer.name).anisText(.heading)
                 Text(next.start, format: clock.timeFormat).anisText(.display)
                 Countdown(seconds: next.start.timeIntervalSince(now))
                     .anisText(.label)
@@ -100,12 +94,12 @@ private struct NextPrayer: View {
                     next: next.prayer
                 )
                 .frame(maxWidth: Room.readable)
-                .frame(height: pane.isShort ? 130 : 170)
-                .padding(.top, pane.isShort ? Space.x2 : Space.x4)
+                .frame(height: pane.isShort ? 112 : 128)
+                .padding(.top, Space.x2)
             }
             .foregroundStyle(Color(.anisOnSky))
             .padding(.horizontal, Space.x5)
-            .padding(.top, pane.isShort ? Space.x1 : Space.x4)
+            .padding(.top, Space.x1)
             .accessibilityElement(children: .combine)
         }
     }
@@ -127,12 +121,24 @@ struct PrayerRows: View {
                     let isNext = prayer == next.prayer && start == next.start
                     HStack(spacing: Space.x4) {
                         Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
-                        Text(prayer.name).anisText(isNext ? .heading : .body)
-                        Spacer(minLength: 0)
-                        Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        let name = Text(prayer.name).anisText(isNext ? .heading : .body)
+                        let time = Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        // One under the other when large text would cut a word in two.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Space.x4) {
+                                name
+                                Spacer(minLength: 0)
+                                time
+                            }
+                            VStack(alignment: .leading, spacing: 0) {
+                                name
+                                time
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
-                    .frame(minHeight: 56)
+                    .frame(minHeight: Size.touch)
                     .accessibilityElement(children: .combine)
                     Line()
                 }
@@ -156,7 +162,7 @@ private struct ReminderRow: View {
                     turn($0)
                 }
             ) { IconLabel("reminder.title", .iconBell) }
-            .frame(minHeight: 60)
+            .frame(minHeight: 50)
             if preferences.reminds {
                 Picker("reminder.title", selection: $preferences.reminderLead) {
                     ForEach(Preferences.reminderLeads, id: \.self) { lead in
@@ -276,6 +282,11 @@ extension PrayerClock {
         var format = Date.FormatStyle(date: .omitted, time: .shortened)
         format.timeZone = TimeZone(secondsFromGMT: method.secondsFromUTC) ?? .gmt
         return format
+    }
+
+    /// Without the half of the day, where the names of the prayers already tell it.
+    var shortTimeFormat: Date.FormatStyle {
+        timeFormat.hour(.defaultDigits(amPM: .omitted)).minute()
     }
 }
 
