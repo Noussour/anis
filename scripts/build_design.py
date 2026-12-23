@@ -227,7 +227,10 @@ def ios_files(tokens):
         properties = {"preserves-vector-representation": True}
         if template:
             properties["template-rendering-intent"] = "template"
-        files[base / "Contents.json"] = contents({"images": [{"filename": f"{name}.svg", "idiom": "universal"}], "properties": properties})
+        file = {"filename": f"{name}.svg", "idiom": "universal"}
+        if folder == "Icons" and source.stem in MIRRORED:
+            file["language-direction"] = "left-to-right"  # The system mirrors it in Arabic.
+        files[base / "Contents.json"] = contents({"images": [file], "properties": properties})
         files[base / f"{name}.svg"] = source.read_text(encoding="utf-8")
 
     for path in sorted((DESIGN / "icons").glob("*.svg")):
