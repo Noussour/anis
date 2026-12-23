@@ -28,6 +28,7 @@ Run from the repository root.
 | Android: build, tests, screenshots | `make android`, `make test-android`, `make android-screens` |
 | One Android test | `docker compose run --rm android ./gradlew :app:testDebugUnitTest --tests '*PlannerTest'` |
 | iPhone: Simulator, tests | `make ios`, `make test-ios` |
+| iPhone: use every screen like a person, some minutes | `make test-ios-screens` |
 | One Swift test | `swift test --package-path ios/AnisCore --filter PlannerTests` |
 | Format, then check | `make format`, `make lint` |
 | After changing `shared/design` | `make design` |
@@ -61,7 +62,7 @@ Android builds only in Docker. Do not install Android Studio, an Android SDK or 
 
 ## Tests
 
-Agreed places for tests: shared fixtures, public methods of `domain` and `data` classes on a real SQLite database, and whole-screen screenshots on Android. No mocks, no tests of private methods. Put the criterion ID in the test, for example `// AC-010-2`.
+Agreed places for tests: shared fixtures, public methods of `domain` and `data` classes on a real SQLite database, whole-screen screenshots on Android, and taps through the whole iPhone app in `ios/AnisUITests`. No mocks, no tests of private methods. Put the criterion ID in the test, for example `// AC-010-2`.
 
 ## A step is done when
 
