@@ -42,4 +42,4 @@ The password protects the account inside the app. It does not encrypt the databa
 
 ## Never commit
 
-`.env`, `*.jks`, `*.keystore`, `keystore.properties`, `ios/Config/Local.xcconfig`, a recording of anyone, the Quran text or its font.
+`.env`, `*.jks`, `*.keystore`, `keystore.properties`, `ios/Config/Local.xcconfig`, a recording of anyone, the Quran text or its font. For audio files, `make check` fails, and `make hooks` stops the commit.

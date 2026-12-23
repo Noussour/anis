@@ -41,7 +41,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 
 Read [voice-following.md](voice-following.md) first.
 
-- [ ] **V1** Record the test set, with consent
-- [ ] **V2** Replay it from files through sherpa-onnx and measure
+- [ ] **V1** Record the test set, with consent. Ready: [guide](voice/recording-guide.md), form, measuring tool. Waiting for the [legal check](voice/legal-check.md) and the people
+- [ ] **V2** Replay it from files through sherpa-onnx and measure. Needs the approvals in [before-v2.md](voice/before-v2.md)
 - [ ] **V3** Go or no-go on 17 January 2027
 - [ ] **V4** FR-054 and FR-055 on iPhone

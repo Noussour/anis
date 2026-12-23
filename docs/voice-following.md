@@ -65,4 +65,6 @@ The model is one week old at the time of writing. Treat it as promising, not pro
 | Position found again after sujud | Under 10 seconds |
 | Processing | Faster than real time for one hour |
 
+How to do it: [recording guide](voice/recording-guide.md), [consent form](voice/consent.typ), [legal check](voice/legal-check.md), [marking and measuring](voice/measuring.md), [what to approve before V2](voice/before-v2.md).
+
 These limits are ours. Zero errors in 100 blocks still leaves a real rate that may reach 3%, so tapping always remains available.

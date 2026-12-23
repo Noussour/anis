@@ -4,7 +4,7 @@
 
 | Level | What | Command | Time |
 |---|---|---|---|
-| Shared | Schema rules, planner | `make test-shared` | Seconds |
+| Shared | Schema rules, planner, voice measures, no recording in git | `make test-shared` | Seconds |
 | iPhone domain and data | Fixtures, databases, digest | `make test-ios` | Seconds, on the Mac |
 | Android domain and data | Fixtures, databases, digest, forms | `make test-android` | In Docker |
 | Android screens | Screenshots drawn by Robolectric | `make android-screens` | In Docker |
