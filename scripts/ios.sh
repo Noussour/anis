@@ -28,6 +28,18 @@ booted = [device for device in phones if device["state"] == "Booted"]
 print((booted or phones[-1:] or [{"udid": ""}])[0]["udid"])'
 }
 
+# Prints the app that shows simulators. Xcode 27 has DeviceHub, in 27.2 beside the developer folder. Older versions
+# have Simulator.
+find_viewer() { # developer folder of Xcode
+  local path
+  for path in "$1/../Applications/DeviceHub.app" "$1/Applications/DeviceHub.app" "$1/Applications/Simulator.app"; do
+    if [ -d "$path" ]; then
+      echo "$path"
+      return
+    fi
+  done
+}
+
 case "${1:-}" in
   simulator)
     simulator=$(pick_simulator)
@@ -38,14 +50,8 @@ case "${1:-}" in
     build "id=$simulator"
     app=build/Build/Products/Debug-iphonesimulator/Anis.app
     xcrun simctl bootstatus "$simulator" -b > /dev/null
-    # Xcode 27 shows simulators in DeviceHub. Older versions have Simulator.
-    for viewer in DeviceHub Simulator; do
-      path="$(xcode-select -p)/Applications/$viewer.app"
-      if [ -d "$path" ]; then
-        open "$path"
-        break
-      fi
-    done
+    viewer=$(find_viewer "$(xcode-select -p)")
+    if [ -n "$viewer" ]; then open "$viewer"; fi
     xcrun simctl install "$simulator" "$app"
     xcrun simctl launch --terminate-running-process "$simulator" "$(bundle_id "$app")"
     ;;
