@@ -14,6 +14,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -32,6 +33,10 @@ public final class QuranDatabase {
 
     private final Context context;
     private SQLiteDatabase database;
+
+    /** The whole text, as it was when its digest was checked. The verse {@code id} is at id - 1. */
+    private List<Verse> text;
+
     private Mushaf mushaf;
     private MushafIndex index;
 
@@ -60,13 +65,21 @@ public final class QuranDatabase {
 
     /** Returns null when no verse has this id. */
     public Verse verse(int id) throws IOException {
-        List<Verse> found = verses("v.id = ?", Sql.arguments(id));
-        return found.isEmpty() ? null : found.get(0);
+        List<Verse> all = text();
+        return id < 1 || id > all.size() ? null : all.get(id - 1);
     }
 
     /** The verses after boundary {@code start} up to boundary {@code end}. */
     public List<Verse> between(int start, int end) throws IOException {
-        return verses("v.id > ? AND v.id <= ?", Sql.arguments(start, end));
+        List<Verse> all = text();
+        int first = Math.max(start, 0);
+        int last = Math.min(end, all.size());
+        return first >= last ? List.of() : all.subList(first, last);
+    }
+
+    private synchronized List<Verse> text() throws IOException {
+        open();
+        return text;
     }
 
     /** Read once, then kept: every list names verses. */
@@ -121,33 +134,34 @@ public final class QuranDatabase {
             return List.of();
         }
         return verses(
-                "v.search_text LIKE ? ESCAPE '\\'", Sql.arguments(Sql.contains(words)), limit);
+                open(),
+                " WHERE v.search_text LIKE ? ESCAPE '\\' ORDER BY v.id LIMIT " + limit,
+                Sql.arguments(Sql.contains(words)));
     }
 
-    private List<Verse> verses(String where, String[] arguments) throws IOException {
-        return verses(where, arguments, Integer.MAX_VALUE);
-    }
-
-    private List<Verse> verses(String where, String[] arguments, int limit) throws IOException {
+    /** {@code end} is the end of the query: which verses, and their order. */
+    private static List<Verse> verses(SQLiteDatabase db, String end, String[] arguments) {
         String sql =
                 "SELECT v.id, v.surah, s.name_ar, s.name_latin, v.number, v.text, v.page_first,"
-                        + " v.page_last FROM verse v JOIN surah s ON s.number = v.surah WHERE "
-                        + where
-                        + " ORDER BY v.id LIMIT "
-                        + limit;
+                        + " v.page_last FROM verse v JOIN surah s ON s.number = v.surah"
+                        + end;
         List<Verse> verses = new ArrayList<>();
-        try (Cursor c = open().rawQuery(sql, arguments)) {
+        try (Cursor c = db.rawQuery(sql, arguments)) {
+            Verse last = null;
             while (c.moveToNext()) {
-                verses.add(
+                // The verses of a surah share its names, which are read once.
+                boolean same = last != null && last.surah() == c.getInt(1);
+                last =
                         new Verse(
                                 c.getInt(0),
                                 c.getInt(1),
-                                c.getString(2),
-                                c.getString(3),
+                                same ? last.surahNameArabic() : c.getString(2),
+                                same ? last.surahNameLatin() : c.getString(3),
                                 c.getInt(4),
                                 c.getString(5),
                                 c.getInt(6),
-                                c.getInt(7)));
+                                c.getInt(7));
+                verses.add(last);
             }
         }
         return verses;
@@ -163,13 +177,16 @@ public final class QuranDatabase {
             }
             SQLiteDatabase opened =
                     SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY);
-            String actual = textDigest(opened);
+            // Read once for the digest and for the screens: they show the text that was checked.
+            List<Verse> read = verses(opened, " ORDER BY v.id", null);
+            String actual = textDigest(read);
             if (!actual.equals(expected)) {
                 opened.close();
                 SQLiteDatabase.deleteDatabase(file);
                 throw new TextMismatchException(
                         "text digest is " + actual + ", expected " + expected);
             }
+            text = Collections.unmodifiableList(read);
             database = opened;
         }
         return database;
@@ -192,20 +209,18 @@ public final class QuranDatabase {
         }
     }
 
-    private static String textDigest(SQLiteDatabase db) {
+    private static String textDigest(List<Verse> verses) {
         MessageDigest digest;
         try {
             digest = MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
-        try (Cursor c = db.rawQuery("SELECT text FROM verse ORDER BY id", null)) {
-            while (c.moveToNext()) {
-                if (!c.isFirst()) {
-                    digest.update((byte) '\n');
-                }
-                digest.update(c.getString(0).getBytes(StandardCharsets.UTF_8));
+        for (int i = 0; i < verses.size(); i++) {
+            if (i > 0) {
+                digest.update((byte) '\n');
             }
+            digest.update(verses.get(i).text().getBytes(StandardCharsets.UTF_8));
         }
         StringBuilder hex = new StringBuilder();
         for (byte b : digest.digest()) {

@@ -1,5 +1,6 @@
 package io.github.noussour.anis.data;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
@@ -11,6 +12,8 @@ import android.database.sqlite.SQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -41,21 +44,63 @@ public class DatabaseTest {
         assertNull(quran.verse(6215));
     }
 
+    /** The text kept in memory is the one of the file, byte for byte, and in its order. */
+    @Test
+    public void keepsTheTextOfTheFile() throws Exception {
+        QuranDatabase quran = new QuranDatabase(context);
+        List<Verse> verses = quran.between(0, 6214);
+        assertEquals(6214, verses.size());
+        try (SQLiteDatabase db =
+                        SQLiteDatabase.openDatabase(
+                                copy().getPath(), null, SQLiteDatabase.OPEN_READONLY);
+                Cursor c =
+                        db.rawQuery(
+                                "SELECT CAST(v.text AS BLOB), v.id, v.number, s.number, s.name_ar,"
+                                        + " s.name_latin, v.page_first, v.page_last FROM verse v"
+                                        + " JOIN surah s ON s.number = v.surah ORDER BY v.id",
+                                null)) {
+            for (Verse verse : verses) {
+                c.moveToNext();
+                assertArrayEquals(c.getBlob(0), verse.text().getBytes(StandardCharsets.UTF_8));
+                assertEquals(c.getInt(1), verse.id());
+                assertEquals(c.getInt(2), verse.number());
+                assertEquals(c.getInt(3), verse.surah());
+                assertEquals(c.getString(4), verse.surahNameArabic());
+                assertEquals(c.getString(5), verse.surahNameLatin());
+                assertEquals(c.getInt(6), verse.pageFirst());
+                assertEquals(c.getInt(7), verse.pageLast());
+                assertEquals(verse, quran.verse(verse.id()));
+            }
+        }
+    }
+
+    @Test
+    public void givesTheVersesBetweenTwoBoundaries() throws Exception {
+        QuranDatabase quran = new QuranDatabase(context);
+        assertEquals(11, quran.between(10, 20).get(0).id());
+        assertEquals(10, quran.between(10, 20).size());
+        assertEquals(List.of(), quran.between(20, 20));
+        assertEquals(List.of(), quran.between(6214, 6300));
+        assertEquals(1, quran.between(6213, 6300).size());
+        assertNull(quran.verse(0));
+    }
+
     @Test
     public void refusesAChangedText() throws Exception {
         new QuranDatabase(context).mushaf(); // Makes the copy.
-        File copy =
-                context.getDatabasePath("x")
-                        .getParentFile()
-                        .listFiles(
-                                (dir, name) -> name.startsWith("quran-") && name.endsWith(".db"))[
-                        0];
         try (SQLiteDatabase db =
-                SQLiteDatabase.openDatabase(copy.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+                SQLiteDatabase.openDatabase(
+                        copy().getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
             db.execSQL("UPDATE verse SET text = text || ' ' WHERE id = 1");
         }
         assertThrows(
                 QuranDatabase.TextMismatchException.class,
                 () -> new QuranDatabase(context).mushaf());
+    }
+
+    private File copy() {
+        return context.getDatabasePath("x")
+                .getParentFile()
+                .listFiles((dir, name) -> name.startsWith("quran-") && name.endsWith(".db"))[0];
     }
 }
