@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:ignore="UnusedNamespace">
+
+    <TextView
+        android:id="@+id/surah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/space_3"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.Anis.Heading"
+        android:textColor="@color/anis_prayer_dim"
+        android:visibility="gone"
+        tools:text="@string/reader_surah" />
+
+    <TextView
+        android:id="@+id/verse"
+        style="@style/Widget.Anis.Quran"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/anis_prayer_text" />
+</LinearLayout>

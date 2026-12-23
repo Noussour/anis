@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import io.github.noussour.anis.data.AccountRepository;
 import io.github.noussour.anis.data.GroupRepository;
 import io.github.noussour.anis.data.KhatmaRepository;
+import io.github.noussour.anis.data.PrayerDraftStore;
 import io.github.noussour.anis.data.PrayerSpec;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
@@ -31,6 +32,7 @@ public class App extends Application {
     private AccountRepository accounts;
     private GroupRepository groups;
     private KhatmaRepository khatmas;
+    private PrayerDraftStore drafts;
 
     public static App of(Context context) {
         return (App) context.getApplicationContext();
@@ -46,6 +48,7 @@ public class App extends Application {
         accounts = new AccountRepository(users);
         groups = new GroupRepository(users);
         khatmas = new KhatmaRepository(users);
+        drafts = new PrayerDraftStore(this);
         applyTheme();
     }
 
@@ -71,6 +74,10 @@ public class App extends Application {
 
     public KhatmaRepository khatmas() {
         return khatmas;
+    }
+
+    public PrayerDraftStore drafts() {
+        return drafts;
     }
 
     /** Every database call and password hash runs here, never on the main thread. */

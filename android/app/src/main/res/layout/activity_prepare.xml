@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.tarawih.PrepareActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Anis.Toolbar.Back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/tarawih_title" />
+
+    <ScrollView
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:visibility="invisible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingBottom="@dimen/space_6">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_dusk"
+                android:orientation="vertical"
+                android:padding="@dimen/space_5">
+
+                <TextView
+                    android:id="@+id/night"
+                    style="@style/Widget.Anis.Text.HeroLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="@string/night_of" />
+
+                <TextView
+                    android:id="@+id/range"
+                    style="@style/Widget.Anis.Text.HeroTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    tools:text="@string/place_from_to" />
+
+                <TextView
+                    android:id="@+id/facts"
+                    style="@style/Widget.Anis.Text.HeroCaption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    tools:text="@string/pages" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/example"
+                style="@style/Widget.Anis.Text.Note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/tarawih_guest"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:accessibilityHeading="true"
+                android:text="@string/tarawih_size"
+                tools:targetApi="28" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Anis.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                app:cardBackgroundColor="@color/anis_prayer_background">
+
+                <TextView
+                    android:id="@+id/first_verse"
+                    style="@style/Widget.Anis.Quran"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="3"
+                    android:padding="@dimen/space_4"
+                    android:textColor="@color/anis_prayer_text" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/size"
+                style="@style/Widget.Anis.Slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/tarawih_size" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tarawih_size_help" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:accessibilityHeading="true"
+                android:text="@string/tarawih_advance"
+                tools:targetApi="28" />
+
+            <RadioGroup
+                android:id="@+id/advance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1">
+
+                <RadioButton
+                    android:id="@+id/advance_tap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    android:text="@string/advance_tap" />
+
+                <RadioButton
+                    android:id="@+id/advance_scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    android:text="@string/advance_scroll" />
+
+                <RadioButton
+                    android:id="@+id/advance_scroll_with_voice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    android:text="@string/advance_scroll_with_voice" />
+
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/advance_help"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                tools:text="@string/advance_tap_help" />
+
+            <LinearLayout
+                android:id="@+id/speed_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    style="@style/Widget.Anis.Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/advance_speed" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/speed"
+                    style="@style/Widget.Anis.Slider"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/advance_speed" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:accessibilityHeading="true"
+                android:text="@string/tarawih_before"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/silence"
+                style="@style/Widget.Anis.Text.Note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/tarawih_silence"
+                app:drawableStartCompat="@drawable/ic_moon" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sound_settings"
+                style="@style/Widget.Anis.Button.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tarawih_silence_open" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tarawih_leave" />
+
+            <TextView
+                android:id="@+id/notice"
+                style="@style/Widget.Anis.Text.Note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/tarawih_notice" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/start"
+        style="@style/Widget.Anis.Button.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/space_4"
+        android:enabled="false"
+        android:text="@string/tarawih_start"
+        app:icon="@drawable/ic_arch" />
+</LinearLayout>

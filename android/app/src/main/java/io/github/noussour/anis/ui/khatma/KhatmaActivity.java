@@ -18,6 +18,7 @@ import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import java.util.List;
 
 /** One khatma: the next night, then every night with what was planned or recited. */
@@ -49,6 +50,7 @@ public class KhatmaActivity extends MemberScreen {
         views.nights.setOnItemClickListener(this::openNight);
         views.toolbar.setOnMenuItemClickListener(this::onAction);
         header.changeNights.setOnClickListener(view -> KhatmaFormActivity.edit(this, khatmaId));
+        header.pray.setOnClickListener(view -> PrepareActivity.open(this, khatmaId));
         header.log.setOnClickListener(
                 view -> NightActivity.open(this, khatmaId, state.schedule().next()));
     }
@@ -116,6 +118,7 @@ public class KhatmaActivity extends MemberScreen {
         Words words = new Words(this);
         boolean open = next != null && !paused();
         header.label.setVisibility(open ? View.VISIBLE : View.GONE);
+        header.pray.setVisibility(open ? View.VISIBLE : View.GONE);
         header.log.setVisibility(open ? View.VISIBLE : View.GONE);
         if (open) {
             header.label.setText(getString(R.string.night_of, next.night(), khatma.nights()));

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the text, the rak'a and the stop marks (FR-051). No bar, no button, no clock. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.tarawih.TarawihActivity"
+    tools:ignore="UnusedNamespace">
+
+    <ListView
+        android:id="@+id/text"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="40dp"
+        android:cacheColorHint="@android:color/transparent"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:listSelector="@android:color/transparent"
+        android:overScrollMode="never"
+        android:paddingHorizontal="@dimen/space_5"
+        android:scrollbars="none"
+        android:soundEffectsEnabled="false"
+        tools:listitem="@layout/item_prayer_verse" />
+
+    <TextView
+        android:id="@+id/rakaa"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="top|start"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_5"
+        android:textAppearance="@style/TextAppearance.Anis.Label"
+        android:textColor="@color/anis_prayer_dim"
+        tools:text="@string/prayer_rakaa" />
+</FrameLayout>

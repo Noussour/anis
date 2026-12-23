@@ -331,4 +331,46 @@
     <string name="qibla_accuracy_low">The compass is not accurate. Move away from metal and draw a figure 8 with the phone.</string>
     <string name="qibla_no_compass">This phone has no compass. The drawing takes the top of the screen as north.</string>
     <string name="qibla_change_city">Change the city</string>
+
+    <!-- Tarawih: before -->
+    <string name="tarawih_title">Prepare tarawih</string>
+    <string name="tarawih_mode">Tarawih</string>
+    <string name="tarawih_guest">This is an example plan and it is not saved. Create an account and a khatma to keep your nights.</string>
+    <string name="tarawih_size">Text size</string>
+    <string name="tarawih_size_help">Put the phone in its place and read the line from where you stand.</string>
+    <string name="tarawih_advance">How does the text move?</string>
+    <string name="advance_tap">By a tap</string>
+    <string name="advance_scroll">Slow scrolling</string>
+    <string name="advance_scroll_with_voice">Slow scrolling while your voice is heard</string>
+    <string name="advance_tap_help">Tap the lower half to move on, the upper half to go back. The last two lines stay visible.</string>
+    <string name="advance_scroll_help">Tap the lower half after al-Fatiha to start scrolling, the upper half to stop it. The text stops at the end of each rak’a.</string>
+    <string name="advance_voice_help">Like slow scrolling, and the text stops when you are silent. The phone only measures how loud the sound is and records nothing.</string>
+    <string name="advance_speed">Speed</string>
+    <string name="microphone_refused_title">The microphone is not available</string>
+    <string name="microphone_refused_body">We chose slow scrolling instead. You can allow the microphone in the settings of the phone.</string>
+    <string name="tarawih_before">Before you start</string>
+    <string name="tarawih_silence">Silence the phone. Anis makes no sound and no vibration during the prayer.</string>
+    <string name="tarawih_silence_open">Sound settings</string>
+    <string name="tarawih_leave">To finish, go back as usual. Nothing is saved before you confirm it.</string>
+    <string name="tarawih_notice">Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
+    <string name="tarawih_start">Start</string>
+
+    <!-- Tarawih: during -->
+    <string name="prayer_rakaa">Rak’a %1$d of %2$d</string>
+    <string name="prayer_stop">End of rak’a %1$d</string>
+
+    <!-- Tarawih: after -->
+    <string name="summary_title">Confirm what you recited</string>
+    <string name="summary_body">This is an estimate from the place of the text. Correct it if needed, then save it.</string>
+    <string name="summary_rakaat">Rak’at</string>
+    <string name="summary_last_verse">Last verse you recited</string>
+    <string name="summary_back">Go back to the text</string>
+    <string name="summary_discard">Do not save</string>
+    <string name="summary_discard_title">Leave this night without saving it?</string>
+    <string name="summary_discard_body">Your plan stays as it was.</string>
+    <string name="summary_guest">This prayer comes from the example plan, so it is not saved.</string>
+    <string name="summary_done">Finish</string>
+    <string name="prayer_forward">Move on</string>
+    <string name="prayer_back">Go back</string>
+    <string name="rakaat_count">Rak’at: %1$d</string>
 </resources>

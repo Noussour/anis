@@ -332,4 +332,46 @@
     <string name="qibla_accuracy_low">دقّة البوصلة ضعيفة. ابتعد عن المعادن وحرّك الهاتف على شكل الرقم 8.</string>
     <string name="qibla_no_compass">لا توجد بوصلة في هذا الهاتف. الرسم يفترض أن أعلى الشاشة هو الشمال.</string>
     <string name="qibla_change_city">تغيير المدينة</string>
+
+    <!-- Tarawih: before -->
+    <string name="tarawih_title">الاستعداد للتراويح</string>
+    <string name="tarawih_mode">التراويح</string>
+    <string name="tarawih_guest">هذه خطة مثال لا تُحفظ. أنشئ حسابًا وختمة لتحفظ لياليك.</string>
+    <string name="tarawih_size">حجم النصّ</string>
+    <string name="tarawih_size_help">ضع الهاتف في مكانه واقرأ السطر من موضع وقوفك.</string>
+    <string name="tarawih_advance">كيف يتقدّم النصّ؟</string>
+    <string name="advance_tap">بلمسة</string>
+    <string name="advance_scroll">تمرير بطيء</string>
+    <string name="advance_scroll_with_voice">تمرير بطيء ما دام صوتك مسموعًا</string>
+    <string name="advance_tap_help">المس النصف الأسفل للتقدّم، والأعلى للرجوع. يبقى آخر سطرين ظاهرين.</string>
+    <string name="advance_scroll_help">المس النصف الأسفل بعد الفاتحة ليبدأ التمرير، والأعلى لإيقافه. يقف النصّ عند نهاية كل ركعة.</string>
+    <string name="advance_voice_help">كالتمرير البطيء، ويقف النصّ عند سكوتك. يقيس الهاتف قوّة الصوت فقط، ولا يسجّل شيئًا.</string>
+    <string name="advance_speed">السرعة</string>
+    <string name="microphone_refused_title">الميكروفون غير متاح</string>
+    <string name="microphone_refused_body">اخترنا التمرير البطيء بدلًا منه. يمكنك السماح بالميكروفون من إعدادات الهاتف.</string>
+    <string name="tarawih_before">قبل أن تبدأ</string>
+    <string name="tarawih_silence">اضبط الهاتف على الصامت. لا يُصدر أنيس صوتًا ولا اهتزازًا أثناء الصلاة.</string>
+    <string name="tarawih_silence_open">إعدادات الصوت</string>
+    <string name="tarawih_leave">للإنهاء، ارجع كالمعتاد. لن يُحفظ شيء قبل أن تؤكّده.</string>
+    <string name="tarawih_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة. هذا الوضع لصلاة النافلة كالتراويح. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
+    <string name="tarawih_start">ابدأ</string>
+
+    <!-- Tarawih: during -->
+    <string name="prayer_rakaa">الركعة %1$d من %2$d</string>
+    <string name="prayer_stop">نهاية الركعة %1$d</string>
+
+    <!-- Tarawih: after -->
+    <string name="summary_title">تأكيد ما تلوته</string>
+    <string name="summary_body">هذا تقدير من موضع النصّ. صحّحه إن لزم ثم احفظه.</string>
+    <string name="summary_rakaat">الركعات</string>
+    <string name="summary_last_verse">آخر آية تلوتها</string>
+    <string name="summary_back">العودة إلى النصّ</string>
+    <string name="summary_discard">لا تحفظ</string>
+    <string name="summary_discard_title">ترك هذه الليلة دون حفظ؟</string>
+    <string name="summary_discard_body">تبقى خطتك كما كانت.</string>
+    <string name="summary_guest">هذه صلاة من الخطة المثال، فلا تُحفظ.</string>
+    <string name="summary_done">إنهاء</string>
+    <string name="prayer_forward">التقدّم</string>
+    <string name="prayer_back">الرجوع</string>
+    <string name="rakaat_count">الركعات: %1$d</string>
 </resources>

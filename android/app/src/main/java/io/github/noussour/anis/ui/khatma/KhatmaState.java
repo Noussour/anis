@@ -17,7 +17,7 @@ public record KhatmaState(
         Khatma khatma, List<NightLog> logs, Schedule schedule, int today, MushafIndex index) {
 
     /** Returns null when this person cannot see the khatma, for example after its deletion. */
-    static KhatmaState read(App app, long userId, long khatmaId) throws IOException {
+    public static KhatmaState read(App app, long userId, long khatmaId) throws IOException {
         Khatma khatma = app.khatmas().find(userId, khatmaId);
         return khatma == null ? null : of(app, khatma, app.khatmas().logs(userId, khatmaId));
     }

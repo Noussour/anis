@@ -108,6 +108,7 @@ public class ProfileActivity extends MemberScreen {
                     .show();
             return;
         }
+        app.drafts().clear(); // It may hold a prayer of this account.
         leave(R.string.delete_account_done);
     }
 

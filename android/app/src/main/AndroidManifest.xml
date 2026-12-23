@@ -7,6 +7,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Tarawih mode measures how loud the voice is. No sound is stored or sent. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
     <uses-feature
         android:name="android.hardware.sensor.compass"
         android:required="false" />
@@ -121,6 +127,28 @@
             android:name=".ui.prayer.QiblaActivity"
             android:exported="false"
             android:label="@string/qibla_title" />
+
+        <activity
+            android:name=".ui.tarawih.PrepareActivity"
+            android:exported="false"
+            android:label="@string/tarawih_title" />
+
+        <activity
+            android:name=".ui.tarawih.TarawihActivity"
+            android:exported="false"
+            android:label="@string/tarawih_mode"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Anis.Prayer" />
+
+        <activity
+            android:name=".ui.tarawih.SummaryActivity"
+            android:exported="false"
+            android:label="@string/summary_title" />
+
+        <!-- Bound by the tarawih screen only, so it stops with it. -->
+        <service
+            android:name=".ui.tarawih.VoiceService"
+            android:exported="false" />
 
         <!-- Not exported: only the system and Anis itself reach it. -->
         <receiver

@@ -20,6 +20,8 @@ import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.domain.Mushaf;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Planner;
+import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.EditProfileActivity;
@@ -31,6 +33,7 @@ import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
+import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.khatma.PlanActivity;
@@ -39,6 +42,9 @@ import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
+import io.github.noussour.anis.ui.tarawih.PrepareActivity;
+import io.github.noussour.anis.ui.tarawih.SummaryActivity;
+import io.github.noussour.anis.ui.tarawih.TarawihActivity;
 import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import java.time.Clock;
 import java.time.Instant;
@@ -267,6 +273,49 @@ public class ScreenshotTest {
     @Test
     public void qiblaWithoutACompass() throws Exception {
         draw("qibla", new Intent(app, QiblaActivity.class));
+    }
+
+    @Test
+    public void prepareTarawih() throws Exception {
+        long khatma = demoKhatma();
+        draw("prepare", new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma));
+    }
+
+    @Test
+    public void tarawih() throws Exception {
+        startPrayer(demoKhatma(), 0, 0);
+        draw("tarawih", new Intent(app, TarawihActivity.class));
+    }
+
+    /** The end of the first rak'a, with the first lines of the next one. */
+    @Test
+    public void tarawihAtAMark() throws Exception {
+        startPrayer(demoKhatma(), 15, 0);
+        draw("tarawih_mark", new Intent(app, TarawihActivity.class));
+    }
+
+    @Test
+    public void summary() throws Exception {
+        startPrayer(demoKhatma(), 40, 6);
+        draw("summary", new Intent(app, SummaryActivity.class));
+        draw("home_unconfirmed", new Intent(app, HomeActivity.class));
+    }
+
+    /** The prayer of the fifth night, stopped at this row of the text. */
+    private void startPrayer(long khatmaId, int row, int rakaat) throws Exception {
+        long user = app.accounts().current().id();
+        Schedule.Entry night = KhatmaState.read(app, user, khatmaId).schedule().nextEntry();
+        app.drafts()
+                .save(
+                        new PrayerDraft(
+                                user,
+                                khatmaId,
+                                night.night(),
+                                night.verses(),
+                                row,
+                                rakaat,
+                                app.instant().minusSeconds(52 * 60),
+                                app.instant()));
     }
 
     /** Four nights of a full khatma recited as planned. Returns the khatma. */

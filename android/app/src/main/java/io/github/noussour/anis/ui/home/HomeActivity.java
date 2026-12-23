@@ -9,6 +9,7 @@ import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Qibla;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Screen;
@@ -23,6 +24,8 @@ import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
+import io.github.noussour.anis.ui.tarawih.PrepareActivity;
+import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 
 /** Main screen: tonight first, then the other parts of the app. */
 public class HomeActivity extends Screen {
@@ -48,6 +51,7 @@ public class HomeActivity extends Screen {
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
         views.nextPrayer.setOnClickListener(
                 view -> startActivity(new Intent(this, PrayersActivity.class)));
+        views.confirm.setOnClickListener(view -> SummaryActivity.open(this));
         views.groups.setOnClickListener(
                 view -> startActivity(new Intent(this, GroupsActivity.class)));
     }
@@ -75,6 +79,13 @@ public class HomeActivity extends Screen {
                         : getString(R.string.home_greeting_name, state.account().name()));
         showTonight(state);
         showReading(state.index());
+        PrayerDraft draft = app.drafts().read();
+        boolean waiting =
+                draft != null
+                        && !draft.isExample()
+                        && state.account() != null
+                        && draft.userId() == state.account().id();
+        views.unconfirmed.setVisibility(waiting ? View.VISIBLE : View.GONE);
         views.tonight.setVisibility(View.VISIBLE);
     }
 
@@ -118,7 +129,10 @@ public class HomeActivity extends Screen {
             return;
         }
         Words words = new Words(this);
-        views.pray.setVisibility(View.GONE);
+        views.pray.setVisibility(next == null ? View.GONE : View.VISIBLE);
+        views.pray.setText(R.string.home_pray);
+        views.pray.setIconResource(R.drawable.ic_arch);
+        views.pray.setOnClickListener(view -> PrepareActivity.open(this, khatma.khatma().id()));
         views.plan.setVisibility(View.VISIBLE);
         views.plan.setOnClickListener(view -> {
             if (guest) {
