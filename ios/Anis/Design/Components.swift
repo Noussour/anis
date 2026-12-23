@@ -1,4 +1,8 @@
+import AnisCore
+import CoreText
 import SwiftUI
+
+// MARK: Text
 
 extension View {
     /// Interface text. Scales with the person's text size. Never use it for Quran text.
@@ -6,6 +10,31 @@ extension View {
         font(.custom(style.fontName, size: style.size, relativeTo: style.reference))
             .lineSpacing(max(0, style.line - style.size * 1.25))
     }
+
+    /// Quran text, only in the font of the Complex. The person sets the size inside the app.
+    func quranText(size: Double) -> some View {
+        font(Font(UIFont.quran(size: size)))
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    /// One plain screen: our background behind a system list or form.
+    func anisBackground() -> some View {
+        scrollContentBackground(.hidden).background(Color(.anisBackground))
+    }
+}
+
+extension UIFont {
+    private static let quranDescriptor: CTFontDescriptor = {
+        // Without its font the app must not show Quran text at all.
+        guard let file = Bundle.main.url(forResource: "warsh", withExtension: "ttf"),
+            let descriptor = try? QuranFont.descriptor(of: file)
+        else { fatalError("The Quran font is missing from the app") }
+        return descriptor
+    }()
+
+    static func quran(size: Double) -> UIFont { CTFontCreateWithFontDescriptor(quranDescriptor, size, nil) as UIFont }
 }
 
 extension TypeStyle {
@@ -25,15 +54,56 @@ extension Duration {
     var seconds: Double { Double(components.seconds) + Double(components.attoseconds) / 1e18 }
 }
 
-/// The one warm action of a screen.
+/// One of our icons with its word.
+struct IconLabel: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+
+    init(_ title: LocalizedStringKey, _ icon: ImageResource) {
+        self.title = title
+        self.icon = icon
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(icon)
+        }
+    }
+}
+
+// MARK: Buttons
+
+/// The one gold action of a screen: what to do now.
 struct AccentButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.heading)
             .foregroundStyle(Color(.anisOnAccent))
+            .padding(.horizontal, Space.x6)
             .frame(maxWidth: .infinity, minHeight: Size.touch + Space.x2)
-            .background(Color(.anisAccent), in: .capsule)
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .background(Color(.anisSkyAccent), in: .capsule)
+            .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
+            .contentShape(.capsule)
+    }
+}
+
+/// Everything else a screen offers.
+struct QuietButtonStyle: ButtonStyle {
+    var onSky = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .anisText(.label)
+            .foregroundStyle(onSky ? Color(.anisOnSky) : Color(.anisText))
+            .padding(.horizontal, Space.x5)
+            .frame(minHeight: Size.touch)
+            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .capsule)
+            .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4)
             .contentShape(.capsule)
     }
 }
@@ -42,12 +112,66 @@ extension ButtonStyle where Self == AccentButtonStyle {
     static var accent: AccentButtonStyle { AccentButtonStyle() }
 }
 
-/// Eight-point star, the frame used around night, surah and verse numbers.
-nonisolated struct EightPointStar: InsettableShape {
-    var inset: CGFloat = 0
+extension ButtonStyle where Self == QuietButtonStyle {
+    static var quiet: QuietButtonStyle { QuietButtonStyle() }
+    static var quietOnSky: QuietButtonStyle { QuietButtonStyle(onSky: true) }
+}
 
+/// A picture in a circle, then one or two words. Goes inside a button or a link.
+struct TileLabel: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+    var isSelected = false
+
+    init(_ title: LocalizedStringKey, _ icon: ImageResource, isSelected: Bool = false) {
+        self.title = title
+        self.icon = icon
+        self.isSelected = isSelected
+    }
+
+    var body: some View {
+        VStack(spacing: Space.x2) {
+            Image(icon)
+                .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
+                .frame(width: 60, height: 60)
+                .background(isSelected ? Color(.anisPrimary) : Color(.anisSurfaceTint), in: .circle)
+            Text(title)
+                .anisText(.caption)
+                .foregroundStyle(Color(.anisText))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: Shapes
+
+/// A mihrab arch: one rak'a.
+nonisolated struct Arch: Shape {
     func path(in rect: CGRect) -> Path {
-        let radius = min(rect.width, rect.height) / 2 - inset
+        let shoulder = rect.minY + rect.width * 0.62
+        return Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: shoulder))
+            path.addQuadCurve(
+                to: CGPoint(x: rect.midX, y: rect.minY),
+                control: CGPoint(x: rect.minX, y: rect.minY + rect.width * 0.18))
+            path.addQuadCurve(
+                to: CGPoint(x: rect.maxX, y: shoulder), control: CGPoint(x: rect.maxX, y: rect.minY + rect.width * 0.18)
+            )
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.closeSubpath()
+        }
+    }
+}
+
+/// Eight-point star, the frame of surah numbers.
+nonisolated struct EightPointStar: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius = min(rect.width, rect.height) / 2
         let inner = radius * cos(.pi / 4) / cos(.pi / 8)
         return Path { path in
             for index in 0..<16 {
@@ -59,10 +183,6 @@ nonisolated struct EightPointStar: InsettableShape {
             path.closeSubpath()
         }
     }
-
-    func inset(by amount: CGFloat) -> EightPointStar {
-        EightPointStar(inset: inset + amount)
-    }
 }
 
 struct StarBadge: View {
@@ -72,18 +192,118 @@ struct StarBadge: View {
     var body: some View {
         Text(number, format: .number)
             .anisText(.caption)
-            .foregroundStyle(Color(.anisPrimary))
+            .foregroundStyle(Color(.anisText))
             .frame(width: side, height: side)
             .background(Color(.anisSurfaceTint), in: EightPointStar())
-            .overlay(EightPointStar().strokeBorder(Color(.anisOutline), lineWidth: Stroke.control))
     }
 }
 
-/// The only gradient in the interface: the sky at Maghrib.
-extension ShapeStyle where Self == LinearGradient {
-    static var dusk: LinearGradient {
-        LinearGradient(
-            colors: [Color(.anisHeroStart), Color(.anisHeroMiddle), Color(.anisHeroEnd)],
-            startPoint: .top, endPoint: .bottom)
+/// First letter of a person's name. There is no photo of anyone in the app.
+struct InitialBadge: View {
+    let name: String
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 44
+
+    var body: some View {
+        Group {
+            if let initial = name.first {
+                Text(verbatim: String(initial)).anisText(.heading)
+            } else {
+                Image(.iconProfile)
+            }
+        }
+        .foregroundStyle(Color(.anisOnPrimary))
+        .frame(width: side, height: side)
+        .background(Color(.anisPrimary), in: Arch())
+        .accessibilityHidden(true)
+    }
+}
+
+/// How far a khatma is, as a ring. The number goes next to it.
+struct ProgressRing: View {
+    let percent: Int
+    var side: CGFloat = 44
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color(.anisOutline), lineWidth: 5)
+            Circle()
+                .trim(from: 0, to: Double(percent) / 100)
+                .stroke(Color(.anisAccent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            if percent == 100 {
+                Image(.iconCheck).foregroundStyle(Color(.anisText))
+            }
+        }
+        .frame(width: side, height: side)
+        // Like a clock, a ring turns the same way in every language.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// What an empty screen shows: a picture, a few words, one action.
+struct EmptyScreen<Actions: View>: View {
+    let art: ImageResource
+    let title: LocalizedStringKey
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        VStack(spacing: Space.x5) {
+            Image(art).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
+            Text(title)
+                .anisText(.heading)
+                .foregroundStyle(Color(.anisText))
+                .multilineTextAlignment(.center)
+            actions
+        }
+        .padding(Space.x6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.anisBackground))
+    }
+}
+
+/// Thin line between rows.
+struct Line: View {
+    var body: some View {
+        Color(.anisOutline).frame(height: Stroke.hairline)
+    }
+}
+
+extension View {
+    /// Something could not be saved or read. The person can only try again.
+    func failureAlert(_ isPresented: Binding<Bool>) -> some View {
+        alert("failure.action", isPresented: isPresented) {
+            Button("action.close", role: .cancel) {}
+        }
+    }
+}
+
+/// A form in the colours of the app.
+struct AnisForm<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Form {
+            Group { content }.rowStyle()
+        }
+        .anisText(.body)
+        .foregroundStyle(Color(.anisText))
+        .anisBackground()
+    }
+}
+
+extension View {
+    /// Rows of a form or of a settings list.
+    func rowStyle() -> some View {
+        listRowBackground(Color(.anisSurface)).listRowSeparatorTint(Color(.anisOutline))
+    }
+
+    /// Rows of a list that lies directly on the background. The line runs under the whole row.
+    func plainRowStyle() -> some View {
+        listRowBackground(Color.clear)
+            .listRowSeparatorTint(Color(.anisOutline))
+            .listRowSeparator(.hidden, edges: .top)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
     }
 }

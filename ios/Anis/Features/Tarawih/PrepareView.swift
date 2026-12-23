@@ -1,0 +1,213 @@
+import AnisCore
+import SwiftUI
+
+/// Everything is chosen here (FR-050): the size for the distance, and how the text moves.
+struct PrepareView: View {
+    /// A size of 87 is readable from one metre, see docs/design-system.md.
+    private static let sizePerMetre = 87.0
+
+    let plan: KhatmaPlan
+    let start: (PrayerDraft) -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
+    @State private var firstVerse: Verse?
+    @State private var isRefused = false
+    @State private var explains = false
+
+    var body: some View {
+        @Bindable var preferences = preferences
+        ScrollView {
+            VStack(spacing: Space.x6) {
+                preview
+                VStack(spacing: Space.x6) {
+                    distance(size: $preferences.tarawihSize)
+                    HStack(alignment: .top, spacing: Space.x2) {
+                        choice(.tap, "advance.tap", .iconTap)
+                        choice(.scroll, "advance.scroll", .iconScroll)
+                        choice(.voice, "advance.voice", .iconVoice)
+                    }
+                    if preferences.advance != .tap { speed }
+                    HStack(spacing: Space.x6) {
+                        TouchZones(moves: preferences.advance != .tap)
+                        VStack(alignment: .leading, spacing: Space.x5) {
+                            IconLabel("tarawih.silence", .iconSilent)
+                            IconLabel("tarawih.finishHint", .iconClose)
+                        }
+                        .anisText(.label)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    notice
+                }
+                .padding(.horizontal, Space.x5)
+            }
+            .padding(.bottom, Space.x5)
+        }
+        .foregroundStyle(Color(.anisText))
+        .background(Color(.anisBackground))
+        .safeAreaInset(edge: .bottom) {
+            Button {
+                begin()
+            } label: {
+                IconLabel("tarawih.start", .iconArch)
+            }
+            .buttonStyle(.accent)
+            .disabled(plan.schedule.next == nil)
+            .padding(.horizontal, Space.x5)
+            .padding(.vertical, Space.x3)
+            .background(Color(.anisBackground))
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button {
+                    dismiss()
+                } label: {
+                    IconLabel("action.cancel", .iconClose)
+                }
+            }
+        }
+        .task { await load() }
+        .alert("microphone.refused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
+        .alert("tarawih.voluntary", isPresented: $explains) {
+            Button("action.close", role: .cancel) {}
+        } message: {
+            Text("tarawih.notice")
+        }
+    }
+
+    private var title: String {
+        plan.schedule.next?.verses.map { app.index.range($0, in: locale) } ?? ""
+    }
+
+    /// The first words, exactly as they will look.
+    private var preview: some View {
+        Color(.anisPrayerBackground)
+            .frame(height: 210)
+            .overlay(alignment: .top) {
+                Text(verbatim: firstVerse?.drawable ?? "")
+                    .quranText(size: preferences.tarawihSize)
+                    .foregroundStyle(Color(.anisPrayerText))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Space.x4)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+            .clipped()
+            .accessibilityElement(children: .combine)
+    }
+
+    private func distance(size: Binding<Double>) -> some View {
+        let metres = Measurement(value: size.wrappedValue / Self.sizePerMetre, unit: UnitLength.meters)
+        let text = metres.formatted(
+            .measurement(
+                width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+        return VStack(spacing: Space.x2) {
+            Label {
+                Text("tarawih.distance \(text)")
+            } icon: {
+                Image(.iconDistance)
+            }
+            .anisText(.heading)
+            .contentTransition(.numericText())
+            SizeSlider(title: "tarawih.size", value: size, range: Preferences.tarawihSizes)
+                .accessibilityValue(text)
+        }
+    }
+
+    private var speed: some View {
+        HStack(spacing: Space.x4) {
+            IconLabel("advance.speed", .iconScroll).anisText(.label)
+            Slider(
+                value: Binding {
+                    Double(preferences.speed)
+                } set: {
+                    preferences.speed = Int($0)
+                },
+                in: Double(SlowScroll.speeds.lowerBound)...Double(SlowScroll.speeds.upperBound), step: 1
+            ) {
+                Text("advance.speed")
+            }
+            .tint(Color(.anisPrimary))
+        }
+    }
+
+    private func choice(_ advance: Preferences.Advance, _ title: LocalizedStringKey, _ icon: ImageResource) -> some View
+    {
+        Button {
+            Task { await choose(advance) }
+        } label: {
+            TileLabel(title, icon, isSelected: preferences.advance == advance)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// AC-050-1
+    private var notice: some View {
+        Button {
+            explains = true
+        } label: {
+            IconLabel("tarawih.voluntary", .iconInfo)
+                .anisText(.caption)
+                .foregroundStyle(Color(.anisTextMuted))
+                .frame(maxWidth: .infinity, minHeight: Size.touch, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func choose(_ advance: Preferences.Advance) async {
+        if advance == .voice, !(await VoiceListener.ask()) {
+            preferences.advance = .scroll
+            isRefused = true
+        } else {
+            preferences.advance = advance
+        }
+    }
+
+    private func load() async {
+        // The permission may have been taken back in the settings of the phone.
+        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .scroll }
+        guard let night = plan.schedule.next?.verses else { return }
+        firstVerse = try? await app.read { try $0.quran.verses(from: night.start, to: night.start + 1).first }
+    }
+
+    private func begin() {
+        guard let next = plan.schedule.next, let night = next.verses, !night.isEmpty else { return }
+        start(
+            PrayerDraft(
+                khatmaID: plan.khatma.isExample ? nil : plan.khatma.id, nightNumber: next.night, night: night,
+                started: .now))
+    }
+}
+
+/// The screen as two halves: what a tap does on each of them.
+private struct TouchZones: View {
+    let moves: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            half(moves ? "zone.stop" : "zone.back", moves ? .iconPause : .iconExpand, isTurned: !moves)
+                .foregroundStyle(Color(.anisTextMuted))
+            Line()
+            half(moves ? "zone.play" : "zone.forward", moves ? .iconPlay : .iconExpand, isTurned: false)
+                .foregroundStyle(Color(.anisText))
+                .background(Color(.anisSurfaceTint))
+        }
+        .frame(width: 104, height: 168)
+        .clipShape(.rect(cornerRadius: Radius.card))
+        .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color(.anisOutlineStrong), lineWidth: 2) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func half(_ title: LocalizedStringKey, _ icon: ImageResource, isTurned: Bool) -> some View {
+        VStack(spacing: Space.x1) {
+            Image(icon).rotationEffect(.degrees(isTurned ? 180 : 0))
+            Text(title).anisText(.caption).minimumScaleFactor(0.6).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}

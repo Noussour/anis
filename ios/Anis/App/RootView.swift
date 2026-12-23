@@ -1,0 +1,67 @@
+import AnisCore
+import SwiftUI
+
+struct RootView: View {
+    @Environment(Preferences.self) private var preferences
+
+    var body: some View {
+        Group {
+            if preferences.welcomeSeen {
+                SectionsView()
+            } else {
+                WelcomeView { preferences.welcomeSeen = true }
+            }
+        }
+        .animation(.easeInOut(duration: Motion.calm.seconds), value: preferences.welcomeSeen)
+    }
+}
+
+/// The five sections, in the order of a day: tonight first.
+private struct SectionsView: View {
+    enum Section {
+        case home, khatmas, quran, prayers, profile
+    }
+
+    @State private var section = Section.home
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.scenePhase) private var scenePhase
+
+    private struct Reminders: Equatable {
+        let isActive: Bool
+        let lead: Int?
+        let city: String
+    }
+
+    var body: some View {
+        @Bindable var app = app
+        let clock = app.clock(preferences)
+        TabView(selection: $section) {
+            Tab("tab.home", image: "icon-home", value: Section.home) {
+                NavigationStack { HomeView() }
+            }
+            Tab("tab.khatmas", image: "icon-moon", value: Section.khatmas) {
+                NavigationStack { KhatmasView() }
+            }
+            Tab("tab.quran", image: "icon-quran", value: Section.quran) {
+                NavigationStack { QuranView() }
+            }
+            Tab("tab.prayers", image: "icon-clock", value: Section.prayers) {
+                NavigationStack { PrayersView() }
+            }
+            Tab("tab.profile", image: "icon-profile", value: Section.profile) {
+                NavigationStack { ProfileView() }
+            }
+        }
+        .fullScreenCover(item: $app.tarawih) { TarawihFlow(entry: $0) }
+        .task(
+            id: Reminders(
+                isActive: scenePhase == .active, lead: preferences.reminds ? preferences.reminderLead : nil,
+                city: clock.city.code)
+        ) {
+            if scenePhase == .active {
+                await Reminder.plan(clock, lead: preferences.reminds ? preferences.reminderLead : nil)
+            }
+        }
+    }
+}

@@ -3,7 +3,8 @@ import UIKit
 
 @main
 struct AnisApp: App {
-    @AppStorage("welcomeSeen") private var welcomeSeen = false
+    @State private var launch = Launch.loading
+    @State private var preferences = Preferences()
 
     init() {
         // SwiftUI has no modifier for the navigation title font.
@@ -15,14 +16,26 @@ struct AnisApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if welcomeSeen {
-                    NavigationStack { PlanView() }
-                } else {
-                    WelcomeView { welcomeSeen = true }
+                switch launch {
+                case .loading:
+                    Color(.anisSky).ignoresSafeArea()
+                case .ready(let app):
+                    RootView().environment(app)
+                case .failed:
+                    FailureView()
                 }
             }
-            .animation(.easeInOut(duration: Motion.calm.seconds), value: welcomeSeen)
+            .environment(preferences)
             .tint(Color(.anisPrimary))
+            .onChange(of: preferences.theme, initial: true) { apply(preferences.theme) }
+            .task { launch = await Launch.open() }
+        }
+    }
+
+    /// On the window, because `preferredColorScheme` would also decide the colour of the clock on the night sky.
+    private func apply(_ theme: Preferences.Theme) {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = theme.style }
         }
     }
 
@@ -30,9 +43,22 @@ struct AnisApp: App {
         -> [NSAttributedString.Key: Any]
     {
         guard let font = UIFont(name: style.fontName, size: style.size) else { return [:] }
-        return [
-            .font: UIFontMetrics(forTextStyle: reference).scaledFont(for: font),
-            .foregroundColor: UIColor(resource: .anisText),
-        ]
+        return [.font: UIFontMetrics(forTextStyle: reference).scaledFont(for: font)]
+    }
+}
+
+/// AC-040-1: when the text does not match its digest, nothing of it is shown.
+private struct FailureView: View {
+    var body: some View {
+        ContentUnavailableView {
+            Label {
+                Text("failure.title")
+            } icon: {
+                Image(.iconWarning)
+            }
+        } description: {
+            Text("failure.body")
+        }
+        .background(Color(.anisBackground))
     }
 }

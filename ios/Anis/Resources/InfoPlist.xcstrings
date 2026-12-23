@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "ar",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقيس أنيس قوّة صوتك ليحرّك النصّ أثناء القراءة. لا يسجّل شيئًا."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anis measures how loud your voice is, to move the text while you recite. It records nothing."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

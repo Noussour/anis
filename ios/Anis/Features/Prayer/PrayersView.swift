@@ -1,0 +1,333 @@
+import AnisCore
+import SwiftUI
+
+/// The day as an arc, then the same times in words.
+struct PrayersView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.locale) private var locale
+    @State private var choosesCity = false
+    @State private var explains = false
+
+    var body: some View {
+        let clock = app.clock(preferences)
+        TimelineView(.everyMinute) { context in
+            ScrollView {
+                VStack(spacing: 0) {
+                    header(clock, context.date)
+                    VStack(spacing: 0) {
+                        rows(clock, context.date)
+                        ReminderRow()
+                        NavigationLink {
+                            QiblaView()
+                        } label: {
+                            HStack {
+                                IconLabel("qibla.title", .iconKaaba)
+                                Spacer()
+                                Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
+                            }
+                            .frame(minHeight: 60)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .anisText(.body)
+                    .foregroundStyle(Color(.anisText))
+                    .padding(.horizontal, Space.x5)
+                    .padding(.bottom, Space.x6)
+                    .ground()
+                }
+            }
+        }
+        .navigationTitle(clock.city.name(in: locale))
+        .skyScreen()
+        .toolbar {
+            ToolbarItem {
+                Button {
+                    choosesCity = true
+                } label: {
+                    IconLabel("prayers.city", .iconPlace)
+                }
+            }
+        }
+        .sheet(isPresented: $choosesCity) {
+            CityList(selected: clock.city.code) { code in Task { try? await app.setCity(code, preferences) } }
+        }
+        .alert("prayers.unverified", isPresented: $explains) {
+            Button("action.close", role: .cancel) {}
+        } message: {
+            Text("about.prayers")
+        }
+    }
+
+    private func header(_ clock: PrayerClock, _ now: Date) -> some View {
+        let next = clock.next(after: now)
+        return VStack(spacing: Space.x1) {
+            Text(next.prayer.name).anisText(.title)
+            Text(next.start, format: clock.timeFormat).anisText(.display)
+            Countdown(seconds: next.start.timeIntervalSince(now))
+                .anisText(.label)
+                .foregroundStyle(Color(.anisOnSkyMuted))
+            DayArc(
+                times: clock.times(on: clock.today(at: now)), now: clock.dayFraction(at: now) * 1440, next: next.prayer
+            )
+            .frame(height: 170)
+            .padding(.top, Space.x4)
+        }
+        .foregroundStyle(Color(.anisOnSky))
+        .padding(.horizontal, Space.x5)
+        .padding(.vertical, Space.x4)
+        .frame(maxWidth: .infinity)
+        .background { NightScene(hasTown: false, hasStars: false) }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func rows(_ clock: PrayerClock, _ now: Date) -> some View {
+        let next = clock.next(after: now)
+        let today = clock.today(at: now)
+        ForEach(Prayer.allCases, id: \.self) { prayer in
+            let start = clock.start(of: prayer, on: today)
+            let isNext = prayer == next.prayer && start == next.start
+            HStack(spacing: Space.x4) {
+                Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
+                Text(prayer.name).anisText(isNext ? .heading : .body)
+                Spacer(minLength: 0)
+                Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+            }
+            .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
+            .frame(minHeight: 56)
+            .accessibilityElement(children: .combine)
+            Line()
+        }
+        if !clock.method.isVerified {
+            Button {
+                explains = true
+            } label: {
+                HStack {
+                    IconLabel("prayers.unverified", .iconInfo)
+                    Spacer(minLength: 0)
+                }
+                .anisText(.caption)
+                .foregroundStyle(Color(.anisTextMuted))
+                .frame(minHeight: Size.touch)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Line()
+        }
+    }
+}
+
+private struct ReminderRow: View {
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.openURL) private var openURL
+    @State private var isBlocked = false
+
+    var body: some View {
+        @Bindable var preferences = preferences
+        VStack(spacing: 0) {
+            Toggle(
+                isOn: Binding {
+                    preferences.reminds
+                } set: {
+                    turn($0)
+                }
+            ) { IconLabel("reminder.title", .iconBell) }
+            .frame(minHeight: 60)
+            if preferences.reminds {
+                Picker("reminder.title", selection: $preferences.reminderLead) {
+                    ForEach(Preferences.reminderLeads, id: \.self) { lead in
+                        Text(Duration.seconds(lead * 60), format: .units(allowed: [.hours, .minutes], width: .narrow))
+                            .tag(lead)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.bottom, Space.x3)
+            }
+            Line()
+        }
+        .tint(Color(.anisPrimary))
+        .alert("reminder.blocked", isPresented: $isBlocked) {
+            Button("reminder.openSettings") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            }
+            Button("action.close", role: .cancel) {}
+        }
+    }
+
+    private func turn(_ isOn: Bool) {
+        guard isOn else {
+            preferences.reminds = false
+            return
+        }
+        Task {
+            let isAllowed = await Reminder.isAllowed()
+            preferences.reminds = isAllowed
+            isBlocked = !isAllowed
+        }
+    }
+}
+
+/// The sun crosses the horizon at sunrise and at Maghrib. In Arabic the day goes from right to left.
+private struct DayArc: View {
+    let times: PrayerTimes
+    /// Minutes after midnight.
+    let now: Double
+    let next: Prayer
+
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            Path { path in
+                path.addLines(stride(from: first, through: last, by: 6).map { point($0, size) })
+            }
+            .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: horizon(size)))
+                path.addLine(to: CGPoint(x: size.width, y: horizon(size)))
+            }
+            .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 1, dash: [2, 5]))
+            ForEach(Prayer.allCases, id: \.self) { prayer in
+                Circle()
+                    .fill(prayer == next ? Color(.anisSkyAccent) : Color(.anisOnSky))
+                    .frame(width: prayer == .sunrise ? 5 : 10)
+                    .position(point(Double(times[prayer]), size))
+            }
+            marker.position(point(now.clamped(to: first...last), size))
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var marker: some View {
+        if (Double(times[.sunrise])...Double(times[.maghrib])).contains(now) {
+            Circle().fill(Color(.anisSkyAccent)).frame(width: 30)
+                .background { Circle().fill(Color(.anisSkyAccent).opacity(0.3)).padding(-8) }
+        } else {
+            MoonView(phase: Moon(evening: .today).phase).frame(width: 30)
+        }
+    }
+
+    private var first: Double { Double(times[.fajr]) - 40 }
+    private var last: Double { Double(times[.isha]) + 40 }
+    private func horizon(_ size: CGSize) -> Double { size.height * 0.68 }
+
+    private func point(_ minute: Double, _ size: CGSize) -> CGPoint {
+        let (rise, set) = (Double(times[.sunrise]), Double(times[.maghrib]))
+        let height = cos((minute - (rise + set) / 2) / (set - rise) * .pi)
+        let part = (minute - first) / (last - first)
+        let x = 18 + (direction == .rightToLeft ? 1 - part : part) * (size.width - 36)
+        return CGPoint(x: x, y: horizon(size) - height * (horizon(size) - 20))
+    }
+}
+
+extension Prayer {
+    var name: LocalizedStringKey {
+        switch self {
+        case .fajr: "prayer.fajr"
+        case .sunrise: "prayer.sunrise"
+        case .dhuhr: "prayer.dhuhr"
+        case .asr: "prayer.asr"
+        case .maghrib: "prayer.maghrib"
+        case .isha: "prayer.isha"
+        }
+    }
+
+    var icon: ImageResource {
+        switch self {
+        case .fajr: .iconFajr
+        case .sunrise: .iconSunrise
+        case .dhuhr: .iconSun
+        case .asr: .iconAsr
+        case .maghrib: .iconSunset
+        case .isha: .iconIsha
+        }
+    }
+}
+
+extension PrayerClock {
+    /// The hour of the city, whatever the phone says.
+    var timeFormat: Date.FormatStyle {
+        var format = Date.FormatStyle(date: .omitted, time: .shortened)
+        format.timeZone = TimeZone(secondsFromGMT: method.secondsFromUTC) ?? .gmt
+        return format
+    }
+}
+
+extension City {
+    func name(in locale: Locale) -> String { locale.language.languageCode == .arabic ? arabic : english }
+}
+
+/// A row that shows the city and opens the list.
+struct CityPicker: View {
+    @Binding var code: String
+    @State private var chooses = false
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Button {
+            chooses = true
+        } label: {
+            LabeledContent {
+                Text(verbatim: PrayerSpec.city(code).name(in: locale))
+            } label: {
+                IconLabel("prayers.city", .iconPlace)
+            }
+        }
+        .foregroundStyle(Color(.anisText))
+        .sheet(isPresented: $chooses) { CityList(selected: code) { code = $0 } }
+    }
+}
+
+private struct CityList: View {
+    let selected: String
+    let choose: (String) -> Void
+
+    @State private var text = ""
+    @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(cities) { city in
+                Button {
+                    choose(city.code)
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(verbatim: city.name(in: locale)).anisText(.body)
+                        Spacer(minLength: 0)
+                        if city.code == selected { Image(.iconCheck) }
+                    }
+                    .foregroundStyle(Color(.anisText))
+                    .contentShape(.rect)
+                }
+                .accessibilityAddTraits(city.code == selected ? .isSelected : [])
+                .rowStyle()
+            }
+            .anisBackground()
+            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always))
+            .navigationTitle("prayers.city")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        IconLabel("action.cancel", .iconClose)
+                    }
+                }
+            }
+        }
+    }
+
+    private var cities: [City] {
+        text.isEmpty
+            ? PrayerSpec.cities
+            : PrayerSpec.cities.filter {
+                $0.arabic.localizedStandardContains(text) || $0.english.localizedStandardContains(text)
+            }
+    }
+}
