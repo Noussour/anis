@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A screen rises a little over the one that opened it. Up is the same in Arabic and in English:
+     the system plays this, and it only knows the direction of the phone. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false"
+    android:zAdjustment="top">
+    <alpha
+        android:duration="@integer/motion_quick"
+        android:fromAlpha="0"
+        android:interpolator="@android:interpolator/linear"
+        android:toAlpha="1" />
+    <translate
+        android:duration="@integer/motion_calm"
+        android:fromYDelta="4%"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:toYDelta="0" />
+</set>

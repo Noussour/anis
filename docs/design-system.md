@@ -88,6 +88,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
 - Lists are rows with a thin line, not a stack of cards. No shadow.
 - Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
+- Motion between screens, on Android: the main sections fade in place (`quick`), because they are beside each other ([Material, fade through](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)). A detail rises a little over its list (`calm`) and goes back faster (`quick`). It moves up, not sideways: the system plays it and does not know the direction of the app's language. Tarawih mode appears at once.
 
 ## Our own images
 

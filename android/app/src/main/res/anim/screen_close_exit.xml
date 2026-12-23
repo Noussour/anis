@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The way back of screen_open_enter, faster: the person already decided. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false"
+    android:zAdjustment="top">
+    <alpha
+        android:duration="@integer/motion_quick"
+        android:fromAlpha="1"
+        android:interpolator="@android:interpolator/linear"
+        android:toAlpha="0" />
+    <translate
+        android:duration="@integer/motion_quick"
+        android:fromYDelta="0"
+        android:interpolator="@android:interpolator/fast_out_linear_in"
+        android:toYDelta="4%" />
+</set>

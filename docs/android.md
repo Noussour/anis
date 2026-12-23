@@ -46,6 +46,8 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 - A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest, or overrides `onGuest` when it has something to show.
 - `exported="false"` for every activity except the start screen.
 - Back: use `OnBackPressedCallback`. `onBackPressed()` is no longer called on recent versions.
+- The five main sections stay open under each other, so each keeps its scroll, search and filters. Open one with `openSection`, never with an intent of your own, or it would exist twice. It can come back after a long time: read again in `onResume` what another screen can change.
+- Motion between screens comes from `Animation.Anis.Screen` in the theme and from `Sections`. The system plays it, and removes it when the person turned animations off. No animation code in a screen.
 - Keep what the person typed when the phone rotates: every field has an id, other state goes in `onSaveInstanceState`.
 - Every screen works in every window. Ask `Room`, never the kind of device. See "Every screen size" in [design-system.md](design-system.md). `screen_sections.xml` has two versions: a bar at the bottom, and a rail in `layout-w600dp`.
 - What fills a screen on a phone and a part of it on a tablet is a pane, without an activity of its own: `KhatmaPane`, `ReaderPane`.
@@ -98,6 +100,8 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 - Two layouts in the same window can use the same id, and Android then mixes their saved states and stops the app. `Room.putBeside` keeps the detail out of the state of the list.
 - Robolectric has no system bars and no camera. `WindowScreenshotTest` adds them, or a covered button would not be seen.
 - A dialog closes when the phone is turned, with what was typed in it. The forms keep their text.
+- A `ListView` forgets its place when it is laid out without rows, which happens when a screen is created again and its rows come from the background. Save `list.onSaveInstanceState()` and give it back with the rows, as `KhatmasActivity` does.
+- Robolectric has no stack of activities. `SectionsTest` checks the intents. The order of the screens needs a phone.
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
 - The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.

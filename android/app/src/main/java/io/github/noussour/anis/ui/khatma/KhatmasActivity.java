@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
 import androidx.annotation.Nullable;
+import androidx.core.os.BundleCompat;
 import com.google.android.material.button.MaterialButton;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
@@ -40,10 +42,14 @@ public class KhatmasActivity extends MemberScreen {
     private static final String FILTERS_OPEN = "filtersOpen";
     private static final String OPENED = "opened";
     private static final String CHOSEN = "chosen";
+    private static final String PLACE = "place";
 
     private final KhatmaAdapter adapter = new KhatmaAdapter();
     private ActivityKhatmasBinding views;
     private Account account;
+
+    /** Where the list was before the screen was created again, null once it is back there. */
+    private Parcelable place;
 
     /** The khatma beside the list, null in a window that has no room for both. */
     private KhatmaPane beside;
@@ -78,6 +84,7 @@ public class KhatmasActivity extends MemberScreen {
             views.filter.setChecked(savedInstanceState.getBoolean(FILTERS_OPEN));
             opened = savedInstanceState.getLong(OPENED);
             chosen = savedInstanceState.getInt(CHOSEN);
+            place = BundleCompat.getParcelable(savedInstanceState, PLACE, Parcelable.class);
         }
         spine = Fold.upright(app.fold());
         if (Room.hasListAndDetail(this, spine)) {
@@ -160,6 +167,7 @@ public class KhatmasActivity extends MemberScreen {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putParcelable(PLACE, place == null ? views.khatmas.onSaveInstanceState() : place);
         state.putLong(OPENED, opened);
         state.putInt(CHOSEN, beside == null || opened != shown ? chosen : beside.chosen());
         state.putSerializable(FROM, from);
@@ -303,6 +311,10 @@ public class KhatmasActivity extends MemberScreen {
 
     private void show(List<Khatma> khatmas, KhatmaFilter filter) {
         adapter.show(khatmas);
+        if (place != null) { // An empty list forgets its place, so it waits for the rows.
+            views.khatmas.onRestoreInstanceState(place);
+            place = null;
+        }
         boolean empty = khatmas.isEmpty();
         boolean filtered = filter.isActive();
         views.khatmas.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -325,6 +337,8 @@ public class KhatmasActivity extends MemberScreen {
     /** A guest sees what the app does before creating an account. */
     @Override
     protected void onGuest() {
+        account = null;
+        adapter.show(List.of()); // AC-002-2: nothing of the last account stays.
         views.khatmas.setVisibility(View.GONE);
         views.tools.setVisibility(View.GONE);
         views.clear.setVisibility(View.GONE);

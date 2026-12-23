@@ -24,7 +24,6 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayerRows;
-import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
@@ -51,8 +50,8 @@ public class HomeActivity extends Screen {
         views.tonight.setVisibility(View.INVISIBLE);
         views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
-        views.nextPrayer.setOnClickListener(view -> open(PrayersActivity.class));
-        views.times.setOnClickListener(view -> open(PrayersActivity.class));
+        views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
+        views.times.setOnClickListener(view -> openSection(R.id.section_prayers));
         showTimes();
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
     }

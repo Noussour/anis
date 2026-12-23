@@ -113,6 +113,11 @@ public abstract class Screen extends AppCompatActivity {
         Sections.attach(this, views.sections, section);
     }
 
+    /** Goes to one of the five main screens, which is never opened twice. */
+    protected final void openSection(int section) {
+        Sections.open(this, section);
+    }
+
     /**
      * Runs {@code work} in the background, then {@code then} on the main thread, unless the screen
      * was closed meanwhile.
