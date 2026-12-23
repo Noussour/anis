@@ -28,6 +28,8 @@ io.github.noussour.anis
     ├── Words, Language     numbers, dates and names in the right language
     ├── Fields, Ask         form helpers, dialogs
     ├── LargeText, Insets   text at 200%, system bars and keyboard
+    ├── StepperView, TileView, EvenGrid   small views shared by several screens
+    ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code
     └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
 ```
 
@@ -38,7 +40,7 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 **Screens**
 - One activity per screen, opened with an explicit intent. Pass an id in the extras, not an object.
 - Extend `Screen`, inflate the binding, then call `show(root, toolbar)` or `showSection(root, bar, id)`. They handle the system bars, the keyboard and Back.
-- A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest.
+- A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest, or overrides `onGuest` when it has something to show.
 - `exported="false"` for every activity except the start screen.
 - Back: use `OnBackPressedCallback`. `onBackPressed()` is no longer called on recent versions.
 - Keep what the person typed when the phone rotates: every field has an id, other state goes in `onSaveInstanceState`.
@@ -92,6 +94,8 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
 - The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.
+- A `ListView` reports its first row before it draws anything. `TarawihActivity` waits for a child, or it would save the start of the text as the place.
+- `RelativeSizeSpan` does not give an exact width, because each size rounds its letters. `QuranTextView` measures again.
 - From API 36, a fixed height cuts Arabic letters.
 - Robolectric has a newer SQLite than an API 26 phone.
 - A plain JVM test cannot use `org.json` from Android, so the tests add the library.

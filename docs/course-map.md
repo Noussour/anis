@@ -37,8 +37,9 @@ The Android app is graded against "Projet : développement d'une application mob
 | `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarm). A dynamic one in `PrayersActivity` (each minute) |
 | `ContentProvider` (ch. 3) | `FileProvider` for the exported plan |
 | Explicit intent with extras, `Bundle`, `ACTION_SEND` (ch. 4) | Open a khatma, `onSaveInstanceState` in the forms, `PlanFile` |
-| Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, home tiles and filters, prayer times, tarawih screen, khatma row, qibla |
-| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `NightAdapter`, `KhatmaAdapter`, `ReaderAdapter`, cities and filters |
+| Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, filters of the khatmas, prayer times, tarawih screen, khatma row, qibla |
+| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters |
 | `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
-| `RadioGroup`, `CheckBox`, `ProgressBar`, `AlertDialog`, `Toast` (TP) | School and theme, reminder, progress, deletion, confirmations |
+| `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | School and theme, last verse, reminder, khatma row, deletion, confirmations |
+| Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two |

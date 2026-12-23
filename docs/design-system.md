@@ -50,7 +50,7 @@ Use the role, never the palette and never a hex value.
 | `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
 | `accent` | **Tonight, now or done** | `#eeb52f` | `#f7c548` |
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
-| `success`, `danger` | Confirmation, error, deletion | | |
+| `danger` | Error, deletion | | |
 | `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
 | `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
 
@@ -67,7 +67,7 @@ Interface: **Readex Pro**, one family for Arabic and Latin (SIL Open Font Licens
 |---|---|---|---|
 | Display | 34 | SemiBold | One number or one short title |
 | Title | 26 | SemiBold | Screen title |
-| Heading | 20 | SemiBold | Card title, main button |
+| Heading | 20 | SemiBold | Name of a row, main button |
 | Body | 17 | Regular | Text |
 | Label | 16 | Medium | Fields, secondary buttons |
 | Caption | 14 | Regular | Details |
@@ -76,14 +76,16 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 
 **Size for tarawih.** Reading at full speed needs letters of about 0.2° or more ([Legge and Bigelow, 2011](https://legge.dl8.umn.edu/sites/legge.psych.umn.edu/files/2020-08/Legge%20Bigelow%202011%20Does%20size%20matter%20for%20reading%3F%20A%20review%20of%20findings%20from%20vision%20science%20and%20typography.pdf)). The body of a letter in the Warsh font is 0.25 of the size, and one point is about 0.16 mm, so **a size of 87 is readable from 1 metre**, 131 from 1.5 metres. The slider shows this distance. The numbers were measured on Latin letters: confirm them on a real phone and a stand.
 
+**A word of the Quran is never cut between two lines.** At these sizes a word can be wider than the phone. On a screen of 320 points we measured 67 words that are too wide at a size of 87, 2,172 at 131 and 9,627 at 174, out of 22,929 different words. Both systems then cut the word silently. Only those words are drawn smaller, to fill one line.
+
 - Never set letter spacing on Arabic: it breaks the joined letters.
 - Never fix the height of a view that holds Arabic.
 - Digits follow the language: `ar-DZ` uses 0 to 9.
 
 ## Space, shape, motion
 
-- Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20, between cards 16, inside cards 20.
-- Radius: `small` 8, `control` 14, `card` 22, `sheet` 30, `pill` for the main button.
+- Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20.
+- Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
 - Lists are rows with a thin line, not a stack of cards. No shadow.
 - Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
 
@@ -107,9 +109,12 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 |---|---|---|
 | Main action | `Widget.Anis.Button.Accent` | `.buttonStyle(.accent)` |
 | Night scene | `ui/sky/NightScene` | `NightScene` |
-| Moon, moons of a khatma | `ui/sky/MoonView`, `MoonGrid` | `MoonView`, `MoonGrid` |
-| Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger` | |
-| Field, list, note | `Widget.Anis.Field`, `.List`, `.Text.Note` | |
+| Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `MoonGrid` |
+| Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
+| A number with − and + | `ui/StepperView` | `Stepper` |
+| Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
+| Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
+| Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
@@ -119,7 +124,7 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 ## Tarawih screen
 
 - `prayer-background`, `prayer-text`, nothing else bright. Contrast above 7:1.
-- Text in the middle, stop mark, rak'a number in a corner. No bar, no button, no clock.
+- Text in the middle, stop mark, a small cross and the rak'a number in the corners. No bar, no clock.
 - Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
 - It works in both orientations. Long lines help: about 13 characters or more on a line ([Atilgan and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720185)).
 

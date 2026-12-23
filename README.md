@@ -12,7 +12,7 @@
 
 ## Status
 
-The Android app is complete for its first release: accounts and groups, khatmas with a plan that adapts, the Warsh mushaf with search, tarawih mode, prayer times, reminder and qibla. It is tested in Docker and still has to be tried on real phones. The iPhone app opens and computes a plan, and its screens come next. Voice following comes last.
+The Android and iPhone apps are complete for their first release: khatmas with a plan that adapts, the Warsh mushaf with search, tarawih mode, prayer times, reminder, qibla, accounts and groups. Android is tested in Docker, the iPhone in the Simulator. Both still have to be tried on real phones. Voice following comes last.
 
 The Quran text comes unchanged from the King Fahd Complex and is verified, letter for letter, before it is shown. Anis is a reading aid, for voluntary prayers only. It gives no religious ruling.
 

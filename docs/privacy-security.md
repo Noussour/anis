@@ -11,7 +11,7 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 | Khatmas, nights, rak'at, groups | `user.db` | Khatma or account deleted |
 | Last place read | `SharedPreferences` or `UserDefaults`, one for each account | Account deleted |
 | Settings | `SharedPreferences` or `UserDefaults` | App deleted |
-| Prayer waiting for a confirmation | `SharedPreferences`, one for each account | Confirmed, discarded, or account deleted |
+| Prayer waiting for a confirmation | `SharedPreferences` or `UserDefaults`, one for each account | Confirmed, discarded, or account deleted |
 | Voice | Nowhere. Processed in memory, then forgotten | Immediately |
 
 ## Rules

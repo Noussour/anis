@@ -26,13 +26,14 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 
 ## iPhone (R2)
 
-Read [ios.md](ios.md) first. The Android app is the reference for behaviour. Two rules still need their Swift version, and their cases are ready in `shared/fixtures`: `schedule.json` (nights recited, missed and next) for I1, `prayer.json` for I4.
+Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the steps below were looked at in the Simulator, in both languages, themes and orientations, and with large text.
 
-- [ ] **I1 Khatma.** FR-010 to FR-017 without groups
-- [ ] **I2 Reader.** FR-030, FR-040 to FR-042
-- [ ] **I3 Tarawih mode.** FR-050 to FR-053, FR-056, FR-057. Test it on the real iPhone at 1 and 2 metres
-- [ ] **I4 Prayer times and qibla.** FR-060, FR-070. Compass on the real iPhone only
-- [ ] **I5 Accounts.** FR-001 to FR-005, optional
+- [x] **I1 Khatma.** FR-010 to FR-017, FR-031 to FR-033
+- [x] **I2 Reader.** FR-030, FR-040 to FR-042
+- [x] **I3 Tarawih mode.** FR-050 to FR-053, FR-056, FR-057
+- [x] **I4 Prayer times and qibla.** FR-060, FR-061, FR-070
+- [x] **I5 Accounts and groups.** FR-001 to FR-007, FR-020, FR-021
+- [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)
 

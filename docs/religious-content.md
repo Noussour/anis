@@ -12,6 +12,15 @@ This document overrides every other one. Its goal is simple: never show a wrong 
 6. **Never quote a hadith or a ruling** without its source, its grading, and the approval of a reviewer.
 7. **Never judge.** No "valid", "invalid", "mistake", "correct number of rak'at", or promise of reward.
 
+## How the phone draws the text
+
+A correct text can still be drawn wrong. We found two such mistakes and fixed them on both phones:
+
+- **Detached signs.** The phone may put two signs in another order, which separates one from its letter. An invisible joiner (U+034F) keeps the order of the source. It is added while drawing only: the stored text does not change.
+- **Cut words.** At tarawih sizes, a word wider than the screen was split between two lines. It is now drawn smaller, on one line. `QuranTextViewTest` checks one verse in five on Android. The iPhone has no such test.
+
+This does not replace a specialist looking at real phones.
+
 ## The text
 
 | | |

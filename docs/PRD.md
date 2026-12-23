@@ -47,7 +47,7 @@ Anis has no analytics, so every measure is a test or an observation.
 | Release | Content | Date |
 |---|---|---|
 | R1 Android | Every Must for Android: accounts, khatma, groups, search, filter, sort, reader, prayer times, qibla | Course deadline, Open |
-| R2 iPhone | Reader, khatma plan, tarawih mode without voice, prayer times, qibla | Before Ramadan, expected 8 February 2027, first tarawih on the evening of 7 February |
+| R2 iPhone | Reader, khatma plan, tarawih mode without voice following, prayer times, qibla, accounts, groups | Before Ramadan, expected 8 February 2027, first tarawih on the evening of 7 February |
 | R3 Voice | Voice following in tarawih mode, only if it passes SC-006 | Go or no-go on 17 January 2027 |
 
 If R3 is not ready, R2 still works: a tap or slow scrolling moves the text.
@@ -97,7 +97,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-006 (Must, both) Guest mode.** While nobody is logged in, the app shall give access to the reader, an example plan, prayer times, qibla and tarawih mode.
 - AC-006-1: Opening saved khatmas, history, groups or the profile as a guest shows the login screen, and returns to the requested screen after login.
 
-**FR-007 (Must, Android; Later, iPhone) Roles.** The app shall allow only a group's leader to edit or delete the group and its khatma, and to add or remove members. A member can read the plan and log their own nights.
+**FR-007 (Must, Android; Should, iPhone) Roles.** The app shall allow only a group's leader to edit or delete the group and its khatma, and to add or remove members. A member can read the plan and log their own nights.
 - AC-007-1: A member does not see the edit and delete actions.
 - AC-007-2: The repository method itself refuses a member, even when called from another screen.
 
@@ -126,7 +126,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 ### Groups
 
-**FR-020 (Must, Android; Later, iPhone) Create and manage.** The app shall let a logged-in person create a group, add accounts that exist on this phone, remove members, and hand over the leadership.
+**FR-020 (Must, Android; Should, iPhone) Create and manage.** The app shall let a logged-in person create a group, add accounts that exist on this phone, remove members, and hand over the leadership.
 - AC-020-1: After a handover the former leader is a member.
 
 **FR-021 (Should, Android) Share.** When the person taps Share, the app shall export the plan to a text file and open the system share sheet.

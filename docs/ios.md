@@ -20,28 +20,30 @@ ios/
 ├── Anis.xcodeproj        opens with Xcode, no generator
 ├── Config/               Info.plist, signing. Local.xcconfig is yours and ignored by git
 ├── Anis/                 app target: main actor by default
-│   ├── Design/           Tokens.swift is generated, Components.swift is ours
-│   ├── Features/<name>/  one view, one model when there is real state
+│   ├── App/              start, AppModel shared by every screen, Preferences
+│   ├── Design/           Tokens.swift is generated. Components, NightSky and Words are ours
+│   ├── Features/<name>/  one file per screen
+│   ├── Services/         compass, microphone, reminder
 │   └── Resources/        strings, assets, fonts
 └── AnisCore/             Swift package: Domain, Data, tests. Runs on the Mac in seconds
 ```
 
 A new Swift file in `Anis/` joins the app by itself. Do not edit the project file for it.
 
-Copy the shape of [`PlanModel`](../ios/Anis/Features/Plan/PlanModel.swift) and [`PlanView`](../ios/Anis/Features/Plan/PlanView.swift) for a new screen.
+Copy the shape of [`GroupsView`](../ios/Anis/Features/Group/GroupsView.swift) for a new screen: `@State` for what it shows, `.task(id: app.changes)` to load it again after a change.
 
 ## Rules
 
 - **Logic goes in `AnisCore`.** The app target holds views and small models. If a rule needs the Simulator to be tested, it is in the wrong place.
 - **`AnisCore` imports no SwiftUI or UIKit.** Its types are `Sendable`.
-- **Slow work leaves the main actor** with `@concurrent`, as `PlanModel` does.
-- **Models** are `@Observable` classes with one `State` enum. Simple screens need no model.
+- **Slow work leaves the main actor** with `@concurrent`, or `app.read` and `app.write` for the database.
+- **One shared model,** `AppModel`: the data, the account, the prayer waiting for a confirmation. A screen adds a model only when it has real state of its own.
 - **Never call GRDB from a view.** Add a method to a repository in `AnisCore/Data`.
 - **Strings** go in `Localizable.xcstrings` with a key such as `plan.title`, Arabic and English. Arabic is the source language.
-- **Design:** only `Color(.anis…)`, `Space`, `Radius`, `TypeStyle`. `anisText` keeps Dynamic Type. Never use it for Quran text.
+- **Design:** only `Color(.anis…)`, `Space`, `Radius`, `TypeStyle`. `anisText` keeps Dynamic Type. Quran text uses `quranText`, and in tarawih mode `NSMutableAttributedString.quran`, which never cuts a word.
 - **Use leading and trailing**, never left and right. Mirror directional icons.
 - **Liquid Glass:** keep system bars as they are, no glass behind Quran text.
-- **Tarawih mode:** `isIdleTimerDisabled` is true only while the screen is open. An app cannot turn on Focus, so ask the person before the prayer.
+- **Tarawih mode** is a `UITableView`, because each tap needs the exact place of every line. **Screen on:** `isIdleTimerDisabled` is true only while the screen is open. An app cannot turn on Focus, so ask the person before the prayer.
 
 ## Commands
 
