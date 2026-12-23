@@ -15,7 +15,7 @@ public class PrayerClockTest {
 
     private final PrayerClock clock =
             new PrayerClock(
-                    new City("16", "", "Algiers", 36.7538, 3.0588),
+                    new City("16", "", "Algiers", 36.7538, 3.0588, 2.2),
                     new PrayerTimes.Method(1, 18, 17, 1, 3, false));
 
     private static Instant at(LocalDate day, int hour, int minute) {

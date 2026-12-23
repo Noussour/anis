@@ -33,7 +33,8 @@ public final class PrayerSpec {
                                 city.getString("ar"),
                                 city.getString("en"),
                                 city.getDouble("latitude"),
-                                city.getDouble("longitude")));
+                                city.getDouble("longitude"),
+                                city.getDouble("declination")));
             }
             return cities;
         } catch (IOException | JSONException e) {

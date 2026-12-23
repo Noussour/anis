@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import io.github.noussour.anis.SharedFiles;
 import java.math.BigInteger;
+import java.time.LocalDate;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -35,6 +36,29 @@ public class SharedCasesTest {
                     Qibla.trueBearing(city.getDouble("latitude"), city.getDouble("longitude")),
                     fixture.getDouble("toleranceDegrees"));
         }
+    }
+
+    @Test
+    public void computesThePhaseOfTheMoon() throws Exception {
+        JSONArray evenings = new JSONArray(SharedFiles.text("fixtures/moon.json"));
+        for (int i = 0; i < evenings.length(); i++) {
+            JSONObject evening = evenings.getJSONObject(i);
+            String date = evening.getString("date");
+            assertEquals(
+                    date,
+                    evening.getDouble("phase"),
+                    Moon.ofEvening(LocalDate.parse(date)).phase(),
+                    0.01);
+        }
+    }
+
+    /** Published for Algiers: full on 21 February at 00:23, new on 8 March 2027 at 10:29. */
+    @Test
+    public void drawsThePublishedPhases() {
+        Moon full = Moon.ofEvening(LocalDate.of(2027, 2, 20));
+        assertTrue(full.lit() > 0.99 && full.isGrowing());
+        Moon young = Moon.ofEvening(LocalDate.of(2027, 3, 7));
+        assertTrue(young.lit() < 0.01 && !young.isGrowing());
     }
 
     @Test
