@@ -113,14 +113,14 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 |---|---|---|
 | Main action | `Widget.Anis.Button.Accent` | `.buttonStyle(.accent)` |
 | Night scene | `ui/sky/NightScene` | `NightScene` |
-| Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `MoonGrid` |
+| Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `NightMoon`, `MoonGrid` |
 | Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
 | A tool and its value now | `ui/RowView` | `.rowStyle()` |
 | A number with − and + | `ui/StepperView` | `Stepper` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
-| Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
+| Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()`, `LinkRow` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
-| Number badge | None | `StarBadge` |
+| Number of a surah | A plain number in `anis_primary` | A plain number in `anisPrimary` |
 | Two parts, side by side when there is room | `ui/TwoPanes` | `TwoPanes` |
 | Widest line or button | `ui/Column`, `ui/ReadableList` | `Room.readable`, `Room.button` |
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |

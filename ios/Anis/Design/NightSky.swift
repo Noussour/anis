@@ -30,6 +30,8 @@ private struct Sky: ViewModifier {
             .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
             .frame(minHeight: pane.isBeside ? pane.height : nil)
             .background { NightScene(hasTown: hasTown, hasStars: false) }
+            // Also when the screen is pulled down.
+            .background { Color(.anisSky).padding(.top, -Room.short).padding(.bottom, Space.x12) }
             // Also behind the bars under it.
             .background { if pane.isBeside, !hasTown { Color(.anisSky).padding([.bottom, .leading], -Room.short) } }
             .onGeometryChange(for: CGFloat.self) {
@@ -46,11 +48,13 @@ extension View {
     /// A screen that starts in the sky and ends on the ground, also when it is pulled beyond its ends.
     func skyScreen() -> some View {
         background {
-            VStack(spacing: 0) {
-                Color(.anisSky)
-                Color(.anisBackground)
+            GeometryReader { geometry in
+                VStack(spacing: 0) {
+                    Color(.anisSky).frame(height: geometry.safeAreaInsets.top)
+                    Color(.anisBackground)
+                }
+                .ignoresSafeArea()
             }
-            .ignoresSafeArea()
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color(.anisSky), for: .navigationBar)
@@ -116,7 +120,7 @@ struct NightTown: View {
     @State private var width: CGFloat = 0
 
     /// Grows with the window, but never becomes the subject of the screen.
-    static func height(for width: CGFloat) -> CGFloat { (width / ratio).clamped(to: 112...176) }
+    static func height(for width: CGFloat) -> CGFloat { (width / ratio).clamped(to: 96...176) }
 
     var body: some View {
         let height = Self.height(for: width)
@@ -169,12 +173,56 @@ nonisolated struct LitMoon: Shape {
 struct MoonView: View {
     let phase: Double
     var light = Color(.anisOnSky)
+    var dark = Color(.anisSkyLine)
 
     var body: some View {
         Circle()
-            .fill(Color(.anisSkyLine))
+            .fill(dark)
             .overlay { LitMoon(phase: phase).fill(light) }
             .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+/// The moon of one night on the background of a screen: a gold ring tonight, a broken outline when nothing was written.
+/// A recited night gets its tick from the view around it, because the ring here is only blue.
+struct NightMoon: View {
+    let state: Schedule.State
+    let phase: Double
+    var ringsRecited = false
+
+    @Environment(\.colorScheme) private var theme
+    /// The number under it carries the meaning, so the drawing stops growing first.
+    @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 26
+    private var side: CGFloat { min(scaled, 40) }
+
+    var body: some View {
+        moon
+            .frame(width: side, height: side)
+            .padding(3)
+            .overlay {
+                switch state {
+                case .next: Circle().strokeBorder(Color(.anisAccent), lineWidth: 2)
+                case .recited where ringsRecited:
+                    Circle().strokeBorder(Color(.anisPrimary), lineWidth: Stroke.control)
+                default: EmptyView()
+                }
+            }
+    }
+
+    @ViewBuilder private var moon: some View {
+        switch state {
+        case .recited, .next, .later:
+            if theme == .dark {
+                MoonView(phase: phase, light: Color(.anisOnSkyMuted))
+            } else {
+                // The lit part is the pale one here too. On white, only a line keeps a full moon visible.
+                MoonView(phase: phase, light: Color(.anisOutline), dark: Color(.anisOutlineStrong))
+                    .overlay { Circle().strokeBorder(Color(.anisOutlineStrong), lineWidth: Stroke.hairline) }
+            }
+        case .missed, .free:
+            Circle().strokeBorder(
+                Color(.anisOutlineStrong), style: StrokeStyle(lineWidth: Stroke.control, dash: [3, 4]))
+        }
     }
 }
 

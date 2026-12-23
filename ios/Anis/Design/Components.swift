@@ -4,10 +4,17 @@ import SwiftUI
 
 // MARK: Text
 
+extension Font {
+    /// For a part of a text that also has another style. Everything else uses `anisText`.
+    static func anis(_ style: TypeStyle) -> Font {
+        .custom(style.fontName, size: style.size, relativeTo: style.reference)
+    }
+}
+
 extension View {
     /// Interface text. Scales with the person's text size. Never use it for Quran text.
     func anisText(_ style: TypeStyle) -> some View {
-        font(.custom(style.fontName, size: style.size, relativeTo: style.reference))
+        font(.anis(style))
             .lineSpacing(max(0, style.line - style.size * 1.25))
     }
 
@@ -96,7 +103,6 @@ struct IconLabel: View {
 
 /// The one gold action of a screen: what to do now.
 struct AccentButtonStyle: ButtonStyle {
-    private static let height = Size.touch + Space.x2
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -106,10 +112,10 @@ struct AccentButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, Space.x6)
             .padding(.vertical, Space.x2)
-            .frame(maxWidth: Room.button, minHeight: Self.height)
-            .background(Color(.anisSkyAccent), in: .button(height: Self.height))
+            .frame(maxWidth: Room.button, minHeight: Size.touch)
+            .background(Color(.anisSkyAccent), in: .button(height: Size.touch))
             .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
-            .contentShape(.button(height: Self.height))
+            .contentShape(.button(height: Size.touch))
             .hoverEffect(.lift)
             .frame(maxWidth: .infinity)
     }
@@ -166,7 +172,7 @@ struct TileLabel: View {
         VStack(spacing: Space.x2) {
             Image(icon)
                 .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
-                .frame(width: 60, height: 60)
+                .frame(width: Size.touch, height: Size.touch)
                 .background(isSelected ? Color(.anisPrimary) : Color(.anisSurfaceTint), in: .circle)
             Text(title)
                 .anisText(.caption)
@@ -202,40 +208,10 @@ nonisolated struct Arch: Shape {
     }
 }
 
-/// Eight-point star, the frame of surah numbers.
-nonisolated struct EightPointStar: Shape {
-    func path(in rect: CGRect) -> Path {
-        let radius = min(rect.width, rect.height) / 2
-        let inner = radius * cos(.pi / 4) / cos(.pi / 8)
-        return Path { path in
-            for index in 0..<16 {
-                let angle = Double(index) * .pi / 8 - .pi / 2
-                let length = index.isMultiple(of: 2) ? radius : inner
-                let point = CGPoint(x: rect.midX + length * cos(angle), y: rect.midY + length * sin(angle))
-                index == 0 ? path.move(to: point) : path.addLine(to: point)
-            }
-            path.closeSubpath()
-        }
-    }
-}
-
-struct StarBadge: View {
-    let number: Int
-    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 44
-
-    var body: some View {
-        Text(number, format: .number)
-            .anisText(.caption)
-            .foregroundStyle(Color(.anisText))
-            .frame(width: side, height: side)
-            .background(Color(.anisSurfaceTint), in: EightPointStar())
-    }
-}
-
 /// First letter of a person's name. There is no photo of anyone in the app.
 struct InitialBadge: View {
     let name: String
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 44
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 36
 
     var body: some View {
         Group {
@@ -255,17 +231,17 @@ struct InitialBadge: View {
 /// How far a khatma is, as a ring. The number goes next to it.
 struct ProgressRing: View {
     let percent: Int
-    var side: CGFloat = 44
+    var side: CGFloat = 32
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(.anisOutline), lineWidth: 5)
+            Circle().stroke(Color(.anisOutline), lineWidth: 4)
             Circle()
                 .trim(from: 0, to: Double(percent) / 100)
-                .stroke(Color(.anisAccent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(Color(.anisAccent), style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if percent == 100 {
-                Image(.iconCheck).foregroundStyle(Color(.anisText))
+                Image(.iconCheck).resizable().frame(width: side / 2, height: side / 2).foregroundStyle(Color(.anisText))
             }
         }
         .frame(width: side, height: side)
@@ -282,8 +258,8 @@ struct EmptyScreen<Actions: View>: View {
     @ViewBuilder let actions: Actions
 
     var body: some View {
-        VStack(spacing: Space.x5) {
-            Image(art).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
+        VStack(spacing: Space.x4) {
+            Image(art).resizable().scaledToFit().frame(maxWidth: 168).accessibilityHidden(true)
             Text(title)
                 .anisText(.heading)
                 .foregroundStyle(Color(.anisText))
@@ -303,6 +279,51 @@ extension View {
             ScrollView { frame(maxWidth: .infinity, minHeight: geometry.size.height) }
                 .scrollBounceBehavior(.basedOnSize)
         }
+    }
+}
+
+/// Content of a plain row that opens a screen: what it is, its value now, and an arrow.
+struct LinkRow: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+    let value: String?
+
+    @ScaledMetric(relativeTo: .callout) private var side: CGFloat = 20
+
+    init(_ title: LocalizedStringKey, _ icon: ImageResource, value: String? = nil) {
+        self.title = title
+        self.icon = icon
+        self.value = value
+    }
+
+    var body: some View {
+        HStack(spacing: Space.x3) {
+            Image(icon).resizable().frame(width: side, height: side).foregroundStyle(Color(.anisPrimary))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.x3) {
+                    name
+                    Spacer(minLength: 0)
+                    detail
+                }
+                VStack(alignment: .leading) {
+                    name
+                    detail
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Image(.iconChevron).resizable().frame(width: 14, height: 14).foregroundStyle(Color(.anisTextMuted))
+        }
+        .padding(.vertical, Space.x2)
+        .frame(minHeight: 50)
+        .contentShape(.rect)
+        .hoverEffect()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title).anisText(.label).foregroundStyle(Color(.anisText)) }
+
+    @ViewBuilder private var detail: some View {
+        if let value { Text(verbatim: value).anisText(.caption).foregroundStyle(Color(.anisTextMuted)) }
     }
 }
 
@@ -330,6 +351,8 @@ struct AnisForm<Content: View>: View {
         Form {
             Group { content }.rowStyle()
         }
+        .listSectionSpacing(Space.x4)
+        .contentMargins(.top, Space.x2, for: .scrollContent)
         .anisText(.body)
         .foregroundStyle(Color(.anisText))
         .anisBackground()
@@ -344,7 +367,9 @@ extension View {
 
     /// Rows of a list that lies directly on the background. The line runs under the whole row.
     func plainRowStyle(isSelected: Bool = false) -> some View {
-        listRowSeparator(.hidden)
+        frame(minHeight: Size.touch - 2 * Space.x1)
+            .listRowInsets(EdgeInsets(top: Space.x1, leading: Space.x5, bottom: Space.x1, trailing: Space.x5))
+            .listRowSeparator(.hidden)
             .listRowBackground(
                 ZStack(alignment: .bottom) {
                     isSelected ? Color(.anisSurfaceTint) : .clear
