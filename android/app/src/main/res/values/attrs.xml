@@ -17,8 +17,13 @@
         <attr name="rowGap" format="dimension" />
         <!-- Few children share the whole width. -->
         <attr name="fillRow" format="boolean" />
+        <attr name="maxColumns" format="integer" />
     </declare-styleable>
     <declare-styleable name="TileView">
+        <attr name="icon" />
+        <attr name="android:text" />
+    </declare-styleable>
+    <declare-styleable name="RowView">
         <attr name="icon" />
         <attr name="android:text" />
     </declare-styleable>

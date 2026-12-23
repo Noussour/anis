@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One prayer among the five of the day. The line under it marks the next one. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/name"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        tools:text="@string/prayer_isha" />
+
+    <TextView
+        android:id="@+id/time"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        tools:text="7:46" />
+
+    <View
+        android:id="@+id/mark"
+        android:layout_width="@dimen/space_6"
+        android:layout_height="@dimen/stroke_mark"
+        android:background="@color/anis_accent_text"
+        android:visibility="invisible" />
+</LinearLayout>

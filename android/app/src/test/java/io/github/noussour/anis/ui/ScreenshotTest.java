@@ -2,6 +2,7 @@ package io.github.noussour.anis.ui;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -111,6 +112,27 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("home_empty", new Intent(app, HomeActivity.class));
     }
 
+    /** One surah, recited in one night. */
+    @Test
+    public void homeWithAFinishedKhatma() throws Exception {
+        long user = demoAccount();
+        long khatma = shortKhatma(user, 7);
+        app.khatmas().logNight(user, khatma, 1, 7, 10, List.of(7));
+        draw("home_finished", new Intent(app, HomeActivity.class));
+    }
+
+    /** More nights than verses. */
+    @Test
+    public void homeWithNothingTonight() throws Exception {
+        shortKhatma(demoAccount(), 7);
+        draw("home_nothing", new Intent(app, HomeActivity.class));
+    }
+
+    private long shortKhatma(long user, int target) throws Exception {
+        LocalDate today = app.now().toLocalDate();
+        return app.khatmas().create(user, new KhatmaDraft("Short", 0, today, 29, 8, 0, target, ""));
+    }
+
     @Test
     public void khatmas() throws Exception {
         demoKhatma();
@@ -148,6 +170,16 @@ public class ScreenshotTest extends ScreenDrawing {
     public void khatma() throws Exception {
         long khatma = demoKhatma();
         draw("khatma", new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma));
+    }
+
+    /** A night opens under its row, with everything that can be done with it. */
+    @Test
+    public void khatmaWithAnOpenNight() throws Exception {
+        long khatma = demoKhatma();
+        draw(
+                "khatma_night",
+                new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma),
+                screen -> screen.<ViewGroup>findViewById(R.id.nights).getChildAt(1).performClick());
     }
 
     @Test

@@ -27,7 +27,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable"
-            android:padding="@dimen/space_5">
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingVertical="@dimen/space_3">
 
             <TextView
                 android:id="@+id/rakaat_count"
@@ -42,7 +43,7 @@
                 android:id="@+id/arches"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_3"
                 app:columnMinWidth="56sp"
                 app:gap="@dimen/space_2"
                 app:rowGap="@dimen/space_3" />
@@ -64,7 +65,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable"
-            android:padding="@dimen/space_5"
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingVertical="@dimen/space_3"
             android:visibility="gone"
             tools:visibility="visible">
 

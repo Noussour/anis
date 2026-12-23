@@ -21,18 +21,32 @@
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable">
 
+            <TextView
+                android:id="@+id/title"
+                style="@style/Widget.Anis.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_5"
+                android:layout_marginTop="@dimen/space_2"
+                android:accessibilityHeading="true"
+                android:text="@string/quran_title"
+                tools:targetApi="28" />
+
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.Anis.Search"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_4"
-                android:layout_marginVertical="@dimen/space_3">
+                android:layout_marginHorizontal="@dimen/space_5"
+                android:layout_marginVertical="@dimen/space_2">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/search"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:minHeight="@dimen/size_touch"
+                    android:paddingVertical="@dimen/space_2"
+                    android:textAppearance="@style/TextAppearance.Anis.Label"
                     android:hint="@string/quran_search"
                     android:imeOptions="actionSearch"
                     android:importantForAutofill="no"
@@ -50,6 +64,8 @@
                 style="@style/Widget.Anis.List"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:divider="@drawable/divider_inset"
+                android:dividerHeight="@dimen/stroke_hairline"
                 tools:listitem="@layout/item_surah" />
 
             <TextView

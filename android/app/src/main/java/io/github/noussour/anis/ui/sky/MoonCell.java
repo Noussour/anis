@@ -7,7 +7,6 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.PathEffect;
 import android.graphics.drawable.Drawable;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
@@ -20,40 +19,58 @@ import io.github.noussour.anis.domain.Schedule.State;
 import io.github.noussour.anis.ui.Words;
 
 /**
- * One night of a khatma as a moon, with its number below. The phase is the date. Gold and a tick
- * mean recited, a gold ring means the night to recite now, and dashes mean no moon was lit.
+ * One night of a khatma as a moon, with its number below. The phase is the date. A ring means
+ * recited, a thicker gold ring means the night to recite now, and dashes mean that nothing was
+ * logged. In a short row of nights, a tick under the number replaces the first ring.
  */
 @SuppressLint("ViewConstructor") // Only made in code, one for each night.
 public final class MoonCell extends AppCompatTextView {
-    private static final float MOON = 34;
-    private static final float RING_GAP = 5;
+    private static final float MOON = 26;
+    private static final float RING = 34;
+    private static final float TICK = 16;
+    private static final float EDGE = 2;
 
     private final MoonPainter painter = new MoonPainter();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final PathEffect dashes = new DashPathEffect(new float[] {dp(3), dp(4)}, 0);
-    private final Drawable tick;
     private final State state;
     private final double phase;
+    private final boolean ticked;
 
-    public MoonCell(Context context, int night, State state, Moon moon) {
+    /** Null where a ring means recited, and on the other nights. */
+    private final Drawable tick;
+
+    public MoonCell(Context context, int night, State state, Moon moon, boolean ticked) {
         super(context);
         this.state = state;
+        this.ticked = ticked;
         phase = moon.phase();
-        tick = AppCompatResources.getDrawable(context, R.drawable.ic_check).mutate();
-        tick.setTint(context.getColor(R.color.anis_on_sky_accent));
-        TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Anis_Caption);
-        boolean quiet = state == State.MISSED || state == State.FREE;
-        setTextColor(context.getColor(quiet ? R.color.anis_on_sky_muted : R.color.anis_on_sky));
+        boolean recited = state == State.RECITED;
+        TextViewCompat.setTextAppearance(
+                this,
+                recited || state == State.NEXT
+                        ? R.style.TextAppearance_Anis_Caption_Strong
+                        : R.style.TextAppearance_Anis_Caption);
+        setTextColor(
+                colour(
+                        state == State.NEXT
+                                ? R.color.anis_accent_text
+                                : recited ? R.color.anis_text : R.color.anis_text_muted));
         setText(new Words(context).number(night));
         setGravity(Gravity.CENTER_HORIZONTAL);
         setTextAlignment(TEXT_ALIGNMENT_GRAVITY);
-        int edge = Math.round(dp(4));
-        setPadding(0, Math.round(edge + ring() + dp(2)), 0, edge);
+        setPadding(0, Math.round(dp(2 * EDGE + RING)), 0, Math.round(dp(ticked ? TICK : EDGE)));
         setContentDescription(
                 context.getString(
                         R.string.two_facts,
                         context.getString(R.string.night, night),
                         context.getString(name(state))));
+        if (ticked && recited) {
+            tick = AppCompatResources.getDrawable(context, R.drawable.ic_check).mutate();
+            tick.setTint(colour(R.color.anis_primary));
+        } else {
+            tick = null;
+        }
     }
 
     /** What a screen reader says, and the title of a night without verses. */
@@ -71,49 +88,44 @@ public final class MoonCell extends AppCompatTextView {
     protected void onDraw(Canvas canvas) {
         if (isSelected()) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(colour(R.color.anis_sky_shape));
+            paint.setColor(colour(R.color.anis_surface_tint));
             float corner = getResources().getDimension(R.dimen.radius_control);
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), corner, corner, paint);
         }
         float x = getWidth() / 2f;
-        float y = dp(4) + ring() / 2;
-        float radius = sp(MOON) / 2;
+        float y = dp(EDGE + RING / 2);
+        float radius = dp(MOON) / 2;
         if (state == State.MISSED || state == State.FREE) {
-            stroke(R.color.anis_on_sky_muted, 1.5f);
+            stroke(R.color.anis_outline_strong, 1.5f);
             paint.setPathEffect(dashes);
             canvas.drawCircle(x, y, radius, paint);
             paint.setPathEffect(null);
         } else {
-            int light =
-                    colour(state == State.RECITED ? R.color.anis_sky_accent : R.color.anis_on_sky);
-            painter.draw(canvas, x, y, radius, phase, colour(R.color.anis_sky_line), light);
+            painter.draw(
+                    canvas,
+                    x,
+                    y,
+                    radius,
+                    phase,
+                    colour(R.color.moon_dark_side),
+                    colour(R.color.moon_lit_side));
         }
         if (state == State.NEXT) {
-            stroke(R.color.anis_sky_accent, 2.5f);
-            canvas.drawCircle(x, y, (ring() - dp(2.5f)) / 2, paint);
-        } else if (state == State.RECITED) {
-            drawTick(canvas, x, y, radius);
+            ring(canvas, x, y, R.color.anis_accent, 2.5f);
+        } else if (state == State.RECITED && !ticked) {
+            ring(canvas, x, y, R.color.anis_primary, 1.5f);
+        } else if (tick != null) {
+            int side = Math.round(dp(TICK));
+            int left = Math.round(x - side / 2f);
+            tick.setBounds(left, getHeight() - side, left + side, getHeight());
+            tick.draw(canvas);
         }
         super.onDraw(canvas);
     }
 
-    private void drawTick(Canvas canvas, float x, float y, float radius) {
-        boolean rightToLeft = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        float badge = dp(8);
-        float badgeX = x + (rightToLeft ? -radius : radius) * 0.85f;
-        float badgeY = y + radius * 0.85f;
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(colour(isSelected() ? R.color.anis_sky_shape : R.color.anis_sky));
-        canvas.drawCircle(badgeX, badgeY, badge + dp(1.5f), paint);
-        paint.setColor(colour(R.color.anis_sky_accent));
-        canvas.drawCircle(badgeX, badgeY, badge, paint);
-        int half = Math.round(dp(5.5f));
-        tick.setBounds(
-                Math.round(badgeX) - half,
-                Math.round(badgeY) - half,
-                Math.round(badgeX) + half,
-                Math.round(badgeY) + half);
-        tick.draw(canvas);
+    private void ring(Canvas canvas, float x, float y, int colour, float width) {
+        stroke(colour, width);
+        canvas.drawCircle(x, y, dp(RING - width) / 2, paint);
     }
 
     private void stroke(int colour, float width) {
@@ -122,24 +134,12 @@ public final class MoonCell extends AppCompatTextView {
         paint.setColor(colour(colour));
     }
 
-    private float ring() {
-        return sp(MOON) + dp(2 * RING_GAP);
-    }
-
     private int colour(int resource) {
         return getContext().getColor(resource);
     }
 
     private float dp(float value) {
-        return pixels(TypedValue.COMPLEX_UNIT_DIP, value);
-    }
-
-    private float sp(float value) {
-        return pixels(TypedValue.COMPLEX_UNIT_SP, value);
-    }
-
-    private float pixels(int unit, float value) {
-        return TypedValue.applyDimension(unit, value, getResources().getDisplayMetrics());
+        return value * getResources().getDisplayMetrics().density;
     }
 
     @Override

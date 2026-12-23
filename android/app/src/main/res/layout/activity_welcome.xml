@@ -27,7 +27,7 @@
             style="@style/Widget.Anis.Text.Sky.Display"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_6"
+            android:layout_marginTop="@dimen/space_4"
             android:accessibilityHeading="true"
             android:text="@string/welcome_title"
             tools:targetApi="28" />

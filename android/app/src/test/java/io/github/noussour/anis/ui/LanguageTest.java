@@ -56,7 +56,7 @@ public class LanguageTest {
                 ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
             screen.onActivity(activity -> {
                 assertEquals(language, new Words(activity).locale().getLanguage());
-                TextView day = activity.findViewById(R.id.next_name);
+                TextView day = activity.findViewById(R.id.tonight_date);
                 assertEquals(layout, day.getLayoutDirection());
                 assertEquals(text, day.getTextDirection());
                 assertTrue(day.getText().length() > 0);

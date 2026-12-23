@@ -12,7 +12,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:maxWidth="@dimen/width_readable"
-        android:padding="@dimen/space_5">
+        android:paddingHorizontal="@dimen/space_5"
+        android:paddingVertical="@dimen/space_2">
 
         <LinearLayout
             android:id="@+id/guest"
@@ -22,8 +23,8 @@
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="220dp"
-                android:layout_height="184dp"
+                android:layout_width="@dimen/art_width"
+                android:layout_height="@dimen/art_height"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginVertical="@dimen/space_4"
                 android:importantForAccessibility="no"
@@ -55,7 +56,7 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingVertical="@dimen/space_4"
+            android:paddingVertical="@dimen/space_3"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -67,7 +68,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginHorizontal="@dimen/space_3"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -87,8 +88,8 @@
             </LinearLayout>
 
             <ImageView
-                android:layout_width="@dimen/size_icon"
-                android:layout_height="@dimen/size_icon"
+                android:layout_width="@dimen/size_icon_row"
+                android:layout_height="@dimen/size_icon_row"
                 android:contentDescription="@string/profile_edit"
                 app:srcCompat="@drawable/ic_edit"
                 app:tint="@color/anis_text_muted" />

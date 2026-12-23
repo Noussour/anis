@@ -44,7 +44,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable"
-            android:padding="@dimen/space_5">
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingVertical="@dimen/space_3">
 
             <TextView
                 android:id="@+id/distance"
@@ -69,7 +70,7 @@
                 android:id="@+id/advance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_2"
                 android:baselineAligned="false"
                 android:orientation="horizontal">
 
@@ -130,7 +131,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
+                android:layout_marginTop="@dimen/space_4"
                 android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -139,7 +140,7 @@
                 <LinearLayout
                     android:layout_width="104dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/space_6"
+                    android:layout_marginEnd="@dimen/space_5"
                     android:background="@drawable/bg_zones"
                     android:orientation="vertical"
                     android:padding="2dp">
@@ -178,7 +179,7 @@
                         style="@style/Widget.Anis.Text.Fact"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:drawablePadding="@dimen/space_4"
+                        android:drawablePadding="@dimen/space_3"
                         android:minHeight="@dimen/size_row"
                         android:text="@string/tarawih_finish_hint"
                         android:textColor="@color/anis_text"
@@ -191,7 +192,7 @@
                 style="@style/Widget.Anis.Text.Explained"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
+                android:layout_marginTop="@dimen/space_2"
                 android:text="@string/tarawih_voluntary" />
         </io.github.noussour.anis.ui.Column>
 

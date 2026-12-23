@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line of a list whose rows start before their text, for a wider touch area. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/divider"
+    android:insetLeft="@dimen/space_2"
+    android:insetRight="@dimen/space_2" />

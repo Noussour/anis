@@ -59,6 +59,7 @@
 
     <!-- Bars -->
     <style name="Widget.Anis.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/size_bar</item>
         <item name="titleTextAppearance">@style/TextAppearance.Anis.Heading</item>
         <item name="titleTextColor">@color/anis_text</item>
         <item name="subtitleTextAppearance">@style/TextAppearance.Anis.Caption</item>
@@ -106,6 +107,12 @@
         <item name="itemTextAppearanceInactive">@style/TextAppearance.Anis.Caption</item>
         <item name="elevation">0dp</item>
         <item name="menuGravity">center</item>
+    </style>
+
+    <!-- The number of a night that is recited or tonight -->
+    <style name="TextAppearance.Anis.Caption.Strong">
+        <item name="android:fontFamily">@font/readex_pro_semibold</item>
+        <item name="fontFamily">@font/readex_pro_semibold</item>
     </style>
 
     <!-- Text: size and colour together -->
@@ -160,6 +167,16 @@
         <item name="android:textAppearance">@style/TextAppearance.Anis.Title</item>
     </style>
 
+    <style name="Widget.Anis.Text.Sky.Heading">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Heading</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Sky.Caption">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Caption</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textColor">@color/anis_on_sky_muted</item>
+    </style>
+
     <style name="Widget.Anis.Text.Sky.Label">
         <item name="android:textAppearance">@style/TextAppearance.Anis.Label</item>
         <item name="android:textColor">@color/anis_on_sky_muted</item>
@@ -197,8 +214,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:drawablePadding">@dimen/space_1</item>
         <item name="android:gravity">center</item>
-        <item name="android:minHeight">84dp</item>
-        <item name="android:paddingVertical">@dimen/space_4</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingVertical">@dimen/space_2</item>
         <item name="android:textAlignment">center</item>
         <item name="drawableTint">@color/anis_text_muted</item>
     </style>
@@ -226,18 +243,18 @@
     </style>
 
     <!-- One line about the app, with its icon -->
-    <style name="Widget.Anis.Text.About" parent="Widget.Anis.Text">
+    <style name="Widget.Anis.Text.About" parent="Widget.Anis.Text.Label">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">@dimen/space_4</item>
-        <item name="android:drawablePadding">@dimen/space_4</item>
-        <item name="drawableTint">@color/anis_accent_text</item>
+        <item name="android:layout_marginTop">@dimen/space_3</item>
+        <item name="android:drawablePadding">@dimen/space_3</item>
+        <item name="drawableTint">@color/anis_primary</item>
     </style>
 
     <!-- First letter of a name. There is no photo of anyone in the app. -->
     <style name="Widget.Anis.Text.Initial" parent="Widget.Anis.Text.Heading">
-        <item name="android:layout_width">44sp</item>
-        <item name="android:layout_height">44sp</item>
+        <item name="android:layout_width">36sp</item>
+        <item name="android:layout_height">36sp</item>
         <item name="android:background">@drawable/bg_arch_badge</item>
         <item name="android:gravity">center</item>
         <item name="android:importantForAccessibility">no</item>
@@ -253,6 +270,14 @@
         <item name="android:background">@color/anis_outline</item>
     </style>
 
+    <!-- A line that opens a tool: RowView -->
+    <style name="Widget.Anis.Row" parent="android:Widget">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:paddingHorizontal">@dimen/space_5</item>
+    </style>
+
     <!-- Buttons. Accent: the one warm action of a screen. -->
     <style name="Widget.Anis.Button.Accent" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/button_accent</item>
@@ -261,9 +286,11 @@
         <item name="iconGravity">textStart</item>
         <item name="android:textAppearance">@style/TextAppearance.Anis.Heading</item>
         <item name="android:textAlignment">center</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:paddingTop">@dimen/space_3</item>
-        <item name="android:paddingBottom">@dimen/space_3</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:paddingTop">@dimen/space_2</item>
+        <item name="android:paddingBottom">@dimen/space_2</item>
         <item name="cornerRadius">@dimen/radius_pill</item>
     </style>
 
@@ -303,9 +330,9 @@
 
     <!-- A setting that is on or off -->
     <style name="Widget.Anis.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
-        <item name="android:drawablePadding">@dimen/space_4</item>
+        <item name="android:drawablePadding">@dimen/space_3</item>
         <item name="android:minHeight">@dimen/size_row</item>
-        <item name="android:textAppearance">@style/TextAppearance.Anis.Body</item>
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Label</item>
         <item name="android:textColor">@color/anis_text</item>
         <item name="drawableTint">@color/anis_text_muted</item>
     </style>
@@ -329,18 +356,19 @@
         <item name="android:textColor">@color/anis_text</item>
         <item name="android:textAppearance">@style/TextAppearance.Anis.Label</item>
         <item name="android:gravity">start|center_vertical</item>
-        <item name="iconTint">@color/anis_text_muted</item>
-        <item name="iconPadding">@dimen/space_4</item>
-        <item name="android:minHeight">60dp</item>
-        <item name="android:paddingStart">@dimen/space_5</item>
-        <item name="android:paddingEnd">@dimen/space_5</item>
+        <item name="iconTint">@color/anis_primary</item>
+        <item name="iconPadding">@dimen/space_3</item>
+        <item name="iconSize">@dimen/size_icon_row</item>
+        <item name="android:minHeight">@dimen/size_row</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">@dimen/radius_card</item>
     </style>
 
     <!-- Fields -->
-    <style name="Widget.Anis.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+    <style name="Widget.Anis.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
         <item name="boxCornerRadiusTopStart">@dimen/radius_control</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_control</item>
         <item name="boxCornerRadiusBottomStart">@dimen/radius_control</item>
@@ -360,7 +388,7 @@
 
     <style name="Widget.Anis.Spinner" parent="Widget.AppCompat.Spinner">
         <item name="android:background">@drawable/bg_field</item>
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
         <item name="android:paddingEnd">@dimen/space_8</item>
         <item name="android:paddingStart">0dp</item>
         <item name="android:gravity">start|center_vertical</item>
@@ -381,18 +409,18 @@
         <item name="android:divider">@null</item>
         <item name="android:listSelector">@drawable/row_touch</item>
         <item name="android:maxWidth">@dimen/width_readable</item>
-        <item name="android:paddingStart">@dimen/space_2</item>
-        <item name="android:paddingEnd">@dimen/space_2</item>
+        <item name="android:paddingStart">@dimen/space_3</item>
+        <item name="android:paddingEnd">@dimen/space_3</item>
         <item name="android:paddingBottom">@dimen/space_6</item>
         <item name="android:scrollbarStyle">outsideOverlay</item>
     </style>
 
     <!-- How far a khatma is. Like a clock, it turns the same way in every language. -->
     <style name="Widget.Anis.Ring" parent="Widget.Material3.CircularProgressIndicator">
-        <item name="indicatorSize">44dp</item>
+        <item name="indicatorSize">36dp</item>
         <item name="indicatorInset">0dp</item>
-        <item name="trackThickness">5dp</item>
-        <item name="trackCornerRadius">2.5dp</item>
+        <item name="trackThickness">4dp</item>
+        <item name="trackCornerRadius">2dp</item>
         <item name="indicatorTrackGapSize">0dp</item>
         <item name="indicatorColor">@color/anis_accent</item>
         <item name="trackColor">@color/anis_outline</item>

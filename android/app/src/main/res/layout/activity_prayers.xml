@@ -28,7 +28,7 @@
 
         <TextView
             android:id="@+id/next_name"
-            style="@style/Widget.Anis.Text.Sky.Title"
+            style="@style/Widget.Anis.Text.Sky.Heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_1"
@@ -53,8 +53,8 @@
         <io.github.noussour.anis.ui.sky.DayArc
             android:id="@+id/arc"
             android:layout_width="match_parent"
-            android:layout_height="170dp"
-            android:layout_marginTop="@dimen/space_3" />
+            android:layout_height="136dp"
+            android:layout_marginTop="@dimen/space_1" />
     </io.github.noussour.anis.ui.sky.NightScene>
 
     <io.github.noussour.anis.ui.Column
@@ -63,7 +63,7 @@
         android:layout_gravity="center_horizontal"
         android:maxWidth="@dimen/width_readable"
         android:paddingHorizontal="@dimen/space_5"
-        android:paddingBottom="@dimen/space_6">
+        android:paddingBottom="@dimen/space_3">
 
         <TableLayout
             android:id="@+id/times"
@@ -102,11 +102,10 @@
 
         <View style="@style/Widget.Anis.Line" />
 
-        <com.google.android.material.button.MaterialButton
+        <io.github.noussour.anis.ui.RowView
             android:id="@+id/qibla"
-            style="@style/Widget.Anis.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Anis.Row"
+            android:paddingHorizontal="0dp"
             android:text="@string/qibla_title"
             app:icon="@drawable/ic_kaaba" />
     </io.github.noussour.anis.ui.Column>

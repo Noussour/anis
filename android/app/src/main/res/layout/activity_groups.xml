@@ -45,8 +45,8 @@
                 android:padding="@dimen/space_6">
 
                 <ImageView
-                    android:layout_width="240dp"
-                    android:layout_height="200dp"
+                    android:layout_width="@dimen/art_width"
+                    android:layout_height="@dimen/art_height"
                     android:importantForAccessibility="no"
                     app:srcCompat="@drawable/art_group_khatma" />
 

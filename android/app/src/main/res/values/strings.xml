@@ -97,7 +97,7 @@
 
     <!-- Home -->
     <string name="home_example">خطة مثال</string>
-    <string name="home_pray">صلِّ</string>
+    <string name="home_pray">صلِّ الآن</string>
     <string name="settings">الإعدادات</string>
 
     <!-- Example plan -->
@@ -276,7 +276,7 @@
     <string name="prayer_forward">تقدّم</string>
     <string name="prayer_back">رجوع</string>
     <string name="rakaat_count">الركعات: %1$d</string>
-    <string name="home_read">القراءة</string>
+    <string name="home_read">متابعة القراءة</string>
     <string name="home_month">ليالي الشهر</string>
     <string name="home_waiting">صلاة لم تُسجَّل بعد</string>
     <string name="home_confirm">تأكيد</string>
@@ -314,4 +314,33 @@
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>
+    <string name="page_short">ص %1$d</string>
+    <string name="verses_from_to">من %1$d إلى %2$d</string>
+    <string name="night_until">حتى %1$s</string>
+    <string name="degrees">%1$d°</string>
+    <string name="quran_continue">متابعة: %1$s</string>
+    <plurals name="pages_count">
+        <item quantity="zero">لا صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <plurals name="rakaat">
+        <item quantity="zero">لا ركعات</item>
+        <item quantity="one">ركعة واحدة</item>
+        <item quantity="two">ركعتان</item>
+        <item quantity="few">%1$d ركعات</item>
+        <item quantity="many">%1$d ركعة</item>
+        <item quantity="other">%1$d ركعة</item>
+    </plurals>
+    <plurals name="verses_count">
+        <item quantity="zero">لا آيات</item>
+        <item quantity="one">آية واحدة</item>
+        <item quantity="two">آيتان</item>
+        <item quantity="few">%1$d آيات</item>
+        <item quantity="many">%1$d آية</item>
+        <item quantity="other">%1$d آية</item>
+    </plurals>
 </resources>

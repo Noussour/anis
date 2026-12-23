@@ -7,7 +7,7 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="@dimen/space_2">
+    android:paddingVertical="@dimen/space_1">
 
     <TextView
         android:id="@+id/initial"
@@ -16,7 +16,7 @@
 
     <TextView
         android:id="@+id/name"
-        style="@style/Widget.Anis.Text"
+        style="@style/Widget.Anis.Text.Label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_3"
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_3"
         android:importantForAccessibility="no"
-        app:indicatorSize="32dp"
+        app:indicatorSize="28dp"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         tools:progress="30" />
 </LinearLayout>

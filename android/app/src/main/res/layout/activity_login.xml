@@ -30,10 +30,10 @@
             android:paddingBottom="@dimen/space_6">
 
             <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginVertical="@dimen/space_4"
+                android:layout_marginVertical="@dimen/space_3"
                 android:importantForAccessibility="no"
                 app:srcCompat="@drawable/art_mark" />
 
@@ -82,7 +82,7 @@
                 style="@style/Widget.Anis.Button.Accent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
+                android:layout_marginTop="@dimen/space_3"
                 android:text="@string/login_action" />
 
             <com.google.android.material.button.MaterialButton

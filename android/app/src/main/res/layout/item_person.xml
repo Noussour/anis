@@ -15,7 +15,7 @@
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingVertical="@dimen/space_3">
+        android:paddingVertical="@dimen/space_2">
 
         <TextView
             android:id="@+id/initial"
@@ -25,7 +25,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_4"
+            android:layout_marginStart="@dimen/space_3"
             android:layout_weight="1"
             android:orientation="vertical">
 

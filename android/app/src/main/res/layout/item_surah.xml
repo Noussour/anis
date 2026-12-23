@@ -3,38 +3,60 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_2"
     android:baselineAligned="false"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/size_touch"
     android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/space_2"
     tools:ignore="UnusedNamespace">
 
     <TextView
         android:id="@+id/number"
-        style="@style/Widget.Anis.Text.Caption"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_star_badge"
-        android:gravity="center"
-        android:textAlignment="center"
-        android:textColor="@color/anis_text"
-        tools:text="2" />
-
-    <TextView
-        android:id="@+id/name"
-        style="@style/Widget.Anis.Text.Heading"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_4"
-        android:layout_weight="1"
-        tools:text="Al-Baqarah" />
-
-    <TextView
-        android:id="@+id/page"
         style="@style/Widget.Anis.Text.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/anis_text_muted"
+        android:minWidth="36sp"
+        android:textColor="@color/anis_primary"
         tools:text="2" />
+
+    <LinearLayout
+        android:id="@+id/words"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- The weight inside a weight measures two short texts, and lets them stack when they are large. -->
+        <TextView
+            android:id="@+id/name"
+            style="@style/Widget.Anis.Text.Label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            tools:ignore="NestedWeights"
+            tools:text="Al-Baqarah" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAlignedChildIndex="0"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/verses"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_3"
+                tools:text="@string/page_short" />
+
+            <TextView
+                android:id="@+id/page"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="44sp"
+                tools:text="@string/page_short" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

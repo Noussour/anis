@@ -6,13 +6,13 @@
 
     <ImageView
         android:id="@+id/tile_icon"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="@dimen/size_touch"
+        android:layout_height="@dimen/size_touch"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_circle"
         android:duplicateParentState="true"
         android:importantForAccessibility="no"
-        android:padding="18dp"
+        android:padding="@dimen/space_3"
         app:tint="@color/tile_icon"
         xmlns:app="http://schemas.android.com/apk/res-auto"
         tools:src="@drawable/ic_moon" />
@@ -22,7 +22,7 @@
         style="@style/Widget.Anis.Text.Caption"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_2"
+        android:layout_marginTop="@dimen/space_1"
         android:textAlignment="center"
         android:textColor="@color/anis_text"
         tools:text="@string/home_read" />

@@ -43,4 +43,4 @@ The Android app is graded against "Projet : développement d'une application mob
 | `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
 | `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | School and theme, last verse, reminder, khatma row, deletion, confirmations |
-| Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column` |
+| Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column`, `EvenGrid` |

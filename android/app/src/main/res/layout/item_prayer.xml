@@ -8,28 +8,28 @@
     android:baselineAligned="false"
     android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="@dimen/size_touch"
     tools:ignore="UnusedNamespace">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="@dimen/size_icon"
-        android:layout_height="@dimen/size_icon"
-        android:layout_marginEnd="@dimen/space_4"
+        android:layout_width="@dimen/size_icon_row"
+        android:layout_height="@dimen/size_icon_row"
+        android:layout_marginEnd="@dimen/space_3"
         android:importantForAccessibility="no"
         app:tint="@color/anis_text_muted"
         tools:src="@drawable/ic_isha" />
 
     <TextView
         android:id="@+id/name"
-        style="@style/Widget.Anis.Text"
+        style="@style/Widget.Anis.Text.Label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         tools:text="@string/prayer_isha" />
 
     <TextView
         android:id="@+id/time"
-        style="@style/Widget.Anis.Text"
+        style="@style/Widget.Anis.Text.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textAlignment="viewEnd"

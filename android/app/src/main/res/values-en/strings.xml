@@ -96,7 +96,7 @@
 
     <!-- Home -->
     <string name="home_example">Example plan</string>
-    <string name="home_pray">Pray</string>
+    <string name="home_pray">Pray now</string>
     <string name="settings">Settings</string>
 
     <!-- Example plan -->
@@ -275,7 +275,7 @@
     <string name="prayer_forward">Move on</string>
     <string name="prayer_back">Go back</string>
     <string name="rakaat_count">Rak’at: %1$d</string>
-    <string name="home_read">Read</string>
+    <string name="home_read">Continue reading</string>
     <string name="home_month">My nights</string>
     <string name="home_waiting">A prayer is not saved yet</string>
     <string name="home_confirm">Confirm</string>
@@ -309,4 +309,21 @@
     <string name="search_nothing">Nothing found</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
+    <string name="page_short">p. %1$d</string>
+    <string name="verses_from_to">%1$d to %2$d</string>
+    <string name="night_until">Until %1$s</string>
+    <string name="degrees">%1$d°</string>
+    <string name="quran_continue">Continue: %1$s</string>
+    <plurals name="pages_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="rakaat">
+        <item quantity="one">%1$d rak’a</item>
+        <item quantity="other">%1$d rak’at</item>
+    </plurals>
+    <plurals name="verses_count">
+        <item quantity="one">%1$d verse</item>
+        <item quantity="other">%1$d verses</item>
+    </plurals>
 </resources>

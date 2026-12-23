@@ -33,7 +33,7 @@
                 style="@style/Widget.Anis.Text.Heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginTop="@dimen/space_3"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_theme"
                 tools:targetApi="28" />
@@ -42,7 +42,7 @@
                 android:id="@+id/theme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1">
+                >
 
                 <RadioButton
                     android:id="@+id/theme_dark"
@@ -71,7 +71,7 @@
                 style="@style/Widget.Anis.Text.Heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginTop="@dimen/space_3"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_language"
                 tools:targetApi="28" />
@@ -80,7 +80,7 @@
                 android:id="@+id/language"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1">
+                >
 
                 <RadioButton
                     android:id="@+id/language_arabic"
@@ -109,7 +109,7 @@
                 style="@style/Widget.Anis.Text.Heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginTop="@dimen/space_3"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_reading_size"
                 tools:targetApi="28" />
@@ -131,7 +131,7 @@
                 style="@style/Widget.Anis.Text.Heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
+                android:layout_marginTop="@dimen/space_3"
                 android:accessibilityHeading="true"
                 android:text="@string/settings_about"
                 tools:targetApi="28" />

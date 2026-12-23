@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/row_open"
     android:paddingHorizontal="@dimen/space_2"
-    android:paddingVertical="@dimen/space_4">
+    android:paddingVertical="@dimen/space_2">
 
     <FrameLayout
         android:id="@+id/ring"
@@ -21,13 +21,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:importantForAccessibility="no"
-            app:indicatorSize="48dp"
             tools:progress="30" />
 
         <ImageView
             android:id="@+id/state"
-            android:layout_width="@dimen/size_icon"
-            android:layout_height="@dimen/size_icon"
+            android:layout_width="@dimen/size_icon_row"
+            android:layout_height="@dimen/size_icon_row"
             android:layout_gravity="center"
             app:tint="@color/anis_accent_text"
             tools:ignore="ContentDescription"
@@ -38,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginStart="@dimen/space_4"
+        android:layout_marginStart="@dimen/space_3"
         android:layout_toEndOf="@id/ring"
         android:orientation="vertical">
 

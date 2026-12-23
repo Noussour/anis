@@ -11,7 +11,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:drawablePadding="@dimen/space_4"
+        android:drawablePadding="@dimen/space_3"
         android:textColor="@color/anis_text"
         tools:text="@string/khatma_nights" />
 

@@ -78,8 +78,7 @@
         <activity
             android:name=".ui.khatma.KhatmaActivity"
             android:exported="false"
-            android:label="@string/plan_title"
-            android:theme="@style/Theme.Anis.Sky" />
+            android:label="@string/plan_title" />
 
         <activity
             android:name=".ui.khatma.KhatmaFormActivity"

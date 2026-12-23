@@ -2,7 +2,7 @@
 
 **Direction: the month as a sky.** The anchor is one real object: the moon of Ramadan over an Algerian town. Flat shapes, like cut paper. No decoration that says nothing.
 
-**Signature:** a khatma is 29 moons. Each one has the real phase of its evening, and a gold tick when the night is recited. This is the only bold element. Everything else stays quiet.
+**Signature:** a khatma is 29 moons. Each one has the real phase of its evening, a blue ring when the night is recited, and a gold ring tonight. This is the only bold element. Everything else stays quiet.
 
 **No design decision without a source.** A new screen, colour or component starts from evidence: platform guidance, a study, or what a real app does and what its reviews say. Write the source here. An opinion counts as an opinion.
 
@@ -43,20 +43,21 @@ Use the role, never the palette and never a hex value.
 
 | Role | Use | Light | Dark |
 |---|---|---|---|
-| `background` | Screen | `#f8f5fc` | `#161026` |
-| `surface` | Fields, sheets, bars | `#ffffff` | `#221938` |
-| `surface-tint` | Selected row, quiet button | `#f0e9fe` | `#30254c` |
-| `text`, `text-muted` | Main and secondary text | `#1d1433`, `#5a4b85` | `#f8f3e8`, `#c6bcdb` |
-| `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
-| `accent` | **Tonight, now or done** | `#eeb52f` | `#f7c548` |
+| `background` | Screen | `#ffffff` | `#141820` |
+| `surface` | Fields, sheets, bars | `#f3f5f8` | `#1e2430` |
+| `surface-tint` | Selected row, quiet button | `#e6ecf7` | `#2a3242` |
+| `text`, `text-muted` | Main and secondary text | `#161b26`, `#545c6c` | `#eef0f3`, `#a7afbd` |
+| `primary` | Selected state, controls | `#27509e` | `#a3bdf0` |
+| `accent` | **Tonight, now or done** | `#e3c57c` | `#e3c57c` |
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
 | `danger` | Error, deletion | | |
-| `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
-| `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
+| `sky-*`, `on-sky-*` | The night scene, same in both themes | `#222c45` | `#222c45` |
+| `prayer-*` | Tarawih mode, same in both themes | `#0b0d12` | `#0b0d12` |
 
 - **Flat colours only.** The build has no gradient to offer.
 - **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
-- Colour never carries meaning alone: a recited night also has a tick.
+- **Colour never carries meaning alone** ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). In dark mode gold and light blue are almost equally bright. So tonight has a thicker ring than a recited night, its row has an arch and theirs a tick, and the next prayer has a line under it.
+- A moon on the background of a screen uses quiet greys, so that only the rings have a colour. On the sky it is cream. On Android these greys are `moon_dark_side` and `moon_lit_side`, two names for existing tokens.
 - The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
 
 ## Type
@@ -65,12 +66,14 @@ Interface: **Readex Pro**, one family for Arabic and Latin (SIL Open Font Licens
 
 | Style | Size | Weight | Use |
 |---|---|---|---|
-| Display | 34 | SemiBold | One number or one short title |
-| Title | 26 | SemiBold | Screen title |
-| Heading | 20 | SemiBold | Name of a row, main button |
-| Body | 17 | Regular | Text |
-| Label | 16 | Medium | Fields, secondary buttons |
-| Caption | 14 | Regular | Details |
+| Display | 30 | SemiBold | One number or one short title |
+| Title | 22 | SemiBold | Screen title |
+| Heading | 17 | SemiBold | Name of a group or a khatma, main button |
+| Body | 16 | Regular | Text |
+| Label | 15 | Medium | Name of a row, fields, secondary buttons |
+| Caption | 13 | Regular | Details |
+
+The sizes stay close to the ones of Android: 22 for a title, 16 for a text, 14 for a label, 12 for a detail ([Material type scale](https://m3.material.io/styles/typography/type-scale-tokens)). Arabic letters are smaller than Latin ones at the same size, so the small sizes are one point larger. The user found the first screens too big and approved sketches of this tighter look in December 2026. Anis still follows the text size of the phone, up to 200%.
 
 Quran text: **only** the Complex's Warsh font. The person sets the size.
 
@@ -87,6 +90,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 - Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
 - Lists are rows with a thin line, not a stack of cards. No shadow.
+- **Rows** are 48 high in a list and 50 for a tool, with the value at the end. The main button is 48. It is the smallest size that [Android asks for a finger](https://support.google.com/accessibility/android/answer/7101858). A drawing can be smaller than its touch area: a moon is 26 wide in a cell of 48 or more. Large text makes a row higher.
 - Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
 
 ## Our own images
@@ -97,7 +101,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 | Night scene | `illustrations/stars`, `hills`, `town`, `town-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen |
 | Illustrations | `illustrations/empty-khatma`, `group-khatma` | One per empty screen. No people, no Quran text |
 | Moon, arch, day arc, qibla dial | Drawn in code | They show data. The arch is one rak'a |
-| Star badge | Drawn in code | Eight points. Only around surah numbers |
+| Star badge | Drawn in code | Eight points. Only around surah numbers, on iPhone. Android writes the number alone, to keep a row at 48 |
 
 The minaret is square with a lantern on top, as in Algeria.
 
@@ -111,15 +115,28 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Night scene | `ui/sky/NightScene` | `NightScene` |
 | Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `MoonGrid` |
 | Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
+| A tool and its value now | `ui/RowView` | `.rowStyle()` |
 | A number with − and + | `ui/StepperView` | `Stepper` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
-| Number badge | `@drawable/bg_star_badge` | `StarBadge` |
+| Number badge | None | `StarBadge` |
 | Two parts, side by side when there is room | `ui/TwoPanes` | `TwoPanes` |
 | Widest line or button | `ui/Column`, `ui/ReadableList` | `Room.readable`, `Room.button` |
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
+
+## Home and the nights, on Android
+
+| Part | What it shows | Why |
+|---|---|---|
+| Night scene, 180 high under the status bar | The night, its date, its moon, the town | It names the evening, then leaves the room to what can be done |
+| Tonight | Surah and verses, with the pages and the rak'at at the end of the line, then the gold button | One question, one action |
+| Seven nights | Tonight in the middle, a tick under the recited ones. The whole row is one button to the month | Seven cells are too narrow for a finger each on a small phone |
+| Five prayers | One line of names and times. Sunrise stays in the section of the prayer times | The next prayer is read among the others, without another screen |
+| Tools | Reading, qibla and groups, each with its value | [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |
+
+The screen of a khatma starts with its moons, seven on a line as in a calendar, or six under 352 dp so that each keeps 48. The same nights follow in words. A moon or a row opens its night in place: verses, pages, rak'at, logging. Only one is open at a time, none at first. The button to pray stays at the bottom, except when another night is open.
 
 Each app keeps its platform's own habits: Material dialogs, toasts and Back on Android; sheets, navigation stack and system bars on iPhone. On iPhone, Liquid Glass stays on floating controls and never behind Quran text.
 
@@ -139,13 +156,13 @@ A layout follows the room of its window, never the name of the device or how it 
 | Width under 600 | One column. Sections at the bottom | Compact width, a phone held upright |
 | Width 600 or more | Android: the sections move to the side, where the text starts. iPad: the system tab bar | Android asks for [no bottom bar on large screens](https://developer.android.com/develop/ui/views/layout/build-responsive-navigation). Apple prefers a [tab bar on iPad](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
 | Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
-| Height under 480 | The same from a width of 520. No town, no stars, a small moon. The filters take two lines | Almost every phone on its side is that low. A picture never takes the place of a control |
+| Height under 480 | The same from a width of 520. No town, no stars, a small moon, no title above the surahs. The filters take two lines | Almost every phone on its side is that low. A picture never takes the place of a control |
 | Width 840 or more, on Android. The regular size on iPad | A list keeps what was opened beside it: khatmas, surahs | [List and detail](https://developer.apple.com/design/human-interface-guidelines/split-views): show one more level when there is room |
-| Height 1000 or more, or a wide tablet | Home shows the six times of the day, not only the next one | Room is used for content, not for larger pictures |
+| Height 1000 or more, or a wide tablet | On iPhone, home shows the six times of the day, not only the next one. Android always shows the five prayers | Room is used for content, not for larger pictures |
 | Largest text sizes | The two parts are always one under the other | A half column would cut the words |
 
 - **Widest line** 672, the readable width of iPadOS. Lists, forms and the reader stop there and stay in the middle. **Widest button** 480. [Android asks for the same](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality): no button or field as wide as a tablet.
-- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched.
+- **The sky** grows with the window until 176 for the town, from 88 on Android, then repeats, mirrored, beside itself. It is never stretched.
 - **The mushaf** shows two facing pages on iPad when each has at least 400 and 14 letters of its size. The odd page is on the right, as in the printed book. The Android reader is one continuous list, so it keeps one column.
 - **iPhone Duo.** Half folded, each part of a screen stays on its own side of the fold, and the prayer text stays in one half ([Apple, designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)). Closing the phone keeps what was open.
 - **Android foldables** follow the same rule, with the position of the hinge from `androidx.window`. Folded like a book, the two parts of a screen, or a list and its detail from a width of 600, have one side each. Folded like a laptop, the first part is above the hinge and the controls below it. The prayer text stays in the upper half, or in the right one, where its lines start. Android asks to [keep controls and text off the fold](https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/learn-about-foldables). Forms and lists that scroll through a lying hinge stay as they are, and so do forms in the middle of a book.

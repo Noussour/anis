@@ -23,14 +23,11 @@ import io.github.noussour.anis.ui.Room;
  */
 public final class NightScene extends LinearLayout {
     /** The art grows with the window up to these heights in dp, then repeats beside itself. */
-    private static final int TOWN_LOWEST = 112;
+    private static final int TOWN_LOWEST = 88;
 
     private static final int TOWN_HIGHEST = 176;
     private static final int STARS_LOWEST = 200;
     private static final int STARS_HIGHEST = 240;
-
-    /** Part of the height of the town. */
-    private static final float HILLS_RISE = 0.18f;
 
     private final Drawable stars;
     private final Drawable hills;
@@ -96,7 +93,7 @@ public final class NightScene extends LinearLayout {
         if (town != null) {
             int height = height(town, getWidth(), TOWN_LOWEST, TOWN_HIGHEST);
             int foot = getHeight() - ground;
-            repeat(hills, height, foot - height - Math.round(height * HILLS_RISE), canvas);
+            repeat(hills, height, foot - height, canvas);
             repeat(town, height, foot - height, canvas);
             repeat(lights, height, foot - height, canvas);
             canvas.drawRect(0, foot, getWidth(), getHeight(), soil);

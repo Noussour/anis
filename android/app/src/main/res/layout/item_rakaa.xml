@@ -11,12 +11,12 @@
     <TextView
         android:id="@+id/number"
         style="@style/Widget.Anis.Text.Label"
-        android:layout_width="40sp"
-        android:layout_height="50sp"
+        android:layout_width="32sp"
+        android:layout_height="40sp"
         android:background="@drawable/bg_arch"
         android:gravity="center"
         android:importantForAccessibility="no"
-        android:paddingTop="@dimen/space_3"
+        android:paddingTop="@dimen/space_2"
         android:textAlignment="gravity"
         tools:text="1" />
 

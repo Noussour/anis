@@ -1,10 +1,14 @@
 package io.github.noussour.anis.ui;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.icu.text.MeasureFormat;
 import android.icu.util.Measure;
 import android.icu.util.MeasureUnit;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.format.DateFormat;
+import android.text.style.TextAppearanceSpan;
 import android.view.View;
 import android.widget.TextView;
 import io.github.noussour.anis.R;
@@ -77,6 +81,18 @@ public final class Words {
         return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
     }
 
+    /** Day of the week and number, where the month is known. */
+    public String shortDay(LocalDate date) {
+        return DateTimeFormatter.ofPattern("EEE d", locale()).format(date);
+    }
+
+    /** Without morning or afternoon, next to the name of a prayer, which says it. */
+    public String shortTime(LocalTime time) {
+        return DateTimeFormatter.ofPattern(
+                        DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm", locale())
+                .format(time);
+    }
+
     public String time(LocalTime time) {
         return DateTimeFormatter.ofPattern(
                         DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", locale())
@@ -147,6 +163,41 @@ public final class Words {
                 R.string.from_to,
                 first,
                 oneSurah ? number(index.numberOf(night.end())) : place(index, night.end()));
+    }
+
+    /** The same as {@link #range}, with the verses smaller than the surah when there is one. */
+    public CharSequence tonight(MushafIndex index, Night night) {
+        int first = night.start() + 1;
+        Surah surah = index.surahOf(first);
+        if (first == night.end() || !surah.equals(index.surahOf(night.end()))) {
+            return range(index, night);
+        }
+        String verses =
+                context.getString(
+                                R.string.verses_from_to,
+                                index.numberOf(first),
+                                index.numberOf(night.end()))
+                        .replace(' ', '\u00A0'); // One line keeps both numbers.
+        return new SpannableStringBuilder(surah(surah))
+                .append(" ")
+                .append(
+                        verses,
+                        new TextAppearanceSpan(context, R.style.TextAppearance_Anis_Heading),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    /** How long a night is: its pages, then its rak'at. */
+    public String length(MushafIndex index, Night night) {
+        int pages = index.lastPageOf(night.end()) - index.firstPageOf(night.start() + 1) + 1;
+        int rakaat = night.rakaaEnds().size();
+        Resources resources = context.getResources();
+        String pagesCount = resources.getQuantityString(R.plurals.pages_count, pages, pages);
+        return rakaat == 0
+                ? pagesCount
+                : context.getString(
+                        R.string.two_facts,
+                        pagesCount,
+                        resources.getQuantityString(R.plurals.rakaat, rakaat, rakaat));
     }
 
     /** The pages of a night, next to their icon. A screen reader says the whole word. */

@@ -31,7 +31,7 @@ io.github.noussour.anis
     ├── Room                how much room the window has: the only place that decides a layout
     ├── Fold                where a half open phone is folded. `Screen.onFold` tells it to a screen
     ├── TwoPanes, Column, ReadableList   two parts side by side, widest line of a form or a list
-    ├── StepperView, TileView, EvenGrid   small views shared by several screens
+    ├── StepperView, TileView, RowView, EvenGrid   small views shared by several screens
     ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code
     └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
 ```

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a night holds. It opens under its row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_5"
+    android:paddingTop="@dimen/space_1"
+    android:paddingBottom="@dimen/space_4">
+
+    <TextView
+        android:id="@+id/day"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="Thursday, February 11" />
+
+    <TextView
+        android:id="@+id/range"
+        style="@style/Widget.Anis.Text.Heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        tools:text="@string/place" />
+
+    <LinearLayout
+        android:id="@+id/facts"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/pages"
+            style="@style/Widget.Anis.Text.Fact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_5"
+            app:drawableStartCompat="@drawable/ic_quran"
+            tools:text="84 – 106" />
+
+        <TextView
+            android:id="@+id/rakaat"
+            style="@style/Widget.Anis.Text.Fact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_5"
+            app:drawableStartCompat="@drawable/ic_arch"
+            tools:text="8" />
+
+        <TextView
+            android:id="@+id/minutes"
+            style="@style/Widget.Anis.Text.Fact"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:drawableStartCompat="@drawable/ic_clock"
+            tools:text="45 min" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/log"
+        style="@style/Widget.Anis.Button.Quiet"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_2"
+        android:text="@string/night_log"
+        app:icon="@drawable/ic_check" />
+
+    <io.github.noussour.anis.ui.EvenGrid
+        android:id="@+id/arches"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        app:columnMinWidth="72sp"
+        app:gap="@dimen/space_2"
+        app:rowGap="@dimen/space_3" />
+</LinearLayout>

@@ -13,6 +13,7 @@ public final class EvenGrid extends ViewGroup {
     private final int gap;
     private final int rowGap;
     private final boolean fillRow;
+    private final int maxColumns;
     private int columns = 1;
 
     public EvenGrid(Context context, AttributeSet attributes) {
@@ -22,6 +23,7 @@ public final class EvenGrid extends ViewGroup {
         gap = values.getDimensionPixelSize(R.styleable.EvenGrid_gap, 0);
         rowGap = values.getDimensionPixelSize(R.styleable.EvenGrid_rowGap, 0);
         fillRow = values.getBoolean(R.styleable.EvenGrid_fillRow, false);
+        maxColumns = values.getInt(R.styleable.EvenGrid_maxColumns, Integer.MAX_VALUE);
         values.recycle();
     }
 
@@ -33,7 +35,8 @@ public final class EvenGrid extends ViewGroup {
         for (int i = 0; i < getChildCount(); i++) {
             shown += getChildAt(i).getVisibility() == GONE ? 0 : 1;
         }
-        columns = Math.max(1, (inside + gap) / (columnMinWidth + gap));
+        int fitting = Math.max(1, (inside + gap) / (narrowest() + gap));
+        columns = Math.min(fitting, maxColumns);
         // One row has no other row to line up with, so it always fills the width.
         if (shown > 0 && (fillRow || shown <= columns)) {
             // Four tiles in two rows of two, not three and one.
@@ -58,6 +61,17 @@ public final class EvenGrid extends ViewGroup {
             position++;
         }
         setMeasuredDimension(width, resolveSize(height + row, heightSpec));
+    }
+
+    /** On a single line of words, no column is narrower than its longest word. */
+    private int narrowest() {
+        int widest = columnMinWidth;
+        for (int i = 0; fillRow && i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            child.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
+            widest = Math.max(widest, child.getMeasuredWidth());
+        }
+        return widest;
     }
 
     private static int divideUp(int count, int parts) {

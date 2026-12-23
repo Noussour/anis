@@ -55,6 +55,41 @@ public class WindowScreenshotTest extends ScreenDrawing {
         drawAll("tablet_side", "-w1280dp-h800dp-land-mdpi");
     }
 
+    /** Twice the text, the largest size of Android before version 14. */
+    @Test
+    public void largestText() throws Exception {
+        drawMain("text_200", "-w411dp-h891dp-420dpi", 2);
+    }
+
+    @Test
+    public void smallPhone() throws Exception {
+        drawMain("small", "-w320dp-h568dp-xhdpi", 1);
+    }
+
+    /** The font scale is a setting of the phone, not of a window. */
+    private void drawMain(String name, String qualifiers, float fontScale) throws Exception {
+        long khatma = demoKhatma();
+        app.settings().setReadingVerse(me(), 300);
+        RuntimeEnvironment.setFontScale(fontScale);
+        Intent[] screens = {
+            new Intent(app, HomeActivity.class),
+            new Intent(app, KhatmasActivity.class),
+            new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma),
+            new Intent(app, QuranActivity.class),
+            new Intent(app, PrayersActivity.class),
+            new Intent(app, ProfileActivity.class),
+            new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma),
+        };
+        for (Intent screen : screens) {
+            drawIn(name, qualifiers, shortName(screen), screen);
+        }
+    }
+
+    private static String shortName(Intent screen) {
+        String name = screen.getComponent().getShortClassName();
+        return name.substring(name.lastIndexOf('.') + 1).replace("Activity", "").toLowerCase();
+    }
+
     /** The khatma beside the list has views with the same ids as the list. */
     @Test
     public void turningATabletKeepsTheList() throws Exception {
@@ -87,9 +122,7 @@ public class WindowScreenshotTest extends ScreenDrawing {
             new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma),
         };
         for (Intent screen : screens) {
-            String name = screen.getComponent().getShortClassName();
-            name = name.substring(name.lastIndexOf('.') + 1).replace("Activity", "").toLowerCase();
-            drawIn(window, qualifiers, name, screen);
+            drawIn(window, qualifiers, shortName(screen), screen);
         }
         startPrayer(khatma, 15, 1);
         Intent prayer = new Intent(app, TarawihActivity.class).putExtra("userId", me());

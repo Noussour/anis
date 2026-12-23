@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="size_row">60dp</dimen>
+    <dimen name="size_row">50dp</dimen>
+    <dimen name="size_bar">56dp</dimen>
+    <dimen name="size_icon_row">20dp</dimen>
+    <dimen name="size_icon_small">16dp</dimen>
+    <!-- Under the one of several values that counts now -->
+    <dimen name="stroke_mark">2dp</dimen>
     <dimen name="moon_large">48dp</dimen>
+    <dimen name="dial">320dp</dimen>
+    <!-- The drawing of a screen that has nothing to list -->
+    <dimen name="art_width">168dp</dimen>
+    <dimen name="art_height">140dp</dimen>
     <!-- The piece of text shown before the prayer -->
     <dimen name="preview">210dp</dimen>
 

@@ -23,7 +23,6 @@ public class KhatmaActivity extends Screen {
         super.onCreate(savedInstanceState);
         ActivityKhatmaBinding views = ActivityKhatmaBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
-        darkenStatusBar();
         khatma = new KhatmaPane(this, views, this::finish, () -> {});
         khatma.open(
                 getIntent().getLongExtra(KHATMA_ID, 0),

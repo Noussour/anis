@@ -25,7 +25,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable"
-            android:padding="@dimen/space_5">
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingVertical="@dimen/space_3">
 
             <TextView
                 style="@style/Widget.Anis.Text.Title"
@@ -39,7 +40,7 @@
                 android:id="@+id/verse"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/space_4" />
+                android:layout_marginVertical="@dimen/space_2" />
 
             <View style="@style/Widget.Anis.Line" />
 

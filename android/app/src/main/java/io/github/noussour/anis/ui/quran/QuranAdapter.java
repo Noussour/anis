@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.quran;
 
+import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +13,7 @@ import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ItemContinueBinding;
 import io.github.noussour.anis.databinding.ItemSurahBinding;
 import io.github.noussour.anis.databinding.ItemVerseFoundBinding;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Words;
 import java.util.List;
 
@@ -78,9 +80,12 @@ final class QuranAdapter extends BaseAdapter {
             Words words = new Words(parent.getContext());
             views.number.setText(words.number(surah.number()));
             views.name.setText(words.surah(surah));
-            views.page.setText(words.number(surah.page()));
-            views.page.setContentDescription(
-                    parent.getContext().getString(R.string.page, surah.page()));
+            Resources resources = parent.getResources();
+            views.verses.setText(
+                    resources.getQuantityString(
+                            R.plurals.verses_count, surah.verses(), surah.verses()));
+            views.page.setText(resources.getString(R.string.page_short, surah.page()));
+            views.page.setContentDescription(resources.getString(R.string.page, surah.page()));
             return views.getRoot();
         }
         ItemVerseFoundBinding views = verseViews(inflater, recycled, parent);
@@ -95,6 +100,7 @@ final class QuranAdapter extends BaseAdapter {
             return (ItemSurahBinding) recycled.getTag();
         }
         ItemSurahBinding views = ItemSurahBinding.inflate(inflater, parent, false);
+        LargeText.stack(views.words);
         views.getRoot().setTag(views);
         return views;
     }

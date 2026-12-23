@@ -27,8 +27,8 @@
                 android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/space_4"
-                android:paddingVertical="@dimen/space_3">
+                android:paddingHorizontal="@dimen/space_5"
+                android:paddingVertical="@dimen/space_2">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/search_layout"
@@ -42,6 +42,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
+                        android:minHeight="@dimen/size_touch"
+                        android:paddingVertical="@dimen/space_2"
+                        android:textAppearance="@style/TextAppearance.Anis.Label"
                         android:hint="@string/khatmas_search"
                         android:imeOptions="actionSearch"
                         android:importantForAutofill="no"
@@ -80,8 +83,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:columnCount="2"
-                    android:paddingHorizontal="@dimen/space_3"
-                    android:paddingTop="@dimen/space_2"
+                    android:paddingHorizontal="@dimen/space_4"
                     android:paddingBottom="@dimen/space_3">
 
                     <LinearLayout
@@ -200,7 +202,7 @@
                 style="@style/Widget.Anis.List"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:divider="@drawable/divider"
+                android:divider="@drawable/divider_inset"
                 android:dividerHeight="@dimen/stroke_hairline"
                 tools:listitem="@layout/item_khatma" />
 
@@ -221,8 +223,8 @@
 
                     <ImageView
                         android:id="@+id/empty_art"
-                        android:layout_width="240dp"
-                        android:layout_height="200dp"
+                        android:layout_width="@dimen/art_width"
+                        android:layout_height="@dimen/art_height"
                         android:importantForAccessibility="no"
                         app:srcCompat="@drawable/art_empty_khatma" />
 

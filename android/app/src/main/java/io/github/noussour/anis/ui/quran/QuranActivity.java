@@ -75,6 +75,7 @@ public class QuranActivity extends Screen {
             opened = false;
         }
         views.results.setOnItemClickListener(this::open);
+        views.title.setVisibility(Room.isLow(this) ? View.GONE : View.VISIBLE);
         views.search.addTextChangedListener(
                 new TextWatcher() {
                     @Override
@@ -139,7 +140,9 @@ public class QuranActivity extends Screen {
             if (last > 0 && last <= index.verses()) {
                 rows.add(
                         new QuranAdapter.Place(
-                                last, words.place(index, last), R.drawable.ic_bookmark));
+                                last,
+                                getString(R.string.quran_continue, words.place(index, last)),
+                                R.drawable.ic_bookmark));
             }
             rows.addAll(index.surahs());
             return rows;
