@@ -169,6 +169,7 @@ class Person:
         self.marks = [mark for stretch in stretches for mark in stretch.marks]
         self.times = [time for time, _ in self.marks]
         self.places = sorted(self.finished)
+        self.passages = [(stretch.marks[0][1], stretch.marks[-1][1]) for stretch in stretches]
 
     def stretch(self, time):
         index = bisect_right(self.starts, time) - 1
@@ -180,10 +181,10 @@ class Person:
         return min(place for _, place in self.marks[first:max(bisect_right(self.times, time), 1)])
 
     def is_ahead(self, time, place, moved=(-1, 0)):
-        """Whether `place` passes a block, after `moved`, that is not finished, or goes beyond the marked passage."""
+        """Whether `place` passes a block, after `moved`, that is not finished, or lies outside the marked passages."""
         passed = [end for end in self.places if moved < end <= place]
         return any(self.finished[end] > time + EARLY for end in passed) or (
-            not self.places or place > self.places[-1] >= moved)
+            not any(first <= place <= last for first, last in self.passages))
 
     def is_right(self, time, place):
         return self.lowest(time) <= place and not self.is_ahead(time, place)

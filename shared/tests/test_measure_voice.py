@@ -66,6 +66,12 @@ class MeasureVoiceTest(unittest.TestCase):
     def test_going_beyond_the_passage_is_wrong(self):
         self.assertEqual(self.result(PRAYER, FOLLOWED + [(92, "41:3")]).wrong_moves, [92])
 
+    def test_landing_between_two_passages_is_wrong(self):
+        labels = [(0, "start 55:76"), (10, "55:77"), (10, "stop"), (30, "start 77:0"), (40, "77:1"), (40, "stop")]
+        self.assertEqual(self.result(labels, [(11, "55:77"), (35, "77:1:1"), (41, "77:1")]).wrong_moves, [])
+        result = self.result(labels, [(11, "55:77"), (31, "60:3"), (41, "77:1")])
+        self.assertEqual((result.wrong_moves, result.wrong), ([31], 9))
+
     def test_not_sure_never_moves_the_text(self):
         result = self.result(PRAYER, [(time, None) for time, _ in FOLLOWED])
         self.assertEqual((result.wrong_moves, result.delays, result.found_again), ([], [None] * 6, [None, None]))
