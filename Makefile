@@ -56,9 +56,10 @@ test-ios: quran ## Swift tests, on the Mac
 test-android: quran ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest
 
-check: ## Fail when a generated file is stale
+check: ## Fail when a generated file is stale or the two apps use different words
 	@python3 scripts/build_design.py --check
 	@python3 scripts/build_fixtures.py --check
+	@python3 scripts/check_wording.py
 
 lint: lint-ios lint-android ## Android Lint, Java format and Swift format
 

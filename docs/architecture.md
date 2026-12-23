@@ -67,6 +67,8 @@ Domain code imports no `android.*`, UIKit or SwiftUI. That is what lets the same
 
 `make design` writes the generated design files. They are committed, so both IDEs build without extra tools. `make check` fails when they are stale.
 
+The texts of the interface stay in each app, in `strings.xml` and `Localizable.xcstrings`. [`shared/spec/wording.json`](../shared/spec/wording.json) says which strings match, and `make check` fails when two of them differ or when a new string is in neither list.
+
 ## Two databases
 
 - **`quran.db`** is read-only and rebuilt from the pinned source. Android copies it out of the assets at first start, the iPhone reads it inside the app. Both check its text digest before showing a verse.
