@@ -4,15 +4,20 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.khatma.PlanActivity;
+import io.github.noussour.anis.ui.quran.QuranActivity;
+import io.github.noussour.anis.ui.quran.ReaderActivity;
+import io.github.noussour.anis.ui.settings.SettingsActivity;
 
 /** Main screen: tonight first, then the other parts of the app. */
 public class HomeActivity extends Screen {
@@ -22,7 +27,7 @@ public class HomeActivity extends Screen {
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
      * person without an active khatma.
      */
-    private record State(Account account, KhatmaState khatma) {}
+    private record State(Account account, KhatmaState khatma, MushafIndex index) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,8 +35,12 @@ public class HomeActivity extends Screen {
         views = ActivityHomeBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_home);
         views.tonight.setVisibility(View.INVISIBLE);
-        views.settings.setVisibility(View.GONE);
-        views.tiles.setVisibility(View.GONE);
+        views.settings.setOnClickListener(
+                view -> startActivity(new Intent(this, SettingsActivity.class)));
+        views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
+        views.search.setOnClickListener(view -> QuranActivity.openSearch(this));
+        views.groups.setOnClickListener(
+                view -> startActivity(new Intent(this, GroupsActivity.class)));
     }
 
     @Override
@@ -45,9 +54,8 @@ public class HomeActivity extends Screen {
         Account account = app.accounts().current();
         return new State(
                 account,
-                account == null
-                        ? KhatmaState.example(app)
-                        : KhatmaState.current(app, account.id()));
+                account == null ? KhatmaState.example(app) : KhatmaState.current(app, account.id()),
+                app.quran().index());
     }
 
     private void show(State state) {
@@ -56,7 +64,16 @@ public class HomeActivity extends Screen {
                         ? getString(R.string.home_greeting)
                         : getString(R.string.home_greeting_name, state.account().name()));
         showTonight(state);
+        showReading(state.index());
         views.tonight.setVisibility(View.VISIBLE);
+    }
+
+    private void showReading(MushafIndex index) {
+        int last = app.settings().readingVerse();
+        boolean started = last > 0 && last <= index.verses();
+        views.readingTitle.setText(started ? R.string.home_reading : R.string.home_reading_start);
+        views.readingDetail.setText(
+                started ? new Words(this).place(index, last) : getString(R.string.quran_riwaya));
     }
 
     private void showTonight(State state) {

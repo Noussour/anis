@@ -182,8 +182,9 @@
                 android:id="@+id/tiles"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="-8dp"
+                android:layout_marginStart="-8dp"
                 android:layout_marginTop="@dimen/space_2"
+                android:layout_marginEnd="-8dp"
                 android:columnCount="2">
 
                 <com.google.android.material.card.MaterialCardView
@@ -260,7 +261,7 @@
                             style="@style/Widget.Anis.Text.Caption"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            tools:text="@string/place" />
+                            android:text="@string/home_groups_detail" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -338,7 +339,7 @@
                             style="@style/Widget.Anis.Text.Caption"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            tools:text="@string/place" />
+                            android:text="@string/quran_search" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

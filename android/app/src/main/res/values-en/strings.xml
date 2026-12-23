@@ -119,7 +119,7 @@
     <string name="home_qibla">Qibla</string>
     <string name="home_groups">Groups</string>
     <string name="home_search">Search the Quran</string>
-    <string name="home_next_prayer">%1$s in %2$s</string>
+    <string name="home_next_prayer">%1$s %2$s · in %3$s</string>
     <string name="home_unconfirmed">A prayer is not saved yet</string>
     <string name="home_unconfirmed_body">Confirm where you stopped to keep your plan right.</string>
     <string name="home_unconfirmed_action">Confirm</string>
@@ -255,4 +255,80 @@
     <string name="share_facts">Nights: %1$d. Rak’at each night: %2$d.</string>
     <string name="share_night">Night %1$d, %2$s: %3$s</string>
     <string name="share_footer">Riwaya of Warsh from Nafi’. From Anis.</string>
+
+    <!-- Settings -->
+    <string name="settings_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Same as the phone</string>
+    <string name="settings_language">Language</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="language_system">Same as the phone</string>
+    <string name="settings_reading_size">Size of the Quran text</string>
+    <string name="settings_about">About Anis</string>
+    <string name="settings_about_body">Anis works offline and sends nothing. The text is the riwaya of Warsh from Nafi’, from the King Fahd Complex, and it is compared with its reference digest before it is shown.</string>
+    <string name="settings_about_rulings">Anis is a reading aid and gives no religious ruling.</string>
+
+    <!-- Quran -->
+    <string name="quran_title">Quran</string>
+    <string name="quran_riwaya">Riwaya of Warsh from Nafi’</string>
+    <string name="quran_continue">Continue reading</string>
+    <string name="quran_search">Surah or word</string>
+    <string name="quran_page_go">Open a page</string>
+    <string name="quran_page_number">Page number, from 1 to %1$d</string>
+    <string name="quran_page_open">Open</string>
+    <string name="quran_bad_page">There is no page with this number</string>
+    <string name="quran_surah_facts">Verses: %1$d · Page %2$d</string>
+    <string name="quran_found_surahs">Surahs: %1$d</string>
+    <string name="quran_found_verses">Verses: %1$d</string>
+    <string name="quran_found_first">First verses found: %1$d</string>
+    <string name="quran_no_match_title">Nothing found</string>
+    <string name="quran_no_match_body">Try a shorter word, the name of a surah or its number.</string>
+    <string name="quran_clear">Clear the search</string>
+    <string name="reader_title">Reading</string>
+    <string name="reader_size">Text size</string>
+    <string name="reader_surah">Surah %1$s</string>
+
+    <!-- Home tiles -->
+    <string name="home_groups_detail">Finish together</string>
+    <string name="home_qibla_detail">%1$d° from north</string>
+
+    <!-- Prayer times -->
+    <string name="prayers_title">Prayer times</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayers_next">Next prayer</string>
+    <string name="prayers_in">In %1$s</string>
+    <string name="prayers_unverified">These times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
+    <string name="prayers_qibla">Direction of the qibla</string>
+    <string name="duration_hours">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="reminder_title">Reminder before tarawih</string>
+    <string name="reminder_body">It comes every evening about this long before Isha. The phone may delay it to save battery.</string>
+    <string name="reminder_lead">%1$s before Isha</string>
+    <string name="reminder_blocked_title">Notifications are off</string>
+    <string name="reminder_blocked_body">Allow notifications for Anis in the settings of the phone to get the reminder.</string>
+    <string name="reminder_open_settings">Open settings</string>
+    <string name="reminder_channel">Tarawih reminder</string>
+    <string name="reminder_notification_title">Isha is around %1$s</string>
+    <string name="reminder_notification_body">Open Anis to see the verses of tonight.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_angle">%1$d° from true north</string>
+    <string name="qibla_place">Calculated from the centre of %1$s</string>
+    <string name="qibla_turn_right">Turn right %1$d°</string>
+    <string name="qibla_turn_left">Turn left %1$d°</string>
+    <string name="qibla_ahead">The qibla is ahead of you</string>
+    <string name="qibla_hold_flat">Hold the phone flat and follow the arrow.</string>
+    <string name="qibla_accuracy_good">The compass is accurate</string>
+    <string name="qibla_accuracy_medium">The compass is fairly accurate</string>
+    <string name="qibla_accuracy_low">The compass is not accurate. Move away from metal and draw a figure 8 with the phone.</string>
+    <string name="qibla_no_compass">This phone has no compass. The drawing takes the top of the screen as north.</string>
+    <string name="qibla_change_city">Change the city</string>
 </resources>

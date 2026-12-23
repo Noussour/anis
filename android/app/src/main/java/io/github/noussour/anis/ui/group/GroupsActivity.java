@@ -34,7 +34,7 @@ public class GroupsActivity extends MemberScreen {
                         this,
                         R.string.groups_new,
                         0,
-                        R.string.group_name,
+                        getString(R.string.group_name),
                         0,
                         "",
                         R.string.group_create,

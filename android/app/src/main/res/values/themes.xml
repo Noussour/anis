@@ -127,6 +127,17 @@
         <item name="drawableTint">@color/anis_primary</item>
     </style>
 
+    <!-- Quran text: always right to left, whatever the language of the interface. The font is set in
+         code, because it comes from the assets and never replaces another one. -->
+    <style name="Widget.Anis.Quran" parent="Widget.AppCompat.TextView">
+        <item name="android:textColor">@color/anis_text</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:layoutDirection">rtl</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:gravity">start</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
     <!-- On the dusk card -->
     <style name="Widget.Anis.Text.HeroTitle" parent="Widget.Anis.Text.Title">
         <item name="android:textColor">@color/anis_on_hero</item>
@@ -212,6 +223,14 @@
         <item name="android:paddingStart">0dp</item>
         <item name="android:gravity">start|center_vertical</item>
         <item name="android:popupBackground">@drawable/bg_panel</item>
+    </style>
+
+    <style name="Widget.Anis.Slider" parent="Widget.Material3.Slider">
+        <item name="labelBehavior">gone</item>
+        <item name="thumbColor">@color/anis_primary</item>
+        <item name="trackColorActive">@color/anis_primary</item>
+        <item name="trackColorInactive">@color/anis_surface_tint</item>
+        <item name="tickVisible">false</item>
     </style>
 
     <!-- Cards -->

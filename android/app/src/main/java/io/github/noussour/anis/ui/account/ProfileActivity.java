@@ -17,6 +17,7 @@ import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
+import io.github.noussour.anis.ui.settings.SettingsActivity;
 
 /** The account of the person who is logged in, and what they can do with it. */
 public class ProfileActivity extends MemberScreen {
@@ -31,6 +32,7 @@ public class ProfileActivity extends MemberScreen {
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
         views.edit.setOnClickListener(view -> open(EditProfileActivity.class));
         views.password.setOnClickListener(view -> open(ChangePasswordActivity.class));
+        views.settings.setOnClickListener(view -> open(SettingsActivity.class));
         views.logout.setOnClickListener(view -> logOut());
         views.delete.setOnClickListener(view -> askForPassword());
     }

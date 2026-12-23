@@ -5,6 +5,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Looper;
+import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
 import androidx.test.core.app.ApplicationProvider;
@@ -33,6 +34,9 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.khatma.PlanActivity;
+import io.github.noussour.anis.ui.quran.QuranActivity;
+import io.github.noussour.anis.ui.quran.ReaderActivity;
+import io.github.noussour.anis.ui.settings.SettingsActivity;
 import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import java.time.Clock;
 import java.time.Instant;
@@ -219,6 +223,38 @@ public class ScreenshotTest {
         app.groups().add(leader, group, "yacine@example.org");
         app.groups().add(leader, group, "amina@example.org");
         return group;
+    }
+
+    @Test
+    public void quran() throws Exception {
+        app.settings().setReadingVerse(300);
+        draw("quran", new Intent(app, QuranActivity.class));
+    }
+
+    @Test
+    public void quranSearch() throws Exception {
+        draw(
+                "quran_search",
+                new Intent(app, QuranActivity.class),
+                screen -> ((TextView) screen.findViewById(R.id.search)).setText("يوسف"));
+    }
+
+    @Test
+    public void quranNothingFound() throws Exception {
+        draw(
+                "quran_nothing",
+                new Intent(app, QuranActivity.class),
+                screen -> ((TextView) screen.findViewById(R.id.search)).setText("xyz"));
+    }
+
+    @Test
+    public void reader() throws Exception {
+        draw("reader", new Intent(app, ReaderActivity.class).putExtra("verse", 8));
+    }
+
+    @Test
+    public void settings() throws Exception {
+        draw("settings", new Intent(app, SettingsActivity.class));
     }
 
     /** Four nights of a full khatma recited as planned. Returns the khatma. */

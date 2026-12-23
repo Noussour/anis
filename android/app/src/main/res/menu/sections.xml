@@ -9,6 +9,10 @@
         android:icon="@drawable/ic_khatma"
         android:title="@string/section_khatmas" />
     <item
+        android:id="@+id/section_quran"
+        android:icon="@drawable/ic_quran"
+        android:title="@string/section_quran" />
+    <item
         android:id="@+id/section_profile"
         android:icon="@drawable/ic_profile"
         android:title="@string/section_profile" />

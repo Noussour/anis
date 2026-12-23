@@ -366,6 +366,19 @@ public class RepositoriesTest {
 
     // Quran
 
+    /** AC-030-1: names in both alphabets, with or without the word "surah", and numbers. */
+    @Test
+    public void findsSurahsByNameAndNumber() throws Exception {
+        MushafIndex index = new QuranDatabase(ApplicationProvider.getApplicationContext()).index();
+        for (String query : List.of("البقرة", "سورة البقرة", "al baqarah", "Baqara", "2")) {
+            assertEquals(query, 2, index.search(query).get(0).number());
+            assertEquals(query, 1, index.search(query).size());
+        }
+        assertEquals(List.of(), index.search("xyz"));
+        assertEquals(List.of(), index.search("  "));
+        assertEquals(604, index.pages());
+    }
+
     /** AC-030-1. */
     @Test
     public void findsVersesWithoutTheirMarks() throws Exception {

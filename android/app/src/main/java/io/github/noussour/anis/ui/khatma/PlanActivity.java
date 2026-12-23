@@ -42,6 +42,6 @@ public class PlanActivity extends Screen {
     protected void onFailure(Exception e) {
         views.loading.setVisibility(View.GONE);
         views.nights.setVisibility(View.GONE);
-        views.failure.setVisibility(View.VISIBLE);
+        views.failure.getRoot().setVisibility(View.VISIBLE);
     }
 }

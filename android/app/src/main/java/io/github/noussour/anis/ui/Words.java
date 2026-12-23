@@ -5,6 +5,7 @@ import android.text.format.DateFormat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
+import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Problem;
 import io.github.noussour.anis.domain.School;
@@ -76,6 +77,13 @@ public final class Words {
     public String placeTo(MushafIndex index, int verse) {
         return context.getString(
                 R.string.place_to, surah(index.surahOf(verse)), index.numberOf(verse));
+    }
+
+    public String place(Verse verse) {
+        return context.getString(
+                R.string.place,
+                english() ? verse.surahNameLatin() : verse.surahNameArabic(),
+                verse.number());
     }
 
     /** The verses after boundary {@code start} up to boundary {@code end}. */

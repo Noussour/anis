@@ -32,7 +32,7 @@ public final class Ask {
             Context context,
             int title,
             int body,
-            int hint,
+            String hint,
             int inputType,
             String initial,
             int action,

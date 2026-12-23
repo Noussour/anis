@@ -4,6 +4,7 @@ import android.text.Editable;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
+import com.google.android.material.slider.Slider;
 import com.google.android.material.textfield.TextInputLayout;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.City;
@@ -11,6 +12,7 @@ import io.github.noussour.anis.domain.Problem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
 /** Small helpers for forms. */
 public final class Fields {
@@ -61,6 +63,15 @@ public final class Fields {
         adapter.setDropDownViewResource(R.layout.item_choice);
         spinner.setAdapter(adapter);
         spinner.setSelection(selected);
+    }
+
+    /** Whole values only. {@code onChange} runs while the person moves the slider. */
+    public static void slide(Slider slider, int from, int to, int value, IntConsumer onChange) {
+        slider.setValueFrom(from);
+        slider.setValueTo(to);
+        slider.setStepSize(1);
+        slider.setValue(value);
+        slider.addOnChangeListener((view, chosen, byPerson) -> onChange.accept((int) chosen));
     }
 
     public static void fillCities(Spinner spinner, List<City> cities, String selected) {

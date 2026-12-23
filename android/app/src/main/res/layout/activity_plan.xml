@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    tools:context=".ui.plan.PlanActivity">
+    tools:context=".ui.khatma.PlanActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
@@ -38,39 +38,11 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center" />
 
-        <LinearLayout
+        <include
             android:id="@+id/failure"
+            layout="@layout/failure_quran"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="@dimen/space_6"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="@dimen/space_12"
-                android:layout_height="@dimen/space_12"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ic_warning" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:text="@string/quran_failure_title"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.Anis.Heading"
-                android:textColor="@color/anis_text" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/quran_failure_body"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.Anis.Body"
-                android:textColor="@color/anis_text_muted" />
-        </LinearLayout>
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
