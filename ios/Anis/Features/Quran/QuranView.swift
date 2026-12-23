@@ -53,9 +53,11 @@ struct QuranView: View {
             }
         }
         .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, Size.touch)
         .anisBackground()
         .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "quran.search")
         .navigationTitle("tab.quran")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .task(id: text) { await search() }
         .overlay {
             if !text.isEmpty, found.isEmpty, app.index.surahs(matching: text).isEmpty, app.index.verse(at: text) == nil,
@@ -69,31 +71,19 @@ struct QuranView: View {
     private var bookmark: some View {
         NavigationLink(value: Place.bookmark) {
             HStack(spacing: Space.x4) {
-                Image(.iconBookmark).foregroundStyle(Color(.anisAccentText)).frame(width: 44)
-                Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)).anisText(.heading)
+                Image(.iconBookmark)
+                Text("quran.continue \(app.index.name(ofVerse: app.readingVerse, in: locale))").anisText(.label)
             }
-            .foregroundStyle(Color(.anisText))
-            .frame(minHeight: 56)
+            .foregroundStyle(Color(.anisPrimary))
         }
-        .accessibilityLabel(Text("home.read"))
-        .accessibilityValue(app.index.name(ofVerse: app.readingVerse, in: locale))
+        .navigationLinkIndicatorVisibility(.hidden)
         .plainRowStyle(isSelected: isShown(.bookmark))
     }
 
     private func row(_ surah: Surah) -> some View {
-        NavigationLink(value: Place.surah(surah.number)) {
-            HStack(spacing: Space.x4) {
-                StarBadge(number: surah.number)
-                Text(verbatim: surah.name(in: locale)).anisText(.heading).foregroundStyle(Color(.anisText))
-                Spacer(minLength: 0)
-                Text(surah.page, format: .number)
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisTextMuted))
-                    .accessibilityLabel(Text("quran.page \(surah.page)"))
-            }
-            .accessibilityElement(children: .combine)
-        }
-        .plainRowStyle(isSelected: isShown(.surah(surah.number)))
+        NavigationLink(value: Place.surah(surah.number)) { SurahRow(surah: surah) }
+            .navigationLinkIndicatorVisibility(.hidden)
+            .plainRowStyle(isSelected: isShown(.surah(surah.number)))
     }
 
     private func isShown(_ place: Place) -> Bool { width == .regular && place == selection }
@@ -148,5 +138,52 @@ struct QuranView: View {
         guard (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
         let verses = (try? await app.read { try $0.quran.search(text, limit: Self.limit) }) ?? []
         if !Task.isCancelled { found = verses }
+    }
+}
+
+private struct SurahRow: View {
+    let surah: Surah
+
+    @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .callout) private var number: CGFloat = 28
+    @ScaledMetric(relativeTo: .footnote) private var page: CGFloat = 48
+
+    var body: some View {
+        HStack(spacing: Space.x3) {
+            Text(surah.number, format: .number)
+                .anisText(.label)
+                .foregroundStyle(Color(.anisPrimary))
+                .frame(minWidth: number, alignment: .leading)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.x3) {
+                    name
+                    Spacer(minLength: 0)
+                    verses
+                    start.frame(minWidth: page, alignment: .leading)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    name
+                    verses
+                    start
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(verbatim: surah.name(in: locale)).anisText(.label).foregroundStyle(Color(.anisText))
+    }
+
+    private var verses: some View {
+        Text("quran.verses \(surah.verses)").anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+    }
+
+    private var start: some View {
+        Text("page.short \(surah.page)")
+            .anisText(.caption)
+            .foregroundStyle(Color(.anisTextMuted))
+            .accessibilityLabel(Text("quran.page \(surah.page)"))
     }
 }
