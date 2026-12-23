@@ -17,6 +17,29 @@ def night_number(first_evening, now):
     return (evening - first_evening).days + 1
 
 
+def night_limits(start, target, logs, night):
+    """Where a night starts, and how far it may go.
+
+    It starts where the night before it stopped, and may reach the end of the next recited night, else the target.
+    """
+    before = [last for number, _, last in logs if number < night]
+    after = [(number, last) for number, _, last in logs if number > night]
+    return max([start] + before), min(after)[1] if after else target
+
+
+def log_night(start, target, logs, night, end):
+    """The nights recited after this one is saved or corrected. The next recited night then starts at its end."""
+    first, limit = night_limits(start, target, logs, night)
+    if not first <= end <= limit:
+        raise ValueError("outside the night")
+    result = {number: (number, begin, last) for number, begin, last in logs}
+    result[night] = (night, first, end)
+    following = min((number for number in result if number > night), default=None)
+    if following is not None:
+        result[following] = (following, end, result[following][2])
+    return [result[number] for number in sorted(result)]
+
+
 def schedule(mushaf, start, target, nights, rakaat, logs, today):
     logged = {night: (first, last) for night, first, last in logs}
     position = max([start] + [last for _, last in logged.values()])

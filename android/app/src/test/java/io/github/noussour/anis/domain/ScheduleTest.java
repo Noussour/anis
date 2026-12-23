@@ -4,8 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import io.github.noussour.anis.SharedFiles;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONArray;
@@ -76,6 +79,24 @@ public class ScheduleTest {
                     Schedule.nightNumber(
                             LocalDate.parse(expected.getString("firstEvening")),
                             LocalDateTime.parse(expected.getString("now"))));
+        }
+    }
+
+    /** A person who travels: the clock of the place decides. */
+    @Test
+    public void tonightFollowsTheClockOfThePlace() throws Exception {
+        JSONArray cases =
+                new JSONObject(SharedFiles.text("fixtures/schedule.json")).getJSONArray("travels");
+        for (int i = 0; i < cases.length(); i++) {
+            JSONObject expected = cases.getJSONObject(i);
+            ZoneOffset place = ZoneOffset.ofTotalSeconds(expected.getInt("minutesFromUtc") * 60);
+            Clock clock = Clock.fixed(Instant.parse(expected.getString("instant")), place);
+            assertEquals(
+                    place.toString(),
+                    expected.getInt("night"),
+                    Schedule.nightNumber(
+                            LocalDate.parse(expected.getString("firstEvening")),
+                            LocalDateTime.now(clock)));
         }
     }
 

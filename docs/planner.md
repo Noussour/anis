@@ -16,9 +16,9 @@ The rule behind every plan. Reference: [`shared/reference/planner.py`](../shared
 
 ## Which night is tonight
 
-Reference: [`shared/reference/schedule.py`](../shared/reference/schedule.py), cases in `shared/fixtures/schedule.json`.
+Reference: [`shared/reference/schedule.py`](../shared/reference/schedule.py), cases in `shared/fixtures/schedule.json`. Whole months, one evening after the other, are written as stories in [`shared/reference/ramadan.py`](../shared/reference/ramadan.py). Both apps replay them on a real database, from `shared/fixtures/ramadan.json`.
 
-1. **A night belongs to its evening until noon the next day**, because people pray after midnight. The start date is the evening of the first tarawih.
+1. **A night belongs to its evening until noon the next day**, because people pray after midnight. The clock of the phone decides, in its present time zone. The start date is the evening of the first tarawih.
 2. The **position** is the furthest verse recited. Each person has their own, also in a group.
 3. The **next night** is tonight, or the night after the last one recited when that is later. Praying ahead is allowed.
 4. Nights without a record before the next night are **missed**. They stay empty and nothing blames the person. They can still be filled in later.
