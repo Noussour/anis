@@ -52,7 +52,7 @@ public class SettingsActivity extends Screen {
 
     private void show(Example example) {
         views.example.setTypeface(example.font());
-        views.example.setText(example.verse().text());
+        views.example.setText(example.verse().drawable());
     }
 
     private void chooseTheme(int id) {

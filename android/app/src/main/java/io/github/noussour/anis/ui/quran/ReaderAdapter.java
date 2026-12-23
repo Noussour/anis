@@ -127,7 +127,7 @@ final class ReaderAdapter extends BaseAdapter {
             text = (TextView) recycled;
         }
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
-        text.setText(getItem(position).text());
+        text.setText(getItem(position).drawable());
         return text;
     }
 }

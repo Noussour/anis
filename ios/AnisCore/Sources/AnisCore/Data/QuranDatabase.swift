@@ -6,6 +6,16 @@ import GRDB
 public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable {
     public let id: Int
     public let text: String
+
+    /// The text to give to a text engine. In seven words, the Unicode order of the marks would separate a mark from its
+    /// letter. An invisible joiner (U+034F) keeps the order of the source, see docs/religious-content.md.
+    public var drawable: String {
+        text
+            .replacingOccurrences(
+                of: "\u{0627}\u{0670}\u{0653}", with: "\u{0627}\u{0670}\u{034F}\u{0653}", options: .literal
+            )
+            .replacingOccurrences(of: "\u{064F}\u{06E8}", with: "\u{064F}\u{034F}\u{06E8}", options: .literal)
+    }
 }
 
 /// The read-only Quran database made by scripts/build_quran.py.

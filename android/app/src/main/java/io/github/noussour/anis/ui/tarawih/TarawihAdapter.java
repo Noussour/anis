@@ -92,7 +92,7 @@ final class TarawihAdapter extends BaseAdapter {
         views.surah.setVisibility(verse.number() == 1 ? View.VISIBLE : View.GONE);
         views.surah.setText(
                 parent.getContext().getString(R.string.reader_surah, verse.surahNameArabic()));
-        views.verse.setText(verse.text());
+        views.verse.setText(verse.drawable());
         return views.getRoot();
     }
 }

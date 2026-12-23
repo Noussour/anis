@@ -107,7 +107,7 @@ final class QuranAdapter extends BaseAdapter {
         }
         ItemVerseFoundBinding views = verseViews(inflater, recycled, parent);
         Verse verse = (Verse) row;
-        views.text.setText(verse.text());
+        views.text.setText(verse.drawable());
         views.place.setText(new Words(parent.getContext()).place(verse));
         return views.getRoot();
     }

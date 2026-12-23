@@ -117,7 +117,7 @@ public class PrepareActivity extends Screen {
                         getString(R.string.rakaat_count, draft.verses().rakaaEnds().size())));
         views.example.setVisibility(draft.isExample() ? View.VISIBLE : View.GONE);
         views.firstVerse.setTypeface(state.font());
-        views.firstVerse.setText(state.first().text());
+        views.firstVerse.setText(state.first().drawable());
         views.content.setVisibility(View.VISIBLE);
         views.start.setEnabled(true);
         views.start.setOnClickListener(view -> {
