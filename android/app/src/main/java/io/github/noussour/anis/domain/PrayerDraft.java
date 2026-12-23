@@ -32,7 +32,9 @@ public record PrayerDraft(
         return khatmaId == 0;
     }
 
+    /** Inside the limits of the form, even when the clock of the phone was changed meanwhile. */
     public int minutes() {
-        return (int) Duration.between(started, seen).toMinutes();
+        long minutes = Duration.between(started, seen).toMinutes();
+        return (int) Math.max(0, Math.min(minutes, NightForm.MAX_MINUTES));
     }
 }

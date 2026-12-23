@@ -120,6 +120,12 @@ final class PrayerDraftTests {
         #expect(try khatmas.find(khatma, for: sara)?.percent == 100)
     }
 
+    /// The clock of the phone may move during a prayer, or the text is opened again the day after.
+    @Test func theMinutesStayBetweenTheLimitsOfTheForm() {
+        #expect(started(khatma, row: 22, rakaat: 2, seconds: -3600).minutes == 0)
+        #expect(started(khatma, row: 22, rakaat: 2, seconds: 86_400).minutes == 600)
+    }
+
     /// QR-008: what the app wrote before the store had its own file.
     @Test func aPrayerSavedByAnOlderVersionIsRead() throws {
         let old = """

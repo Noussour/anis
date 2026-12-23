@@ -142,6 +142,16 @@ public class PrayerDraftTest {
         assertEquals(100, khatmas.find(sara, khatma).percent());
     }
 
+    /**
+     * The clock of the phone may move during a prayer, or the text is opened again the day after.
+     */
+    @Test
+    public void theMinutesStayBetweenTheLimitsOfTheForm() {
+        PrayerDraft draft = started(sara, khatma);
+        assertEquals(0, draft.at(22, 2, START.minusSeconds(3600)).minutes());
+        assertEquals(600, draft.at(22, 2, START.plusSeconds(86_400)).minutes());
+    }
+
     /** What the summary does when the person accepts the estimate. */
     private void confirm(PrayerDraft draft) {
         PrayerText text = new PrayerText(draft.verses());
