@@ -82,7 +82,7 @@ struct PrepareView: View {
         plan.schedule.next?.verses.map { app.index.range($0, in: locale) } ?? ""
     }
 
-    /// The first words, exactly as they will look.
+    /// The first words, at the size of the prayer.
     private var preview: some View {
         Preview(text: firstVerse?.drawable ?? "", size: preferences.tarawihSize)
     }

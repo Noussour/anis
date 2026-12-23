@@ -100,6 +100,8 @@ struct ListAndDetail<Content: View, Detail: View>: View {
             NavigationStack { detail }
         }
         .navigationSplitViewStyle(.balanced)
+        // On iPad the columns start under the bar of the sections, and would leave a black band behind it.
+        .background { Color(.anisBackground).ignoresSafeArea() }
     }
 }
 

@@ -90,20 +90,12 @@ private struct Tonight: View {
     @Environment(AppModel.self) private var app
     @Environment(\.pane) private var pane
 
-    @State private var width: CGFloat = 0
-
     var body: some View {
         content
             .frame(maxWidth: Room.button)
             .padding(.horizontal, Space.x6)
             .padding(.top, pane.isShort ? Space.x2 : Space.x4)
             .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * (HomePrayers.showsDay(in: pane) ? 0.38 : 0.5))
-            .frame(maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
-            } action: {
-                width = $0
-            }
     }
 
     @ViewBuilder private var content: some View {
@@ -119,7 +111,7 @@ private struct Tonight: View {
                     .frame(maxWidth: .infinity)
                     .background(alignment: .bottom) {
                         // A low screen has no empty sky for them.
-                        if !pane.isShort { Stars(height: 260).frame(width: width) }
+                        if !pane.isShort { Stars(height: 260) }
                     }
                 if app.waitingDraft != nil {
                     waiting

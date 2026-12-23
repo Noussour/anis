@@ -8,11 +8,10 @@ struct NightScene: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color(.anisSky)
+            Color(.anisSky).ignoresSafeArea(edges: .horizontal)
             if hasStars { Stars(height: 200).frame(maxHeight: .infinity, alignment: .top) }
             if hasTown { NightTown() }
         }
-        .ignoresSafeArea(edges: .horizontal)
         .accessibilityHidden(true)
     }
 }
@@ -31,6 +30,7 @@ private struct Sky: ViewModifier {
             .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
             .frame(minHeight: pane.isBeside ? pane.height : nil)
             .background { NightScene(hasTown: hasTown, hasStars: false) }
+            .background { if pane.isBeside, !hasTown { Color(.anisSky).ignoresSafeArea() } }
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.width
             } action: {
@@ -78,7 +78,7 @@ struct Stars: View {
     var body: some View { Scenery(image: .artStars, height: height, ratio: 2, isColoured: true) }
 }
 
-/// A drawing in the middle. In a wide window it goes on at both sides, mirrored so that the ends meet.
+/// A drawing in the middle. It goes on at both sides, also under a sidebar or a notch, mirrored so that the ends meet.
 private struct Scenery: View {
     let image: ImageResource
     let height: CGFloat
@@ -102,7 +102,6 @@ private struct Scenery: View {
                 }
                 .fixedSize()
             }
-            .clipped()
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
     }

@@ -35,7 +35,11 @@ struct AnisApp: App {
     /// On the window, because `preferredColorScheme` would also decide the colour of the clock on the night sky.
     private func apply(_ theme: Preferences.Theme) {
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { window.overrideUserInterfaceStyle = theme.style }
+            for window in scene.windows {
+                window.overrideUserInterfaceStyle = theme.style
+                // Seen for a moment while the window changes size.
+                window.backgroundColor = UIColor(resource: .anisBackground)
+            }
         }
     }
 

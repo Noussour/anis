@@ -333,10 +333,11 @@ extension View {
 
     /// Rows of a list that lies directly on the background. The line runs under the whole row.
     func plainRowStyle(isSelected: Bool = false) -> some View {
-        listRowBackground(isSelected ? Color(.anisSurfaceTint) : .clear)
-            .listRowSeparatorTint(Color(.anisOutline))
-            .listRowSeparator(.hidden, edges: .top)
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-            .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
+        listRowSeparator(.hidden)
+            .listRowBackground(
+                ZStack(alignment: .bottom) {
+                    isSelected ? Color(.anisSurfaceTint) : .clear
+                    Line().padding(.horizontal, Space.x5)
+                })
     }
 }

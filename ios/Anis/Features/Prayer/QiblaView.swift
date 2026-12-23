@@ -32,7 +32,7 @@ struct QiblaView: View {
         }
         .foregroundStyle(Color(.anisOnSky))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { NightScene(hasTown: false).ignoresSafeArea() }
+        .background { NightScene(hasTown: false, hasStars: false).ignoresSafeArea() }
         .navigationTitle("qibla.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
