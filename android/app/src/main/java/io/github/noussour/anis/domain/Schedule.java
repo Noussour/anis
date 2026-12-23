@@ -36,9 +36,12 @@ public record Schedule(int position, int next, int nightsLeft, int loadChange, L
 
     /** A night belongs to its evening until noon the next day: people pray after midnight. */
     public static int nightNumber(LocalDate firstEvening, LocalDateTime now) {
-        LocalDate evening =
-                now.getHour() >= NOON ? now.toLocalDate() : now.toLocalDate().minusDays(1);
-        return (int) ChronoUnit.DAYS.between(firstEvening, evening) + 1;
+        return (int) ChronoUnit.DAYS.between(firstEvening, evening(now)) + 1;
+    }
+
+    /** The date of the evening that this night belongs to. */
+    public static LocalDate evening(LocalDateTime now) {
+        return now.getHour() >= NOON ? now.toLocalDate() : now.toLocalDate().minusDays(1);
     }
 
     public static Schedule of(Planner planner, Khatma khatma, List<NightLog> logs, int today) {
