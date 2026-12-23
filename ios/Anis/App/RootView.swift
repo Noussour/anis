@@ -38,7 +38,7 @@ private struct SectionsView: View {
         let clock = app.clock(preferences)
         TabView(selection: $section) {
             Tab("tab.home", image: "icon-home", value: Section.home) {
-                NavigationStack { HomeView() }
+                HomeView()
             }
             Tab("tab.khatmas", image: "icon-moon", value: Section.khatmas) {
                 KhatmasView()
