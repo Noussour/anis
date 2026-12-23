@@ -26,12 +26,10 @@ PAIRS = [
     ("text-muted", ("background", "surface", "surface-tint"), TEXT),
     ("primary", ("background", "surface"), TEXT),
     ("accent-text", ("background", "surface"), TEXT),
-    ("success", ("background", "surface"), TEXT),
     ("danger", ("background", "surface"), TEXT),
     ("on-primary", ("primary",), TEXT),
     ("on-accent", ("accent",), TEXT),
     ("on-danger", ("danger",), TEXT),
-    ("on-hero", ("hero-start", "hero-middle", "hero-end"), TEXT),
     ("outline-strong", ("background", "surface"), CONTROL),
 ]
 

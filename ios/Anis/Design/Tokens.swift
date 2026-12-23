@@ -13,10 +13,8 @@ nonisolated enum Space {
 }
 
 nonisolated enum Radius {
-    static let small: CGFloat = 8
     static let control: CGFloat = 14
     static let card: CGFloat = 22
-    static let sheet: CGFloat = 30
     static let pill: CGFloat = 999
 }
 
