@@ -64,6 +64,9 @@ final class PrayerTextController: UIViewController {
         table.showsVerticalScrollIndicator = false
         table.scrollsToTop = false
         table.sectionHeaderTopPadding = 0
+        // Otherwise UIKit guesses the height of the rows above the screen, and an interrupted prayer jumps to another
+        // verse when an accessibility tool asks for all of them.
+        table.estimatedRowHeight = 0
         table.contentInsetAdjustmentBehavior = .never
         table.register(VerseCell.self, forCellReuseIdentifier: "verse")
         table.register(MarkCell.self, forCellReuseIdentifier: "mark")
