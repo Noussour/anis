@@ -22,7 +22,7 @@ struct PrepareView: View {
         TwoPanes {
             preview
         } second: {
-            VStack(spacing: Space.x6) {
+            VStack(spacing: Space.x5) {
                 distance(size: $preferences.tarawihSize)
                 HStack(alignment: .top, spacing: Space.x2) {
                     choice(.tap, "advance.tap", .iconTap)
@@ -32,7 +32,7 @@ struct PrepareView: View {
                 if preferences.advance != .tap { speed }
                 HStack(spacing: Space.x6) {
                     TouchZones(moves: preferences.advance != .tap)
-                    VStack(alignment: .leading, spacing: Space.x5) {
+                    VStack(alignment: .leading, spacing: Space.x4) {
                         IconLabel("tarawih.silence", .iconSilent)
                         IconLabel("tarawih.finishHint", .iconClose)
                     }
@@ -42,7 +42,7 @@ struct PrepareView: View {
                 notice
             }
             .padding(.horizontal, Space.x5)
-            .padding(.vertical, Space.x5)
+            .padding(.vertical, Space.x4)
             .readable()
         } footer: {
             Button {
@@ -181,7 +181,7 @@ private struct Preview: View {
     @Environment(\.pane) private var pane
 
     private var height: CGFloat? {
-        pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
+        pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 200...360)
     }
 
     var body: some View {
@@ -217,9 +217,12 @@ private struct TouchZones: View {
                 .foregroundStyle(Color(.anisText))
                 .background(Color(.anisSurfaceTint))
         }
-        .frame(width: 104, height: 168)
+        .frame(width: 96, height: 136)
         .clipShape(.rect(cornerRadius: Radius.card))
-        .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color(.anisOutlineStrong), lineWidth: 2) }
+        .overlay {
+            RoundedRectangle(cornerRadius: Radius.card).strokeBorder(
+                Color(.anisOutlineStrong), lineWidth: Stroke.control)
+        }
         .accessibilityElement(children: .combine)
     }
 

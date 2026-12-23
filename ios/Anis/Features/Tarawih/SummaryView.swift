@@ -101,9 +101,9 @@ struct SummaryView: View {
 
     /// One arch for each rak'a. A tap says how many were prayed.
     private var arches: some View {
-        VStack(spacing: Space.x4) {
-            Text("night.rakaat \(rakaat)").anisText(.title).contentTransition(.numericText())
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: Space.x2)], spacing: Space.x3) {
+        VStack(spacing: Space.x3) {
+            Text("night.rakaat \(rakaat)").anisText(.heading).contentTransition(.numericText())
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: Size.touch), spacing: Space.x2)], spacing: Space.x3) {
                 ForEach(1...text.rakaat, id: \.self) { number in
                     let isDone = number <= rakaat
                     Button {
@@ -114,9 +114,11 @@ struct SummaryView: View {
                         Text(number, format: .number)
                             .anisText(.heading)
                             .foregroundStyle(isDone ? Color(.anisOnAccent) : Color(.anisTextMuted))
-                            .padding(.top, Space.x3)
-                            .frame(width: 52, height: 64)
+                            .padding(.top, Space.x2)
+                            .frame(width: 44, height: 54)
                             .background(isDone ? Color(.anisAccent) : Color(.anisSurfaceTint), in: Arch())
+                            .frame(minWidth: Size.touch)
+                            .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("rakaa.number \(number)"))
