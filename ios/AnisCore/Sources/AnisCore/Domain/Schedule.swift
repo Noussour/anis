@@ -74,4 +74,12 @@ public struct Schedule: Equatable, Sendable {
         nightsLeft = left
         self.loadChange = loadChange
     }
+
+    /// At most `count` nights in a row with the next one in the middle, or close to it near the first and last nights.
+    /// The last nights when nothing is left to plan.
+    public func nights(aroundNext count: Int) -> ArraySlice<Entry> {
+        let middle = (next?.night ?? nights.count) - 1
+        let first = max(0, min(middle - count / 2, nights.count - count))
+        return nights[first..<min(first + count, nights.count)]
+    }
 }

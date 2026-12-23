@@ -56,6 +56,11 @@ public struct MushafIndex: Sendable {
     public func firstPage(ofVerse verse: Int) -> Int { pageFirst[verse - 1] }
     public func lastPage(ofVerse verse: Int) -> Int { pageLast[verse - 1] }
 
+    /// Pages opened to recite a night that has verses. A page shared with the night before counts too.
+    public func pageCount(of night: Night) -> Int {
+        lastPage(ofVerse: night.end) - firstPage(ofVerse: night.start + 1) + 1
+    }
+
     /// The verses that start on this page. Empty when one long verse fills it.
     public func verses(startingOnPage page: Int) -> Range<Int> {
         let first = pageFirst.firstIndex { $0 >= page } ?? pageFirst.count

@@ -65,4 +65,28 @@ struct ScheduleTests {
             #expect(Schedule.night(at: now, firstEvening: evening, secondsFromUTC: 0) == expected.night)
         }
     }
+
+    /// The row of nights on the home screen.
+    @Test(arguments: [
+        (today: 5, nights: 29, shown: 2...8), (1, 29, 1...7), (3, 29, 1...7), (29, 29, 23...29), (2, 4, 1...4),
+    ])
+    func showsTheNightsAroundTheNextOne(today: Int, nights: Int, shown: ClosedRange<Int>) throws {
+        let schedule = try Schedule(
+            planner: Planner(mushaf: Shared.mushaf()), khatma: khatma(nights: nights), logs: [], today: today)
+        #expect(schedule.nights(aroundNext: 7).map(\.night) == Array(shown))
+    }
+
+    @Test func showsTheLastNightsWhenNothingIsLeft() throws {
+        let schedule = try Schedule(
+            planner: Planner(mushaf: Shared.mushaf()), khatma: khatma(nights: 29),
+            logs: [NightLog(night: 4, start: 0, end: 6214, minutes: nil)], today: 5)
+        #expect(schedule.next == nil)
+        #expect(schedule.nights(aroundNext: 7).map(\.night) == Array(23...29))
+    }
+
+    private func khatma(nights: Int) -> Khatma {
+        Khatma(
+            id: 1, draft: KhatmaDraft(name: "Test", firstEvening: Day(number: 0), nights: nights, target: 6214),
+            groupName: nil, isEditable: true, status: .active, position: 0)
+    }
 }
