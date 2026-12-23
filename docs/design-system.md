@@ -91,7 +91,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
 - Lists are rows with a thin line, not a stack of cards. No shadow.
 - **Rows** are 48 high in a list and 50 for a tool, with the value at the end. The main button is 48. It is the smallest size that [Android asks for a finger](https://support.google.com/accessibility/android/answer/7101858). A drawing can be smaller than its touch area: a moon is 26 wide in a cell of 48 or more. Large text makes a row higher.
-- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
+- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion": on iPhone, `.motion(Motion.quick, value:)` does it.
 
 ## Our own images
 
@@ -173,7 +173,7 @@ A layout follows the room of its window, never the name of the device or how it 
 ## Every screen, before it is done
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
-- [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
+- [ ] Dark, then light, 200% text, small phone. No word is cut in two: `LargeText.stack` on Android and `RowOrColumn` on iPhone put a row in a column
 - [ ] Phone on its side, tablet both ways, unfolded and half folded phone. `make android-screens` draws them
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states
