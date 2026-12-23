@@ -1,18 +1,31 @@
 package io.github.noussour.anis.ui.quran;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.os.Build;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.TextPaint;
 import android.text.style.RelativeSizeSpan;
 import android.util.AttributeSet;
+import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatTextView;
+import io.github.noussour.anis.R;
 
 /**
  * Quran text that never cuts a word between two lines. At a size made for a distance, a few words
  * are wider than the phone: only those are drawn smaller, to fill one line.
  */
 public final class QuranTextView extends AppCompatTextView {
+    /**
+     * How far the last letter of a line can be drawn beyond the end of it, as a part of the size.
+     * Measured on this font: 0.18.
+     */
+    private static final float TAIL = 0.2f;
+
+    private final int left;
+    private final int right;
+
     private CharSequence verse = "";
 
     /** What the view holds: the verse, or the verse with its widest words made smaller. */
@@ -24,6 +37,13 @@ public final class QuranTextView extends AppCompatTextView {
 
     public QuranTextView(Context context, AttributeSet attributes) {
         super(context, attributes);
+        left = getPaddingLeft();
+        right = getPaddingRight();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Android 15 breaks lines by the drawn width of the letters. With the long tails of
+            // this font, it can put two words on a line that has room for one.
+            setUseBoundsForWidth(false);
+        }
     }
 
     /** Set the font before. */
@@ -36,6 +56,14 @@ public final class QuranTextView extends AppCompatTextView {
 
     @Override
     protected void onMeasure(int width, int height) {
+        // The margin of the screen has room for the tails, except at the largest sizes.
+        int margin = getResources().getDimensionPixelSize(R.dimen.space_5);
+        int side = Math.max(0, (int) Math.ceil(getTextSize() * TAIL) - margin);
+        if (getPaddingLeft() != left + side) {
+            fitting = true;
+            setPadding(left + side, getPaddingTop(), right, getPaddingBottom());
+            fitting = false;
+        }
         int room = MeasureSpec.getSize(width) - getTotalPaddingLeft() - getTotalPaddingRight();
         if (room > 0 && (room != fittedRoom || getTextSize() != fittedSize)) {
             fittedRoom = room;
@@ -49,6 +77,20 @@ public final class QuranTextView extends AppCompatTextView {
             }
         }
         super.onMeasure(width, height);
+    }
+
+    /** A text view cuts what is drawn beside its lines. Here that would be a part of a letter. */
+    @Override
+    protected void onDraw(@NonNull Canvas canvas) {
+        if (getLayout() == null) {
+            super.onDraw(canvas); // Makes the lines first.
+            return;
+        }
+        getPaint().setColor(getCurrentTextColor());
+        canvas.save();
+        canvas.translate(getTotalPaddingLeft(), getTotalPaddingTop());
+        getLayout().draw(canvas);
+        canvas.restore();
     }
 
     /** The view is already being measured when it changes its own text. */

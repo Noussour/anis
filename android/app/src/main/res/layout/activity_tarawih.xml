@@ -15,6 +15,7 @@
         android:layout_height="match_parent"
         android:layout_marginTop="@dimen/size_touch"
         android:cacheColorHint="@android:color/transparent"
+        android:clipChildren="false"
         android:clipToPadding="false"
         android:divider="@null"
         android:listSelector="@android:color/transparent"
