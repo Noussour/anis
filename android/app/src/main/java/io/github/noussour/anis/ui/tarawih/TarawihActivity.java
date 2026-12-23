@@ -13,6 +13,7 @@ import android.os.IBinder;
 import android.text.Layout;
 import android.view.Choreographer;
 import android.view.GestureDetector;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -256,6 +257,38 @@ public class TarawihActivity extends Screen {
             taps.onTouchEvent(event);
         }
         return handled;
+    }
+
+    /** A keyboard, or a page turner, which sends the same keys. The pages go to the left. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        boolean first = event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0;
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_DPAD_DOWN,
+                    KeyEvent.KEYCODE_PAGE_DOWN,
+                    KeyEvent.KEYCODE_DPAD_LEFT,
+                    KeyEvent.KEYCODE_SPACE -> {
+                if (first) {
+                    onLowerHalf();
+                }
+            }
+            case KeyEvent.KEYCODE_DPAD_UP,
+                    KeyEvent.KEYCODE_PAGE_UP,
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (first) {
+                    onUpperHalf();
+                }
+            }
+            case KeyEvent.KEYCODE_ESCAPE -> {
+                if (first) {
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+            default -> {
+                return super.dispatchKeyEvent(event);
+            }
+        }
+        return true;
     }
 
     /** By taps, moves on. With slow scrolling, starts it, and moves on when it already runs. */
