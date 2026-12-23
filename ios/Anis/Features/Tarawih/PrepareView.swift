@@ -180,9 +180,13 @@ private struct Preview: View {
     let size: Double
     @Environment(\.pane) private var pane
 
+    private var height: CGFloat? {
+        pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
+    }
+
     var body: some View {
         Color(.anisPrayerBackground)
-            .frame(height: pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360))
+            .frame(height: height)
             .overlay(alignment: .top) {
                 GeometryReader { page in
                     let width = page.size.width - 2 * Space.x4

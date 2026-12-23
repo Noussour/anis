@@ -30,7 +30,8 @@ private struct Sky: ViewModifier {
             .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
             .frame(minHeight: pane.isBeside ? pane.height : nil)
             .background { NightScene(hasTown: hasTown, hasStars: false) }
-            .background { if pane.isBeside, !hasTown { Color(.anisSky).ignoresSafeArea() } }
+            // Also behind the bars under it.
+            .background { if pane.isBeside, !hasTown { Color(.anisSky).padding([.bottom, .leading], -Room.short) } }
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.width
             } action: {

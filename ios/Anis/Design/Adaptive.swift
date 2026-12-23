@@ -5,6 +5,8 @@ import SwiftUI
 nonisolated enum Room {
     /// From here, two parts of a screen fit next to each other.
     static let twoPanes: CGFloat = 600
+    /// The same in a low window, where one under the other would show almost nothing of the second.
+    static let twoPanesWhenShort: CGFloat = 520
     /// Under this height, no picture takes the place of a control.
     static let short: CGFloat = 480
     /// The widest line of text that is still comfortable to read.
@@ -77,7 +79,8 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
 
     /// The largest text sizes need the whole width.
     private func isWide(_ size: CGSize) -> Bool {
-        size.width >= Room.twoPanes && size.width > size.height && !typeSize.isAccessibilitySize
+        let least = size.height < Room.short ? Room.twoPanesWhenShort : Room.twoPanes
+        return size.width >= least && size.width > size.height && !typeSize.isAccessibilitySize
     }
 
     private func pane(_ content: some View, _ pane: Pane) -> some View {

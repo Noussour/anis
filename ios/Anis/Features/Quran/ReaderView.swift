@@ -13,7 +13,6 @@ struct ReaderView: View {
     @Environment(Preferences.self) private var preferences
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var width
-    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var page: Int?
     @State private var changesSize = false
 
@@ -21,24 +20,11 @@ struct ReaderView: View {
         @Bindable var preferences = preferences
         GeometryReader { geometry in
             let columns = columns(geometry)
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 0) {
-                    ForEach(1...app.index.pages, id: \.self) { page in
-                        MushafPage(page: page, marked: isMarked ? verse : nil, margin: margin(geometry))
-                            .containerRelativeFrame(.horizontal, count: columns, spacing: 0)
-                            .containerRelativeFrame(.vertical)
-                    }
-                }
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.paging)
-            .scrollPosition(id: $page)
-            .scrollIndicators(.hidden)
-            .environment(\.layoutDirection, .rightToLeft)
-            .background { keys(columns) }
-            .onChange(of: columns, initial: true) {
-                let place = page ?? app.index.firstPage(ofVerse: max(verse ?? app.readingVerse, 1))
-                page = (place - 1) / columns * columns + 1
+            Pages(
+                start: page ?? app.index.firstPage(ofVerse: max(verse ?? app.readingVerse, 1)), columns: columns,
+                shown: $page
+            ) { page in
+                MushafPage(page: page, marked: isMarked ? verse : nil, margins: margins(geometry, page, columns))
             }
         }
         .background(Color(.anisBackground))
@@ -75,25 +61,19 @@ struct ReaderView: View {
         return isWide && geometry.size.height >= Room.short ? 2 : 1
     }
 
-    /// Keeps the words away from the fold.
-    private func margin(_ geometry: GeometryProxy) -> CGFloat {
-        guard let fold = geometry.fold, fold.height > fold.width else { return Space.x5 }
-        return max(Space.x5, fold.width / 2)
-    }
-
-    /// The arrows of a keyboard turn the pages. The next page is on the left.
-    private func keys(_ columns: Int) -> some View {
-        ZStack {
-            Button("zone.forward") { turn(columns) }.keyboardShortcut(.leftArrow, modifiers: [])
-            Button("zone.back") { turn(-columns) }.keyboardShortcut(.rightArrow, modifiers: [])
+    /// Keeps the words away from the fold, and from the bars and the camera at the sides of the window. Pages are laid
+    /// out from right to left in every language, so the leading side of a page is always the right one.
+    private func margins(_ geometry: GeometryProxy, _ page: Int, _ columns: Int) -> EdgeInsets {
+        let isRightToLeft = locale.language.characterDirection == .rightToLeft
+        let safe = geometry.safeAreaInsets
+        var margins = EdgeInsets(top: Space.x4, leading: Space.x5, bottom: Space.x4, trailing: Space.x5)
+        if columns == 1 || !page.isMultiple(of: 2) { margins.leading += isRightToLeft ? safe.leading : safe.trailing }
+        if columns == 1 || page.isMultiple(of: 2) { margins.trailing += isRightToLeft ? safe.trailing : safe.leading }
+        if columns == 2, let fold = geometry.fold {
+            let half = max(Space.x5, fold.width / 2)
+            if page.isMultiple(of: 2) { margins.leading = half } else { margins.trailing = half }
         }
-        .opacity(0)
-        .accessibilityHidden(true)
-    }
-
-    private func turn(_ pages: Int) {
-        guard let page, (1...app.index.pages).contains(page + pages) else { return }
-        withAnimation(reducesMotion ? nil : .easeInOut(duration: Motion.calm.seconds)) { self.page = page + pages }
+        return margins
     }
 
     /// The first verse of the page on the screen.
@@ -102,10 +82,75 @@ struct ReaderView: View {
     private var title: String { first.map { app.index.surah(ofVerse: $0).name(in: locale) } ?? "" }
 }
 
+/// The pages side by side, turned with a finger or with the arrows of a keyboard.
+private struct Pages<Page: View>: View {
+    let columns: Int
+    /// The page on the screen, the right one of two.
+    @Binding var shown: Int?
+    @ViewBuilder let content: (Int) -> Page
+
+    @Environment(AppModel.self) private var app
+    /// Has a value from the start: a place given once the view is on the screen does not always scroll to it.
+    @State private var position: Int?
+
+    init(start: Int, columns: Int, shown: Binding<Int?>, @ViewBuilder content: @escaping (Int) -> Page) {
+        self.columns = columns
+        self.content = content
+        _shown = shown
+        _position = State(initialValue: Self.right(start, columns))
+    }
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                // Two facing pages are one place to scroll to, so they can never be cut in the middle.
+                ForEach(Array(stride(from: 1, through: app.index.pages, by: columns)), id: \.self) { right in
+                    HStack(spacing: 0) {
+                        ForEach(right..<right + columns, id: \.self) { page in
+                            if page <= app.index.pages { content(page) } else { Color.clear }
+                        }
+                    }
+                    .containerRelativeFrame([.horizontal, .vertical])
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $position)
+        .scrollIndicators(.hidden)
+        // A page is as wide as the window, or the next one would show beside it, under the bars.
+        .ignoresSafeArea(.container, edges: .horizontal)
+        .environment(\.layoutDirection, .rightToLeft)
+        .background { keys }
+        .onChange(of: position, initial: true) { shown = position }
+        .onChange(of: columns) { position = position.map { Self.right($0, columns) } }
+    }
+
+    /// Two facing pages start with the odd one, on the right.
+    private static func right(_ page: Int, _ columns: Int) -> Int { (page - 1) / columns * columns + 1 }
+
+    /// The next page is on the left.
+    private var keys: some View {
+        ZStack {
+            Button("zone.forward") { turn(columns) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("zone.back") { turn(-columns) }.keyboardShortcut(.rightArrow, modifiers: [])
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    /// At once: a second press during an animation would start from a page in between.
+    private func turn(_ pages: Int) {
+        guard let position else { return }
+        let next = position + pages
+        if (1...app.index.pages).contains(next) { self.position = next }
+    }
+}
+
 private struct MushafPage: View {
     let page: Int
     let marked: Int?
-    let margin: CGFloat
+    let margins: EdgeInsets
 
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
@@ -132,8 +177,7 @@ private struct MushafPage: View {
             }
             // Long lines are hard to follow, whatever the size of the letters.
             .frame(maxWidth: max(Room.readable, preferences.readingSize * 24))
-            .padding(.horizontal, margin)
-            .padding(.vertical, Space.x4)
+            .padding(margins)
             .frame(maxWidth: .infinity)
         }
         .task(id: page) { await load() }
