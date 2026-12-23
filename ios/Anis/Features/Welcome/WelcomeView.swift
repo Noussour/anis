@@ -47,6 +47,7 @@ struct WelcomeView: View {
                 .anisText(.display)
                 .foregroundStyle(Color(.anisOnSky))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
     }
