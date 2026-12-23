@@ -1,0 +1,42 @@
+# Privacy and security
+
+Prayer is private. Anis collects nothing, because it has nowhere to send it.
+
+## What is stored
+
+| Data | Where | Removed when |
+|---|---|---|
+| Name, email, city, school of law | `user.db` on the phone | Account deleted |
+| Password | PBKDF2 hash and salt, never the password | Account deleted |
+| Khatmas, nights, rak'at, groups | `user.db` | Khatma or account deleted |
+| Settings, last place read | `SharedPreferences` or `UserDefaults` | App deleted |
+| Voice | Nowhere. Processed in memory, then forgotten | Immediately |
+
+## Rules
+
+1. **No internet.** The Android manifest never declares `INTERNET`, not even through a library. The iPhone app makes no network call.
+2. **Passwords:** PBKDF2-HMAC-SHA256, 600,000 iterations, 16 random bytes of salt, compared in constant time. The number comes from the [OWASP password storage guide](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Hash off the main thread.
+3. **Login errors** never say whether the email exists.
+4. **Every query uses parameters.** Never build SQL by joining text.
+5. **Roles are checked in the repository**, not only in the interface.
+6. **No copy leaves the phone through a backup.** Android: `allowBackup="false"` and `data_extraction_rules.xml`. iPhone: `UserDatabase.onDisk` excludes the file. The cost: changing phone starts from zero, so the interface must say it.
+7. **Logs** never contain an email, a name, a password or a position in the Quran.
+8. **Exported plans** contain the plan and the first names the person chose to share, nothing else.
+
+## Permissions
+
+| Permission | When it is asked | If refused |
+|---|---|---|
+| Microphone | First time the person turns on voice following | Tap and slow scrolling still work |
+| Notifications | When the person turns on a reminder | No reminder |
+| Location | Never. The person picks a city | |
+
+Say why before the system dialog appears. Never ask at first start.
+
+## An honest limit
+
+The password protects the account inside the app. It does not encrypt the database: someone who fully controls the unlocked phone can read it. Say so if asked, and do not promise more.
+
+## Never commit
+
+`.env`, `*.jks`, `*.keystore`, `keystore.properties`, `ios/Config/Local.xcconfig`, a recording of anyone, the Quran text or its font.

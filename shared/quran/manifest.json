@@ -1,0 +1,22 @@
+{
+  "riwaya": "warsh",
+  "origin": "King Fahd Glorious Quran Printing Complex (KFGQPC), Warsh developer data v10",
+  "mirror": "https://github.com/thetruetruth/quran-data-kfgqpc",
+  "commit": "281dbbe8eed1370daa5a023b6cd81655cbfd6473",
+  "retrieved": "2026-12-23",
+  "licence": "KFGQPC terms. Published copies of the font licence contradict each other. Written confirmation is pending, so the files stay out of git.",
+  "files": [
+    {
+      "name": "warshData_v10.json",
+      "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/warsh/data/warshData_v10.json",
+      "sha256": "f05d0dc652fd46b38563cacb13242f76f80db4cc64d25873da0bce157253872f"
+    },
+    {
+      "name": "warsh.10.ttf",
+      "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/warsh/font/warsh.10.ttf",
+      "sha256": "e6347a1b4cf0ca32e9cb187a7db8c9ecee0d5e384269ca6a943373a34ff747fb"
+    }
+  ],
+  "textSha256": "6f5599618896507bbd951168bf843068d06852583e391685b4abad73fbb96c8f",
+  "expected": { "surahs": 114, "verses": 6214, "pages": 604, "sajdaSigns": 11, "divisionSigns": 434 }
+}

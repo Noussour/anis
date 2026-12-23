@@ -1,0 +1,9 @@
+{
+  "country": "DZ",
+  "fajrAngle": 18,
+  "ishaAngle": 17,
+  "asrShadow": 1,
+  "maghribOffsetMinutes": null,
+  "status": "unverified",
+  "reason": "Three sources disagree on Maghrib in Algiers on 2027-02-08: 18:20, 18:22 and 18:24. Compare with the official ministry table first."
+}

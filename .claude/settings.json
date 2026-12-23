@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": { "commit": "", "pr": "", "sessionUrl": false },
+  "permissions": {
+    "allow": [
+      "Bash(make)",
+      "Bash(make help)",
+      "Bash(make doctor)",
+      "Bash(make dev)",
+      "Bash(make ios)",
+      "Bash(make android)",
+      "Bash(make android-screens)",
+      "Bash(make test)",
+      "Bash(make test-*)",
+      "Bash(make check)",
+      "Bash(make lint)",
+      "Bash(make format)",
+      "Bash(make design)",
+      "Bash(make fixtures)",
+      "Bash(make quran)",
+      "Bash(docker compose run --rm android ./gradlew *)",
+      "Bash(swift test --package-path ios/AnisCore *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Read(keystore.properties)",
+      "Edit(shared/quran/sources/**)",
+      "Edit(shared/build/**)"
+    ]
+  }
+}

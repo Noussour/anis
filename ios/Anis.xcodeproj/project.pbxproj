@@ -1,0 +1,279 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A91500000000000000000031 /* AnisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A91500000000000000000041 /* AnisCore */; };
+		A91500000000000000000033 /* quran.db in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000013 /* quran.db */; };
+		A91500000000000000000034 /* warsh.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000014 /* warsh.ttf */; };
+		A91500000000000000000035 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000015 /* manifest.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A91500000000000000000011 /* Anis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Anis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A91500000000000000000012 /* AnisCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnisCore; path = AnisCore; sourceTree = "<group>"; };
+		A91500000000000000000013 /* quran.db */ = {isa = PBXFileReference; lastKnownFileType = file; name = quran.db; path = ../shared/build/quran.db; sourceTree = SOURCE_ROOT; };
+		A91500000000000000000014 /* warsh.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = warsh.ttf; path = ../shared/build/warsh.ttf; sourceTree = SOURCE_ROOT; };
+		A91500000000000000000015 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../shared/quran/manifest.json; sourceTree = SOURCE_ROOT; };
+		A91500000000000000000016 /* Anis.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Anis.xcconfig; path = Config/Anis.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A91500000000000000000021 /* Anis */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Anis;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A91500000000000000000052 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A91500000000000000000031 /* AnisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A91500000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A91500000000000000000021 /* Anis */,
+				A91500000000000000000012 /* AnisCore */,
+				A91500000000000000000016 /* Anis.xcconfig */,
+				A91500000000000000000004 /* Shared */,
+				A91500000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A91500000000000000000004 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A91500000000000000000013 /* quran.db */,
+				A91500000000000000000014 /* warsh.ttf */,
+				A91500000000000000000015 /* manifest.json */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		A91500000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A91500000000000000000011 /* Anis.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A91500000000000000000061 /* Anis */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A91500000000000000000072 /* Build configuration list for PBXNativeTarget "Anis" */;
+			buildPhases = (
+				A91500000000000000000051 /* Sources */,
+				A91500000000000000000052 /* Frameworks */,
+				A91500000000000000000053 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A91500000000000000000021 /* Anis */,
+			);
+			name = Anis;
+			packageProductDependencies = (
+				A91500000000000000000041 /* AnisCore */,
+			);
+			productName = Anis;
+			productReference = A91500000000000000000011 /* Anis.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A91500000000000000000003 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = A91500000000000000000071 /* Build configuration list for PBXProject "Anis" */;
+			developmentRegion = ar;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ar,
+				en,
+				Base,
+			);
+			mainGroup = A91500000000000000000001;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A91500000000000000000042 /* XCLocalSwiftPackageReference "AnisCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A91500000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A91500000000000000000061 /* Anis */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A91500000000000000000053 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A91500000000000000000033 /* quran.db in Resources */,
+				A91500000000000000000034 /* warsh.ttf in Resources */,
+				A91500000000000000000035 /* manifest.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A91500000000000000000051 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A91500000000000000000081 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A91500000000000000000082 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A91500000000000000000083 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A91500000000000000000016 /* Anis.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "anis-primary";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Anis;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A91500000000000000000084 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A91500000000000000000016 /* Anis.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "anis-primary";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Anis;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A91500000000000000000071 /* Build configuration list for PBXProject "Anis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A91500000000000000000081 /* Debug */,
+				A91500000000000000000082 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A91500000000000000000072 /* Build configuration list for PBXNativeTarget "Anis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A91500000000000000000083 /* Debug */,
+				A91500000000000000000084 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A91500000000000000000042 /* XCLocalSwiftPackageReference "AnisCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = AnisCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A91500000000000000000041 /* AnisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AnisCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A91500000000000000000003 /* Project object */;
+}

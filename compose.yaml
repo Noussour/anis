@@ -1,0 +1,21 @@
+# Android toolchain without Android Studio. Everything runs through `make`.
+# Runs natively on Apple silicon and on x86-64.
+name: anis
+
+services:
+  android:
+    image: mobiledevops/android-sdk-image:37.0.0@sha256:29b12e5b262993c70e34b851024dcbeb67835b40cfa481055128845d7695a10c
+    working_dir: /work/android
+    environment:
+      JAVA_HOME: /usr/lib/jvm/jdk-21
+      GRADLE_USER_HOME: /cache/gradle
+    volumes:
+      - .:/work # The whole repository, because Gradle reads shared/.
+      - gradle:/cache/gradle
+      - maven:/root/.m2 # Robolectric keeps its Android images here.
+      - android-config:/root/.android # Debug signing key: keeps updates installable.
+
+volumes:
+  gradle:
+  maven:
+  android-config:

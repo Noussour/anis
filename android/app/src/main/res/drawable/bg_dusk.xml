@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only gradient in the interface: the sky at Maghrib. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/anis_hero_middle"
+        android:endColor="@color/anis_hero_end"
+        android:startColor="@color/anis_hero_start" />
+    <corners android:radius="@dimen/radius_card" />
+</shape>

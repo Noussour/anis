@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="night" gradientUnits="userSpaceOnUse" x1="256.0" y1="0" x2="256.0" y2="512">
+      <stop offset="0" stop-color="#1B0F3F"/>
+      <stop offset="0.6" stop-color="#46259A"/>
+      <stop offset="1" stop-color="#7A45CC"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 0H512V512H0Z" fill="url(#night)"/>
+</svg>

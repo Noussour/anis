@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.ttf binary
+*.db binary
+
+# Written by `make design` and `make fixtures`
+android/app/src/main/res/values/tokens.xml linguist-generated=true
+android/app/src/main/res/values-night/tokens.xml linguist-generated=true
+android/app/src/main/res/drawable/art_*.xml linguist-generated=true
+android/app/src/main/res/drawable/ic_*.xml linguist-generated=true
+ios/Anis/Design/Tokens.swift linguist-generated=true
+ios/Anis/Resources/Assets.xcassets/** linguist-generated=true
+shared/fixtures/planner.json linguist-generated=true
+shared/spec/warsh-index.json linguist-generated=true
+.agents/skills/** linguist-vendored=true

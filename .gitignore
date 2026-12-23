@@ -1,0 +1,32 @@
+# Quran text and font: downloaded and checked by `make quran`, licence not confirmed yet
+/shared/quran/sources/
+/shared/build/
+
+# Android
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/.kotlin/
+/android/local.properties
+/android/.idea/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# iOS
+/ios/build/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Personal
+.env
+.env.*
+.DS_Store
+__pycache__/
+CLAUDE.local.md
+.claude/settings.local.json
+/ios/Config/Local.xcconfig

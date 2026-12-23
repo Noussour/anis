@@ -1,0 +1,5 @@
+// Copy this file to Local.xcconfig to run Anis on your own iPhone.
+// Team id: Xcode > Settings > Accounts, or the "Team" menu in Signing & Capabilities.
+DEVELOPMENT_TEAM = ABCDE12345
+// An app identifier belongs to one Apple account, so each developer adds a different ending.
+ANIS_BUNDLE_SUFFIX = .yourname

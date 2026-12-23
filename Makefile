@@ -1,0 +1,96 @@
+# Anis. Run `make` to see every command.
+.DEFAULT_GOAL := help
+MAKEFLAGS += --no-print-directory
+
+GRADLE := docker compose run --rm android ./gradlew
+SWIFT_FILES := ios/Anis ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
+
+.PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
+        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures png clean reset
+
+help: ## Show this help
+	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+##@ Start
+setup: doctor quran ## Prepare this computer: check tools, fetch the Quran source
+	@docker compose pull --quiet android
+	@echo "Ready. Next: make dev"
+
+doctor: ## Check the installed tools
+	@scripts/doctor.sh
+
+dev: quran design fixtures ## Build both apps and open the iPhone app in the Simulator
+	@$(MAKE) -j2 ios android
+
+##@ iPhone
+ios: quran ## Build and open the app in the iOS Simulator
+	@scripts/ios.sh simulator
+
+iphone: quran ## Build and install the app on a connected iPhone
+	@scripts/ios.sh device
+
+xcode: quran ## Open the project in Xcode
+	@open ios/Anis.xcodeproj
+
+##@ Android, in Docker
+android: quran ## Build the debug APK
+	@$(GRADLE) :app:assembleDebug
+	@echo "APK: android/app/build/outputs/apk/debug/app-debug.apk"
+
+android-screens: quran ## Draw every screen to android/app/src/test/screenshots
+	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest'
+
+android-shell: ## Open a shell in the Android container
+	@docker compose run --rm android bash
+
+##@ Quality
+test: ## Run every test, in parallel
+	@$(MAKE) -j3 test-shared test-ios test-android
+
+test-shared: ## SQL and planner reference tests
+	@python3 -m unittest discover -s shared/tests
+
+test-ios: quran ## Swift tests, on the Mac
+	@swift test --quiet --package-path ios/AnisCore
+
+test-android: quran ## Java tests, in Docker
+	@$(GRADLE) :app:testDebugUnitTest
+
+check: ## Fail when a generated file is stale
+	@python3 scripts/build_design.py --check
+	@python3 scripts/build_fixtures.py --check
+
+lint: lint-ios lint-android ## Android Lint, Java format and Swift format
+
+lint-android:
+	@$(GRADLE) :app:lintDebug spotlessCheck
+
+lint-ios:
+	@swift format lint --strict --recursive $(SWIFT_FILES)
+
+format: ## Format Java and Swift
+	@$(GRADLE) spotlessApply
+	@swift format --in-place --recursive $(SWIFT_FILES)
+
+##@ Shared files
+quran: ## Download, verify and build the Quran database
+	@python3 scripts/build_quran.py
+
+design: ## Turn tokens and SVG files into app resources
+	@python3 scripts/build_design.py
+
+fixtures: ## Rewrite the shared test cases from the reference code
+	@python3 scripts/build_fixtures.py
+
+png: ## Redraw the icon and banner images after changing a brand SVG
+	@scripts/render_png.sh
+	@$(MAKE) design
+
+##@ Clean
+clean: ## Delete build results. Keeps downloads
+	rm -rf ios/build ios/AnisCore/.build android/build android/app/build android/.gradle shared/build
+	find scripts shared -name __pycache__ -type d -prune -exec rm -rf {} +
+
+reset: clean ## Also delete the Quran source and the Docker caches of this project
+	rm -rf shared/quran/sources
+	docker compose down --volumes

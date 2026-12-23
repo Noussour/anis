@@ -1,0 +1,33 @@
+{
+  "kaaba": {
+    "latitude": 21.4225241,
+    "longitude": 39.8261818
+  },
+  "toleranceDegrees": 0.05,
+  "cases": [
+    {
+      "city": "Algiers",
+      "latitude": 36.7538,
+      "longitude": 3.0588,
+      "trueBearing": 105.41
+    },
+    {
+      "city": "Oran",
+      "latitude": 35.6971,
+      "longitude": -0.6308,
+      "trueBearing": 100.93
+    },
+    {
+      "city": "Constantine",
+      "latitude": 36.365,
+      "longitude": 6.6147,
+      "trueBearing": 108.2
+    },
+    {
+      "city": "Tamanrasset",
+      "latitude": 22.785,
+      "longitude": 5.5228,
+      "trueBearing": 85.76
+    }
+  ]
+}

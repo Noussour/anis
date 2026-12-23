@@ -1,0 +1,249 @@
+# Anis: product requirements
+
+| | |
+|---|---|
+| Status | Ready to implement, waiting for the team's review. Items marked "Open" need an answer first |
+| Last updated | 2026-12-23 |
+| Team | HADJ ARAB Adel, BECHAR Walid, BENALIA Mohamed |
+| Order of work | Shared base (done), then Android, then iPhone. See [implementation-plan.md](implementation-plan.md) |
+
+## 1. Summary
+
+Anis (أنيس, "companion") helps a person finish the Quran during Ramadan while praying tarawih at home, without having memorised it. It shows large mushaf text in the Warsh riwaya, plans each night and each rak'a, and recalculates the plan from what was really recited. Later it follows the voice, so nobody touches the phone while praying. It works fully offline. An account is optional and stays on the phone.
+
+## 2. Problem and evidence
+
+People who pray at home and have not memorised the Quran hold a mushaf, turn pages, and lose count of where the night should stop. Missing one night makes a fixed plan wrong for the rest of the month.
+
+- **The arithmetic is real work.** The Madinah Warsh mushaf has 604 pages. In 29 nights that is 20.8 pages a night, or 2.6 pages per rak'a with 8 rak'at. If the first 10 nights go as planned and the 11th is missed, the load rises to 22.0 pages.
+- **Existing apps cover parts of it.** Several already have a prayer mode or follow the voice: [Utlu](https://getutlu.app/features), [Quran Prompter](https://play.google.com/store/apps/details?id=app.alketab.prompter), [Tilawa](https://tilawa.ai/en/app/prayer-companion/), [Mushaf Al-Tilawa](https://play.google.com/store/apps/details?id=app.mushaf). In our review of December 2026 we found none that combines Warsh voice following, a prayer mode at home, rak'a tracking, and a plan recalculated from the real recitation.
+- **Never call Anis "the first" app of its kind.** That would be false.
+
+## 3. Users and situations
+
+| Situation | What the person needs |
+|---|---|
+| Prays tarawih alone at home, reads from the text | Large text, the exact stop for each rak'a, hands free |
+| Misses two nights | A new plan that still finishes, with the extra load stated |
+| Family finishes one khatma together | One shared plan, one person in charge, everyone's progress |
+| Wants to read outside prayer, any day of the year | A clean reader that remembers the place |
+| Opens the app for the first time in airplane mode | Everything useful works, no login wall |
+
+## 4. Goals and success measures
+
+Anis has no analytics, so every measure is a test or an observation.
+
+| ID | Measure | How we check |
+|---|---|---|
+| SC-001 | Android and iPhone give identical plans, search results, qibla angles and password hashes | Both test suites pass on `shared/fixtures` |
+| SC-002 | The displayed Quran text equals the reference text, byte for byte | Digest check at build time and on the phone |
+| SC-003 | Every requirement of the course statement can be shown in the demo | [course-map.md](course-map.md), each line ticked |
+| SC-004 | Every Must journey works in airplane mode | Manual run before each release |
+| SC-005 | 3 people each complete 8 rak'at from the screen without losing their line | Moderated test at home before Ramadan |
+| SC-006 | Voice following moves the text wrongly 0 times over at least 100 blocks | Recorded test set, see [voice-following.md](voice-following.md) |
+
+## 5. Scope by release
+
+| Release | Content | Date |
+|---|---|---|
+| R1 Android | Every Must for Android: accounts, khatma, groups, search, filter, sort, reader, prayer times, qibla | Course deadline, Open |
+| R2 iPhone | Reader, khatma plan, tarawih mode without voice, prayer times, qibla | Before Ramadan, expected 8 February 2027, first tarawih on the evening of 7 February |
+| R3 Voice | Voice following in tarawih mode, only if it passes SC-006 | Go or no-go on 17 January 2027 |
+
+If R3 is not ready, R2 still works: a tap or slow scrolling moves the text.
+
+## 6. Non-goals
+
+- No correction, sound, vibration or message during prayer.
+- No use for obligatory prayers or for leading people in a mosque.
+- No tafsir, translation, hadith, adhkar, or fatwa.
+- No internet, server, cloud account, ads, analytics or stored audio.
+- No other riwaya in R1 to R3. The database keeps a `riwaya` field so Hafs can be added later.
+- No streaks, badges or rankings between people.
+
+## 7. Main journeys
+
+1. **Start (Must).** Open, tap Start, see the plan. No account.
+2. **Plan (Must).** Create a khatma with a start date, a number of nights and of rak'at. See each night's stop.
+3. **Pray (Must on iPhone, Should on Android).** Open tonight, check the settings, put the phone down, pray, then confirm what was recited.
+4. **Recover (Must).** Miss a night, open the app, accept the new plan.
+5. **Share (Must on Android).** Create a group, add members, see everyone's progress.
+
+## 8. Functional requirements
+
+Rules for this list: an ID is never reused. "Must" is needed for the release, "Should" is wanted, "Later" is not planned yet. Put the criterion ID in the test name or its comment, for example `// AC-012-1`.
+
+### Accounts
+
+**FR-001 (Must, Android; Should, iPhone) Sign up.** When a visitor submits a name, an email, a password and its confirmation, the app shall create an account on the phone and open a session.
+- AC-001-1: Given an email already used, in any letter case, when the form is submitted, then the app shows an error under the email field and creates nothing.
+- AC-001-2: Given a password under 8 characters or two different passwords, then the error is under that field and the other fields keep their content.
+- AC-001-3: After success, the app shows a confirmation and the home screen.
+
+**FR-002 (Must, Android; Should, iPhone) Log in and out.** When the email and password match, the app shall open a session that survives a restart, until the person logs out.
+- AC-002-1: A wrong email and a wrong password give the same message.
+- AC-002-2: After logging out, the Back button does not return to a restricted screen.
+
+**FR-003 (Must, Android; Should, iPhone) Profile.** The app shall show the profile and let its owner edit the name, email, city and school of law.
+- AC-003-1: An invalid email is refused with an error on the field, and the stored value does not change.
+
+**FR-004 (Must, Android; Should, iPhone) Change password.** When the current password is correct, the app shall replace the hash and the salt.
+- AC-004-1: With a wrong current password, nothing changes and the field shows an error.
+
+**FR-005 (Must, Android; Should, iPhone) Delete account.** When the owner confirms with the password, the app shall delete the account and all its data.
+- AC-005-1: Given a leader of a group with other members, then the app asks them to choose a new leader or delete the group first.
+- AC-005-2: After deletion, no row of that person remains in `khatma`, `night_log`, `rakaa_log`, `membership` or `session`.
+
+**FR-006 (Must, both) Guest mode.** While nobody is logged in, the app shall give access to the reader, an example plan, prayer times, qibla and tarawih mode.
+- AC-006-1: Opening saved khatmas, history, groups or the profile as a guest shows the login screen, and returns to the requested screen after login.
+
+**FR-007 (Must, Android; Later, iPhone) Roles.** The app shall allow only a group's leader to edit or delete the group and its khatma, and to add or remove members. A member can read the plan and log their own nights.
+- AC-007-1: A member does not see the edit and delete actions.
+- AC-007-2: The repository method itself refuses a member, even when called from another screen.
+
+### Khatma, the main entity
+
+**FR-010 (Must, both) Create.** When the form is valid, the app shall save a khatma with a name, a type (alone or group), a start date, 1 to 30 nights, an even number of 2 to 40 rak'at, and an optional note.
+- AC-010-1: Default values are 29 nights and 8 rak'at. The 30th night stays free as a reserve.
+- AC-010-2: Each invalid field shows its own error. A confirmation follows a successful save.
+
+**FR-011 (Must, both) List.** The app shall list the person's khatmas with name, type, status, dates and progress. An empty list explains what a khatma is and offers to create one.
+
+**FR-012 (Must, both) Details.** The app shall show each night's start, stop and pages, each rak'a's stop, and what was really recited.
+
+**FR-013 (Must, both) Edit.** When the number of nights, the rak'at or the dates change, the app shall recalculate only the nights not yet recited.
+
+**FR-014 (Must, both) Delete.** When the person confirms in a dialog that names the khatma, the app shall delete it with its logs.
+
+**FR-015 (Must, both) Log a night.** When a night ends, the app shall save the last verse recited. It proposes the planned verse and lets the person correct it.
+- AC-015-1: Logging the same night twice updates the first entry.
+
+**FR-016 (Must, both) Recalculate.** When the real position differs from the plan, the app shall compute the remaining nights from the real position and state the change in load.
+- AC-016-1: Test data: the "missed" cases and `loadChanges` in `shared/fixtures/planner.json`.
+- AC-016-2: The message is neutral. It never blames the person.
+
+**FR-017 (Must, both) Finish.** When the last verse is logged, the app shall set the status to finished.
+
+### Groups
+
+**FR-020 (Must, Android; Later, iPhone) Create and manage.** The app shall let a logged-in person create a group, add accounts that exist on this phone, remove members, and hand over the leadership.
+- AC-020-1: After a handover the former leader is a member.
+
+**FR-021 (Should, Android) Share.** When the person taps Share, the app shall export the plan to a text file and open the system share sheet.
+
+### Search, filter, sort
+
+**FR-030 (Must, both) Search the Quran.** When the person types a surah name or a word, the app shall list the matching surahs and verses, with diacritics ignored.
+- AC-030-1: The query is normalised as in `shared/fixtures/search.json`. The displayed verse is always the original text.
+- AC-030-2: No match shows a message with a way to clear the search.
+
+**FR-031 (Must, Android; Should, iPhone) Search khatmas** by name, date and member.
+
+**FR-032 (Must, Android; Should, iPhone) Filter khatmas** by type, by status and by a range of dates. Filters combine.
+
+**FR-033 (Must, Android; Should, iPhone) Sort khatmas** by name, start date or progress, in both directions.
+
+### Reader
+
+**FR-040 (Must, both) Read.** The app shall show the Warsh text with the Complex's own font, and open any surah, page or verse.
+- AC-040-1: If the text's digest does not match, the app shows an explanation and no Quran text.
+
+**FR-041 (Must, both) Keep the place.** When the reader leaves the screen, the app shall save the first visible verse, and return to it next time.
+
+**FR-042 (Must, both) Text size.** The app shall let the person change the mushaf text size separately from the interface text size.
+
+### Tarawih mode
+
+**FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
+- AC-050-1: A notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
+
+**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the rak'a number and the stop mark.
+
+**FR-052 (Must, iPhone; Should, Android) Advance by tap.** When the person taps anywhere on the lower half, the app shall move forward by one block. The next lines are always visible before the current block ends.
+
+**FR-053 (Should, both) Slow scrolling.** Where the person chose it before the prayer, the app shall scroll at a fixed speed while a voice is heard and stop in silence.
+
+**FR-054 (Later, R3) Follow the voice.** Where voice following is on, the app shall move the text only forward and only while it is sure of the position.
+
+**FR-055 (Later, R3) Lost.** If the position is lost, the app shall leave the text still, show the next lines, and accept a tap.
+
+**FR-056 (Must, both) Silence.** While tarawih mode is open, the app shall produce no sound, vibration, notification or correction.
+
+**FR-057 (Must, iPhone; Should, Android) Confirm.** When tarawih mode closes, the app shall show its estimate of the rak'at and the last verse, and save them only after the person confirms or corrects them.
+
+### Prayer times and qibla
+
+**FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen Algerian city.
+- AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan.
+
+**FR-061 (Should, Android) Reminder.** Where the person turned it on, the app shall notify them before tarawih, also after the phone restarts.
+
+**FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
+- AC-070-1: Test data: `shared/fixtures/qibla.json`.
+- AC-070-2: With poor accuracy or no compass, the app shows the angle in degrees and says how to recalibrate.
+
+### Navigation
+
+**FR-080 (Must, both) Screens.** The app shall offer a start screen, home, login, sign up, lists, details, forms and profile, with Back returning to the previous screen.
+
+## 9. Quality requirements
+
+| ID | Requirement |
+|---|---|
+| QR-001 | The Android manifest has no `INTERNET` permission. The iPhone app makes no network call |
+| QR-002 | Text contrast is at least 4.5:1, and 7:1 on the tarawih screen. The design build checks it |
+| QR-003 | Touch targets are at least 48 dp or pt |
+| QR-004 | Every screen works in Arabic right-to-left, in English, in light and dark, and at 200% text size |
+| QR-005 | A screen reader names every control and reads rows as one item |
+| QR-006 | Database and password work never runs on the main thread |
+| QR-007 | Closing the app at any moment loses at most the current rak'a |
+| QR-008 | An update never deletes user data |
+| QR-009 | A 90-minute tarawih session uses at most 25% of the battery of the test phone. Our own target, to measure |
+
+## 10. Content rules
+
+A wrong letter of Quran is worse than any bug. [religious-content.md](religious-content.md) overrides every other document.
+
+## 11. Assumptions and dependencies
+
+- Accounts live on one phone. A group gathers accounts of that phone, such as a family tablet. Sharing with another phone goes through an exported file. This follows from "no server".
+- Interface languages are Arabic (default) and English. French comes later.
+- The number of rak'at is a setting. Anis never recommends one.
+- The Quran text and font come from the King Fahd Complex. Permission to redistribute them inside a public app is not confirmed.
+
+## 12. Risks
+
+| Risk | Answer |
+|---|---|
+| The Complex does not confirm the licence | Text and font stay out of git, the app stays private |
+| Voice following fails at 1 to 2 metres | Tap and slow scrolling are built first and stay the default |
+| The Warsh voice model is AGPL-3.0 | Decide the licence before sharing any build that contains it, see [decision 0004](decisions/0004-voice-behind-a-fallback.md) |
+| Prayer times are wrong by some minutes | Marked unverified until compared with the official table |
+| The Android team cannot test in time | Screens are drawn and tested in Docker, a teammate checks on a phone each week |
+
+## 13. Open questions
+
+| # | Question | Who answers | Needed before |
+|---|---|---|---|
+| Q1 | Course deadline, and whether open-source libraries and an AGPL model are accepted | Teacher | R1 feature freeze |
+| Q2 | May we ship the Complex's text and font? | King Fahd Complex | Any public build |
+| Q3 | Is silent scrolling that follows the voice acceptable in voluntary prayer? Is our notice correct? | A qualified scholar | R3, and any public build |
+| Q4 | Does publishing need an authorisation under Algerian decree 17-08? | Ministry of Religious Affairs | Any public build |
+| Q5 | Official prayer time table for 2027, mainly Maghrib | Ministry of Religious Affairs | Removing "unverified" |
+| Q6 | iOS version of the real iPhone. The app supports iOS 18 and later, and we tested 27.2 | Adel | First install |
+
+## 14. Glossary
+
+One meaning, one spelling, in code and in the interface.
+
+| Term | Arabic | Meaning here |
+|---|---|---|
+| Khatma | ختمة | One complete reading of the Quran, and the plan for it. Main entity |
+| Night | ليلة | One evening of the plan, numbered from 1 |
+| Rak'a, rak'at | ركعة، ركعات | Unit of prayer. In code: `rakaa`, plural `rakaat` |
+| Riwaya | رواية | Transmission of the reading. Anis uses Warsh |
+| Juz', hizb, thumn | جزء، حزب، ثمن | 30 parts, 60 halves, 480 eighths of a hizb |
+| Division sign | ۞ | Printed mark that opens a part of a hizb |
+| Position | | A verse boundary: 0 is before the first verse, 6214 after the last |
+| Leader, member | مشرف، عضو | Roles inside one group |
+| Mushaf text | نص المصحف | The Quran text as printed. Never generated, never edited |

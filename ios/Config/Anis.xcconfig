@@ -1,0 +1,5 @@
+// Shared build settings. Personal signing values go in Local.xcconfig, which git ignores.
+ANIS_BUNDLE_SUFFIX =
+PRODUCT_BUNDLE_IDENTIFIER = io.github.noussour.anis$(ANIS_BUNDLE_SUFFIX)
+
+#include? "Local.xcconfig"

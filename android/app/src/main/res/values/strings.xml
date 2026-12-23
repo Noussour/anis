@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic is the default language. -->
+<resources>
+    <string name="app_name">أنيس</string>
+    <string name="welcome_title">اختم القرآن في رمضان</string>
+    <string name="welcome_body">صلِّ في بيتك من نصّ كبير وواضح، وخطتك محسوبة ركعة بركعة. بلا إنترنت ولا حساب.</string>
+    <string name="welcome_start">ابدأ</string>
+    <string name="plan_title">خطة الختم</string>
+    <string name="plan_example">مثال لختمة كاملة</string>
+    <string name="plan_nights">الليالي</string>
+    <string name="plan_rakaat">الركعات كل ليلة</string>
+    <string name="plan_pages">الصفحات</string>
+    <string name="plan_stop">حتى سورة %1$s، الآية %2$d</string>
+    <string name="plan_page">الصفحة %1$d</string>
+    <string name="plan_night">الليلة %1$d</string>
+    <string name="plan_verified">نصّ المصحف برواية ورش مطابق لنسخته المرجعية.</string>
+    <string name="plan_failure_title">تعذّر فتح نصّ المصحف</string>
+    <string name="plan_failure_body">النصّ المحفوظ لا يطابق نسخته المرجعية، لذلك لن نعرضه. أعد تثبيت التطبيق.</string>
+</resources>

@@ -1,0 +1,44 @@
+# Implementation plan
+
+Work from top to bottom. Push each finished step directly to `main`. Tick a step only when its tests pass and its screens were looked at.
+
+## Done: shared base
+
+- [x] User schema with roles, account deletion rule and 7 schema tests
+- [x] Warsh database built from a pinned source and checked by digest
+- [x] Planner, search, qibla and password rules, with shared cases passing in Python, Java and Swift
+- [x] Tokens, icons, illustrations and fonts generated for both apps
+- [x] Both apps start and show a real plan computed on the device
+
+## Android (R1)
+
+Read [android.md](android.md) first. Course topics for each step are in [course-map.md](course-map.md).
+
+- [ ] **A1 Accounts.** FR-001, FR-002, FR-006, FR-080. `AccountRepository`, `SessionRepository`, `SignUpActivity`, `LoginActivity`, form validation in `domain/`, `HomeActivity` with a grid of tiles
+- [ ] **A2 Profile.** FR-003, FR-004, FR-005. View, edit with radio buttons for the school, change password, delete with a dialog
+- [ ] **A3 Khatma.** FR-010 to FR-017. `KhatmaRepository`, form, list, details with the plan, night log, recalculation
+- [ ] **A4 Find.** FR-031 to FR-033. Search field, type and status filters, date range, sort
+- [ ] **A5 Groups.** FR-007, FR-020, FR-021. Role checks in the repository, handover, export through a `FileProvider`
+- [ ] **A6 Reader.** FR-030, FR-040 to FR-042. Virtualised list, one verse per row, Complex's font, saved place
+- [ ] **A7 Prayer times and qibla.** FR-060, FR-061, FR-070. Table layout, compass sensor, reminder restored by a `BroadcastReceiver`
+- [ ] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
+- [ ] **A9 Delivery.** Run on an API 26 phone and a recent one, tick [course-map.md](course-map.md), prepare the demo data and script
+
+## iPhone (R2)
+
+Read [ios.md](ios.md) first.
+
+- [ ] **I1 Khatma.** FR-010 to FR-017 without groups
+- [ ] **I2 Reader.** FR-030, FR-040 to FR-042
+- [ ] **I3 Tarawih mode.** FR-050 to FR-053, FR-056, FR-057. Test it on the real iPhone at 1 and 2 metres
+- [ ] **I4 Prayer times and qibla.** FR-060, FR-070. Compass on the real iPhone only
+- [ ] **I5 Accounts.** FR-001 to FR-005, optional
+
+## Voice (R3)
+
+Read [voice-following.md](voice-following.md) first.
+
+- [ ] **V1** Record the test set, with consent
+- [ ] **V2** Replay it from files through sherpa-onnx and measure
+- [ ] **V3** Go or no-go on 17 January 2027
+- [ ] **V4** FR-054 and FR-055 on iPhone

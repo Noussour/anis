@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colours come from tokens.xml. values-night/tokens.xml changes them for the dark theme. -->
+    <style name="Theme.Anis" parent="Base.Theme.Anis" />
+
+    <style name="Base.Theme.Anis" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/anis_primary</item>
+        <item name="colorOnPrimary">@color/anis_on_primary</item>
+        <item name="colorSecondary">@color/anis_accent</item>
+        <item name="colorOnSecondary">@color/anis_on_accent</item>
+        <item name="android:colorBackground">@color/anis_background</item>
+        <item name="colorOnBackground">@color/anis_text</item>
+        <item name="colorSurface">@color/anis_surface</item>
+        <item name="colorOnSurface">@color/anis_text</item>
+        <item name="colorOnSurfaceVariant">@color/anis_text_muted</item>
+        <item name="colorSurfaceContainer">@color/anis_surface_tint</item>
+        <item name="colorOutline">@color/anis_outline_strong</item>
+        <item name="colorOutlineVariant">@color/anis_outline</item>
+        <item name="colorError">@color/anis_danger</item>
+        <item name="colorOnError">@color/anis_on_danger</item>
+        <item name="colorControlNormal">@color/anis_text</item>
+        <item name="android:windowBackground">@color/anis_background</item>
+        <item name="android:textDirection">locale</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="toolbarStyle">@style/Widget.Anis.Toolbar</item>
+    </style>
+
+    <style name="Widget.Anis.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.Anis.Title</item>
+        <item name="titleTextColor">@color/anis_text</item>
+    </style>
+
+    <!-- The one warm action of a screen. -->
+    <style name="Widget.Anis.Button.Accent" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/anis_accent</item>
+        <item name="android:textColor">@color/anis_on_accent</item>
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Heading</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:paddingTop">@dimen/space_3</item>
+        <item name="android:paddingBottom">@dimen/space_3</item>
+        <item name="cornerRadius">@dimen/radius_pill</item>
+    </style>
+
+    <style name="Widget.Anis.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/anis_surface</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="strokeColor">@color/anis_outline</item>
+        <item name="strokeWidth">@dimen/stroke_hairline</item>
+    </style>
+</resources>

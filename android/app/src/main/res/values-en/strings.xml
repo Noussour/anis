@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anis</string>
+    <string name="welcome_title">Finish the Quran this Ramadan</string>
+    <string name="welcome_body">Pray at home from large, clear text, with a plan worked out for every rak’a. No internet, no account.</string>
+    <string name="welcome_start">Start</string>
+    <string name="plan_title">Khatma plan</string>
+    <string name="plan_example">Example for one full khatma</string>
+    <string name="plan_nights">Nights</string>
+    <string name="plan_rakaat">Rak’at each night</string>
+    <string name="plan_pages">Pages</string>
+    <string name="plan_stop">To %1$s, verse %2$d</string>
+    <string name="plan_page">Page %1$d</string>
+    <string name="plan_night">Night %1$d</string>
+    <string name="plan_verified">The Warsh text matches its reference copy.</string>
+    <string name="plan_failure_title">The Quran text could not be opened</string>
+    <string name="plan_failure_body">The stored text does not match its reference copy, so Anis will not show it. Reinstall the app.</string>
+</resources>
