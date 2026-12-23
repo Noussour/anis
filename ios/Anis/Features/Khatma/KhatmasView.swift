@@ -14,10 +14,10 @@ struct KhatmasView: View {
     var body: some View {
         Group {
             if app.account == nil {
-                NavigationStack { guest.navigationTitle("tab.khatmas") }
+                NavigationStack { guest.navigationTitle("tab.khatmas").toolbarTitleDisplayMode(.inlineLarge) }
             } else if let khatmas {
                 if khatmas.isEmpty, !filter.hasConditions, filter.text.isEmpty {
-                    NavigationStack { empty.navigationTitle("tab.khatmas") }
+                    NavigationStack { empty.navigationTitle("tab.khatmas").toolbarTitleDisplayMode(.inlineLarge) }
                 } else {
                     listAndDetail(khatmas)
                 }
@@ -60,7 +60,7 @@ struct KhatmasView: View {
     /// Side by side in a wide window, one after the other in a narrow one.
     private func listAndDetail(_ khatmas: [Khatma]) -> some View {
         ListAndDetail {
-            list(khatmas).navigationTitle("tab.khatmas")
+            list(khatmas).navigationTitle("tab.khatmas").toolbarTitleDisplayMode(.inlineLarge)
         } detail: {
             if let selection {
                 KhatmaView(id: selection) { self.selection = nil }.id(selection)
@@ -77,6 +77,7 @@ struct KhatmasView: View {
     private func list(_ khatmas: [Khatma]) -> some View {
         List(khatmas, selection: $selection) { khatma in
             NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                .navigationLinkIndicatorVisibility(.hidden)
                 .plainRowStyle(isSelected: width == .regular && khatma.id == selection)
         }
         .listStyle(.plain)
@@ -127,10 +128,10 @@ private struct KhatmaRow: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: Space.x4) {
+        HStack(spacing: Space.x3) {
             ProgressRing(percent: khatma.percent)
-            VStack(alignment: .leading, spacing: Space.x1) {
-                Text(verbatim: khatma.draft.name).anisText(.heading).foregroundStyle(Color(.anisText))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: khatma.draft.name).anisText(.label).foregroundStyle(Color(.anisText))
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.x3) { facts }
                     VStack(alignment: .leading, spacing: Space.x1) { facts }
@@ -143,7 +144,7 @@ private struct KhatmaRow: View {
                 Image(.iconPause).foregroundStyle(Color(.anisTextMuted)).accessibilityLabel("khatma.paused")
             }
         }
-        .padding(.vertical, Space.x2)
+        .padding(.vertical, Space.x1)
         .accessibilityElement(children: .combine)
     }
 
@@ -152,7 +153,7 @@ private struct KhatmaRow: View {
         Text(khatma.draft.firstEvening.formatted(.dateTime.day().month().year(), in: locale))
         if let group = khatma.groupName {
             HStack(spacing: Space.x1) {
-                Image(.iconGroup).resizable().frame(width: 18, height: 18)
+                Image(.iconGroup).resizable().frame(width: 16, height: 16)
                 Text(verbatim: group)
             }
         }

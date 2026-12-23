@@ -1,7 +1,7 @@
 import AnisCore
 import SwiftUI
 
-/// One khatma: its month as a sky, then the night chosen in it.
+/// One khatma: its month as moons, then the same nights in words. A night opens over them.
 struct KhatmaView: View {
     /// Nil for the example plan of a guest.
     let id: Int64?
@@ -13,7 +13,8 @@ struct KhatmaView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var plan: KhatmaPlan?
     @State private var people: [MemberProgress] = []
-    @State private var selection: Int?
+    @State private var selection: Schedule.Entry?
+    @State private var prays = false
     @State private var edits = false
     @State private var asksToDelete = false
     @State private var failed = false
@@ -25,56 +26,44 @@ struct KhatmaView: View {
         .navigationTitle(
             plan.map { $0.khatma.isExample ? String(localized: "home.example") : $0.khatma.draft.name } ?? ""
         )
-        .skyScreen()
+        .navigationBarTitleDisplayMode(.inline)
+        .background { Color(.anisBackground).ignoresSafeArea() }
         .toolbar { if let plan { toolbar(plan) } }
         .task(id: app.changes) { await load() }
         .sheet(isPresented: $edits) { if let plan { KhatmaForm(khatma: plan.khatma) } }
         .failureAlert($failed)
     }
 
-    private func night(of plan: KhatmaPlan) -> Int {
-        selection ?? plan.schedule.next?.night ?? plan.schedule.nights.count
-    }
-
     private func content(_ plan: KhatmaPlan) -> some View {
-        let night = night(of: plan)
-        return TwoPanes {
-            VStack(spacing: Space.x4) {
+        TwoPanes {
+            VStack(alignment: .leading, spacing: Space.x4) {
                 // Two percent more is less than half a page, so it is not worth saying.
                 if plan.khatma.status != .active || abs(plan.schedule.loadChange) >= 3 { status(plan) }
-                MoonGrid(
-                    khatma: plan.khatma, nights: plan.schedule.nights,
-                    selection: Binding {
-                        night
-                    } set: {
-                        selection = $0
-                    })
-            }
-            .readable()
-            .padding(.horizontal, Space.x4)
-            .padding(.top, Space.x3)
-            .onSky()
-        } second: {
-            VStack(alignment: .leading, spacing: Space.x6) {
-                NightDetails(plan: plan, number: night)
+                MoonGrid(khatma: plan.khatma, nights: plan.schedule.nights) { selection = $0 }
                 if !people.isEmpty { progress }
             }
-            .padding(Space.x5)
-            .ground()
-        } footer: {
-            if plan.khatma.status == .active, plan.schedule.next?.night == night {
-                Button {
-                    app.pray(plan)
-                } label: {
-                    IconLabel("home.pray", .iconArch)
-                }
-                .buttonStyle(.accent)
+            .padding(.horizontal, Space.x5)
+            .padding(.vertical, Space.x2)
+            .readable()
+        } second: {
+            NightList(plan: plan) { selection = $0 }
                 .padding(.horizontal, Space.x5)
-                .padding(.vertical, Space.x3)
-                .ground()
-            }
+                .padding(.bottom, Space.x5)
+                .readable()
         }
         .sensoryFeedback(.selection, trigger: selection)
+        .sheet(item: $selection) {
+            // The prayer opens over the whole app, so the sheet has to be gone first.
+            if prays {
+                prays = false
+                app.pray(plan)
+            }
+        } content: { entry in
+            NightSheet(plan: plan, number: entry.night) {
+                prays = true
+                selection = nil
+            }
+        }
     }
 
     @ViewBuilder private func status(_ plan: KhatmaPlan) -> some View {
@@ -92,19 +81,19 @@ struct KhatmaView: View {
                 }
             }
         }
-        .anisText(.label)
-        .foregroundStyle(Color(.anisOnSky))
+        .anisText(.caption)
+        .foregroundStyle(Color(.anisTextMuted))
     }
 
     private var progress: some View {
-        VStack(alignment: .leading, spacing: Space.x3) {
+        VStack(alignment: .leading, spacing: Space.x2) {
             ForEach(people) { person in
                 HStack(spacing: Space.x3) {
                     InitialBadge(name: person.name)
-                    Text(verbatim: person.name).anisText(.body)
+                    Text(verbatim: person.name).anisText(.label)
                     Spacer(minLength: 0)
-                    Text(Double(person.percent) / 100, format: .percent).anisText(.label)
-                    ProgressRing(percent: person.percent, side: 32)
+                    Text(Double(person.percent) / 100, format: .percent).anisText(.caption)
+                    ProgressRing(percent: person.percent, side: 24)
                 }
                 .foregroundStyle(Color(.anisText))
                 .accessibilityElement(children: .combine)
@@ -179,79 +168,6 @@ struct KhatmaView: View {
         if loaded.khatma.isGroup {
             people = (try? await app.read { try $0.khatmas.people(of: id, for: user) }) ?? []
         }
-    }
-}
-
-/// Everything about one night: where it starts and stops, its rak'at, and what to do with it.
-private struct NightDetails: View {
-    let plan: KhatmaPlan
-    let number: Int
-
-    @Environment(AppModel.self) private var app
-    @Environment(\.locale) private var locale
-    @State private var confirmedEnds: [Int] = []
-    @State private var logs = false
-
-    private var entry: Schedule.Entry { plan.schedule.nights[number - 1] }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.x4) {
-            VStack(alignment: .leading, spacing: Space.x1) {
-                HStack(spacing: Space.x2) {
-                    Text("night.number \(number)")
-                    Text(
-                        plan.khatma.day(ofNight: number).formatted(
-                            .dateTime.weekday(.wide).day().month(.wide), in: locale))
-                }
-                .anisText(.label)
-                .foregroundStyle(Color(.anisTextMuted))
-                Text(title).anisText(.title).foregroundStyle(Color(.anisText))
-            }
-            if let night = entry.verses, !night.isEmpty {
-                HStack(spacing: Space.x5) {
-                    NightFacts(night: night, rakaat: ends.count)
-                    if let minutes = plan.log(ofNight: number)?.minutes {
-                        Label {
-                            Countdown(seconds: Double(minutes * 60))
-                        } icon: {
-                            Image(.iconClock)
-                        }
-                        .anisText(.label)
-                        .foregroundStyle(Color(.anisTextMuted))
-                    }
-                }
-            }
-            actions
-            if let night = entry.verses, !ends.isEmpty { ArchRow(start: night.start, ends: ends) }
-        }
-        .task(id: [number, app.changes]) { await loadConfirmed() }
-        .sheet(isPresented: $logs) { NightLogSheet(plan: plan, night: number) }
-    }
-
-    private var ends: [Int] { entry.state == .recited ? confirmedEnds : entry.verses?.rakaaEnds ?? [] }
-
-    private var title: String {
-        if let night = entry.verses, !night.isEmpty { return app.index.range(night, in: locale) }
-        return String(localized: entry.state.name)
-    }
-
-    @ViewBuilder private var actions: some View {
-        if !plan.khatma.isExample, entry.state != .later, plan.khatma.status != .paused {
-            Button {
-                logs = true
-            } label: {
-                entry.state == .recited ? IconLabel("action.edit", .iconEdit) : IconLabel("night.log", .iconCheck)
-            }
-            .buttonStyle(.quiet)
-        }
-    }
-
-    private func loadConfirmed() async {
-        confirmedEnds = []
-        guard entry.state == .recited, let user = app.account?.id else { return }
-        let (khatma, night) = (plan.khatma.id, number)
-        confirmedEnds =
-            (try? await app.read { try $0.khatmas.rakaaEnds(ofNight: night, khatma: khatma, by: user) }) ?? []
     }
 }
 

@@ -1,81 +1,76 @@
 import AnisCore
 import SwiftUI
 
-/// The nights of a khatma as moons. The phase is the date. Gold and a tick mean recited, a gold ring means tonight.
+/// The nights of a khatma as moons, a week on each line. The phase is the date.
 struct MoonGrid: View {
     let khatma: Khatma
     let nights: [Schedule.Entry]
-    @Binding var selection: Int
+    let open: (Schedule.Entry) -> Void
 
-    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 50
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 24
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x1)], spacing: Space.x3) {
+        LazyVGrid(columns: columns, spacing: Space.x1) {
             ForEach(nights) { entry in
                 Button {
-                    selection = entry.night
+                    open(entry)
                 } label: {
-                    MoonCell(
-                        night: entry.night, state: entry.state,
-                        phase: Moon(evening: khatma.day(ofNight: entry.night)).phase,
-                        isSelected: entry.night == selection)
+                    MoonCell(entry: entry, phase: Moon(evening: khatma.day(ofNight: entry.night)).phase)
                 }
                 .buttonStyle(.plain)
             }
         }
     }
+
+    /// The largest text sizes need wider columns than a week leaves.
+    private var columns: [GridItem] {
+        typeSize.isAccessibilitySize
+            ? [GridItem(.adaptive(minimum: width), spacing: 0)] : Array(repeating: GridItem(spacing: 0), count: 7)
+    }
 }
 
 private struct MoonCell: View {
-    let night: Int
-    let state: Schedule.State
+    let entry: Schedule.Entry
     let phase: Double
-    let isSelected: Bool
-
-    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 34
 
     var body: some View {
-        VStack(spacing: Space.x1) {
-            moon
-                .frame(width: side, height: side)
-                .padding(5)
-                .overlay {
-                    if state == .next { Circle().strokeBorder(Color(.anisSkyAccent), lineWidth: 2.5) }
-                }
+        VStack(spacing: 0) {
+            NightMoon(state: entry.state, phase: phase, ringsRecited: true)
                 .overlay(alignment: .bottomTrailing) {
-                    if state == .recited { tick }
+                    if entry.state == .recited { tick }
                 }
-            Text(night, format: .number)
-                .anisText(.caption)
-                .foregroundStyle(state == .missed || state == .free ? Color(.anisOnSkyMuted) : Color(.anisOnSky))
+            Text(entry.night, format: .number)
+                .anisText(entry.state == .next ? .label : .caption)
+                .foregroundStyle(color)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Space.x1)
-        .background(isSelected ? Color(.anisSkyShape) : .clear, in: .rect(cornerRadius: Radius.control))
+        .frame(maxWidth: .infinity, minHeight: Size.touch)
+        .padding(.vertical, 2)
         .contentShape(.rect)
+        .hoverEffect()
         .accessibilityElement()
-        .accessibilityLabel(Text("night.number \(night)"))
-        .accessibilityValue(Text(state.name))
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel(Text("night.number \(entry.night)"))
+        .accessibilityValue(Text(entry.state.name))
+        .accessibilityAddTraits(.isButton)
     }
 
-    @ViewBuilder private var moon: some View {
-        switch state {
-        case .recited: MoonView(phase: phase, light: Color(.anisSkyAccent))
-        case .next, .later: MoonView(phase: phase)
-        case .missed, .free:
-            Circle().strokeBorder(Color(.anisOnSkyMuted), style: StrokeStyle(lineWidth: 1.5, dash: [3, 4]))
+    private var color: Color {
+        switch entry.state {
+        case .next: Color(.anisAccentText)
+        case .recited: Color(.anisText)
+        case .missed, .later, .free: Color(.anisTextMuted)
         }
     }
 
+    /// Blue and gold are equally bright in the dark, so the ring alone would not be enough.
     private var tick: some View {
         Image(.iconCheck)
             .resizable()
-            .foregroundStyle(Color(.anisOnSkyAccent))
-            .frame(width: 11, height: 11)
-            .padding(2.5)
-            .background(Color(.anisSkyAccent), in: .circle)
-            .overlay(Circle().strokeBorder(Color(.anisSky), lineWidth: 1.5).padding(-1.5))
+            .foregroundStyle(Color(.anisOnPrimary))
+            .frame(width: 9, height: 9)
+            .padding(2)
+            .background(Color(.anisPrimary), in: .circle)
+            .overlay(Circle().strokeBorder(Color(.anisBackground), lineWidth: Stroke.control).padding(-Stroke.control))
     }
 }
 
@@ -101,15 +96,15 @@ struct ArchRow: View {
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 64
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x2, alignment: .top)], spacing: Space.x4)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x2, alignment: .top)], spacing: Space.x3)
         {
             ForEach(Array(ends.enumerated()), id: \.offset) { index, end in
                 VStack(spacing: Space.x1) {
                     Text(index + 1, format: .number)
-                        .anisText(.label)
+                        .anisText(.caption)
                         .foregroundStyle(Color(.anisText))
-                        .padding(.top, Space.x3)
-                        .frame(width: 40, height: 50)
+                        .padding(.top, Space.x2)
+                        .frame(width: 32, height: 40)
                         .background(Color(.anisSurfaceTint), in: Arch())
                     Text(stop(index, end))
                         .anisText(.caption)
