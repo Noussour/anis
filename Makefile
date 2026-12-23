@@ -6,18 +6,21 @@ GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
-        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures drawing png clean reset
+        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures drawing png clean reset hooks
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 ##@ Start
-setup: doctor quran ## Prepare this computer: check tools, fetch the Quran source
+setup: doctor quran hooks ## Prepare this computer: check tools, fetch the Quran source
 	@docker compose pull --quiet android
 	@echo "Ready. Next: make dev"
 
 doctor: ## Check the installed tools
 	@scripts/doctor.sh
+
+hooks: ## Stop a commit that holds a recording
+	@scripts/install_hook.sh
 
 dev: quran design fixtures ## Build both apps and open the iPhone app in the Simulator
 	@$(MAKE) -j2 ios android
@@ -56,7 +59,8 @@ test-ios: quran ## Swift tests, on the Mac
 test-android: quran ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest
 
-check: ## Fail when a generated file is stale
+check: ## Fail when a generated file is stale or a recording is in git
+	@python3 scripts/check_recordings.py
 	@python3 scripts/build_design.py --check
 	@python3 scripts/build_fixtures.py --check
 
