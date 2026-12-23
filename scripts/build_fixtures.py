@@ -9,6 +9,7 @@ from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
+from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
 from schedule import night_number, schedule  # noqa: E402
@@ -91,6 +92,12 @@ def prayer():
     return cases
 
 
+def moon():
+    first = (datetime.date(2027, 2, 7) - datetime.date(1970, 1, 1)).days
+    return [{"date": (datetime.date(1970, 1, 1) + datetime.timedelta(days=day)).isoformat(), "phase": round(phase(day), 2)}
+            for day in (*range(first, first + 30), first - 1000, first + 5000)]
+
+
 def search():
     # Everyday words only. Never put Quran text in a fixture.
     words = ["كِتَاب", "الكتابُ", "مَدْرَسَة", "مدرسه", "سؤال", "شيء", "  بيت   كبير ", "علـــم", "رأى", "abc 12", ""]
@@ -119,7 +126,7 @@ def password():
 
 def main():
     stale = []
-    for name, value in {"planner": planner(), "schedule": schedules(), "prayer": prayer(), "search": search(), "qibla": qibla(), "password": password()}.items():
+    for name, value in {"planner": planner(), "schedule": schedules(), "prayer": prayer(), "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
         compact = name in ("planner", "schedule")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,

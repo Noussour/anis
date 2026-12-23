@@ -15,11 +15,13 @@ public struct City: Decodable, Equatable, Hashable, Identifiable, Sendable {
     public let english: String
     public let latitude: Double
     public let longitude: Double
+    /// Degrees from magnetic to true north, positive to the east. World Magnetic Model 2025, for February 2027.
+    public let declination: Double
 
     public var id: String { code }
 
     private enum CodingKeys: String, CodingKey {
-        case code, latitude, longitude
+        case code, latitude, longitude, declination
         case arabic = "ar"
         case english = "en"
     }
