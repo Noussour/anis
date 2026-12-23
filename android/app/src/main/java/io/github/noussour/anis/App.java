@@ -26,7 +26,10 @@ import java.util.concurrent.Executors;
 /** Holds the objects that live as long as the app. */
 public class App extends Application {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
-    private Clock clock = Clock.systemDefaultZone();
+
+    /** Null for the clock of the phone. */
+    @Nullable private Clock clock;
+
     private boolean praying;
     private Rect fold;
     private Settings settings;
@@ -90,11 +93,16 @@ public class App extends Application {
 
     /** The only source of "now", so that a test can choose the evening. */
     public LocalDateTime now() {
-        return LocalDateTime.now(clock);
+        return LocalDateTime.now(clock());
     }
 
     public Instant instant() {
-        return clock.instant();
+        return clock().instant();
+    }
+
+    /** Asked each time, because a person may travel to another time zone while the app is open. */
+    private Clock clock() {
+        return clock == null ? Clock.systemDefaultZone() : clock;
     }
 
     /** True while the tarawih screen is open: nothing may make a sound or appear then. */
