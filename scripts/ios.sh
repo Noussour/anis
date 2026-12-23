@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Anis and open it. Usage: ios.sh simulator|device
+# Build Anis and open it, or test its screens. Usage: ios.sh simulator|device|test [test name]
 # Set ANIS_SIMULATOR to a name or an identifier to choose a simulator.
 set -euo pipefail
 cd "$(dirname "$0")/../ios"
@@ -71,8 +71,26 @@ print(ready[0]["hardwareProperties"]["udid"] if ready else "")' "$list")
     xcrun devicectl device install app --device "$phone" "$app"
     xcrun devicectl device process launch --terminate-existing --device "$phone" "$(bundle_id "$app")"
     ;;
+  test)
+    # A simulator of their own, so that the tests never take over the one a person is using.
+    if [ -n "${ANIS_SIMULATOR:-}" ]; then
+      simulator=$(pick_simulator)
+    else
+      simulator=$(ANIS_SIMULATOR="Anis tests" pick_simulator)
+      [ -n "$simulator" ] || simulator=$(xcrun simctl create "Anis tests" "iPhone 17")
+      trap 'xcrun simctl shutdown "$simulator" 2> /dev/null || true' EXIT
+    fi
+    if [ -z "$simulator" ]; then
+      echo "No simulator is called $ANIS_SIMULATOR." >&2
+      exit 1
+    fi
+    xcodebuild test -quiet -project Anis.xcodeproj -scheme Anis -configuration Debug \
+      -destination "id=$simulator" -derivedDataPath build -parallel-testing-enabled NO \
+      "-only-testing:AnisUITests${2:+/$2}"
+    echo "The screens work."
+    ;;
   *)
-    echo "usage: ios.sh simulator|device" >&2
+    echo "usage: ios.sh simulator|device|test [test name]" >&2
     exit 2
     ;;
 esac

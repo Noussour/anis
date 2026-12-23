@@ -13,6 +13,16 @@
 		A91500000000000000000035 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000015 /* manifest.json */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		A91500000000000000000091 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A91500000000000000000003 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A91500000000000000000061;
+			remoteInfo = Anis;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		A91500000000000000000011 /* Anis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Anis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A91500000000000000000012 /* AnisCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnisCore; path = AnisCore; sourceTree = "<group>"; };
@@ -20,12 +30,18 @@
 		A91500000000000000000014 /* warsh.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = warsh.ttf; path = ../shared/build/warsh.ttf; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000015 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../shared/quran/manifest.json; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000016 /* Anis.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Anis.xcconfig; path = Config/Anis.xcconfig; sourceTree = "<group>"; };
+		A91500000000000000000017 /* AnisUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnisUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A91500000000000000000021 /* Anis */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Anis;
+			sourceTree = "<group>";
+		};
+		A91500000000000000000022 /* AnisUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AnisUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -39,6 +55,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A91500000000000000000055 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -46,6 +69,7 @@
 			isa = PBXGroup;
 			children = (
 				A91500000000000000000021 /* Anis */,
+				A91500000000000000000022 /* AnisUITests */,
 				A91500000000000000000012 /* AnisCore */,
 				A91500000000000000000016 /* Anis.xcconfig */,
 				A91500000000000000000004 /* Shared */,
@@ -67,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				A91500000000000000000011 /* Anis.app */,
+				A91500000000000000000017 /* AnisUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,6 +122,27 @@
 			productReference = A91500000000000000000011 /* Anis.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A91500000000000000000062 /* AnisUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A91500000000000000000073 /* Build configuration list for PBXNativeTarget "AnisUITests" */;
+			buildPhases = (
+				A91500000000000000000054 /* Sources */,
+				A91500000000000000000055 /* Frameworks */,
+				A91500000000000000000056 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A91500000000000000000092 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A91500000000000000000022 /* AnisUITests */,
+			);
+			name = AnisUITests;
+			productName = AnisUITests;
+			productReference = A91500000000000000000017 /* AnisUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -106,6 +152,11 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					A91500000000000000000062 = {
+						TestTargetID = A91500000000000000000061;
+					};
+				};
 			};
 			buildConfigurationList = A91500000000000000000071 /* Build configuration list for PBXProject "Anis" */;
 			developmentRegion = ar;
@@ -126,6 +177,7 @@
 			projectRoot = "";
 			targets = (
 				A91500000000000000000061 /* Anis */,
+				A91500000000000000000062 /* AnisUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -141,6 +193,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A91500000000000000000056 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -151,7 +210,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A91500000000000000000054 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A91500000000000000000092 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A91500000000000000000061 /* Anis */;
+			targetProxy = A91500000000000000000091 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A91500000000000000000081 /* Debug */ = {
@@ -240,6 +314,38 @@
 			};
 			name = Release;
 		};
+		A91500000000000000000085 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A91500000000000000000016 /* Anis.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.noussour.anis$(ANIS_BUNDLE_SUFFIX).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Anis;
+			};
+			name = Debug;
+		};
+		A91500000000000000000086 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A91500000000000000000016 /* Anis.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.noussour.anis$(ANIS_BUNDLE_SUFFIX).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Anis;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -257,6 +363,15 @@
 			buildConfigurations = (
 				A91500000000000000000083 /* Debug */,
 				A91500000000000000000084 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A91500000000000000000073 /* Build configuration list for PBXNativeTarget "AnisUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A91500000000000000000085 /* Debug */,
+				A91500000000000000000086 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
