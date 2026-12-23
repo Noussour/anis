@@ -6,6 +6,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
+import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 
 /** The five main screens. Back always returns to Home, then leaves the app. */
 final class Sections {
@@ -32,7 +33,9 @@ final class Sections {
     }
 
     private static Class<? extends Activity> screen(int section) {
-        if (section == R.id.section_profile) {
+        if (section == R.id.section_khatmas) {
+            return KhatmasActivity.class;
+        } else if (section == R.id.section_profile) {
             return ProfileActivity.class;
         }
         return HomeActivity.class;

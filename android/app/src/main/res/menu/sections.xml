@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_home"
         android:title="@string/section_home" />
     <item
+        android:id="@+id/section_khatmas"
+        android:icon="@drawable/ic_khatma"
+        android:title="@string/section_khatmas" />
+    <item
         android:id="@+id/section_profile"
         android:icon="@drawable/ic_profile"
         android:title="@string/section_profile" />

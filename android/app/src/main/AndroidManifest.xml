@@ -57,6 +57,11 @@
             android:label="@string/password_title" />
 
         <activity
+            android:name=".ui.khatma.KhatmasActivity"
+            android:exported="false"
+            android:label="@string/khatmas_title" />
+
+        <activity
             android:name=".ui.khatma.KhatmaActivity"
             android:exported="false"
             android:label="@string/plan_title" />
