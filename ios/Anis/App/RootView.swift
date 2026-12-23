@@ -41,10 +41,10 @@ private struct SectionsView: View {
                 NavigationStack { HomeView() }
             }
             Tab("tab.khatmas", image: "icon-moon", value: Section.khatmas) {
-                NavigationStack { KhatmasView() }
+                KhatmasView()
             }
             Tab("tab.quran", image: "icon-quran", value: Section.quran) {
-                NavigationStack { QuranView() }
+                QuranView()
             }
             Tab("tab.prayers", image: "icon-clock", value: Section.prayers) {
                 NavigationStack { PrayersView() }

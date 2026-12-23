@@ -11,33 +11,31 @@ struct PrayersView: View {
 
     var body: some View {
         let clock = app.clock(preferences)
-        TimelineView(.everyMinute) { context in
-            ScrollView {
-                VStack(spacing: 0) {
-                    header(clock, context.date)
-                    VStack(spacing: 0) {
-                        rows(clock, context.date)
-                        ReminderRow()
-                        NavigationLink {
-                            QiblaView()
-                        } label: {
-                            HStack {
-                                IconLabel("qibla.title", .iconKaaba)
-                                Spacer()
-                                Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
-                            }
-                            .frame(minHeight: 60)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
+        TwoPanes {
+            NextPrayer().onSky(hasTown: false)
+        } second: {
+            VStack(spacing: 0) {
+                PrayerRows()
+                if !clock.method.isVerified { unverified }
+                ReminderRow()
+                NavigationLink {
+                    QiblaView()
+                } label: {
+                    HStack {
+                        IconLabel("qibla.title", .iconKaaba)
+                        Spacer()
+                        Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
                     }
-                    .anisText(.body)
-                    .foregroundStyle(Color(.anisText))
-                    .padding(.horizontal, Space.x5)
-                    .padding(.bottom, Space.x6)
-                    .ground()
+                    .frame(minHeight: 60)
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
             }
+            .anisText(.body)
+            .foregroundStyle(Color(.anisText))
+            .padding(.horizontal, Space.x5)
+            .padding(.bottom, Space.x6)
+            .ground()
         }
         .navigationTitle(clock.city.name(in: locale))
         .skyScreen()
@@ -60,46 +58,8 @@ struct PrayersView: View {
         }
     }
 
-    private func header(_ clock: PrayerClock, _ now: Date) -> some View {
-        let next = clock.next(after: now)
-        return VStack(spacing: Space.x1) {
-            Text(next.prayer.name).anisText(.title)
-            Text(next.start, format: clock.timeFormat).anisText(.display)
-            Countdown(seconds: next.start.timeIntervalSince(now))
-                .anisText(.label)
-                .foregroundStyle(Color(.anisOnSkyMuted))
-            DayArc(
-                times: clock.times(on: clock.today(at: now)), now: clock.dayFraction(at: now) * 1440, next: next.prayer
-            )
-            .frame(height: 170)
-            .padding(.top, Space.x4)
-        }
-        .foregroundStyle(Color(.anisOnSky))
-        .padding(.horizontal, Space.x5)
-        .padding(.vertical, Space.x4)
-        .frame(maxWidth: .infinity)
-        .background { NightScene(hasTown: false, hasStars: false) }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private func rows(_ clock: PrayerClock, _ now: Date) -> some View {
-        let next = clock.next(after: now)
-        let today = clock.today(at: now)
-        ForEach(Prayer.allCases, id: \.self) { prayer in
-            let start = clock.start(of: prayer, on: today)
-            let isNext = prayer == next.prayer && start == next.start
-            HStack(spacing: Space.x4) {
-                Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
-                Text(prayer.name).anisText(isNext ? .heading : .body)
-                Spacer(minLength: 0)
-                Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
-            }
-            .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
-            .frame(minHeight: 56)
-            .accessibilityElement(children: .combine)
-            Line()
-        }
-        if !clock.method.isVerified {
+    private var unverified: some View {
+        VStack(spacing: 0) {
             Button {
                 explains = true
             } label: {
@@ -114,6 +74,69 @@ struct PrayersView: View {
             }
             .buttonStyle(.plain)
             Line()
+        }
+    }
+}
+
+/// The next prayer, how long until then, and the day as an arc.
+private struct NextPrayer: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        let clock = app.clock(preferences)
+        TimelineView(.everyMinute) { context in
+            let now = context.date
+            let next = clock.next(after: now)
+            VStack(spacing: Space.x1) {
+                Text(next.prayer.name).anisText(.title)
+                Text(next.start, format: clock.timeFormat).anisText(.display)
+                Countdown(seconds: next.start.timeIntervalSince(now))
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisOnSkyMuted))
+                DayArc(
+                    times: clock.times(on: clock.today(at: now)), now: clock.dayFraction(at: now) * 1440,
+                    next: next.prayer
+                )
+                .frame(maxWidth: Room.readable)
+                .frame(height: pane.isShort ? 130 : 170)
+                .padding(.top, pane.isShort ? Space.x2 : Space.x4)
+            }
+            .foregroundStyle(Color(.anisOnSky))
+            .padding(.horizontal, Space.x5)
+            .padding(.top, pane.isShort ? Space.x1 : Space.x4)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// The times of today, in words.
+struct PrayerRows: View {
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+
+    var body: some View {
+        let clock = app.clock(preferences)
+        TimelineView(.everyMinute) { context in
+            let next = clock.next(after: context.date)
+            let today = clock.today(at: context.date)
+            VStack(spacing: 0) {
+                ForEach(Prayer.allCases, id: \.self) { prayer in
+                    let start = clock.start(of: prayer, on: today)
+                    let isNext = prayer == next.prayer && start == next.start
+                    HStack(spacing: Space.x4) {
+                        Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
+                        Text(prayer.name).anisText(isNext ? .heading : .body)
+                        Spacer(minLength: 0)
+                        Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                    }
+                    .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
+                    .frame(minHeight: 56)
+                    .accessibilityElement(children: .combine)
+                    Line()
+                }
+            }
         }
     }
 }

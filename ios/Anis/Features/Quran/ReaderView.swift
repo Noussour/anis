@@ -1,7 +1,8 @@
 import AnisCore
 import SwiftUI
 
-/// The mushaf, one page at a time. Pages always turn from right to left, like the paper one.
+/// The mushaf, one page at a time, or two facing pages when both fit. Pages always turn from right to left, like the
+/// paper one, and the odd page is on the right.
 struct ReaderView: View {
     /// Where to open. Nil means the last place read.
     var verse: Int?
@@ -11,28 +12,39 @@ struct ReaderView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.locale) private var locale
+    @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var page: Int?
     @State private var changesSize = false
 
     var body: some View {
         @Bindable var preferences = preferences
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(1...app.index.pages, id: \.self) { page in
-                    MushafPage(page: page, marked: isMarked ? verse : nil)
-                        .containerRelativeFrame([.horizontal, .vertical])
+        GeometryReader { geometry in
+            let columns = columns(geometry)
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(1...app.index.pages, id: \.self) { page in
+                        MushafPage(page: page, marked: isMarked ? verse : nil, margin: margin(geometry))
+                            .containerRelativeFrame(.horizontal, count: columns, spacing: 0)
+                            .containerRelativeFrame(.vertical)
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .scrollTargetLayout()
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .environment(\.layoutDirection, .rightToLeft)
+            .background { keys(columns) }
+            .onChange(of: columns, initial: true) {
+                let place = page ?? app.index.firstPage(ofVerse: max(verse ?? app.readingVerse, 1))
+                page = (place - 1) / columns * columns + 1
+            }
         }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
-        .scrollIndicators(.hidden)
-        .environment(\.layoutDirection, .rightToLeft)
         .background(Color(.anisBackground))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.hidden, for: .tabBar)
+        .toolbarVisibility(width == .compact ? .hidden : .automatic, for: .tabBar)
         .toolbar {
             ToolbarItem {
                 Button {
@@ -51,12 +63,37 @@ struct ReaderView: View {
                 }
             }
         }
-        .onAppear {
-            if page == nil { page = app.index.firstPage(ofVerse: max(verse ?? app.readingVerse, 1)) }
-        }
         .onChange(of: page) {
             if let first { app.readingVerse = first }
         }
+    }
+
+    /// Two pages when each of them keeps enough words on a line. On a folded iPhone Duo, one on each side of the fold.
+    private func columns(_ geometry: GeometryProxy) -> Int {
+        if let fold = geometry.fold { return fold.height > fold.width ? 2 : 1 }
+        let isWide = geometry.size.width >= 2 * max(400, preferences.readingSize * 14)
+        return isWide && geometry.size.height >= Room.short ? 2 : 1
+    }
+
+    /// Keeps the words away from the fold.
+    private func margin(_ geometry: GeometryProxy) -> CGFloat {
+        guard let fold = geometry.fold, fold.height > fold.width else { return Space.x5 }
+        return max(Space.x5, fold.width / 2)
+    }
+
+    /// The arrows of a keyboard turn the pages. The next page is on the left.
+    private func keys(_ columns: Int) -> some View {
+        ZStack {
+            Button("zone.forward") { turn(columns) }.keyboardShortcut(.leftArrow, modifiers: [])
+            Button("zone.back") { turn(-columns) }.keyboardShortcut(.rightArrow, modifiers: [])
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private func turn(_ pages: Int) {
+        guard let page, (1...app.index.pages).contains(page + pages) else { return }
+        withAnimation(reducesMotion ? nil : .easeInOut(duration: Motion.calm.seconds)) { self.page = page + pages }
     }
 
     /// The first verse of the page on the screen.
@@ -68,6 +105,7 @@ struct ReaderView: View {
 private struct MushafPage: View {
     let page: Int
     let marked: Int?
+    let margin: CGFloat
 
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
@@ -92,8 +130,11 @@ private struct MushafPage: View {
                     .foregroundStyle(Color(.anisTextMuted))
                     .accessibilityLabel(Text("quran.page \(page)"))
             }
-            .padding(.horizontal, Space.x5)
+            // Long lines are hard to follow, whatever the size of the letters.
+            .frame(maxWidth: max(Room.readable, preferences.readingSize * 24))
+            .padding(.horizontal, margin)
             .padding(.vertical, Space.x4)
+            .frame(maxWidth: .infinity)
         }
         .task(id: page) { await load() }
     }

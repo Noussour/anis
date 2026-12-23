@@ -30,7 +30,8 @@ final class PrayerTextController: UIViewController {
     private let lineHeight: Double
     /// Heights of the rows for one width.
     private var heights: [Int: CGFloat] = [:]
-    private var width: CGFloat = 0
+    /// Of the text, after the last layout.
+    private var laidOut = CGSize.zero
     /// Before the first touch, the estimate of the last time stays.
     private var isTouched = false
     private var isPlaced = false
@@ -41,8 +42,7 @@ final class PrayerTextController: UIViewController {
     private var exactOffset = 0.0
 
     private var rows: [PrayerText.Row] { content.text.rows }
-    /// Width of a line.
-    private var room: CGFloat { table.bounds.width - 2 * VerseCell.side }
+    private var lineWidth: CGFloat { table.bounds.width - 2 * VerseCell.side }
 
     init(_ content: PrayerTextView) {
         self.content = content
@@ -66,22 +66,44 @@ final class PrayerTextController: UIViewController {
         table.register(MarkCell.self, forCellReuseIdentifier: "mark")
         table.dataSource = self
         table.delegate = self
-        table.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
         table.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: String(localized: "zone.forward")) { [weak self] _ in
                 self?.forward() != nil
             },
             UIAccessibilityCustomAction(name: String(localized: "zone.back")) { [weak self] _ in self?.back() != nil },
         ]
-        view = table
+        view = UIView()
+        view.addSubview(table)
+        // Also around the text: on a folded phone, the half without text is a large button.
+        view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
+    }
+
+    /// A line across the fold of an iPhone Duo is hard to read, so the text stays in one half: the upper one, or the
+    /// right one where a line starts.
+    private var room: CGRect {
+        let sides = UIEdgeInsets(top: 0, left: view.safeAreaInsets.left, bottom: 0, right: view.safeAreaInsets.right)
+        var room = view.bounds.inset(by: sides)
+        if #available(iOS 27.1, *), let fold = view.reservedRegions(kind: .division).first?.frame {
+            if fold.width > fold.height {
+                room.size.height = fold.minY - room.minY
+            } else {
+                room = CGRect(x: fold.maxX, y: room.minY, width: room.maxX - fold.maxX, height: room.height)
+            }
+        }
+        return room
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        guard table.bounds.width != width, table.bounds.width > 0 else { return }
-        // The phone was turned: the lines change, so the place inside the verse is kept as a part of its height.
+        let room = room
+        guard room.size != laidOut, room.width > 0, room.height > 0 else {
+            table.frame = room
+            return
+        }
+        // The window changed: the lines change, so the place inside the verse is kept as a part of its height.
         let place = isPlaced ? self.place : (row: min(content.startRow, rows.count - 1), part: 0)
-        width = table.bounds.width
+        table.frame = room
+        laidOut = room.size
         heights = [:]
         // Room below the last mark, so that it can also come to the middle.
         table.contentInset.bottom = table.bounds.height / 2
@@ -92,6 +114,24 @@ final class PrayerTextController: UIViewController {
         isPlaced = true
         report()
     }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        becomeFirstResponder()
+    }
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    /// A keyboard, or a page turner, which sends the same keys.
+    override var keyCommands: [UIKeyCommand]? {
+        let forward = [UIKeyCommand.inputDownArrow, UIKeyCommand.inputPageDown, UIKeyCommand.inputLeftArrow, " "]
+        let back = [UIKeyCommand.inputUpArrow, UIKeyCommand.inputPageUp, UIKeyCommand.inputRightArrow]
+        return forward.map { UIKeyCommand(input: $0, modifierFlags: [], action: #selector(forwardKey)) }
+            + back.map { UIKeyCommand(input: $0, modifierFlags: [], action: #selector(backKey)) }
+    }
+
+    @objc private func forwardKey() { forward() }
+    @objc private func backKey() { back() }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
@@ -263,7 +303,7 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         if let height = heights[indexPath.row] { return height }
         var height = MarkCell.height
         if case .verse(let id, _) = rows[indexPath.row] {
-            let page = CGSize(width: room, height: .greatestFiniteMagnitude)
+            let page = CGSize(width: lineWidth, height: .greatestFiniteMagnitude)
             let bounds = styled(id).boundingRect(with: page, options: .usesLineFragmentOrigin, context: nil)
             height = (bounds.height / lineHeight).rounded(.up) * lineHeight + 2 * VerseCell.margin
         }
@@ -290,7 +330,7 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         let index = id - content.text.night.start - 1
         let text = NSMutableAttributedString.quran(
             content.verses.indices.contains(index) ? content.verses[index].drawable : "",
-            size: content.size, width: room)
+            size: content.size, width: lineWidth)
         text.addAttributes(
             [.paragraphStyle: style, .foregroundColor: UIColor(resource: .anisPrayerText)],
             range: NSRange(location: 0, length: text.length))

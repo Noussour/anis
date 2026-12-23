@@ -39,25 +39,21 @@ struct QiblaView: View {
         .sensoryFeedback(trigger: isAligned) { _, isNow in isNow ? .alignment : nil }
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
-        .onGeometryChange(for: Bool.self) {
-            $0.size.width > $0.size.height
-        } action: { _ in
-            followInterface()
-        }
+        // Turning the device always moves the compass, also when the window keeps its size.
+        .onChange(of: compass.heading, initial: true) { followInterface() }
     }
 
     private func dial(bearing: Double, heading: Double, @ViewBuilder words: () -> some View) -> some View {
-        VStack(spacing: Space.x8) {
-            QiblaDial(bearing: bearing, heading: heading, isAligned: isAligned).frame(maxWidth: 340)
-            VStack(spacing: Space.x2) {
+        TwoPanes {
+            DialRoom { QiblaDial(bearing: bearing, heading: heading, isAligned: isAligned) }
+        } second: {
+            WordsRoom {
                 words()
                 Text("qibla.angle \(Int(bearing.rounded())) \(app.clock(preferences).city.name(in: locale))")
                     .anisText(.label)
                     .foregroundStyle(Color(.anisOnSkyMuted))
             }
-            .multilineTextAlignment(.center)
         }
-        .padding(Space.x8)
     }
 
     private var calibration: some View {
@@ -66,6 +62,7 @@ struct QiblaView: View {
             Text("qibla.calibrate").anisText(.heading).multilineTextAlignment(.center)
         }
         .padding(Space.x8)
+        .scrollsWhenShort()
     }
 
     /// Degrees to turn, from -180 (left) to 180 (right).
@@ -82,8 +79,37 @@ struct QiblaView: View {
         switch scene?.effectiveGeometry.interfaceOrientation {
         case .landscapeLeft: compass.setOrientation(.landscapeRight)
         case .landscapeRight: compass.setOrientation(.landscapeLeft)
+        case .portraitUpsideDown: compass.setOrientation(.portraitUpsideDown)
         default: compass.setOrientation(.portrait)
         }
+    }
+}
+
+/// The dial, as large as its part of the screen allows.
+private struct DialRoom<Content: View>: View {
+    @ViewBuilder let dial: Content
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        let height = pane.height ?? 0
+        let isAlone = pane.isBeside || pane.isShort
+        dial
+            .frame(maxWidth: (isAlone ? height - 2 * Space.x5 : height * 0.55).clamped(to: 160...480))
+            .frame(maxWidth: .infinity, minHeight: isAlone ? height : height * 0.68)
+            .padding(.horizontal, Space.x5)
+    }
+}
+
+private struct WordsRoom<Content: View>: View {
+    @ViewBuilder let words: Content
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        VStack(spacing: Space.x2) { words }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Space.x8)
+            .padding(.bottom, Space.x5)
+            .frame(maxWidth: .infinity, minHeight: pane.isBeside || pane.isShort ? pane.height : nil)
     }
 }
 

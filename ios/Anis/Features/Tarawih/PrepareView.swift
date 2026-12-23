@@ -19,35 +19,32 @@ struct PrepareView: View {
 
     var body: some View {
         @Bindable var preferences = preferences
-        ScrollView {
+        TwoPanes {
+            preview
+        } second: {
             VStack(spacing: Space.x6) {
-                preview
-                VStack(spacing: Space.x6) {
-                    distance(size: $preferences.tarawihSize)
-                    HStack(alignment: .top, spacing: Space.x2) {
-                        choice(.tap, "advance.tap", .iconTap)
-                        choice(.scroll, "advance.scroll", .iconScroll)
-                        choice(.voice, "advance.voice", .iconVoice)
-                    }
-                    if preferences.advance != .tap { speed }
-                    HStack(spacing: Space.x6) {
-                        TouchZones(moves: preferences.advance != .tap)
-                        VStack(alignment: .leading, spacing: Space.x5) {
-                            IconLabel("tarawih.silence", .iconSilent)
-                            IconLabel("tarawih.finishHint", .iconClose)
-                        }
-                        .anisText(.label)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    notice
+                distance(size: $preferences.tarawihSize)
+                HStack(alignment: .top, spacing: Space.x2) {
+                    choice(.tap, "advance.tap", .iconTap)
+                    choice(.scroll, "advance.scroll", .iconScroll)
+                    choice(.voice, "advance.voice", .iconVoice)
                 }
-                .padding(.horizontal, Space.x5)
+                if preferences.advance != .tap { speed }
+                HStack(spacing: Space.x6) {
+                    TouchZones(moves: preferences.advance != .tap)
+                    VStack(alignment: .leading, spacing: Space.x5) {
+                        IconLabel("tarawih.silence", .iconSilent)
+                        IconLabel("tarawih.finishHint", .iconClose)
+                    }
+                    .anisText(.label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                notice
             }
-            .padding(.bottom, Space.x5)
-        }
-        .foregroundStyle(Color(.anisText))
-        .background(Color(.anisBackground))
-        .safeAreaInset(edge: .bottom) {
+            .padding(.horizontal, Space.x5)
+            .padding(.vertical, Space.x5)
+            .readable()
+        } footer: {
             Button {
                 begin()
             } label: {
@@ -59,6 +56,8 @@ struct PrepareView: View {
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
         }
+        .foregroundStyle(Color(.anisText))
+        .background(Color(.anisBackground))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -85,25 +84,7 @@ struct PrepareView: View {
 
     /// The first words, exactly as they will look.
     private var preview: some View {
-        Color(.anisPrayerBackground)
-            .frame(height: 210)
-            .overlay(alignment: .top) {
-                GeometryReader { page in
-                    let width = page.size.width - 2 * Space.x4
-                    Text(
-                        AttributedString(
-                            .quran(firstVerse?.drawable ?? "", size: preferences.tarawihSize, width: width))
-                    )
-                    .quranText(size: preferences.tarawihSize)
-                    .foregroundStyle(Color(.anisPrayerText))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: width, alignment: .leading)
-                    .padding(.horizontal, Space.x4)
-                    .environment(\.layoutDirection, .rightToLeft)
-                }
-            }
-            .clipped()
-            .accessibilityElement(children: .combine)
+        Preview(text: firstVerse?.drawable ?? "", size: preferences.tarawihSize)
     }
 
     private func distance(size: Binding<Double>) -> some View {
@@ -190,6 +171,32 @@ struct PrepareView: View {
             PrayerDraft(
                 khatmaID: plan.khatma.isExample ? nil : plan.khatma.id, nightNumber: next.night, night: night,
                 started: .now))
+    }
+}
+
+/// A piece of the page of the prayer. Beside the choices, it takes the whole height.
+private struct Preview: View {
+    let text: String
+    let size: Double
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        Color(.anisPrayerBackground)
+            .frame(height: pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360))
+            .overlay(alignment: .top) {
+                GeometryReader { page in
+                    let width = page.size.width - 2 * Space.x4
+                    Text(AttributedString(.quran(text, size: size, width: width)))
+                        .quranText(size: size)
+                        .foregroundStyle(Color(.anisPrayerText))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: width, alignment: .leading)
+                        .padding(.horizontal, Space.x4)
+                        .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+            .clipped()
+            .accessibilityElement(children: .combine)
     }
 }
 

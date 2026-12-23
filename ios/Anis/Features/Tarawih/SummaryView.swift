@@ -29,9 +29,10 @@ struct SummaryView: View {
     }
 
     var body: some View {
-        ScrollView {
+        TwoPanes {
+            arches.padding(Space.x5).readable()
+        } second: {
             VStack(spacing: Space.x6) {
-                arches
                 if draft.khatmaID == nil {
                     Text("tarawih.exampleNotSaved")
                         .anisText(.body)
@@ -50,10 +51,8 @@ struct SummaryView: View {
                 }
             }
             .padding(Space.x5)
-        }
-        .foregroundStyle(Color(.anisText))
-        .background(Color(.anisBackground))
-        .safeAreaInset(edge: .bottom) {
+            .readable()
+        } footer: {
             VStack(spacing: Space.x2) {
                 if draft.khatmaID == nil {
                     Button("action.done", action: close).buttonStyle(.accent)
@@ -76,6 +75,8 @@ struct SummaryView: View {
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
         }
+        .foregroundStyle(Color(.anisText))
+        .background(Color(.anisBackground))
         .navigationTitle("night.number \(draft.nightNumber)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -21,7 +21,7 @@ extension View {
 
     /// One plain screen: our background behind a system list or form.
     func anisBackground() -> some View {
-        scrollContentBackground(.hidden).background(Color(.anisBackground))
+        readableRows().scrollContentBackground(.hidden).background(Color(.anisBackground))
     }
 }
 
@@ -103,10 +103,12 @@ struct AccentButtonStyle: ButtonStyle {
             .anisText(.heading)
             .foregroundStyle(Color(.anisOnAccent))
             .padding(.horizontal, Space.x6)
-            .frame(maxWidth: .infinity, minHeight: Size.touch + Space.x2)
+            .frame(maxWidth: Room.button, minHeight: Size.touch + Space.x2)
             .background(Color(.anisSkyAccent), in: .capsule)
             .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
             .contentShape(.capsule)
+            .hoverEffect(.lift)
+            .frame(maxWidth: .infinity)
     }
 }
 
@@ -124,6 +126,7 @@ struct QuietButtonStyle: ButtonStyle {
             .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .capsule)
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4)
             .contentShape(.capsule)
+            .hoverEffect(.lift)
     }
 }
 
@@ -161,6 +164,7 @@ struct TileLabel: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
+        .hoverEffect()
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -276,8 +280,18 @@ struct EmptyScreen<Actions: View>: View {
             actions
         }
         .padding(Space.x6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .scrollsWhenShort()
         .background(Color(.anisBackground))
+    }
+}
+
+extension View {
+    /// In the middle of the screen, or scrolling when the screen is too low for it.
+    func scrollsWhenShort() -> some View {
+        GeometryReader { geometry in
+            ScrollView { frame(maxWidth: .infinity, minHeight: geometry.size.height) }
+                .scrollBounceBehavior(.basedOnSize)
+        }
     }
 }
 
@@ -318,8 +332,8 @@ extension View {
     }
 
     /// Rows of a list that lies directly on the background. The line runs under the whole row.
-    func plainRowStyle() -> some View {
-        listRowBackground(Color.clear)
+    func plainRowStyle(isSelected: Bool = false) -> some View {
+        listRowBackground(isSelected ? Color(.anisSurfaceTint) : .clear)
             .listRowSeparatorTint(Color(.anisOutline))
             .listRowSeparator(.hidden, edges: .top)
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }

@@ -5,18 +5,11 @@ import SwiftUI
 struct NightScene: View {
     var hasTown = true
     var hasStars = true
-    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Color(.anisSky)
-            // Only near the top: a small dot beside Arabic letters would read as a part of them. A phone on its side has
-            // no empty sky for them.
-            if hasStars, height != .compact {
-                Color.clear
-                    .overlay(alignment: .top) { Image(.artStars).resizable().scaledToFill().frame(height: 200) }
-                    .clipped()
-            }
+            if hasStars { Stars(height: 200).frame(maxHeight: .infinity, alignment: .top) }
             if hasTown { NightTown() }
         }
         .ignoresSafeArea(edges: .horizontal)
@@ -24,21 +17,30 @@ struct NightScene: View {
     }
 }
 
-/// Puts the sky behind the content and the town under it. A phone on its side is too low for the town.
-private struct AboveTown: ViewModifier {
-    let hasStars: Bool
-    @Environment(\.verticalSizeClass) private var height
+/// Puts the sky behind the content and the town under it. A low screen has no room for the town. Beside another part,
+/// the sky fills the whole height.
+private struct Sky: ViewModifier {
+    let hasTown: Bool
+    @Environment(\.pane) private var pane
+    @State private var width: CGFloat = 0
 
     func body(content: Content) -> some View {
-        let hasTown = height != .compact
+        let hasTown = hasTown && !pane.isShort
         content
-            .padding(.bottom, hasTown ? NightTown.height + Space.x3 : Space.x5)
-            .background { NightScene(hasTown: hasTown, hasStars: hasStars) }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
+            .frame(minHeight: pane.isBeside ? pane.height : nil)
+            .background { NightScene(hasTown: hasTown, hasStars: false) }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                width = $0
+            }
     }
 }
 
 extension View {
-    func aboveTown(hasStars: Bool = true) -> some View { modifier(AboveTown(hasStars: hasStars)) }
+    func onSky(hasTown: Bool = true) -> some View { modifier(Sky(hasTown: hasTown)) }
 
     /// A screen that starts in the sky and ends on the ground, also when it is pulled beyond its ends.
     func skyScreen() -> some View {
@@ -55,34 +57,83 @@ extension View {
     }
 
     /// The part of a sky screen that lies on the ground.
-    func ground() -> some View {
-        frame(maxWidth: .infinity, alignment: .leading)
-            .background { Color(.anisBackground).ignoresSafeArea(edges: .horizontal) }
+    func ground() -> some View { modifier(Ground()) }
+}
+
+private struct Ground: ViewModifier {
+    @Environment(\.pane) private var pane
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: Room.readable, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: pane.isBeside ? pane.height : nil, alignment: .top)
+            .background { Color(.anisBackground).ignoresSafeArea(edges: [.horizontal, .bottom]) }
+    }
+}
+
+/// Never behind text: a small dot beside Arabic letters would read as a part of them.
+struct Stars: View {
+    let height: CGFloat
+
+    var body: some View { Scenery(image: .artStars, height: height, ratio: 2, isColoured: true) }
+}
+
+/// A drawing in the middle. In a wide window it goes on at both sides, mirrored so that the ends meet.
+private struct Scenery: View {
+    let image: ImageResource
+    let height: CGFloat
+    /// Width for a height of 1.
+    let ratio: CGFloat
+    /// Has its own colours, instead of the colour of the scene.
+    var isColoured = false
+
+    var body: some View {
+        Color.clear
+            .frame(height: height)
+            .overlay {
+                HStack(spacing: 0) {
+                    ForEach(-2...2, id: \.self) { place in
+                        Image(image)
+                            .renderingMode(isColoured ? .original : .template)
+                            .resizable()
+                            .frame(width: height * ratio, height: height)
+                            .scaleEffect(x: place.isMultiple(of: 2) ? 1 : -1)
+                    }
+                }
+                .fixedSize()
+            }
+            .clipped()
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
     }
 }
 
 /// A town at night. Its ground has the colour of the screen, so the scene flows into it.
 struct NightTown: View {
-    static let height: CGFloat = 112
+    /// Width of the drawing for a height of 1.
+    private static let ratio: CGFloat = 4
+
+    @State private var width: CGFloat = 0
+
+    /// Grows with the window, but never becomes the subject of the screen.
+    static func height(for width: CGFloat) -> CGFloat { (width / ratio).clamped(to: 112...176) }
 
     var body: some View {
+        let height = Self.height(for: width)
         ZStack(alignment: .bottom) {
-            layer(.artHills).foregroundStyle(Color(.anisSkyShape)).padding(.bottom, Space.x5)
-            layer(.artTown).foregroundStyle(Color(.anisBackground))
-            layer(.artTownLights)
+            Scenery(image: .artHills, height: height, ratio: Self.ratio)
+                .foregroundStyle(Color(.anisSkyShape))
+                .padding(.bottom, height * 0.18)
+            Scenery(image: .artTown, height: height, ratio: Self.ratio)
+                .foregroundStyle(Color(.anisBackground))
+            Scenery(image: .artTownLights, height: height, ratio: Self.ratio, isColoured: true)
         }
-        .frame(height: Self.height, alignment: .bottom)
-        .environment(\.layoutDirection, .leftToRight)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
         .accessibilityHidden(true)
-    }
-
-    private func layer(_ image: ImageResource) -> some View {
-        Color.clear
-            .frame(height: Self.height)
-            .overlay(alignment: .bottom) {
-                Image(image).renderingMode(image == .artTownLights ? .original : .template).resizable().scaledToFill()
-            }
-            .clipped()
     }
 }
 

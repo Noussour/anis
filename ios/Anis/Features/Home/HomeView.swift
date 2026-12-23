@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One question: where do I stand tonight? One gold answer.
 struct HomeView: View {
-    private enum State: Equatable {
+    fileprivate enum State: Equatable {
         case loading, failed
         /// Nil when the person has no khatma in progress.
         case ready(KhatmaPlan?)
@@ -11,29 +11,18 @@ struct HomeView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.verticalSizeClass) private var height
     @SwiftUI.State private var state = State.loading
     @SwiftUI.State private var createsKhatma = false
 
     var body: some View {
-        GeometryReader { geometry in
-            ScrollView {
-                VStack(spacing: 0) {
-                    tonight
-                        .frame(maxWidth: 480)
-                        .padding(.horizontal, Space.x6)
-                        .padding(.top, geometry.safeAreaInsets.top + Space.x4)
-                        .frame(maxWidth: .infinity, minHeight: geometry.size.height * 0.62)
-                        .aboveTown()
-                    VStack(spacing: 0) {
-                        NextPrayerRow().padding(.horizontal, Space.x5)
-                        Line().padding(.horizontal, Space.x5)
-                        tools.padding(.horizontal, Space.x3).padding(.vertical, Space.x5)
-                    }
-                    .ground()
-                }
+        TwoPanes {
+            Tonight(state: state) { createsKhatma = true }.onSky()
+        } second: {
+            VStack(spacing: 0) {
+                HomePrayers().padding(.horizontal, Space.x5)
+                tools.padding(.horizontal, Space.x3).padding(.vertical, Space.x5)
             }
-            .ignoresSafeArea(edges: .top)
+            .ground()
         }
         // The bar stays empty: it only keeps the clock and the battery readable on the sky.
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) } }
@@ -45,44 +34,6 @@ struct HomeView: View {
             if scenePhase == .active { Task { await load() } }
         }
         .sheet(isPresented: $createsKhatma) { KhatmaForm(khatma: nil) }
-    }
-
-    @ViewBuilder private var tonight: some View {
-        switch state {
-        case .loading:
-            Color.clear
-        case .failed:
-            Text("failure.action").anisText(.body).foregroundStyle(Color(.anisOnSky))
-        case .ready(let plan):
-            VStack(spacing: Space.x3) {
-                TonightMoon(phase: Moon(evening: .today).phase).frame(width: height == .compact ? 48 : 116)
-                if app.waitingDraft != nil {
-                    waiting
-                } else if let plan, let next = plan.schedule.next, let night = next.verses, !night.isEmpty {
-                    TonightCard(plan: plan, number: next.night, night: night)
-                } else {
-                    nothing(plan)
-                }
-            }
-        }
-    }
-
-    private var waiting: some View {
-        VStack(spacing: Space.x5) {
-            Text("home.waiting").skyTitle()
-            Button("home.confirm") { app.tarawih = app.waitingDraft.map(TarawihEntry.confirm) }.buttonStyle(.accent)
-        }
-    }
-
-    private func nothing(_ plan: KhatmaPlan?) -> some View {
-        VStack(spacing: Space.x5) {
-            Text(plan == nil ? "khatmas.first" : "khatma.over").skyTitle()
-            Button {
-                createsKhatma = true
-            } label: {
-                IconLabel("khatmas.new", .iconPlus)
-            }.buttonStyle(.accent)
-        }
     }
 
     private var tools: some View {
@@ -127,6 +78,75 @@ struct HomeView: View {
             state = .ready(try await app.currentPlan())
         } catch {
             state = .failed
+        }
+    }
+}
+
+/// The moon of this evening, what to recite, and the one button.
+private struct Tonight: View {
+    let state: HomeView.State
+    let createKhatma: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.pane) private var pane
+
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        content
+            .frame(maxWidth: Room.button)
+            .padding(.horizontal, Space.x6)
+            .padding(.top, pane.isShort ? Space.x2 : Space.x4)
+            .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * (HomePrayers.showsDay(in: pane) ? 0.38 : 0.5))
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                width = $0
+            }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch state {
+        case .loading:
+            Color.clear
+        case .failed:
+            Text("failure.action").anisText(.body).foregroundStyle(Color(.anisOnSky))
+        case .ready(let plan):
+            VStack(spacing: Space.x3) {
+                TonightMoon(phase: Moon(evening: .today).phase)
+                    .frame(width: pane.isShort ? 48 : 116)
+                    .frame(maxWidth: .infinity)
+                    .background(alignment: .bottom) {
+                        // A low screen has no empty sky for them.
+                        if !pane.isShort { Stars(height: 260).frame(width: width) }
+                    }
+                if app.waitingDraft != nil {
+                    waiting
+                } else if let plan, let next = plan.schedule.next, let night = next.verses, !night.isEmpty {
+                    TonightCard(plan: plan, number: next.night, night: night)
+                } else {
+                    nothing(plan)
+                }
+            }
+        }
+    }
+
+    private var waiting: some View {
+        VStack(spacing: Space.x5) {
+            Text("home.waiting").skyTitle()
+            Button("home.confirm") { app.tarawih = app.waitingDraft.map(TarawihEntry.confirm) }.buttonStyle(.accent)
+        }
+    }
+
+    private func nothing(_ plan: KhatmaPlan?) -> some View {
+        VStack(spacing: Space.x5) {
+            Text(plan == nil ? "khatmas.first" : "khatma.over").skyTitle()
+            Button {
+                createKhatma()
+            } label: {
+                IconLabel("khatmas.new", .iconPlus)
+            }.buttonStyle(.accent)
         }
     }
 }
@@ -185,6 +205,22 @@ struct NightFacts: View {
         }
         .anisText(.label)
         .foregroundStyle(onSky ? Color(.anisOnSky) : Color(.anisTextMuted))
+    }
+}
+
+/// The next prayer, or the whole day when the screen has room for it.
+private struct HomePrayers: View {
+    @Environment(\.pane) private var pane
+
+    static func showsDay(in pane: Pane) -> Bool { (pane.height ?? 0) >= (pane.isBeside ? Room.short : 1000) }
+
+    var body: some View {
+        if Self.showsDay(in: pane) {
+            PrayerRows()
+        } else {
+            NextPrayerRow()
+            Line()
+        }
     }
 }
 

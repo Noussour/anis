@@ -5,38 +5,59 @@ struct WelcomeView: View {
     @State private var logsIn = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Space.x5) {
-                TonightMoon(phase: 45).frame(width: 150)
-                Text("welcome.title")
-                    .anisText(.display)
-                    .foregroundStyle(Color(.anisOnSky))
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+        GeometryReader { geometry in
+            // A low screen has the buttons beside the title, and no town.
+            let isShort = geometry.size.height < Room.short
+            ScrollView {
+                Group {
+                    if isShort {
+                        HStack(spacing: Space.x6) {
+                            title(moon: 88).frame(maxWidth: .infinity)
+                            buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
+                        }
+                    } else {
+                        title(moon: 150)
+                    }
+                }
+                .padding(Space.x6)
+                .frame(maxWidth: .infinity)
+                .containerRelativeFrame(.vertical) { height, _ in isShort ? height : height * 0.8 }
             }
-            .padding(Space.x6)
-            .frame(maxWidth: .infinity)
-            .containerRelativeFrame(.vertical) { height, _ in height * 0.8 }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: Space.x3) {
-                Button("welcome.start", action: start).buttonStyle(.accent)
-                Button("welcome.logIn") { logsIn = true }
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisText))
-                    .frame(minHeight: Size.touch)
-            }
-            .padding(.horizontal, Space.x6)
-            .padding(.top, NightTown.height)
-            .background(alignment: .top) {
-                VStack(spacing: 0) {
-                    NightTown()
-                    Color(.anisBackground).ignoresSafeArea()
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !isShort {
+                    VStack(spacing: 0) {
+                        NightTown().ignoresSafeArea(edges: .horizontal)
+                        buttons(Color(.anisText))
+                            .padding(.horizontal, Space.x6)
+                            .frame(maxWidth: .infinity)
+                            .background { Color(.anisBackground).ignoresSafeArea() }
+                    }
                 }
             }
+            .background { NightScene(hasTown: false, hasStars: !isShort).ignoresSafeArea() }
         }
-        .background { NightScene(hasTown: false).ignoresSafeArea() }
         .sheet(isPresented: $logsIn) { AccountEntryView(mode: .logIn, onDone: start) }
+    }
+
+    private func title(moon: CGFloat) -> some View {
+        VStack(spacing: Space.x5) {
+            TonightMoon(phase: 45).frame(width: moon)
+            Text("welcome.title")
+                .anisText(.display)
+                .foregroundStyle(Color(.anisOnSky))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func buttons(_ quiet: Color) -> some View {
+        VStack(spacing: Space.x3) {
+            Button("welcome.start", action: start).buttonStyle(.accent)
+            Button("welcome.logIn") { logsIn = true }
+                .anisText(.label)
+                .foregroundStyle(quiet)
+                .frame(minHeight: Size.touch)
+        }
     }
 }

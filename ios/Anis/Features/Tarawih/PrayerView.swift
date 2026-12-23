@@ -20,6 +20,8 @@ struct PrayerView: View {
                 Button(action: finish) {
                     Image(.iconClose).frame(width: Size.touch, height: Size.touch).contentShape(.rect)
                 }
+                .keyboardShortcut(.cancelAction)
+                .hoverEffect()
                 .accessibilityLabel("tarawih.finish")
                 Spacer()
                 Label {
@@ -39,7 +41,10 @@ struct PrayerView: View {
                     advance: preferences.advance, speed: preferences.speed, startRow: draft.row,
                     startRakaat: draft.rakaat, isActive: scenePhase == .active,
                     // Without a working microphone, the scrolling is constant.
-                    mayScroll: { voice.hearsVoice ?? true }, onMove: remember)
+                    mayScroll: { voice.hearsVoice ?? true }, onMove: remember
+                )
+                // A tap beside the notch counts too.
+                .ignoresSafeArea(edges: [.horizontal, .bottom])
             } else {
                 Spacer()
             }

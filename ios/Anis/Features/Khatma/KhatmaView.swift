@@ -5,6 +5,8 @@ import SwiftUI
 struct KhatmaView: View {
     /// Nil for the example plan of a guest.
     let id: Int64?
+    /// The khatma was deleted, or its group is no longer shared.
+    var onGone: () -> Void = {}
 
     @Environment(AppModel.self) private var app
     @Environment(\.locale) private var locale
@@ -17,23 +19,8 @@ struct KhatmaView: View {
     @State private var failed = false
 
     var body: some View {
-        ScrollView {
-            if let plan {
-                content(plan)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let plan, plan.khatma.status == .active, plan.schedule.next?.night == night(of: plan) {
-                Button {
-                    app.pray(plan)
-                } label: {
-                    IconLabel("home.pray", .iconArch)
-                }
-                .buttonStyle(.accent)
-                .padding(.horizontal, Space.x5)
-                .padding(.vertical, Space.x3)
-                .ground()
-            }
+        Group {
+            if let plan { content(plan) } else { Color.clear }
         }
         .navigationTitle(
             plan.map { $0.khatma.isExample ? String(localized: "home.example") : $0.khatma.draft.name } ?? ""
@@ -51,7 +38,7 @@ struct KhatmaView: View {
 
     private func content(_ plan: KhatmaPlan) -> some View {
         let night = night(of: plan)
-        return VStack(spacing: 0) {
+        return TwoPanes {
             VStack(spacing: Space.x4) {
                 // Two percent more is less than half a page, so it is not worth saying.
                 if plan.khatma.status != .active || abs(plan.schedule.loadChange) >= 3 { status(plan) }
@@ -63,15 +50,29 @@ struct KhatmaView: View {
                         selection = $0
                     })
             }
+            .readable()
             .padding(.horizontal, Space.x4)
             .padding(.top, Space.x3)
-            .aboveTown(hasStars: false)
+            .onSky()
+        } second: {
             VStack(alignment: .leading, spacing: Space.x6) {
                 NightDetails(plan: plan, number: night)
                 if !people.isEmpty { progress }
             }
             .padding(Space.x5)
             .ground()
+        } footer: {
+            if plan.khatma.status == .active, plan.schedule.next?.night == night {
+                Button {
+                    app.pray(plan)
+                } label: {
+                    IconLabel("home.pray", .iconArch)
+                }
+                .buttonStyle(.accent)
+                .padding(.horizontal, Space.x5)
+                .padding(.vertical, Space.x3)
+                .ground()
+            }
         }
         .sensoryFeedback(.selection, trigger: selection)
     }
@@ -170,7 +171,8 @@ struct KhatmaView: View {
             return
         }
         guard let user = app.account?.id, let loaded = try? await app.plan(of: id) else {
-            dismiss()  // Deleted, or its group is no longer shared.
+            dismiss()
+            onGone()
             return
         }
         plan = loaded

@@ -9,9 +9,42 @@ struct QuranView: View {
     @Environment(\.locale) private var locale
     @State private var text = ""
     @State private var found: [Verse] = []
+    @State private var selection: Place?
+    @Environment(\.horizontalSizeClass) private var width
 
+    private enum Place: Hashable {
+        /// Where the person stopped reading.
+        case bookmark
+        case surah(Int)
+        case page(Int)
+        case verse(Int)
+    }
+
+    /// Side by side in a wide window, one after the other in a narrow one.
     var body: some View {
-        List {
+        ListAndDetail {
+            list
+        } detail: {
+            // Next to the list, the last place read is always open.
+            if let place = selection ?? (width == .regular ? .bookmark : nil) {
+                reader(place).id(place)
+            } else {
+                Color(.anisBackground).ignoresSafeArea()
+            }
+        }
+    }
+
+    @ViewBuilder private func reader(_ place: Place) -> some View {
+        switch place {
+        case .bookmark: ReaderView()
+        case .surah(let number): ReaderView(verse: app.index.surahs[number - 1].firstVerse)
+        case .page(let page): ReaderView(verse: app.index.firstVerse(ofPage: page))
+        case .verse(let verse): ReaderView(verse: verse, isMarked: true)
+        }
+    }
+
+    private var list: some View {
+        List(selection: $selection) {
             if text.isEmpty {
                 if app.readingVerse > 0 { bookmark }
                 ForEach(app.index.surahs, content: row)
@@ -34,9 +67,7 @@ struct QuranView: View {
     }
 
     private var bookmark: some View {
-        NavigationLink {
-            ReaderView()
-        } label: {
+        NavigationLink(value: Place.bookmark) {
             HStack(spacing: Space.x4) {
                 Image(.iconBookmark).foregroundStyle(Color(.anisAccentText)).frame(width: 44)
                 Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)).anisText(.heading)
@@ -46,13 +77,11 @@ struct QuranView: View {
         }
         .accessibilityLabel(Text("home.read"))
         .accessibilityValue(app.index.name(ofVerse: app.readingVerse, in: locale))
-        .plainRowStyle()
+        .plainRowStyle(isSelected: isShown(.bookmark))
     }
 
     private func row(_ surah: Surah) -> some View {
-        NavigationLink {
-            ReaderView(verse: surah.firstVerse)
-        } label: {
+        NavigationLink(value: Place.surah(surah.number)) {
             HStack(spacing: Space.x4) {
                 StarBadge(number: surah.number)
                 Text(verbatim: surah.name(in: locale)).anisText(.heading).foregroundStyle(Color(.anisText))
@@ -64,16 +93,16 @@ struct QuranView: View {
             }
             .accessibilityElement(children: .combine)
         }
-        .plainRowStyle()
+        .plainRowStyle(isSelected: isShown(.surah(surah.number)))
     }
+
+    private func isShown(_ place: Place) -> Bool { width == .regular && place == selection }
 
     private var page: Int? { text.wholeNumber.flatMap { (1...app.index.pages).contains($0) ? $0 : nil } }
 
     @ViewBuilder private var results: some View {
-        if let page, let verse = app.index.firstVerse(ofPage: page) {
-            NavigationLink {
-                ReaderView(verse: verse)
-            } label: {
+        if let page, app.index.firstVerse(ofPage: page) != nil {
+            NavigationLink(value: Place.page(page)) {
                 Label {
                     Text("quran.page \(page)").anisText(.heading)
                 } icon: {
@@ -81,12 +110,10 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
-            .plainRowStyle()
+            .plainRowStyle(isSelected: isShown(.page(page)))
         }
         if let verse = app.index.verse(at: text) {
-            NavigationLink {
-                ReaderView(verse: verse, isMarked: true)
-            } label: {
+            NavigationLink(value: Place.verse(verse)) {
                 Label {
                     Text(verbatim: app.index.name(ofVerse: verse, in: locale)).anisText(.heading)
                 } icon: {
@@ -94,13 +121,11 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
-            .plainRowStyle()
+            .plainRowStyle(isSelected: isShown(.verse(verse)))
         }
         ForEach(app.index.surahs(matching: text), content: row)
         ForEach(found) { verse in
-            NavigationLink {
-                ReaderView(verse: verse.id, isMarked: true)
-            } label: {
+            NavigationLink(value: Place.verse(verse.id)) {
                 VStack(alignment: .leading, spacing: Space.x1) {
                     Text(verbatim: verse.drawable).quranText(size: 24).foregroundStyle(Color(.anisText))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,7 +134,7 @@ struct QuranView: View {
                         .foregroundStyle(Color(.anisTextMuted))
                 }
             }
-            .plainRowStyle()
+            .plainRowStyle(isSelected: isShown(.verse(verse.id)))
         }
     }
 

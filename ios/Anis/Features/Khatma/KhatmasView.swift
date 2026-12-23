@@ -8,18 +8,23 @@ struct KhatmasView: View {
     @State private var creates = false
     @State private var filters = false
     @State private var signsUp = false
+    @State private var selection: Int64?
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         Group {
             if app.account == nil {
-                guest
+                NavigationStack { guest.navigationTitle("tab.khatmas") }
             } else if let khatmas {
-                if khatmas.isEmpty, !filter.hasConditions, filter.text.isEmpty { empty } else { list(khatmas) }
+                if khatmas.isEmpty, !filter.hasConditions, filter.text.isEmpty {
+                    NavigationStack { empty.navigationTitle("tab.khatmas") }
+                } else {
+                    listAndDetail(khatmas)
+                }
             } else {
                 Color(.anisBackground).ignoresSafeArea()
             }
         }
-        .navigationTitle("tab.khatmas")
         .task(id: Query(filter: filter, changes: app.changes)) { await load() }
         .sheet(isPresented: $creates) { KhatmaForm(khatma: nil) }
         .sheet(isPresented: $filters) { KhatmaFilterSheet(filter: $filter) }
@@ -52,14 +57,27 @@ struct KhatmasView: View {
         }
     }
 
-    private func list(_ khatmas: [Khatma]) -> some View {
-        List(khatmas) { khatma in
-            NavigationLink {
-                KhatmaView(id: khatma.id)
-            } label: {
-                KhatmaRow(khatma: khatma)
+    /// Side by side in a wide window, one after the other in a narrow one.
+    private func listAndDetail(_ khatmas: [Khatma]) -> some View {
+        ListAndDetail {
+            list(khatmas).navigationTitle("tab.khatmas")
+        } detail: {
+            if let selection {
+                KhatmaView(id: selection) { self.selection = nil }.id(selection)
+            } else {
+                Color(.anisBackground).ignoresSafeArea()
             }
-            .plainRowStyle()
+        }
+        .onChange(of: [width == .regular, selection == nil], initial: true) {
+            // Next to the list, an empty place would say nothing.
+            if width == .regular, selection == nil { selection = khatmas.first?.id }
+        }
+    }
+
+    private func list(_ khatmas: [Khatma]) -> some View {
+        List(khatmas, selection: $selection) { khatma in
+            NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                .plainRowStyle(isSelected: width == .regular && khatma.id == selection)
         }
         .listStyle(.plain)
         .anisBackground()
