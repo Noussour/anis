@@ -9,6 +9,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.databinding.DialogSizeBinding;
@@ -30,6 +31,11 @@ final class ReaderPane {
     private long userId;
     private ReaderAdapter adapter;
     private int asked;
+
+    /** The surah and the page named at the top, 0 before the text is shown. */
+    private int shownSurah;
+
+    private int shownPage;
 
     private record Text(long userId, MushafIndex index, List<Verse> verses, Typeface font) {}
 
@@ -92,10 +98,18 @@ final class ReaderPane {
         views.verses.setSelection(adapter.positionOf(Math.min(verse, index.verses())));
     }
 
+    /** Called for every movement of the list, so it changes nothing while the place is the same. */
     private void showPlace(int verse) {
-        Words words = new Words(screen);
-        views.toolbar.setTitle(words.surah(index.surahOf(verse)));
-        views.toolbar.setSubtitle(screen.getString(R.string.page, index.firstPageOf(verse)));
+        Surah surah = index.surahOf(verse);
+        int page = index.firstPageOf(verse);
+        if (surah.number() != shownSurah) {
+            shownSurah = surah.number();
+            views.toolbar.setTitle(new Words(screen).surah(surah));
+        }
+        if (page != shownPage) {
+            shownPage = page;
+            views.toolbar.setSubtitle(screen.getString(R.string.page, page));
+        }
     }
 
     /** The system may close the app at any moment after a pause, so the place is saved there. */
