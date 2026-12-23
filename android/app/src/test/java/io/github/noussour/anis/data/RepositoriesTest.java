@@ -17,6 +17,7 @@ import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
 import io.github.noussour.anis.domain.Member;
 import io.github.noussour.anis.domain.NightLog;
+import io.github.noussour.anis.domain.Progress;
 import io.github.noussour.anis.domain.Role;
 import io.github.noussour.anis.domain.School;
 import java.time.LocalDate;
@@ -304,8 +305,18 @@ public class RepositoriesTest {
         khatmas.logNight(sara, shared, 1, LAST, null, List.of());
         assertEquals(Khatma.Status.ACTIVE, khatmas.find(omar, shared).status());
         assertNull("nothing left for Sara", khatmas.current(sara));
+        assertEquals(
+                List.of(new Progress("Omar", 0), new Progress("Sara", 100)),
+                khatmas.people(sara, shared));
         khatmas.logNight(omar, shared, 1, LAST, null, List.of());
         assertEquals(Khatma.Status.FINISHED, khatmas.find(sara, shared).status());
+
+        long lina = signUp("Lina", "lina@example.org");
+        assertThrows(SecurityException.class, () -> khatmas.people(lina, shared));
+        groups.add(omar, circle, "lina@example.org");
+        assertEquals(Khatma.Status.ACTIVE, khatmas.find(omar, shared).status());
+        groups.remove(omar, circle, lina);
+        assertEquals(Khatma.Status.FINISHED, khatmas.find(omar, shared).status());
     }
 
     /** FR-031 to FR-033. */

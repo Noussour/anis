@@ -15,6 +15,7 @@ import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 
 /** The account of the person who is logged in, and what they can do with it. */
@@ -27,6 +28,7 @@ public class ProfileActivity extends MemberScreen {
         super.onCreate(savedInstanceState);
         views = ActivityProfileBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_profile);
+        views.groups.setOnClickListener(view -> open(GroupsActivity.class));
         views.edit.setOnClickListener(view -> open(EditProfileActivity.class));
         views.password.setOnClickListener(view -> open(ChangePasswordActivity.class));
         views.logout.setOnClickListener(view -> logOut());
@@ -97,7 +99,10 @@ public class ProfileActivity extends MemberScreen {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.delete_account_leader_title)
                     .setMessage(R.string.delete_account_leader_body)
-                    .setPositiveButton(R.string.close, null)
+                    .setNegativeButton(R.string.close, null)
+                    .setPositiveButton(
+                            R.string.delete_account_leader_action,
+                            (question, button) -> open(GroupsActivity.class))
                     .show();
             return;
         }

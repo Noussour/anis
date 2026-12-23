@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.group.GroupActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Anis.Toolbar.Back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/group"
+        tools:title="@string/khatma_group" />
+
+    <ListView
+        android:id="@+id/people"
+        style="@style/Widget.Anis.List"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:listitem="@layout/item_person" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/add"
+        style="@style/Widget.Anis.Button.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/space_4"
+        android:text="@string/group_add"
+        android:visibility="gone"
+        app:icon="@drawable/ic_plus"
+        tools:visibility="visible" />
+</LinearLayout>

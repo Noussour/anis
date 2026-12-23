@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only files another app may read, and only when the person shares one. -->
+<paths>
+    <cache-path
+        name="plans"
+        path="plans/" />
+</paths>

@@ -214,4 +214,46 @@
     <string name="night_recited">ما تلوته</string>
     <string name="night_rakaat">توقّف كل ركعة</string>
     <string name="rakaa">الركعة %1$d</string>
+
+    <!-- Groups -->
+    <string name="groups_title">مجموعاتي</string>
+    <string name="groups_new">مجموعة جديدة</string>
+    <string name="groups_empty_title">اختموا معًا</string>
+    <string name="groups_empty_body">تجمع المجموعة حسابات هذا الهاتف، كعائلة تتشارك جهازًا. لكل شخص لياليه وتقدّمه.</string>
+    <string name="group_people">الأشخاص: %1$d</string>
+    <string name="group_name">اسم المجموعة</string>
+    <string name="group_create">إنشاء المجموعة</string>
+    <string name="group_created">أُنشئت المجموعة</string>
+    <string name="group_rename">تغيير الاسم</string>
+    <string name="group_add">إضافة عضو</string>
+    <string name="group_add_action">إضافة</string>
+    <string name="group_add_body">يحتاج الشخص إلى حساب على هذا الهاتف أولًا.</string>
+    <string name="group_added">أُضيف العضو</string>
+    <string name="group_unknown_email">لا يوجد حساب بهذا البريد على هذا الهاتف</string>
+    <string name="group_already_member">هذا الشخص في المجموعة</string>
+    <string name="group_delete">حذف المجموعة</string>
+    <string name="group_delete_title">حذف «%1$s»؟</string>
+    <string name="group_delete_body">ستُحذف المجموعة وختماتها وكل الليالي المسجّلة فيها نهائيًا.</string>
+    <string name="group_deleted">حُذفت المجموعة</string>
+    <string name="group_leave">مغادرة المجموعة</string>
+    <string name="group_leave_title">مغادرة «%1$s»؟</string>
+    <string name="group_leave_body">لن ترى ختمات هذه المجموعة. يستطيع القائد إضافتك من جديد.</string>
+    <string name="group_hand_over">تسليم القيادة</string>
+    <string name="group_hand_over_title">تسليم القيادة إلى %1$s؟</string>
+    <string name="group_hand_over_body">ستصبح عضوًا، ولن تستطيع تعديل المجموعة أو ختماتها.</string>
+    <string name="group_remove">إزالة من المجموعة</string>
+    <string name="group_remove_title">إزالة %1$s؟</string>
+    <string name="group_remove_body">لن يرى هذا الشخص ختمات المجموعة.</string>
+    <string name="group_you">%1$s (أنت)</string>
+    <string name="group_member_actions">خيارات %1$s</string>
+    <string name="role_leader">قائد</string>
+    <string name="role_member">عضو</string>
+    <string name="khatma_people">تقدّم المجموعة</string>
+
+    <!-- Shared plan -->
+    <string name="share_no_app">لا يوجد تطبيق يستقبل الملف</string>
+    <string name="share_heading">خطة %1$s</string>
+    <string name="share_facts">الليالي: %1$d. الركعات كل ليلة: %2$d.</string>
+    <string name="share_night">الليلة %1$d، %2$s: %3$s</string>
+    <string name="share_footer">رواية ورش عن نافع. من تطبيق أنيس.</string>
 </resources>

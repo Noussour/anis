@@ -7,15 +7,18 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Toast;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
 import io.github.noussour.anis.databinding.HeaderKhatmaBinding;
+import io.github.noussour.anis.databinding.ItemProgressBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Khatma;
+import io.github.noussour.anis.domain.Progress;
 import io.github.noussour.anis.domain.Schedule;
+import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
+import java.util.List;
 
 /** One khatma: the next night, then every night with what was planned or recited. */
 public class KhatmaActivity extends MemberScreen {
@@ -54,6 +57,28 @@ public class KhatmaActivity extends MemberScreen {
     protected void onAccount(Account account) {
         userId = account.id();
         load(() -> KhatmaState.read(app, userId, khatmaId), this::show);
+        load(
+                () ->
+                        app.khatmas().find(userId, khatmaId) == null
+                                ? List.<Progress>of()
+                                : app.khatmas().people(userId, khatmaId),
+                this::showPeople);
+    }
+
+    /** Empty for a khatma recited alone. */
+    private void showPeople(List<Progress> people) {
+        header.people.setVisibility(people.isEmpty() ? View.GONE : View.VISIBLE);
+        int title = 1;
+        header.peopleRows.removeViews(title, header.peopleRows.getChildCount() - title);
+        Words words = new Words(this);
+        for (Progress person : people) {
+            ItemProgressBinding row =
+                    ItemProgressBinding.inflate(getLayoutInflater(), header.peopleRows, false);
+            row.name.setText(person.name());
+            row.progress.setProgress(person.percent());
+            row.percent.setText(words.percent(person.percent()));
+            header.peopleRows.addView(row.getRoot());
+        }
     }
 
     private void show(KhatmaState newState) {
@@ -136,8 +161,15 @@ public class KhatmaActivity extends MemberScreen {
     }
 
     private boolean onAction(MenuItem item) {
+        if (state == null) {
+            return true; // Still loading.
+        }
         if (item.getItemId() == R.id.edit) {
             KhatmaFormActivity.edit(this, khatmaId);
+        } else if (item.getItemId() == R.id.share) {
+            load(
+                    () -> PlanFile.write(this, state),
+                    file -> startActivity(PlanFile.share(this, file)));
         } else if (item.getItemId() == R.id.pause) {
             boolean pause = !paused();
             load(
@@ -153,12 +185,12 @@ public class KhatmaActivity extends MemberScreen {
     }
 
     private void confirmDeletion() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.khatma_delete_title, state.khatma().name()))
-                .setMessage(R.string.khatma_delete_body)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (dialog, button) -> delete())
-                .show();
+        Ask.confirm(
+                this,
+                getString(R.string.khatma_delete_title, state.khatma().name()),
+                R.string.khatma_delete_body,
+                R.string.delete,
+                this::delete);
     }
 
     private void delete() {

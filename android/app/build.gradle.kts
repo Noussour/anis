@@ -38,6 +38,7 @@ android {
         isIncludeAndroidResources = true
         all { test ->
             test.maxHeapSize = "2g"
+            test.maxParallelForks = 2
             test.systemProperty("anis.shared", shared.path)
             // Listed in Robolectric's setup guide for JDK 17 and later.
             test.jvmArgs(

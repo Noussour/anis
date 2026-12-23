@@ -86,6 +86,30 @@
         android:layout_height="wrap_content"
         android:text="@string/khatma_change_nights" />
 
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/people"
+        style="@style/Widget.Anis.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/people_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <TextView
+                style="@style/Widget.Anis.Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/khatma_people" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <TextView
         android:id="@+id/note"
         style="@style/Widget.Anis.Text.Muted"

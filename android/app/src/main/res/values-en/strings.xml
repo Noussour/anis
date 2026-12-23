@@ -213,4 +213,46 @@
     <string name="night_recited">Recited</string>
     <string name="night_rakaat">Where each rak’a stops</string>
     <string name="rakaa">Rak’a %1$d</string>
+
+    <!-- Groups -->
+    <string name="groups_title">My groups</string>
+    <string name="groups_new">New group</string>
+    <string name="groups_empty_title">Finish a khatma together</string>
+    <string name="groups_empty_body">A group gathers accounts of this phone, like a family that shares a tablet. Everyone keeps their own nights and progress.</string>
+    <string name="group_people">People: %1$d</string>
+    <string name="group_name">Name of the group</string>
+    <string name="group_create">Create the group</string>
+    <string name="group_created">The group is created</string>
+    <string name="group_rename">Rename</string>
+    <string name="group_add">Add a member</string>
+    <string name="group_add_action">Add</string>
+    <string name="group_add_body">The person needs an account on this phone first.</string>
+    <string name="group_added">The member is added</string>
+    <string name="group_unknown_email">No account on this phone has this email</string>
+    <string name="group_already_member">This person is already in the group</string>
+    <string name="group_delete">Delete the group</string>
+    <string name="group_delete_title">Delete “%1$s”?</string>
+    <string name="group_delete_body">The group, its khatmas and every night logged in them go for good.</string>
+    <string name="group_deleted">The group is deleted</string>
+    <string name="group_leave">Leave the group</string>
+    <string name="group_leave_title">Leave “%1$s”?</string>
+    <string name="group_leave_body">You will not see the khatmas of this group. The leader can add you again.</string>
+    <string name="group_hand_over">Hand over the group</string>
+    <string name="group_hand_over_title">Hand the group over to %1$s?</string>
+    <string name="group_hand_over_body">You become a member and can no longer change the group or its khatmas.</string>
+    <string name="group_remove">Remove from the group</string>
+    <string name="group_remove_title">Remove %1$s?</string>
+    <string name="group_remove_body">This person will not see the khatmas of the group.</string>
+    <string name="group_you">%1$s (you)</string>
+    <string name="group_member_actions">Actions for %1$s</string>
+    <string name="role_leader">Leader</string>
+    <string name="role_member">Member</string>
+    <string name="khatma_people">Progress of the group</string>
+
+    <!-- Shared plan -->
+    <string name="share_no_app">No app can receive the file</string>
+    <string name="share_heading">Plan of %1$s</string>
+    <string name="share_facts">Nights: %1$d. Rak’at each night: %2$d.</string>
+    <string name="share_night">Night %1$d, %2$s: %3$s</string>
+    <string name="share_footer">Riwaya of Warsh from Nafi’. From Anis.</string>
 </resources>

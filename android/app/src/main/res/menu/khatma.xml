@@ -8,6 +8,11 @@
         android:visible="false"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/share"
+        android:icon="@drawable/ic_share"
+        android:title="@string/khatma_share"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/pause"
         android:title="@string/khatma_pause"
         android:visible="false"

@@ -25,6 +25,8 @@ import io.github.noussour.anis.ui.account.EditProfileActivity;
 import io.github.noussour.anis.ui.account.LoginActivity;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.account.SignUpActivity;
+import io.github.noussour.anis.ui.group.GroupActivity;
+import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
@@ -168,6 +170,55 @@ public class ScreenshotTest {
                 new Intent(app, NightActivity.class)
                         .putExtra("khatmaId", khatma)
                         .putExtra("night", 5));
+    }
+
+    @Test
+    public void groups() throws Exception {
+        demoGroup();
+        draw("groups", new Intent(app, GroupsActivity.class));
+    }
+
+    @Test
+    public void groupsEmpty() throws Exception {
+        demoAccount();
+        draw("groups_empty", new Intent(app, GroupsActivity.class));
+    }
+
+    @Test
+    public void group() throws Exception {
+        long group = demoGroup();
+        draw("group", new Intent(app, GroupActivity.class).putExtra("groupId", group));
+    }
+
+    @Test
+    public void groupKhatma() throws Exception {
+        long group = demoGroup();
+        long leader = app.accounts().current().id();
+        long khatma =
+                app.khatmas()
+                        .create(
+                                leader,
+                                new KhatmaDraft(
+                                        "Family khatma",
+                                        group,
+                                        LocalDate.of(2027, 2, 7),
+                                        10,
+                                        8,
+                                        0,
+                                        app.quran().mushaf().last(),
+                                        "At home, after Isha"));
+        app.khatmas().logNight(leader, khatma, 1, 1500, null, List.of());
+        draw("khatma_group", new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma));
+    }
+
+    private long demoGroup() throws Exception {
+        app.accounts().signUp("Yacine Benali", "yacine@example.org", PASSWORD, "31", School.MALIKI);
+        app.accounts().signUp("Amina Benali", "amina@example.org", PASSWORD, "16", School.MALIKI);
+        long leader = demoAccount();
+        long group = app.groups().create(leader, "Benali family");
+        app.groups().add(leader, group, "yacine@example.org");
+        app.groups().add(leader, group, "amina@example.org");
+        return group;
     }
 
     /** Four nights of a full khatma recited as planned. Returns the khatma. */

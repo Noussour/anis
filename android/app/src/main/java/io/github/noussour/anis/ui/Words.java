@@ -55,6 +55,13 @@ public final class Words {
                 .format(time);
     }
 
+    /** First letter of a name, for its badge. */
+    public static String initial(String name) {
+        return name.isEmpty()
+                ? ""
+                : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT);
+    }
+
     public String surah(Surah surah) {
         return english() ? surah.nameLatin() : surah.nameArabic();
     }

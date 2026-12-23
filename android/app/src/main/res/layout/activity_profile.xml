@@ -73,6 +73,14 @@
                     android:orientation="vertical">
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/groups"
+                        style="@style/Widget.Anis.Button.Row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_groups"
+                        app:icon="@drawable/ic_group" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/edit"
                         style="@style/Widget.Anis.Button.Row"
                         android:layout_width="match_parent"

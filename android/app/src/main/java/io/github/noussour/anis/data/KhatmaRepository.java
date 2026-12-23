@@ -8,6 +8,7 @@ import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
+import io.github.noussour.anis.domain.Progress;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -157,6 +158,29 @@ public final class KhatmaRepository {
     }
 
     /**
+     * Everyone of the group with their own progress, in the order of the names. It is no ranking.
+     */
+    public List<Progress> people(long userId, long khatmaId) {
+        if (find(userId, khatmaId) == null) {
+            throw new SecurityException("not a khatma of this person");
+        }
+        String sql =
+                "SELECT u.display_name, (COALESCE((SELECT MAX(l.end_verse) FROM night_log l"
+                        + "   WHERE l.khatma_id = k.id AND l.user_id = u.id), k.start_verse)"
+                        + "   - k.start_verse) * 100 / (k.target_verse - k.start_verse)"
+                        + " FROM khatma k JOIN group_role r ON r.group_id = k.group_id"
+                        + " JOIN user u ON u.id = r.user_id WHERE k.id = ?"
+                        + " ORDER BY u.display_name COLLATE NOCASE";
+        List<Progress> people = new ArrayList<>();
+        try (Cursor c = database.getReadableDatabase().rawQuery(sql, Sql.arguments(khatmaId))) {
+            while (c.moveToNext()) {
+                people.add(new Progress(c.getString(0), c.getInt(1)));
+            }
+        }
+        return people;
+    }
+
+    /**
      * Saves the last verse of a night, and the end of each rak'a the person confirmed. A second
      * call for the same night replaces the first one. The next logged night then starts at this
      * verse.
@@ -231,7 +255,7 @@ public final class KhatmaRepository {
     }
 
     /** A khatma is finished when everyone who recites it reached the last verse. */
-    private static void updateFinished(SQLiteDatabase db, long khatmaId) {
+    static void updateFinished(SQLiteDatabase db, long khatmaId) {
         String someoneIsLeft =
                 "EXISTS (SELECT 1 FROM (SELECT owner_id AS person FROM khatma WHERE id = ?1"
                         + " UNION SELECT r.user_id FROM group_role r JOIN khatma k ON k.group_id = r.group_id"

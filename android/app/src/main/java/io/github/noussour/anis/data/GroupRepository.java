@@ -96,17 +96,31 @@ public final class GroupRepository {
         if (role(db, newcomer, groupId) != null) {
             return Addition.ALREADY_MEMBER;
         }
-        insertMember(db, groupId, newcomer);
+        db.beginTransaction();
+        try {
+            insertMember(db, groupId, newcomer);
+            updateKhatmas(db, groupId);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
         return Addition.ADDED;
     }
 
     /** The leader removes a member, or a member leaves. The leader hands over before leaving. */
     public void remove(long userId, long groupId, long memberId) {
         SQLiteDatabase db = database.getWritableDatabase();
-        if (userId != memberId) {
-            requireLeader(db, userId, groupId);
+        db.beginTransaction();
+        try {
+            if (userId != memberId) {
+                requireLeader(db, userId, groupId);
+            }
+            db.delete(MEMBERSHIP, "group_id = ? AND user_id = ?", Sql.arguments(groupId, memberId));
+            updateKhatmas(db, groupId);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
-        db.delete(MEMBERSHIP, "group_id = ? AND user_id = ?", Sql.arguments(groupId, memberId));
     }
 
     /** The former leader becomes a member. */
@@ -126,6 +140,16 @@ public final class GroupRepository {
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
+        }
+    }
+
+    /** A khatma is finished when everyone is, so it depends on who is in the group. */
+    private static void updateKhatmas(SQLiteDatabase db, long groupId) {
+        try (Cursor c =
+                db.rawQuery("SELECT id FROM khatma WHERE group_id = ?", Sql.arguments(groupId))) {
+            while (c.moveToNext()) {
+                KhatmaRepository.updateFinished(db, c.getLong(0));
+            }
         }
     }
 
