@@ -157,6 +157,9 @@
     <string name="night_minutes">المدّة</string>
     <string name="night_save">حفظ الليلة</string>
     <string name="night_saved">حُفظت الليلة</string>
+    <string name="night_deleted">حُذفت الليلة</string>
+    <string name="night_delete_title">حذف الليلة %1$d؟</string>
+    <string name="night_delete_body">سيُحذف ما سُجّل لهذه الليلة نهائيًا، وتُحسب الخطة من جديد.</string>
     <string name="rakaa">الركعة %1$d</string>
 
     <!-- Groups -->
@@ -277,6 +280,8 @@
     <string name="summary_discard">لا تحفظ</string>
     <string name="summary_discard_title">ترك هذه الليلة دون حفظ؟</string>
     <string name="summary_discard_body">تبقى خطتك كما كانت.</string>
+    <string name="summary_gone_title">لم تعد هذه الختمة موجودة</string>
+    <string name="summary_gone_body">حُذفت الختمة، أو لم يعد هذا الحساب في مجموعتها. لذلك لا يمكن حفظ هذه الصلاة.</string>
     <string name="summary_guest">صلاة من الخطة المثال، فلا تُحفظ.</string>
     <string name="summary_done">تم</string>
     <string name="prayer_forward">تقدّم</string>

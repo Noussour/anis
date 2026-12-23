@@ -161,6 +161,30 @@ struct RepositoryTests {
         #expect(try count("night_log") == 0)
     }
 
+    // AC-015-2
+    @Test func aDeletedNightGivesItsVersesBack() throws {
+        let sara = try signUp("Sara").id
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.logNight(1, of: id, by: sara, end: 100, rakaaEnds: [50, 100])
+        try khatmas.logNight(2, of: id, by: sara, end: 200, minutes: 40, rakaaEnds: [150, 200])
+        try khatmas.logNight(3, of: id, by: sara, end: Self.last)
+        #expect(try khatmas.find(id, for: sara)?.status == .finished)
+        try khatmas.deleteNight(2, of: id, by: sara)
+        #expect(
+            try khatmas.logs(of: id, by: sara) == [
+                NightLog(night: 1, start: 0, end: 100, minutes: nil),
+                NightLog(night: 3, start: 100, end: Self.last, minutes: nil),
+            ])
+        #expect(try khatmas.rakaaEnds(ofNight: 2, khatma: id, by: sara) == [])
+        #expect(try khatmas.rakaaEnds(ofNight: 1, khatma: id, by: sara) == [50, 100])
+        try khatmas.deleteNight(3, of: id, by: sara)
+        #expect(try khatmas.find(id, for: sara)?.position == 100)
+        #expect(try khatmas.find(id, for: sara)?.status == .active)
+        let stranger = try signUp("Omar").id
+        #expect(throws: NotAllowed.self) { try khatmas.deleteNight(1, of: id, by: stranger) }
+        #expect(try khatmas.logs(of: id, by: sara).count == 1)
+    }
+
     // AC-015-1
     @Test func loggingANightTwiceKeepsOneEntryAndMovesTheNextOne() throws {
         let sara = try signUp("Sara").id

@@ -10,6 +10,7 @@ struct NightLogSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var verse: Int
     @State private var minutes: Int
+    @State private var asksToDelete = false
     @State private var failed = false
 
     private let limits: NightLimits
@@ -31,6 +32,7 @@ struct NightLogSheet: View {
                     VersePicker(index: app.index, range: min(limits.start + 1, limits.end)...limits.end, verse: $verse)
                 }
                 MinutesStepper(minutes: $minutes)
+                if plan.log(ofNight: night) != nil { deletion }
             }
             .navigationTitle("night.where")
             .navigationBarTitleDisplayMode(.inline)
@@ -38,6 +40,33 @@ struct NightLogSheet: View {
         }
         .presentationDetents([.medium, .large])
         .failureAlert($failed)
+    }
+
+    private var deletion: some View {
+        Section {
+            Button(role: .destructive) {
+                asksToDelete = true
+            } label: {
+                IconLabel("action.delete", .iconTrash)
+            }
+            .foregroundStyle(Color(.anisDanger))
+            .confirmationDialog("night.delete \(night)", isPresented: $asksToDelete, titleVisibility: .visible) {
+                Button("action.delete", role: .destructive) { Task { await delete() } }
+            } message: {
+                Text("night.deleteBody")
+            }
+        }
+    }
+
+    private func delete() async {
+        guard let user = app.account?.id else { return }
+        let (khatma, night) = (plan.khatma.id, night)
+        do {
+            try await app.write { try $0.khatmas.deleteNight(night, of: khatma, by: user) }
+            dismiss()
+        } catch {
+            failed = true
+        }
     }
 
     private func save() async {

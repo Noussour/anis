@@ -218,6 +218,25 @@ public struct KhatmaRepository: Sendable {
         }
     }
 
+    /// Forgets what this person logged for one night. The next logged night then starts earlier.
+    public func deleteNight(_ night: Int, of khatmaID: Int64, by user: Int64) throws {
+        try writer.write { db in
+            guard let khatma = try Self.find(db, khatmaID, for: user) else { throw NotAllowed() }
+            try db.execute(
+                sql: "DELETE FROM night_log WHERE khatma_id = ? AND user_id = ? AND night = ?",
+                arguments: [khatmaID, user, night])
+            let limits = NightLimits(of: night, khatma: khatma, logs: try Self.logs(db, of: khatmaID, by: user))
+            try db.execute(
+                sql: """
+                    UPDATE night_log SET start_verse = :start WHERE khatma_id = :khatma AND user_id = :user
+                      AND night = (SELECT MIN(night) FROM night_log
+                        WHERE khatma_id = :khatma AND user_id = :user AND night > :night)
+                    """,
+                arguments: ["start": limits.start, "khatma": khatmaID, "user": user, "night": night])
+            try Self.updateFinished(db, khatmaID)
+        }
+    }
+
     /// A khatma is finished when everyone who recites it reached the last verse.
     static func updateFinished(_ db: Database, _ khatma: Int64) throws {
         try db.execute(

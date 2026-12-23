@@ -79,7 +79,9 @@ public class SummaryActivity extends Screen {
 
     private void show(KhatmaState newKhatma) {
         if (newKhatma == null) {
-            close(); // Nothing can be saved in a khatma that was deleted.
+            // Nothing can be saved, and the person must be able to start another prayer.
+            app.drafts().clear(draft.userId());
+            Ask.tell(this, R.string.summary_gone_title, R.string.summary_gone_body, this::finish);
             return;
         }
         khatma = newKhatma;

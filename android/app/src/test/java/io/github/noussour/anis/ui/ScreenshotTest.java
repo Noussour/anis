@@ -192,6 +192,17 @@ public class ScreenshotTest extends ScreenDrawing {
                         .putExtra("night", 5));
     }
 
+    /** AC-015-2: only a night that was logged can be deleted. */
+    @Test
+    public void loggedNight() throws Exception {
+        long khatma = demoKhatma();
+        draw(
+                "night_logged",
+                new Intent(app, NightActivity.class)
+                        .putExtra("khatmaId", khatma)
+                        .putExtra("night", 4));
+    }
+
     @Test
     public void groups() throws Exception {
         demoGroup();

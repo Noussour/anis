@@ -117,6 +117,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-015 (Must, both) Log a night.** When a night ends, the app shall save the last verse recited. It proposes the planned verse and lets the person correct it.
 - AC-015-1: Logging the same night twice updates the first entry.
+- AC-015-2: A logged night can be deleted after a confirmation. The next logged night then starts earlier, and the plan is calculated again.
 
 **FR-016 (Must, both) Recalculate.** When the real position differs from the plan, the app shall compute the remaining nights from the real position and state the change in load.
 - AC-016-1: Test data: the "missed" cases and `loadChanges` in `shared/fixtures/planner.json`.
@@ -245,5 +246,5 @@ One meaning, one spelling, in code and in the interface.
 | Juz', hizb, thumn | جزء، حزب، ثمن | 30 parts, 60 halves, 480 eighths of a hizb |
 | Division sign | ۞ | Printed mark that opens a part of a hizb |
 | Position | | A verse boundary: 0 is before the first verse, 6214 after the last |
-| Leader, member | مشرف، عضو | Roles inside one group |
+| Leader, member | قائد، عضو | Roles inside one group |
 | Mushaf text | نص المصحف | The Quran text as printed. Never generated, never edited |

@@ -103,6 +103,8 @@
     ["night_verse", "night.verse"],
     ["night_minutes", "night.minutes"],
     ["night_save", "night.save"],
+    ["night_delete_title", "night.delete"],
+    ["night_delete_body", "night.deleteBody"],
     ["rakaa", "rakaa.number"],
     ["groups_title", "groups.title"],
     ["groups_new", "groups.new"],
@@ -179,6 +181,8 @@
     ["summary_discard", "summary.discard"],
     ["summary_discard_title", "summary.discardTitle"],
     ["summary_discard_body", "summary.discardBody"],
+    ["summary_gone_title", "summary.gone"],
+    ["summary_gone_body", "summary.goneBody"],
     ["summary_guest", "tarawih.exampleNotSaved"],
     ["summary_done", "action.done"],
     ["prayer_forward", "zone.forward"],
@@ -239,7 +243,7 @@
   "onlyAndroid": [
     {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
-      "keys": ["login_done", "sign_up_done", "profile_logout_done", "profile_saved", "password_done", "delete_account_done", "khatma_created", "khatma_saved", "khatma_deleted", "night_saved", "group_created", "group_added", "group_deleted"]
+      "keys": ["login_done", "sign_up_done", "profile_logout_done", "profile_saved", "password_done", "delete_account_done", "khatma_created", "khatma_saved", "khatma_deleted", "night_saved", "night_deleted", "group_created", "group_added", "group_deleted"]
     },
     {
       "reason": "Names of screens for a screen reader. The iPhone has the same screen without a title, or with the verses or the night as a title.",

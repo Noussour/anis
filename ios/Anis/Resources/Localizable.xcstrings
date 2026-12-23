@@ -1780,6 +1780,40 @@
         }
       }
     },
+    "night.delete %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف الليلة %lld؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete night %lld?"
+          }
+        }
+      }
+    },
+    "night.deleteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيُحذف ما سُجّل لهذه الليلة نهائيًا، وتُحسب الخطة من جديد."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What was logged for this night goes for good, and the plan is calculated again."
+          }
+        }
+      }
+    },
     "night.fromTo %lld %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3399,6 +3433,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leave this night without saving it?"
+          }
+        }
+      }
+    },
+    "summary.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هذه الختمة موجودة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This khatma is no longer there"
+          }
+        }
+      }
+    },
+    "summary.goneBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُذفت الختمة، أو لم يعد هذا الحساب في مجموعتها. لذلك لا يمكن حفظ هذه الصلاة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was deleted, or this account is no longer in its group. This prayer cannot be saved."
           }
         }
       }
