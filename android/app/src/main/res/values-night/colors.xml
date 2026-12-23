@@ -2,4 +2,5 @@
 <resources>
     <color name="moon_dark_side">@color/anis_sky_line</color>
     <color name="moon_lit_side">@color/anis_on_sky_muted</color>
+    <color name="moon_edge">@android:color/transparent</color>
 </resources>

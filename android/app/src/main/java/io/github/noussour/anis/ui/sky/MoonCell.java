@@ -109,6 +109,11 @@ public final class MoonCell extends AppCompatTextView {
                     phase,
                     colour(R.color.moon_dark_side),
                     colour(R.color.moon_lit_side));
+            float line = getResources().getDimension(R.dimen.stroke_hairline);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(line);
+            paint.setColor(colour(R.color.moon_edge));
+            canvas.drawCircle(x, y, radius - line / 2, paint);
         }
         if (state == State.NEXT) {
             ring(canvas, x, y, R.color.anis_accent, 2.5f);
