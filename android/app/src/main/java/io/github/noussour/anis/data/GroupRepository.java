@@ -23,8 +23,8 @@ public final class GroupRepository {
     private static final String TABLE = "khatma_group";
     private static final String MEMBERSHIP = "membership";
     private static final String SELECT =
-            "SELECT g.id, g.name, r.role, 1 + (SELECT COUNT(*) FROM membership m"
-                    + " WHERE m.group_id = g.id) AS people"
+            "SELECT g.id, g.name, r.role, (SELECT COUNT(*) FROM group_role p"
+                    + " WHERE p.group_id = g.id) AS people"
                     + " FROM khatma_group g JOIN group_role r ON r.group_id = g.id"
                     + " WHERE r.user_id = ?";
 

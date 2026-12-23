@@ -25,10 +25,10 @@
         android:pathData="M120 38Q121.28 44.72 128 46Q121.28 47.28 120 54Q118.72 47.28 112 46Q118.72 44.72 120 38Z"
         android:fillColor="#F7C548" />
     <path
-        android:pathData="M54.00 131.92L61.92 131.92L160.92 182.08H146.40L51.36 137.20Z"
+        android:pathData="M54.00 131.92L61.92 131.92L160.92 178H146.40L51.36 137.20Z"
         android:fillColor="#5B34BE" />
     <path
-        android:pathData="M186.00 131.92L178.08 131.92L79.08 182.08H93.60L188.64 137.20Z"
+        android:pathData="M186.00 131.92L178.08 131.92L79.08 178H93.60L188.64 137.20Z"
         android:fillColor="#574796" />
     <path
         android:pathData="M116.7 159.64a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z"
