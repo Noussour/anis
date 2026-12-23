@@ -67,7 +67,7 @@ public class SummaryActivityTest {
         NightLog log = app.khatmas().logs(user, khatma).get(0);
         assertEquals(20, log.end());
         assertEquals(Integer.valueOf(25), log.minutes());
-        assertNull(app.drafts().read());
+        assertNull(app.drafts().read(user));
     }
 
     @Test
@@ -98,7 +98,7 @@ public class SummaryActivityTest {
             waitForWork();
         }
         assertTrue(app.khatmas().logs(user, khatma).isEmpty());
-        assertNotNull(app.drafts().read());
+        assertNotNull(app.drafts().read(user));
     }
 
     /** Otherwise the person could never start another prayer. */
@@ -106,13 +106,14 @@ public class SummaryActivityTest {
     public void forgetsThePrayerOfADeletedKhatma() throws Exception {
         app.khatmas().delete(user, khatma);
         try (ActivityScenario<SummaryActivity> screen = open()) {
-            assertNull(app.drafts().read());
+            assertNull(app.drafts().read(user));
         }
     }
 
     private ActivityScenario<SummaryActivity> open() throws Exception {
         ActivityScenario<SummaryActivity> screen =
-                ActivityScenario.launch(new Intent(app, SummaryActivity.class));
+                ActivityScenario.launch(
+                        new Intent(app, SummaryActivity.class).putExtra("userId", user));
         waitForWork();
         return screen;
     }

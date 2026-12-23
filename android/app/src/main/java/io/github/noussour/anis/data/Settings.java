@@ -5,6 +5,9 @@ import android.content.SharedPreferences;
 
 /** Choices of this phone, kept in SharedPreferences. They exist without an account. */
 public final class Settings {
+    /** Stands for nobody where an account is expected. */
+    public static final long GUEST = 0;
+
     public static final int READING_SIZE_MIN = 20;
     public static final int READING_SIZE_MAX = 48;
     public static final int TARAWIH_SIZE_MIN = 28;
@@ -94,13 +97,34 @@ public final class Settings {
         store.edit().putString("city", code).apply();
     }
 
-    /** First verse visible in the reader when it was closed, 0 when it was never opened. */
-    public int readingVerse() {
-        return store.getInt("readingVerse", 0);
+    /**
+     * First verse visible in the reader when it was closed, 0 when it was never opened. A new
+     * account continues where the guest was.
+     */
+    public int readingVerse(long userId) {
+        return store.getInt(reading(userId), store.getInt(reading(GUEST), 0));
     }
 
-    public void setReadingVerse(int id) {
-        store.edit().putInt("readingVerse", id).apply();
+    public void setReadingVerse(long userId, int id) {
+        store.edit().putInt(reading(userId), id).apply();
+    }
+
+    /** Removes what belongs to an account that was deleted. */
+    public void forget(long userId) {
+        store.edit().remove(reading(userId)).apply();
+    }
+
+    private static String reading(long userId) {
+        return "readingVerse_" + userId;
+    }
+
+    /** Language chosen in the settings, empty for the one of the phone. */
+    public String language() {
+        return store.getString("language", "");
+    }
+
+    public void setLanguage(String tag) {
+        store.edit().putString("language", tag).apply();
     }
 
     public boolean reminder() {

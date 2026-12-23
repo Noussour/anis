@@ -14,6 +14,7 @@ import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
+import io.github.noussour.anis.ui.prayer.Reminder;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -42,6 +43,24 @@ public class LoginActivity extends Screen {
         views.signUp.setOnClickListener(
                 view -> signUp.launch(new Intent(this, SignUpActivity.class)));
         views.submit.setOnClickListener(view -> submit());
+        if (savedInstanceState != null) {
+            leaveIfLoggedIn();
+        }
+    }
+
+    /**
+     * The phone may have been turned while the password was hashed. That work goes on, and this one
+     * comes after it.
+     */
+    private void leaveIfLoggedIn() {
+        load(
+                () -> app.accounts().current() != null,
+                loggedIn -> {
+                    if (loggedIn) {
+                        setResult(RESULT_OK);
+                        finish();
+                    }
+                });
     }
 
     private void submit() {
@@ -53,7 +72,14 @@ public class LoginActivity extends Screen {
         }
         views.submit.setEnabled(false); // Checking a password takes about a second.
         load(
-                () -> app.accounts().logIn(email, password) ? app.accounts().current() : null,
+                () -> {
+                    if (!app.accounts().logIn(email, password)) {
+                        return null;
+                    }
+                    Account account = app.accounts().current();
+                    Reminder.useCity(app, account.city());
+                    return account;
+                },
                 this::onAnswer);
     }
 
@@ -64,7 +90,6 @@ public class LoginActivity extends Screen {
             views.refused.setVisibility(View.VISIBLE);
             return;
         }
-        app.settings().setCity(account.city());
         Toast.makeText(this, getString(R.string.login_done, account.name()), Toast.LENGTH_SHORT)
                 .show();
         setResult(RESULT_OK);

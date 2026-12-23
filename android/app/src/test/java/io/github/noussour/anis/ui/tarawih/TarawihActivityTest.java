@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -32,6 +33,9 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowChoreographer;
 import org.robolectric.util.ReflectionHelpers;
@@ -57,11 +61,21 @@ public class TarawihActivityTest {
 
     @Test
     public void keepsADraftAsItWas() {
-        PrayerDraft draft = app.drafts().read();
+        PrayerDraft draft = app.drafts().read(7);
         app.drafts().save(draft);
-        assertEquals(draft, app.drafts().read());
-        app.drafts().clear();
-        assertNull(app.drafts().read());
+        assertEquals(draft, app.drafts().read(7));
+        app.drafts().clear(7);
+        assertNull(app.drafts().read(7));
+    }
+
+    /** Two people share a phone: one prayer never replaces the other. */
+    @Test
+    public void keepsOneDraftPerPerson() {
+        PrayerDraft first = app.drafts().read(7);
+        app.drafts().save(new PrayerDraft(8, 4, 1, first.verses(), 3, 1, START, START));
+        assertEquals(first, app.drafts().read(7));
+        app.drafts().clear(8);
+        assertEquals(first, app.drafts().read(7));
     }
 
     /** FR-051 and FR-056. */
@@ -98,7 +112,7 @@ public class TarawihActivityTest {
                 ListView text = activity.findViewById(R.id.text);
                 int last = text.getAdapter().getCount() - 1;
                 int taps = 0;
-                assertEquals(0, app.drafts().read().rakaat());
+                assertEquals(0, app.drafts().read(7).rakaat());
                 while (text.getLastVisiblePosition() < last && taps < 120) {
                     int seen = lastFullyVisible(text);
                     tap(activity, 0.9f);
@@ -109,7 +123,7 @@ public class TarawihActivityTest {
                 }
                 assertTrue("the end was not reached", taps < 120);
                 activity.getOnBackPressedDispatcher().onBackPressed();
-                assertEquals(3, app.drafts().read().rakaat());
+                assertEquals(3, app.drafts().read(7).rakaat());
             });
         }
     }
@@ -162,6 +176,56 @@ public class TarawihActivityTest {
         }
     }
 
+    /**
+     * FR-053: when no voice is heard, for example with the microphone turned off, a tap moves on.
+     */
+    @Test
+    public void aTapMovesOnWhileTheTextWaits() {
+        app.settings().setAdvance(Advance.SCROLL);
+        app.settings().setSpeed(1);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                ListView text = activity.findViewById(R.id.text);
+                tap(activity, 0.9f);
+                int before = place(text);
+                tap(activity, 0.9f);
+                int block = text.getHeight() / 3;
+                assertTrue(place(text) - before > block);
+            });
+        }
+    }
+
+    /** Turning the phone keeps the same part of the verse on the screen. */
+    @Test
+    public void turningThePhoneKeepsThePlace() {
+        app.settings().setAdvance(Advance.TAP);
+        ActivityController<TarawihActivity> controller =
+                Robolectric.buildActivity(
+                                TarawihActivity.class,
+                                new Intent(app, TarawihActivity.class).putExtra("userId", 7L))
+                        .setup();
+        waitForText();
+        TarawihActivity activity = controller.get();
+        ListView text = activity.findViewById(R.id.text);
+        for (int i = 0; i < 14; i++) {
+            tap(activity, 0.9f);
+        }
+        int row = text.getFirstVisiblePosition();
+        float part = part(text);
+        assertTrue("inside a long verse", part > 0.2f);
+        RuntimeEnvironment.setQualifiers("+land");
+        controller.configurationChange();
+        pass(1);
+        assertSame("the same screen", activity, controller.get());
+        assertEquals(row, text.getFirstVisiblePosition());
+        assertEquals(part, part(text), 0.1f);
+    }
+
+    private static float part(ListView text) {
+        View first = text.getChildAt(0);
+        return -first.getTop() / (float) first.getHeight();
+    }
+
     /** QR-007: the place is kept when the system closes the app. */
     @Test
     public void remembersThePlace() {
@@ -180,14 +244,15 @@ public class TarawihActivityTest {
             screen.onActivity(activity -> {
                 ListView text = activity.findViewById(R.id.text);
                 assertEquals(row[0], text.getFirstVisiblePosition());
-                assertEquals(1, app.drafts().read().rakaat());
+                assertEquals(1, app.drafts().read(7).rakaat());
             });
         }
     }
 
     private ActivityScenario<TarawihActivity> open() {
         ActivityScenario<TarawihActivity> screen =
-                ActivityScenario.launch(new Intent(app, TarawihActivity.class));
+                ActivityScenario.launch(
+                        new Intent(app, TarawihActivity.class).putExtra("userId", 7L));
         waitForText();
         return screen;
     }

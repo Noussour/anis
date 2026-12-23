@@ -1,14 +1,20 @@
 package io.github.noussour.anis.data;
 
+import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.domain.SearchText;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Surahs and pages in memory, so that a screen can name any verse without a query. */
 public final class MushafIndex {
     /** The word "surah" as the search text writes it, often typed before the name. */
+    private static final Pattern NUMBERED_VERSE =
+            Pattern.compile("(.*[^\\s:])[\\s:]+(\\d+)", Pattern.UNICODE_CHARACTER_CLASS);
+
     private static final String SURAH_WORD = SearchText.normalize("سورة") + " ";
 
     private final List<Surah> surahs;
@@ -45,11 +51,26 @@ public final class MushafIndex {
             boolean named =
                     (!arabic.isEmpty() && SearchText.normalize(surah.nameArabic()).contains(arabic))
                             || (!latin.isEmpty() && latin(surah.nameLatin()).contains(latin));
-            if (named || text.trim().equals(String.valueOf(surah.number()))) {
+            if (named || KhatmaForm.number(text) == surah.number()) {
                 found.add(surah);
             }
         }
         return found;
+    }
+
+    /** The verse written as "2:255" or as the name of a surah and a number, or 0. */
+    public int verseAt(String text) {
+        Matcher parts = NUMBERED_VERSE.matcher(text.trim());
+        if (!parts.matches()) {
+            return 0;
+        }
+        int number = KhatmaForm.number(parts.group(2));
+        for (Surah surah : search(parts.group(1))) {
+            if (surah.endOf(number) > 0) {
+                return surah.endOf(number);
+            }
+        }
+        return 0;
     }
 
     /** Letters a to z only, so that "al baqarah" finds a name written with marks and a dash. */

@@ -31,7 +31,7 @@ final class PlanFile {
                                         R.string.share_facts, khatma.nights(), khatma.rakaat()))
                         .append("\n\n");
         for (Schedule.Entry entry : state.schedule().nights()) {
-            if (entry.verses() == null || entry.verses().start() == entry.verses().end()) {
+            if (entry.verses() == null || entry.verses().isEmpty()) {
                 continue;
             }
             String verses =

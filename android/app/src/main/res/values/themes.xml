@@ -30,7 +30,7 @@
         <item name="colorOnError">@color/anis_on_danger</item>
         <item name="colorControlNormal">@color/anis_text_muted</item>
         <item name="android:windowBackground">@color/anis_background</item>
-        <item name="android:textDirection">locale</item>
+        <item name="android:textDirection">@integer/text_direction</item>
         <item name="android:textAlignment">viewStart</item>
         <!-- Material components take their text from here. -->
         <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Anis.Heading</item>

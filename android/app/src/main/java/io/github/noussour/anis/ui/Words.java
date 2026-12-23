@@ -109,6 +109,9 @@ public final class Words {
 
     /** The verses after boundary {@code start} up to boundary {@code end}. */
     public String range(MushafIndex index, int start, int end) {
+        if (start == end) {
+            return context.getString(R.string.night_nothing);
+        }
         Surah first = index.surahOf(start + 1);
         if (first.number() == index.surahOf(end).number()) {
             return context.getString(
@@ -121,7 +124,11 @@ public final class Words {
                 R.string.place_from_to, place(index, start + 1), place(index, end));
     }
 
+    /** Empty when there is no verse. */
     public String pages(MushafIndex index, int start, int end) {
+        if (start == end) {
+            return "";
+        }
         int first = index.firstPageOf(start + 1);
         int last = index.lastPageOf(end);
         return first == last

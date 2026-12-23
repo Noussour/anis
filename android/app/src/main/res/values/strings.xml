@@ -275,7 +275,7 @@
     <string name="quran_title">المصحف</string>
     <string name="quran_riwaya">رواية ورش عن نافع</string>
     <string name="quran_continue">متابعة القراءة</string>
-    <string name="quran_search">سورة أو كلمة</string>
+    <string name="quran_search">سورة أو كلمة أو 2:255</string>
     <string name="quran_page_go">فتح صفحة</string>
     <string name="quran_page_number">رقم الصفحة، من 1 إلى %1$d</string>
     <string name="quran_page_open">فتح</string>

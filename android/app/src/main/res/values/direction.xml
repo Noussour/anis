@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Direction of this language. "locale" would use the one of the phone instead. -->
+<resources>
+    <integer name="text_direction">4</integer>
+    <integer name="layout_direction">1</integer>
+</resources>

@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -10,6 +11,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.QuranDatabase;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
@@ -18,8 +20,17 @@ public abstract class Screen extends AppCompatActivity {
     protected App app;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.apply(base));
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // The window starts with the direction of the phone, which may speak another language.
+        getWindow()
+                .getDecorView()
+                .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         EdgeToEdge.enable(this);
         app = App.of(this);
     }
@@ -63,9 +74,16 @@ public abstract class Screen extends AppCompatActivity {
 
     /** Called on the main thread when the work of {@link #load} did not end well. */
     protected void onFailure(Exception e) {
-        int message = e instanceof SecurityException ? R.string.not_allowed : R.string.failure_body;
+        int title = R.string.failure_title;
+        int message = R.string.failure_body;
+        if (e instanceof SecurityException) {
+            message = R.string.not_allowed;
+        } else if (e instanceof QuranDatabase.TextMismatchException) { // AC-040-1.
+            title = R.string.quran_failure_title;
+            message = R.string.quran_failure_body;
+        }
         new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.failure_title)
+                .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(R.string.close, null)
                 .show();

@@ -9,4 +9,9 @@ public record Night(int start, int end, List<Integer> rakaaEnds) {
     public Night {
         rakaaEnds = List.copyOf(rakaaEnds);
     }
+
+    /** With more nights than verses, some nights have nothing. */
+    public boolean isEmpty() {
+        return start == end;
+    }
 }

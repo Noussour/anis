@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteDatabase;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.PasswordHasher;
 import io.github.noussour.anis.domain.School;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Accounts of this phone and the open session. Hashes passwords: call it in the background. */
 public final class AccountRepository {
@@ -119,12 +121,24 @@ public final class AccountRepository {
         }
         db.beginTransaction();
         try {
+            List<Long> groups = new ArrayList<>();
+            try (Cursor c =
+                    db.rawQuery(
+                            "SELECT group_id FROM membership WHERE user_id = ?",
+                            Sql.arguments(id))) {
+                while (c.moveToNext()) {
+                    groups.add(c.getLong(0));
+                }
+            }
             // Nobody else uses these groups, so they leave with their leader.
             db.delete(
                     "khatma_group",
                     "leader_id = ? AND id NOT IN (SELECT group_id FROM membership)",
                     Sql.arguments(id));
             db.delete(TABLE, "id = ?", Sql.arguments(id));
+            for (long group : groups) {
+                GroupRepository.updateKhatmas(db, group);
+            }
             db.setTransactionSuccessful();
             return Deletion.DELETED;
         } catch (SQLiteConstraintException e) {

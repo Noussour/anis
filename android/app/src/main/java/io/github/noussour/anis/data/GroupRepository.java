@@ -144,7 +144,7 @@ public final class GroupRepository {
     }
 
     /** A khatma is finished when everyone is, so it depends on who is in the group. */
-    private static void updateKhatmas(SQLiteDatabase db, long groupId) {
+    static void updateKhatmas(SQLiteDatabase db, long groupId) {
         try (Cursor c =
                 db.rawQuery("SELECT id FROM khatma WHERE group_id = ?", Sql.arguments(groupId))) {
             while (c.moveToNext()) {

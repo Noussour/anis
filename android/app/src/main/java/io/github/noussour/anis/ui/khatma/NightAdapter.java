@@ -66,7 +66,7 @@ final class NightAdapter extends BaseAdapter {
             views.stop.setText(
                     entry.state() == State.MISSED ? R.string.night_missed : R.string.night_nothing);
             views.page.setText(date);
-        } else if (entry.verses().start() == entry.verses().end()) {
+        } else if (entry.verses().isEmpty()) {
             views.stop.setText(R.string.night_nothing);
             views.page.setText(date);
         } else {

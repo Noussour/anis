@@ -67,12 +67,12 @@ public class PrepareActivity extends Screen {
         long khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
         Account account = app.accounts().current();
         long userId = account == null ? 0 : account.id();
-        PrayerDraft last = app.drafts().read();
-        boolean waiting = last != null && !last.isExample() && last.userId() == userId;
+        PrayerDraft last = app.drafts().read(userId);
+        boolean waiting = last != null && !last.isExample();
         KhatmaState khatma =
                 khatmaId == 0 ? KhatmaState.example(app) : KhatmaState.read(app, userId, khatmaId);
         Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
-        if (next == null) {
+        if (next == null || next.verses().isEmpty()) {
             return null;
         }
         PrayerDraft draft =
@@ -95,7 +95,9 @@ public class PrepareActivity extends Screen {
             return;
         }
         if (state.waiting()) {
-            SummaryActivity.open(this); // A night is confirmed before the next one starts.
+            SummaryActivity.open(
+                    this,
+                    state.draft().userId()); // A night is confirmed before the next one starts.
             finish();
             return;
         }
@@ -120,7 +122,7 @@ public class PrepareActivity extends Screen {
         views.start.setEnabled(true);
         views.start.setOnClickListener(view -> {
             app.drafts().save(draft.startedAt(app.instant()));
-            TarawihActivity.open(this);
+            TarawihActivity.open(this, draft.userId());
             finish();
         });
     }

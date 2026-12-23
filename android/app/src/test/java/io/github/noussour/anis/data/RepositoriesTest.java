@@ -294,6 +294,44 @@ public class RepositoriesTest {
         assertEquals("corrected", Khatma.Status.ACTIVE, khatmas.find(sara, id).status());
     }
 
+    /** FR-013: what a member recited stays inside the khatma that the leader changes. */
+    @Test
+    public void theLeaderKeepsTheNightsOfTheMembers() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long omar = signUp("Omar", "omar@example.org");
+        long circle = groups.create(omar, "Family");
+        groups.add(omar, circle, "sara@example.org");
+        long id = khatmas.create(omar, draft("Ours", circle, "2027-02-07"));
+        khatmas.logNight(sara, id, 3, 500, null, List.of());
+
+        LocalDate first = LocalDate.of(2027, 2, 7);
+        for (KhatmaDraft wrong :
+                List.of(
+                        new KhatmaDraft("Ours", circle, first, 29, 8, 0, 400, ""),
+                        new KhatmaDraft("Ours", circle, first, 29, 8, 600, LAST, ""),
+                        new KhatmaDraft("Ours", circle, first, 2, 8, 0, LAST, ""))) {
+            assertThrows(IllegalArgumentException.class, () -> khatmas.update(omar, id, wrong));
+        }
+        assertEquals(1, khatmas.everyonesLogs(omar, id).size());
+        assertRefused(() -> khatmas.everyonesLogs(sara, id));
+        khatmas.update(omar, id, new KhatmaDraft("Ours", circle, first, 20, 8, 0, 500, ""));
+        assertEquals(100, khatmas.find(sara, id).percent());
+    }
+
+    /** FR-017: an account that is deleted no longer holds the group back. */
+    @Test
+    public void aDeletedAccountDoesNotHoldTheGroupBack() throws Exception {
+        long omar = signUp("Omar", "omar@example.org");
+        long sara = signUp("Sara", "sara@example.org");
+        long circle = groups.create(omar, "Family");
+        groups.add(omar, circle, "sara@example.org");
+        long id = khatmas.create(omar, draft("Ours", circle, "2027-02-07"));
+        khatmas.logNight(omar, id, 1, LAST, null, List.of());
+        assertEquals(Khatma.Status.ACTIVE, khatmas.find(omar, id).status());
+        assertEquals(AccountRepository.Deletion.DELETED, accounts.delete(sara, PASSWORD));
+        assertEquals(Khatma.Status.FINISHED, khatmas.find(omar, id).status());
+    }
+
     /** FR-017 in a group. */
     @Test
     public void aGroupFinishesWithItsLastMember() throws Exception {
@@ -407,6 +445,14 @@ public class RepositoriesTest {
             assertEquals(verse.number(), index.numberOf(id));
             assertEquals(verse.pageLast(), index.lastPageOf(id));
         }
+        // FR-040: a verse is found by its number, in both kinds of digits.
+        assertEquals(262, index.verseAt("2:255"));
+        assertEquals(262, index.verseAt("٢:٢٥٥"));
+        assertEquals(262, index.verseAt("البقرة 255"));
+        assertEquals(262, index.verseAt("Al-Baqarah 255"));
+        assertEquals(0, index.verseAt("2:286"));
+        assertEquals(0, index.verseAt("255"));
+        assertEquals("١٨", 18, index.search("١٨").get(0).number());
         assertEquals(7, quran.between(0, 7).size());
         assertEquals(1, quran.firstVerseOfPage(1));
         assertEquals(604, quran.verse(quran.firstVerseOfPage(604)).pageLast());

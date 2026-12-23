@@ -11,20 +11,26 @@ import java.util.List;
 
 /**
  * Keeps the prayer that is not confirmed yet, so that closing the app loses at most the current
- * rak'a (QR-007). There is at most one.
+ * rak'a (QR-007). Each account has at most one, and 0 is a guest.
  */
 public final class PrayerDraftStore {
-    private static final String NAME = "prayer";
-
-    private final SharedPreferences store;
+    private final Context context;
 
     public PrayerDraftStore(Context context) {
-        store = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+        this.context = context;
+    }
+
+    private SharedPreferences store(long userId) {
+        return context.getSharedPreferences(name(userId), Context.MODE_PRIVATE);
+    }
+
+    private static String name(long userId) {
+        return "prayer_" + userId;
     }
 
     public void save(PrayerDraft draft) {
-        store.edit()
-                .putLong("userId", draft.userId())
+        store(draft.userId())
+                .edit()
                 .putLong("khatmaId", draft.khatmaId())
                 .putInt("night", draft.night())
                 .putInt("start", draft.verses().start())
@@ -38,7 +44,8 @@ public final class PrayerDraftStore {
     }
 
     /** Returns null when no prayer waits for a confirmation. */
-    public PrayerDraft read() {
+    public PrayerDraft read(long userId) {
+        SharedPreferences store = store(userId);
         String ends = store.getString("rakaaEnds", "");
         if (ends.isEmpty()) {
             return null;
@@ -48,7 +55,7 @@ public final class PrayerDraftStore {
             rakaaEnds.add(Integer.parseInt(end));
         }
         return new PrayerDraft(
-                store.getLong("userId", 0),
+                userId,
                 store.getLong("khatmaId", 0),
                 store.getInt("night", 1),
                 new Night(store.getInt("start", 0), store.getInt("end", 0), rakaaEnds),
@@ -58,7 +65,7 @@ public final class PrayerDraftStore {
                 Instant.ofEpochMilli(store.getLong("seen", 0)));
     }
 
-    public void clear() {
-        store.edit().clear().apply();
+    public void clear(long userId) {
+        context.deleteSharedPreferences(name(userId));
     }
 }

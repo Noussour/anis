@@ -24,6 +24,7 @@ import java.util.List;
 
 /** After the prayer: the person confirms or corrects the estimate, then saves it (FR-057). */
 public class SummaryActivity extends Screen {
+    private static final String USER_ID = "userId";
     private static final String RAKAAT = "rakaat";
     private static final String SURAH = "surah";
 
@@ -33,15 +34,19 @@ public class SummaryActivity extends Screen {
     private PrayerText text;
     private KhatmaState khatma;
 
-    public static void open(Context from) {
-        from.startActivity(new Intent(from, SummaryActivity.class));
+    public static void open(Context from, long userId) {
+        from.startActivity(new Intent(from, SummaryActivity.class).putExtra(USER_ID, userId));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        restored = savedInstanceState;
-        draft = app.drafts().read();
+        // Null until the lists were filled once: before that, the fields hold nothing to keep.
+        restored =
+                savedInstanceState != null && savedInstanceState.containsKey(SURAH)
+                        ? savedInstanceState
+                        : null;
+        draft = app.drafts().read(getIntent().getLongExtra(USER_ID, 0));
         if (draft == null) {
             finish();
             return;
@@ -50,7 +55,7 @@ public class SummaryActivity extends Screen {
         views = ActivitySummaryBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
         views.back.setOnClickListener(view -> {
-            TarawihActivity.open(this);
+            TarawihActivity.open(this, draft.userId());
             finish();
         });
         views.discard.setOnClickListener(view -> askToDiscard());
@@ -181,7 +186,7 @@ public class SummaryActivity extends Screen {
     }
 
     private void close() {
-        app.drafts().clear();
+        app.drafts().clear(draft.userId());
         finish();
     }
 

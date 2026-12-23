@@ -118,7 +118,7 @@ public class KhatmaActivity extends MemberScreen {
         Words words = new Words(this);
         boolean open = next != null && !paused();
         header.label.setVisibility(open ? View.VISIBLE : View.GONE);
-        header.pray.setVisibility(open ? View.VISIBLE : View.GONE);
+        header.pray.setVisibility(open && !next.verses().isEmpty() ? View.VISIBLE : View.GONE);
         header.log.setVisibility(open ? View.VISIBLE : View.GONE);
         if (open) {
             header.label.setText(getString(R.string.night_of, next.night(), khatma.nights()));

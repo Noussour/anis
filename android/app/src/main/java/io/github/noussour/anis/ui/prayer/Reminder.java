@@ -17,6 +17,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import java.time.Instant;
@@ -31,6 +32,12 @@ public final class Reminder {
     private static final int ID = 1;
 
     private Reminder() {}
+
+    /** Changes the city of the prayer times, and the hour of the reminder with it. */
+    public static void useCity(App app, String code) {
+        app.settings().setCity(code);
+        schedule(app);
+    }
 
     /** Sets the next alarm, or removes it when the reminder is off. */
     public static void schedule(App app) {
@@ -67,6 +74,7 @@ public final class Reminder {
 
     /** Shows the notification, except during tarawih mode, which stays silent (FR-056). */
     static void show(App app) {
+        Context words = Language.apply(app);
         if (!isAllowed(app) || app.isPraying()) {
             return;
         }
@@ -74,10 +82,10 @@ public final class Reminder {
         manager.createNotificationChannel(
                 new NotificationChannel(
                         CHANNEL,
-                        app.getString(R.string.reminder_channel),
+                        words.getString(R.string.reminder_channel),
                         NotificationManager.IMPORTANCE_DEFAULT));
         PrayerClock clock = clock(app);
-        String isha = new Words(app).time(clock.times(clock.today(app.instant())).isha());
+        String isha = new Words(words).time(clock.times(clock.today(app.instant())).isha());
         PendingIntent open =
                 PendingIntent.getActivity(
                         app,
@@ -91,8 +99,9 @@ public final class Reminder {
                 new NotificationCompat.Builder(app, CHANNEL)
                         .setSmallIcon(R.drawable.ic_moon)
                         .setColor(app.getColor(R.color.anis_primary))
-                        .setContentTitle(app.getString(R.string.reminder_notification_title, isha))
-                        .setContentText(app.getString(R.string.reminder_notification_body))
+                        .setContentTitle(
+                                words.getString(R.string.reminder_notification_title, isha))
+                        .setContentText(words.getString(R.string.reminder_notification_body))
                         .setCategory(NotificationCompat.CATEGORY_REMINDER)
                         .setContentIntent(open)
                         .setAutoCancel(true)

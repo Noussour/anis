@@ -27,6 +27,9 @@ android {
         }
     }
 
+    // The person can change the language in the app, so both must always be there.
+    bundle { language { enableSplit = false } }
+
     buildFeatures { viewBinding = true }
 
     compileOptions {

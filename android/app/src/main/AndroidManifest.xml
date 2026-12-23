@@ -135,6 +135,7 @@
 
         <activity
             android:name=".ui.tarawih.TarawihActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="false"
             android:label="@string/tarawih_mode"
             android:launchMode="singleTop"

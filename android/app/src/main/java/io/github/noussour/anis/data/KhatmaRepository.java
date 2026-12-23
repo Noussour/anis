@@ -3,9 +3,11 @@ package io.github.noussour.anis.data;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import io.github.noussour.anis.domain.DateSearch;
 import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaFilter;
+import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
@@ -42,12 +44,13 @@ public final class KhatmaRepository {
         List<Object> values = new ArrayList<>(List.of(userId));
         if (!filter.text().trim().isEmpty()) {
             String pattern = Sql.contains(filter.text().trim());
+            String date = DateSearch.pattern(filter.text());
             sql.append(
                     " AND (k.name LIKE ? ESCAPE '\\' OR k.start_date LIKE ? ESCAPE '\\'"
                             + " OR g.name LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM group_role r"
                             + " JOIN user u ON u.id = r.user_id WHERE r.group_id = k.group_id"
                             + " AND u.display_name LIKE ? ESCAPE '\\'))");
-            values.addAll(List.of(pattern, pattern, pattern, pattern));
+            values.addAll(List.of(pattern, date == null ? pattern : date, pattern, pattern));
         }
         if (filter.inGroup() != null) {
             sql.append(
@@ -114,7 +117,11 @@ public final class KhatmaRepository {
         SQLiteDatabase db = database.getWritableDatabase();
         db.beginTransaction();
         try {
-            requireEditable(userId, khatmaId);
+            List<NightLog> logs = everyonesLogs(userId, khatmaId);
+            boolean movesStart = draft.start() != find(userId, khatmaId).start();
+            if (!KhatmaForm.check(draft, false, logs).isEmpty() || movesStart && !logs.isEmpty()) {
+                throw new IllegalArgumentException("nights already recited do not fit");
+            }
             db.update(TABLE, values, "id = ?", Sql.arguments(khatmaId));
             updateFinished(db, khatmaId);
             db.setTransactionSuccessful();
@@ -137,15 +144,26 @@ public final class KhatmaRepository {
         database.getWritableDatabase().delete(TABLE, "id = ?", Sql.arguments(khatmaId));
     }
 
+    /** The nights this person recited. */
     public List<NightLog> logs(long userId, long khatmaId) {
+        return logs("khatma_id = ? AND user_id = ?", Sql.arguments(khatmaId, userId));
+    }
+
+    /** The nights of everyone, for the person who may change the khatma. */
+    public List<NightLog> everyonesLogs(long userId, long khatmaId) {
+        requireEditable(userId, khatmaId);
+        return logs("khatma_id = ?", Sql.arguments(khatmaId));
+    }
+
+    private List<NightLog> logs(String where, String[] arguments) {
         List<NightLog> logs = new ArrayList<>();
         try (Cursor c =
                 database.getReadableDatabase()
                         .query(
                                 NIGHT_LOG,
                                 new String[] {"night", "start_verse", "end_verse", "minutes"},
-                                "khatma_id = ? AND user_id = ?",
-                                Sql.arguments(khatmaId, userId),
+                                where,
+                                arguments,
                                 null,
                                 null,
                                 "night")) {

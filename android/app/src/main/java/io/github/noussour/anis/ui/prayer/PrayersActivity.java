@@ -93,8 +93,7 @@ public class PrayersActivity extends Screen {
         Fields.fillCities(views.city, cities, app.settings().city());
         views.city.setOnItemSelectedListener(
                 new OnChoice(position -> {
-                    app.settings().setCity(cities.get(position).code());
-                    Reminder.schedule(app);
+                    Reminder.useCity(app, cities.get(position).code());
                     showTimes();
                 }));
         showTimes();

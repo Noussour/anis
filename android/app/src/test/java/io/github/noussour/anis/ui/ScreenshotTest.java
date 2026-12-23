@@ -235,7 +235,7 @@ public class ScreenshotTest {
 
     @Test
     public void quran() throws Exception {
-        app.settings().setReadingVerse(300);
+        app.settings().setReadingVerse(0, 300);
         draw("quran", new Intent(app, QuranActivity.class));
     }
 
@@ -284,21 +284,25 @@ public class ScreenshotTest {
     @Test
     public void tarawih() throws Exception {
         startPrayer(demoKhatma(), 0, 0);
-        draw("tarawih", new Intent(app, TarawihActivity.class));
+        draw("tarawih", new Intent(app, TarawihActivity.class).putExtra("userId", me()));
     }
 
     /** The end of the first rak'a, with the first lines of the next one. */
     @Test
     public void tarawihAtAMark() throws Exception {
         startPrayer(demoKhatma(), 15, 0);
-        draw("tarawih_mark", new Intent(app, TarawihActivity.class));
+        draw("tarawih_mark", new Intent(app, TarawihActivity.class).putExtra("userId", me()));
     }
 
     @Test
     public void summary() throws Exception {
         startPrayer(demoKhatma(), 40, 6);
-        draw("summary", new Intent(app, SummaryActivity.class));
+        draw("summary", new Intent(app, SummaryActivity.class).putExtra("userId", me()));
         draw("home_unconfirmed", new Intent(app, HomeActivity.class));
+    }
+
+    private long me() {
+        return app.accounts().current().id();
     }
 
     /** The prayer of the fifth night, stopped at this row of the text. */

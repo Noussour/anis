@@ -10,14 +10,12 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivitySettingsBinding;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.quran.QuranFont;
 
 /** Choices of this phone, the same for every account. Each one applies at once. */
 public class SettingsActivity extends Screen {
-    private static final String ARABIC = "ar-DZ";
-    private static final String ENGLISH = "en";
-
     private ActivitySettingsBinding views;
 
     private record Example(Verse verse, Typeface font) {}
@@ -73,19 +71,20 @@ public class SettingsActivity extends Screen {
         if (chosen.isEmpty()) {
             return R.id.language_system;
         }
-        return chosen.get(0).getLanguage().equals(ENGLISH)
+        return chosen.get(0).getLanguage().equals(Language.ENGLISH)
                 ? R.id.language_english
                 : R.id.language_arabic;
     }
 
     /** AndroidX keeps the choice and recreates the screens. */
     private void chooseLanguage(int id) {
-        LocaleListCompat locales = LocaleListCompat.getEmptyLocaleList();
+        String tag = "";
         if (id == R.id.language_arabic) {
-            locales = LocaleListCompat.forLanguageTags(ARABIC);
+            tag = Language.ARABIC;
         } else if (id == R.id.language_english) {
-            locales = LocaleListCompat.forLanguageTags(ENGLISH);
+            tag = Language.ENGLISH;
         }
-        AppCompatDelegate.setApplicationLocales(locales);
+        app.settings().setLanguage(tag); // The reminder reads it when no screen is open.
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
     }
 }

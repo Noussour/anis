@@ -17,6 +17,7 @@ import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityQuranBinding;
 import io.github.noussour.anis.databinding.DialogTextBinding;
+import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
@@ -89,7 +90,8 @@ public class QuranActivity extends Screen {
         Words words = new Words(this);
         List<Object> rows = new ArrayList<>();
         if (query.isEmpty()) {
-            int last = app.settings().readingVerse();
+            Account account = app.accounts().current();
+            int last = app.settings().readingVerse(account == null ? 0 : account.id());
             if (last > 0 && last <= index.verses()) {
                 rows.add(new QuranAdapter.Place(last, words.place(index, last)));
             }
@@ -100,6 +102,12 @@ public class QuranActivity extends Screen {
         if (!surahs.isEmpty()) {
             rows.add(label(R.string.quran_found_surahs, surahs.size()));
             rows.addAll(surahs);
+        }
+        int numbered = index.verseAt(query);
+        if (numbered > 0) {
+            rows.add(label(R.string.quran_found_verses, 1));
+            rows.add(app.quran().verse(numbered));
+            return rows;
         }
         List<Verse> verses = app.quran().search(query, VERSES_SHOWN);
         if (!verses.isEmpty()) {

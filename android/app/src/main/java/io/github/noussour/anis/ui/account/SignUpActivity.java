@@ -12,6 +12,7 @@ import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
+import io.github.noussour.anis.ui.prayer.Reminder;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,25 @@ public class SignUpActivity extends Screen {
         Fields.fillCities(views.city, cities, app.settings().city());
         if (savedInstanceState == null) {
             SchoolChoice.select(views.school, School.MALIKI);
+        } else {
+            leaveIfLoggedIn();
         }
         views.submit.setOnClickListener(view -> submit());
+    }
+
+    /**
+     * The phone may have been turned while the password was hashed. That work goes on, and this one
+     * comes after it.
+     */
+    private void leaveIfLoggedIn() {
+        load(
+                () -> app.accounts().current() != null,
+                loggedIn -> {
+                    if (loggedIn) {
+                        setResult(RESULT_OK);
+                        finish();
+                    }
+                });
     }
 
     private void submit() {
@@ -51,9 +69,12 @@ public class SignUpActivity extends Screen {
         School school = SchoolChoice.selected(views.school);
         views.submit.setEnabled(false);
         load(
-                () -> app.accounts().signUp(name, email, password, city, school),
+                () -> {
+                    long id = app.accounts().signUp(name, email, password, city, school);
+                    Reminder.useCity(app, city);
+                    return id;
+                },
                 id -> {
-                    app.settings().setCity(city);
                     Toast.makeText(this, R.string.sign_up_done, Toast.LENGTH_SHORT).show();
                     setResult(RESULT_OK);
                     finish();

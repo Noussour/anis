@@ -274,7 +274,7 @@
     <string name="quran_title">Quran</string>
     <string name="quran_riwaya">Riwaya of Warsh from Nafi’</string>
     <string name="quran_continue">Continue reading</string>
-    <string name="quran_search">Surah or word</string>
+    <string name="quran_search">Surah, word or 2:255</string>
     <string name="quran_page_go">Open a page</string>
     <string name="quran_page_number">Page number, from 1 to %1$d</string>
     <string name="quran_page_open">Open</string>

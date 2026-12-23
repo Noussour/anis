@@ -46,7 +46,10 @@ public class KhatmaFormActivity extends MemberScreen {
     private Bundle restored;
     private Choices choices;
 
-    /** What the lists offer. {@code khatma} is null for a new one. */
+    /**
+     * What the lists offer. {@code khatma} is null for a new one, and {@code logs} are the nights
+     * of everyone who recites it.
+     */
     private record Choices(
             long userId,
             MushafIndex index,
@@ -62,7 +65,11 @@ public class KhatmaFormActivity extends MemberScreen {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        restored = savedInstanceState;
+        // Null until the lists were filled once: before that, the fields hold nothing to keep.
+        restored =
+                savedInstanceState != null && savedInstanceState.containsKey(FROM)
+                        ? savedInstanceState
+                        : null;
         khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
         views = ActivityKhatmaFormBinding.inflate(getLayoutInflater());
         LargeText.stack(views.counts);
@@ -93,9 +100,11 @@ public class KhatmaFormActivity extends MemberScreen {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putSerializable(FIRST_EVENING, firstEvening);
-        state.putInt(GROUP, views.group.getSelectedItemPosition());
-        state.putInt(FROM, views.from.getSelectedItemPosition());
-        state.putInt(TO, views.to.getSelectedItemPosition());
+        if (choices != null) {
+            state.putInt(GROUP, views.group.getSelectedItemPosition());
+            state.putInt(FROM, views.from.getSelectedItemPosition());
+            state.putInt(TO, views.to.getSelectedItemPosition());
+        }
     }
 
     @Override
@@ -112,7 +121,8 @@ public class KhatmaFormActivity extends MemberScreen {
         if (khatmaId != 0 && (khatma == null || !khatma.editable())) {
             throw new SecurityException("not editable");
         }
-        List<NightLog> logs = khatma == null ? List.of() : app.khatmas().logs(userId, khatmaId);
+        List<NightLog> logs =
+                khatma == null ? List.of() : app.khatmas().everyonesLogs(userId, khatmaId);
         return new Choices(userId, app.quran().index(), led, khatma, logs);
     }
 

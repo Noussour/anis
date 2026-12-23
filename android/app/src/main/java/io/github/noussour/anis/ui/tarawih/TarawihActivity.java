@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.IBinder;
@@ -17,6 +18,7 @@ import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -41,6 +43,8 @@ import java.util.List;
  * but the text. It never makes a sound, vibrates or judges. Leaving it opens the summary.
  */
 public class TarawihActivity extends Screen {
+    private static final String USER_ID = "userId";
+    private static final String TOUCHED = "touched";
     private static final int CALM_MILLIS = 320;
 
     private final Choreographer.FrameCallback onFrame = this::scrollABit;
@@ -71,14 +75,15 @@ public class TarawihActivity extends Screen {
 
     private record Text(List<Verse> verses, Typeface font) {}
 
-    static void open(Context from) {
-        from.startActivity(new Intent(from, TarawihActivity.class));
+    static void open(Context from, long userId) {
+        from.startActivity(new Intent(from, TarawihActivity.class).putExtra(USER_ID, userId));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        draft = app.drafts().read();
+        draft = app.drafts().read(getIntent().getLongExtra(USER_ID, 0));
+        touched = savedInstanceState != null && savedInstanceState.getBoolean(TOUCHED);
         if (draft == null) {
             finish();
             return;
@@ -95,7 +100,7 @@ public class TarawihActivity extends Screen {
                             @Override
                             public void handleOnBackPressed() {
                                 remember();
-                                SummaryActivity.open(TarawihActivity.this);
+                                SummaryActivity.open(TarawihActivity.this, draft.userId());
                                 finish();
                             }
                         });
@@ -135,9 +140,7 @@ public class TarawihActivity extends Screen {
         views.text.setAdapter(
                 new TarawihAdapter(
                         text, loaded.verses(), loaded.font(), app.settings().tarawihSize()));
-        // Room below the last mark, so that the end can also come to the middle of the screen.
-        int half = getResources().getDisplayMetrics().heightPixels / 2;
-        views.text.setPadding(views.text.getPaddingLeft(), 0, views.text.getPaddingRight(), half);
+        makeRoomBelow();
         views.text.setSelection(Math.min(draft.row(), text.rows().size() - 1));
         views.text.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
@@ -169,6 +172,45 @@ public class TarawihActivity extends Screen {
                 });
     }
 
+    /** Below the last mark, so that the end can also come to the middle of the screen. */
+    private void makeRoomBelow() {
+        int half = getResources().getDisplayMetrics().heightPixels / 2;
+        views.text.setPadding(views.text.getPaddingLeft(), 0, views.text.getPaddingRight(), half);
+    }
+
+    /** The phone was turned. The screen is not created again, so the scrolling goes on. */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration change) {
+        super.onConfigurationChanged(change);
+        View first = views.text.getChildAt(0);
+        if (first == null) {
+            return;
+        }
+        // The lines change, so the place inside the verse is kept as a part of its height.
+        int row = views.text.getFirstVisiblePosition();
+        float part = -first.getTop() / (float) Math.max(first.getHeight(), 1);
+        makeRoomBelow();
+        views.text.addOnLayoutChangeListener(
+                new View.OnLayoutChangeListener() {
+                    @Override
+                    public void onLayoutChange(
+                            View view, int l, int t, int r, int b, int a, int c, int d, int e) {
+                        view.removeOnLayoutChangeListener(this);
+                        view.post(() -> showPart(row, part));
+                    }
+                });
+    }
+
+    private void showPart(int row, float part) {
+        View measured = views.text.getAdapter().getView(row, null, views.text);
+        int width =
+                views.text.getWidth() - views.text.getPaddingLeft() - views.text.getPaddingRight();
+        measured.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        views.text.setSelectionFromTop(row, -Math.round(part * measured.getMeasuredHeight()));
+    }
+
     private void showRakaa() {
         int rakaa = text.rows().get(topRow()).rakaa();
         if (rakaa != shownRakaa) {
@@ -193,7 +235,7 @@ public class TarawihActivity extends Screen {
         return handled;
     }
 
-    /** By taps, moves on. With slow scrolling, starts it. */
+    /** By taps, moves on. With slow scrolling, starts it, and moves on when it already runs. */
     private void onLowerHalf() {
         if (views.text.getAdapter() == null) {
             return;
@@ -214,6 +256,11 @@ public class TarawihActivity extends Screen {
                 jump(bottomOf(mark));
             }
             startMoving();
+        } else if (mark < 0) {
+            // The person does not want to wait, or the microphone does not hear them.
+            move(Blocks.forward(lines(), views.text.getHeight()));
+        } else {
+            move(topOf(mark) - views.text.getHeight() / 2); // Straight to the end of the rak'a.
         }
     }
 
@@ -382,6 +429,12 @@ public class TarawihActivity extends Screen {
         }
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(TOUCHED, touched);
+    }
+
     /** Before the first touch, the estimate of the last time stays. */
     private void remember() {
         if (views == null || views.text.getAdapter() == null) {
@@ -396,7 +449,7 @@ public class TarawihActivity extends Screen {
     /** AC-040-1. Nothing of a wrong text is shown, so there is no prayer to continue. */
     @Override
     protected void onFailure(Exception e) {
-        app.drafts().clear();
+        app.drafts().clear(draft.userId());
         super.onFailure(e);
     }
 }

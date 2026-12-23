@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:ellipsize="end"
     android:gravity="start|center_vertical"
-    android:layoutDirection="locale"
+    android:layoutDirection="@integer/layout_direction"
     android:maxLines="1"
     android:minHeight="@dimen/size_touch"
     android:paddingHorizontal="@dimen/space_4"

@@ -47,7 +47,11 @@ public class NightActivity extends MemberScreen {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        restored = savedInstanceState;
+        // Null until the lists were filled once: before that, the fields hold nothing to keep.
+        restored =
+                savedInstanceState != null && savedInstanceState.containsKey(SURAH)
+                        ? savedInstanceState
+                        : null;
         khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
         night = getIntent().getIntExtra(NIGHT, 1);
         views = ActivityNightBinding.inflate(getLayoutInflater());
@@ -60,7 +64,9 @@ public class NightActivity extends MemberScreen {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putInt(SURAH, views.surah.getSelectedItemPosition());
+        if (this.state != null) {
+            state.putInt(SURAH, views.surah.getSelectedItemPosition());
+        }
     }
 
     @Override
@@ -91,7 +97,7 @@ public class NightActivity extends MemberScreen {
         views.date.setText(words.day(khatma.dateOf(night)));
         Schedule.Entry entry = khatma.schedule().nights().get(night - 1);
         Night verses = entry.verses();
-        if (verses != null && verses.start() < verses.end()) {
+        if (verses != null && !verses.isEmpty()) {
             boolean recited = entry.state() == Schedule.State.RECITED;
             views.verses.setVisibility(View.VISIBLE);
             views.kind.setText(recited ? R.string.night_recited : R.string.night_planned);

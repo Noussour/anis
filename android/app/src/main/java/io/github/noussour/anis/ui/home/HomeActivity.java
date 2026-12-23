@@ -9,7 +9,6 @@ import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.PrayerClock;
-import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Qibla;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Screen;
@@ -51,7 +50,6 @@ public class HomeActivity extends Screen {
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
         views.nextPrayer.setOnClickListener(
                 view -> startActivity(new Intent(this, PrayersActivity.class)));
-        views.confirm.setOnClickListener(view -> SummaryActivity.open(this));
         views.groups.setOnClickListener(
                 view -> startActivity(new Intent(this, GroupsActivity.class)));
     }
@@ -78,13 +76,10 @@ public class HomeActivity extends Screen {
                         ? getString(R.string.home_greeting)
                         : getString(R.string.home_greeting_name, state.account().name()));
         showTonight(state);
-        showReading(state.index());
-        PrayerDraft draft = app.drafts().read();
+        showReading(state);
         boolean waiting =
-                draft != null
-                        && !draft.isExample()
-                        && state.account() != null
-                        && draft.userId() == state.account().id();
+                state.account() != null && app.drafts().read(state.account().id()) != null;
+        views.confirm.setOnClickListener(view -> SummaryActivity.open(this, state.account().id()));
         views.unconfirmed.setVisibility(waiting ? View.VISIBLE : View.GONE);
         views.tonight.setVisibility(View.VISIBLE);
     }
@@ -103,8 +98,10 @@ public class HomeActivity extends Screen {
         views.qiblaDetail.setText(getString(R.string.home_qibla_detail, bearing));
     }
 
-    private void showReading(MushafIndex index) {
-        int last = app.settings().readingVerse();
+    private void showReading(State state) {
+        MushafIndex index = state.index();
+        long userId = state.account() == null ? 0 : state.account().id();
+        int last = app.settings().readingVerse(userId);
         boolean started = last > 0 && last <= index.verses();
         views.readingTitle.setText(started ? R.string.home_reading : R.string.home_reading_start);
         views.readingDetail.setText(
@@ -129,7 +126,8 @@ public class HomeActivity extends Screen {
             return;
         }
         Words words = new Words(this);
-        views.pray.setVisibility(next == null ? View.GONE : View.VISIBLE);
+        views.pray.setVisibility(
+                next == null || next.verses().isEmpty() ? View.GONE : View.VISIBLE);
         views.pray.setText(R.string.home_pray);
         views.pray.setIconResource(R.drawable.ic_arch);
         views.pray.setOnClickListener(view -> PrepareActivity.open(this, khatma.khatma().id()));
