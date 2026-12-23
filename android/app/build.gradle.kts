@@ -92,6 +92,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.core)
     implementation(libs.material)
+    implementation(libs.window) // Where a folding phone is folded.
 
     testImplementation(libs.junit)
     testImplementation(libs.json)
@@ -100,4 +101,5 @@ dependencies {
     testImplementation(libs.test.core)
     testImplementation(libs.test.espresso) // Roborazzi brings 3.5, which fails on API 37.
     testImplementation(libs.test.ext.junit)
+    testImplementation(libs.window.testing)
 }

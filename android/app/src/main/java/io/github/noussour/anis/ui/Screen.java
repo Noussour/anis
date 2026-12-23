@@ -1,25 +1,36 @@
 package io.github.noussour.anis.ui;
 
 import android.content.Context;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
+import androidx.window.java.layout.WindowInfoTrackerCallbackAdapter;
+import androidx.window.layout.WindowInfoTracker;
+import androidx.window.layout.WindowLayoutInfo;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.databinding.ScreenSectionsBinding;
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 
 /** What every activity of Anis shares: edges, the Back arrow and work away from the main thread. */
 public abstract class Screen extends AppCompatActivity {
     protected App app;
+
+    private final androidx.core.util.Consumer<WindowLayoutInfo> onWindow =
+            window -> setFold(Fold.in(window));
+    private WindowInfoTrackerCallbackAdapter windows;
+    private Rect fold;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -35,6 +46,49 @@ public abstract class Screen extends AppCompatActivity {
                 .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         EdgeToEdge.enable(this);
         app = App.of(this);
+        windows = new WindowInfoTrackerCallbackAdapter(WindowInfoTracker.getOrCreate(this));
+    }
+
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        setFold(app.fold());
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        windows.addWindowLayoutInfoListener(this, ContextCompat.getMainExecutor(this), onWindow);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        windows.removeWindowLayoutInfoListener(onWindow);
+    }
+
+    private void setFold(@Nullable Rect fold) {
+        app.setFold(fold);
+        if (!Objects.equals(fold, this.fold)) {
+            this.fold = fold;
+            ifOpen(() -> onFold(fold));
+        }
+    }
+
+    @Nullable
+    protected final Rect fold() {
+        return fold;
+    }
+
+    /**
+     * The phone was folded in half or opened flat. {@code fold} is null when nothing separates the
+     * two halves.
+     */
+    protected void onFold(@Nullable Rect fold) {
+        TwoPanes panes = findViewById(R.id.panes);
+        if (panes != null) {
+            panes.setFold(fold);
+        }
     }
 
     /** Shows the layout of a screen that has a Back arrow. */

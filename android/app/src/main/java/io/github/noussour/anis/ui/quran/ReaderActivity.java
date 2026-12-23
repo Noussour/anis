@@ -2,9 +2,13 @@ package io.github.noussour.anis.ui.quran;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.KeyEvent;
+import android.view.View;
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
+import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Screen;
 
 /** The whole mushaf, one verse after the other. It opens at the last place read (FR-041). */
@@ -13,6 +17,7 @@ public class ReaderActivity extends Screen {
     private static final String OPENED = "opened";
 
     private ReaderPane reader;
+    private View verses;
 
     /** {@code verse} is 0 to continue where the reader stopped. */
     public static void open(Context from, int verse) {
@@ -24,9 +29,17 @@ public class ReaderActivity extends Screen {
         super.onCreate(savedInstanceState);
         ActivityReaderBinding views = ActivityReaderBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
+        // The text scrolls through a fold from side to side, but no line may cross an upright one.
+        Fold.keepInOneHalf(views.verses, () -> Fold.upright(fold()), () -> {});
+        verses = views.verses;
         reader = new ReaderPane(this, views);
         boolean opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
         reader.open(opened ? 0 : getIntent().getIntExtra(VERSE, 0));
+    }
+
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        verses.requestLayout();
     }
 
     @Override

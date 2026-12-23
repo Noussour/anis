@@ -11,7 +11,7 @@ Read this before editing `android/`. The app is graded, so it uses what the cour
 | Android | `minSdk` 26, `targetSdk` 37 |
 | Build | Android Gradle Plugin 9.5, Gradle 9.9, versions in [`libs.versions.toml`](../android/gradle/libs.versions.toml) |
 | Database | `SQLiteOpenHelper`. No Room |
-| Dependencies | Four AndroidX libraries. Ask before adding one |
+| Dependencies | Five AndroidX libraries. Ask before adding one |
 
 Nobody needs Android Studio: everything runs in Docker. Teammates who prefer it need Rabbit 2 (2026.2.2) or later, and must run `make quran` once.
 
@@ -29,6 +29,7 @@ io.github.noussour.anis
     ├── Fields, Ask         form helpers, dialogs
     ├── LargeText, Insets   text at 200%, system bars and keyboard
     ├── Room                how much room the window has: the only place that decides a layout
+    ├── Fold                where a half open phone is folded. `Screen.onFold` tells it to a screen
     ├── TwoPanes, Column, ReadableList   two parts side by side, widest line of a form or a list
     ├── StepperView, TileView, EvenGrid   small views shared by several screens
     ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code

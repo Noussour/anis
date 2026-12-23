@@ -16,11 +16,13 @@ import android.view.GestureDetector;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AbsListView;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -34,6 +36,7 @@ import io.github.noussour.anis.domain.Blocks;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerText;
 import io.github.noussour.anis.domain.SlowScroll;
+import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Insets;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
@@ -94,6 +97,7 @@ public class TarawihActivity extends Screen {
         views = ActivityTarawihBinding.inflate(getLayoutInflater());
         setContentView(views.getRoot());
         Insets.pad(views.getRoot());
+        Fold.keepInOneHalf(views.text, this::fold, this::keepPlace);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
         getOnBackPressedDispatcher()
@@ -189,7 +193,8 @@ public class TarawihActivity extends Screen {
 
     /** Below the last mark, so that the end can also come to the middle of the screen. */
     private void makeRoomBelow() {
-        int half = getResources().getDisplayMetrics().heightPixels / 2;
+        int hidden = ((ViewGroup.MarginLayoutParams) views.text.getLayoutParams()).bottomMargin;
+        int half = (getResources().getDisplayMetrics().heightPixels - hidden) / 2;
         views.text.setPadding(views.text.getPaddingLeft(), 0, views.text.getPaddingRight(), half);
     }
 
@@ -197,11 +202,23 @@ public class TarawihActivity extends Screen {
     @Override
     public void onConfigurationChanged(@NonNull Configuration change) {
         super.onConfigurationChanged(change);
+        keepPlace();
+    }
+
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        if (views != null) {
+            views.text.requestLayout();
+        }
+    }
+
+    /** The text gets another size, so its lines change. The first of them stays at the top. */
+    private void keepPlace() {
         View first = views.text.getChildAt(0);
         if (first == null) {
             return;
         }
-        // The lines change, so the place inside the verse is kept as a part of its height.
+        // The place inside the verse is kept as a part of its height.
         int row = views.text.getFirstVisiblePosition();
         float part = -first.getTop() / (float) Math.max(first.getHeight(), 1);
         makeRoomBelow();

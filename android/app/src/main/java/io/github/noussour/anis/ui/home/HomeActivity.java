@@ -2,9 +2,11 @@ package io.github.noussour.anis.ui.home;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
 import androidx.annotation.DrawableRes;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
@@ -51,10 +53,21 @@ public class HomeActivity extends Screen {
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
         views.nextPrayer.setOnClickListener(view -> open(PrayersActivity.class));
         views.times.setOnClickListener(view -> open(PrayersActivity.class));
+        showTimes();
+        views.groups.setOnClickListener(view -> open(GroupsActivity.class));
+    }
+
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        super.onFold(fold);
+        showTimes();
+    }
+
+    /** The whole day where there is room for it, or only the next prayer. */
+    private void showTimes() {
         boolean wholeDay = views.panes.isBeside() ? !Room.isLow(this) : Room.isTall(this);
         views.nextPrayer.setVisibility(wholeDay ? View.GONE : View.VISIBLE);
         views.times.setVisibility(wholeDay ? View.VISIBLE : View.GONE);
-        views.groups.setOnClickListener(view -> open(GroupsActivity.class));
     }
 
     private void open(Class<? extends Activity> screen) {

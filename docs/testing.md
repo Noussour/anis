@@ -36,6 +36,7 @@ swift test --package-path ios/AnisCore --filter PlannerTests
 ## Limits to remember
 
 - **Robolectric uses its own SQLite and its own drawing.** It does not prove how an API 26 phone behaves. A teammate checks each step of the plan on a real Android phone.
+- **A fold is only simulated.** `FoldTest` sends one through `androidx.window` and checks that nothing is on the hinge. Nobody has seen it on a real foldable.
 - **Android screenshots differ slightly between processors.** Compare them only in the arm64 container ([Roborazzi](https://github.com/takahirom/roborazzi#faq)).
 - **Fixtures are found from the test file's path.** This works on a Mac and in the Simulator, not on a real iPhone.
 - **The Simulator proves nothing about microphone, compass, battery or distance.** Use the real iPhone.

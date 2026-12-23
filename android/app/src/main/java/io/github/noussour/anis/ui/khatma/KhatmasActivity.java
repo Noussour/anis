@@ -3,6 +3,7 @@ package io.github.noussour.anis.ui.khatma;
 import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -10,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
+import androidx.annotation.Nullable;
 import com.google.android.material.button.MaterialButton;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
@@ -19,6 +21,7 @@ import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Room;
@@ -26,6 +29,7 @@ import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.account.SignUpActivity;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** The khatmas of a person, with search, filters and sort. */
@@ -50,6 +54,9 @@ public class KhatmasActivity extends MemberScreen {
     /** Id of the khatma that is shown beside the list. */
     private long shown;
 
+    /** Where the phone is folded like a book, null when it is flat. */
+    private Rect spine;
+
     private int chosen;
     private LocalDate from;
     private LocalDate to;
@@ -72,7 +79,8 @@ public class KhatmasActivity extends MemberScreen {
             opened = savedInstanceState.getLong(OPENED);
             chosen = savedInstanceState.getInt(CHOSEN);
         }
-        if (Room.hasListAndDetail(this)) {
+        spine = Fold.upright(app.fold());
+        if (Room.hasListAndDetail(this, spine)) {
             setUpDetail();
         } else if (opened != 0) { // The window became narrow. What was being read stays.
             KhatmaActivity.open(this, opened);
@@ -93,6 +101,14 @@ public class KhatmasActivity extends MemberScreen {
         setUpFilters();
     }
 
+    /** The columns of a list are made for one fold, so another one makes them again. */
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        if (!Objects.equals(Fold.upright(fold), spine)) {
+            recreate();
+        }
+    }
+
     /** Three lines would cover the list in a low window. The lists are above the buttons. */
     private void putFiltersOnTwoLines() {
         View sort = (View) views.sort.getParent();
@@ -102,7 +118,7 @@ public class KhatmasActivity extends MemberScreen {
     }
 
     private void setUpDetail() {
-        Context part = Room.putBeside(views.list, views.detail);
+        Context part = Room.putBeside(views.list, views.detail, spine);
         ActivityKhatmaBinding khatma =
                 ActivityKhatmaBinding.inflate(LayoutInflater.from(part), views.detail, true);
         khatma.toolbar.setNavigationIcon(null);
@@ -121,7 +137,7 @@ public class KhatmasActivity extends MemberScreen {
 
     /** After every search, the khatma beside the list is one of the list. */
     private void showDetail(List<Khatma> khatmas) {
-        Room.showBeside(views.list, views.detail, !khatmas.isEmpty());
+        Room.showBeside(views.list, views.detail, spine, !khatmas.isEmpty());
         if (khatmas.isEmpty()) {
             shown = 0;
             return;
@@ -312,7 +328,7 @@ public class KhatmasActivity extends MemberScreen {
         views.khatmas.setVisibility(View.GONE);
         views.tools.setVisibility(View.GONE);
         views.clear.setVisibility(View.GONE);
-        Room.showBeside(views.list, views.detail, false);
+        Room.showBeside(views.list, views.detail, spine, false);
         views.empty.setVisibility(View.VISIBLE);
         views.example.setVisibility(View.VISIBLE);
         views.emptyCreate.setText(R.string.sign_up_action);

@@ -3,9 +3,11 @@ package io.github.noussour.anis.ui;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Rect;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.widget.LinearLayout;
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.R;
 
 /**
@@ -47,8 +49,11 @@ public final class Room {
         return size(context).screenHeightDp >= TALL;
     }
 
-    public static boolean hasListAndDetail(Context context) {
-        return size(context).screenWidthDp >= LIST_AND_DETAIL && !isLow(context);
+    /** On a phone that is folded like a book, a list and its detail have one side each. */
+    public static boolean hasListAndDetail(Context context, @Nullable Rect fold) {
+        int width = size(context).screenWidthDp;
+        return width >= LIST_AND_DETAIL && !isLow(context)
+                || width >= WIDE && Fold.upright(fold) != null;
     }
 
     /**
@@ -56,12 +61,15 @@ public final class Room {
      *
      * @return the context of the detail, for which the room is what the list leaves
      */
-    public static Context putBeside(View list, View detail) {
+    public static Context putBeside(View list, View detail, @Nullable Rect fold) {
         Context window = list.getContext();
         Resources resources = window.getResources();
-        int column = resources.getDimensionPixelSize(R.dimen.width_list);
-        int taken = column + resources.getDimensionPixelSize(R.dimen.width_sections);
-        showBeside(list, detail, true);
+        LinearLayout.LayoutParams column = column(list, fold);
+        int taken =
+                column.width
+                        + column.getMarginEnd()
+                        + resources.getDimensionPixelSize(R.dimen.width_sections);
+        showBeside(list, detail, fold, true);
         // Its views may have the same ids as those of the list, so their states must not mix.
         detail.setSaveFromParentEnabled(false);
 
@@ -73,11 +81,30 @@ public final class Room {
     }
 
     /** Without anything to show beside it, a list has the whole window. */
-    public static void showBeside(View list, View detail, boolean visible) {
+    public static void showBeside(View list, View detail, @Nullable Rect fold, boolean visible) {
         int match = LinearLayout.LayoutParams.MATCH_PARENT;
-        int column = list.getResources().getDimensionPixelSize(R.dimen.width_list);
-        list.setLayoutParams(new LinearLayout.LayoutParams(visible ? column : match, match));
+        list.setLayoutParams(
+                visible ? column(list, fold) : new LinearLayout.LayoutParams(match, match));
         detail.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    /** From the sections to the fold, or as wide as a phone on a flat screen. */
+    private static LinearLayout.LayoutParams column(View list, @Nullable Rect fold) {
+        Resources resources = list.getResources();
+        int width = resources.getDimensionPixelSize(R.dimen.width_list);
+        Rect upright = Fold.upright(fold);
+        if (upright != null) {
+            Configuration size = resources.getConfiguration();
+            boolean rightToLeft = size.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            int window = Math.round(size.screenWidthDp * resources.getDisplayMetrics().density);
+            width =
+                    (rightToLeft ? window - upright.right : upright.left)
+                            - resources.getDimensionPixelSize(R.dimen.width_sections);
+        }
+        LinearLayout.LayoutParams column =
+                new LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.MATCH_PARENT);
+        column.setMarginEnd(upright == null ? 0 : upright.width());
+        return column;
     }
 
     private static Configuration size(Context context) {

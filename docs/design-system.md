@@ -148,7 +148,7 @@ A layout follows the room of its window, never the name of the device or how it 
 - **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched.
 - **The mushaf** shows two facing pages on iPad when each has at least 400 and 14 letters of its size. The odd page is on the right, as in the printed book. The Android reader is one continuous list, so it keeps one column.
 - **iPhone Duo.** Half folded, each part of a screen stays on its own side of the fold, and the prayer text stays in one half ([Apple, designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)). Closing the phone keeps what was open.
-- **Android foldables** are treated as a window of their size. The position of the hinge needs the `androidx.window` library, which Anis does not have.
+- **Android foldables** follow the same rule, with the position of the hinge from `androidx.window`. Folded like a book, the two parts of a screen, or a list and its detail from a width of 600, have one side each. Folded like a laptop, the first part is above the hinge and the controls below it. The prayer text stays in the upper half, or in the right one, where its lines start. Android asks to [keep controls and text off the fold](https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/learn-about-foldables). Forms and lists that scroll through a lying hinge stay as they are, and so do forms in the middle of a book.
 - **Keyboard and page turner.** In tarawih mode, down, page down, left and space move on; up, page up and right go back; Escape finishes. In the reader, the left and right arrows turn the pages on iPad, and up, down, page up, page down and space move the text on Android. Android lists show the row under the mouse or the focus.
 - **Distance.** A point is larger on a 13-inch iPad (0.19 mm) than on a phone (0.16 mm). So the distance shown before the prayer is a little too short there, never too long.
 
@@ -156,7 +156,7 @@ A layout follows the room of its window, never the name of the device or how it 
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
 - [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
-- [ ] Phone on its side, tablet both ways, unfolded phone. `make android-screens` draws them
+- [ ] Phone on its side, tablet both ways, unfolded and half folded phone. `make android-screens` draws them
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states
 - [ ] Plain words. The button says what happens: "Create the khatma", not "OK"

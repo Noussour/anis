@@ -111,6 +111,18 @@ abstract class ScreenDrawing {
             String qualifiers,
             Settings.Theme theme)
             throws Exception {
+        draw(name, screen, action, qualifiers, theme, activity -> {});
+    }
+
+    /** {@code check} looks at the screen that was drawn, so the picture is there when it fails. */
+    final void draw(
+            String name,
+            Intent screen,
+            ActivityAction<Activity> action,
+            String qualifiers,
+            Settings.Theme theme,
+            ActivityAction<Activity> check)
+            throws Exception {
         RuntimeEnvironment.setQualifiers(qualifiers);
         app.settings().setTheme(theme);
         app.applyTheme();
@@ -120,6 +132,7 @@ abstract class ScreenDrawing {
             waitForWork();
             RoborazziKt.captureScreenRoboImage(
                     "src/test/screenshots/" + name + ".png", new RoborazziOptions());
+            scenario.onActivity(check);
         }
     }
 

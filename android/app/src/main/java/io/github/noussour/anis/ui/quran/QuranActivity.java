@@ -2,6 +2,7 @@ package io.github.noussour.anis.ui.quran;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
@@ -10,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.AdapterView;
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
@@ -19,11 +21,13 @@ import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** The surahs of the mushaf, and the search in names and verses. */
 public class QuranActivity extends Screen {
@@ -38,6 +42,9 @@ public class QuranActivity extends Screen {
 
     /** The text beside the list, null in a window that has no room for both. */
     private ReaderPane beside;
+
+    /** Where the phone is folded like a book, null when it is flat. */
+    private Rect spine;
 
     /** Something was opened beside the list. */
     private boolean opened;
@@ -55,8 +62,9 @@ public class QuranActivity extends Screen {
         views = ActivityQuranBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), R.id.section_quran);
         opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
-        if (Room.hasListAndDetail(this)) {
-            Context part = Room.putBeside(views.list, views.detail);
+        spine = Fold.upright(app.fold());
+        if (Room.hasListAndDetail(this, spine)) {
+            Context part = Room.putBeside(views.list, views.detail, spine);
             ActivityReaderBinding reader =
                     ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
             reader.toolbar.setNavigationIcon(null);
@@ -84,6 +92,14 @@ public class QuranActivity extends Screen {
             views.search.requestFocus();
             getWindow()
                     .setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+    }
+
+    /** The columns of a list are made for one fold, so another one makes them again. */
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        if (!Objects.equals(Fold.upright(fold), spine)) {
+            recreate();
         }
     }
 

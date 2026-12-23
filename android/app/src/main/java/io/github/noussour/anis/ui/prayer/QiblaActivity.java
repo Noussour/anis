@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.prayer;
 
+import android.graphics.Rect;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -8,12 +9,14 @@ import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.Surface;
 import android.view.View;
+import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityQiblaBinding;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Qibla;
+import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
@@ -29,7 +32,9 @@ public class QiblaActivity extends Screen implements SensorEventListener {
     /** Place of the estimated error in the values of the sensor, in radians. */
     private static final int ERROR = 4;
 
+    private final ConstraintSet wordsBelow = new ConstraintSet();
     private ActivityQiblaBinding views;
+    private float middle = 0.5f;
     private SensorManager sensors;
     private Sensor compass;
     private double bearing;
@@ -44,25 +49,74 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         sensors = getSystemService(SensorManager.class);
         compass = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         darkenStatusBar();
-        if (Room.isWide(this)) {
-            putWordsBeside();
+        wordsBelow.clone(views.found);
+        views.found.addOnLayoutChangeListener(
+                (view, l, t, r, b, oldL, oldT, oldR, oldB) -> findMiddle());
+        place();
+    }
+
+    @Override
+    protected void onFold(@Nullable Rect fold) {
+        place();
+    }
+
+    /** The dial and the words, one under the other, side by side, or on each side of a fold. */
+    private void place() {
+        ConstraintSet places = new ConstraintSet();
+        places.clone(wordsBelow);
+        Rect fold = fold();
+        if (fold == null ? Room.isWide(this) : Fold.upright(fold) != null) {
+            putWordsBeside(places);
+        } else if (fold != null) {
+            places.create(R.id.fold, ConstraintSet.HORIZONTAL_GUIDELINE);
+            places.setGuidelinePercent(R.id.fold, middle);
+            int gap = getResources().getDimensionPixelSize(R.dimen.space_4);
+            places.connect(R.id.dial, ConstraintSet.BOTTOM, R.id.fold, ConstraintSet.TOP, gap);
+            places.connect(R.id.turn, ConstraintSet.TOP, R.id.fold, ConstraintSet.BOTTOM, gap);
+            places.connect(R.id.angle, ConstraintSet.TOP, R.id.turn, ConstraintSet.BOTTOM);
+            places.setVerticalChainStyle(R.id.turn, ConstraintSet.CHAIN_PACKED);
+        }
+        places.applyTo(views.found);
+    }
+
+    /** Where the fold crosses the room of the dial and the words, from 0 to 1. */
+    private void findMiddle() {
+        Rect fold = fold();
+        Rect room = Fold.room(views.found);
+        if (fold == null || room.isEmpty() || !room.contains(fold.centerX(), fold.centerY())) {
+            return;
+        }
+        float part =
+                Fold.upright(fold) == null
+                        ? (fold.centerY() - room.top) / (float) room.height()
+                        : (fold.centerX() - room.left) / (float) room.width();
+        if (part != middle) {
+            middle = part;
+            views.found.post(this::place);
         }
     }
 
     /** In a low window, words under the dial would leave it too small to follow. */
-    private void putWordsBeside() {
+    private void putWordsBeside(ConstraintSet places) {
         int parent = ConstraintSet.PARENT_ID;
-        ConstraintSet places = new ConstraintSet();
-        places.clone(views.found);
         places.connect(R.id.dial, ConstraintSet.BOTTOM, parent, ConstraintSet.BOTTOM);
         places.connect(R.id.dial, ConstraintSet.END, R.id.turn, ConstraintSet.START);
         places.connect(R.id.turn, ConstraintSet.START, R.id.dial, ConstraintSet.END);
         places.connect(R.id.turn, ConstraintSet.TOP, parent, ConstraintSet.TOP);
+        if (fold() != null) {
+            boolean rightToLeft =
+                    getResources().getConfiguration().getLayoutDirection()
+                            == View.LAYOUT_DIRECTION_RTL;
+            int gap = getResources().getDimensionPixelSize(R.dimen.space_4);
+            places.create(R.id.fold, ConstraintSet.VERTICAL_GUIDELINE);
+            places.setGuidelinePercent(R.id.fold, rightToLeft ? 1 - middle : middle);
+            places.connect(R.id.dial, ConstraintSet.END, R.id.fold, ConstraintSet.START, gap);
+            places.connect(R.id.turn, ConstraintSet.START, R.id.fold, ConstraintSet.END, gap);
+        }
         places.connect(R.id.angle, ConstraintSet.START, R.id.turn, ConstraintSet.START);
         places.connect(R.id.angle, ConstraintSet.END, R.id.turn, ConstraintSet.END);
         places.connect(R.id.angle, ConstraintSet.TOP, R.id.turn, ConstraintSet.BOTTOM);
         places.setVerticalChainStyle(R.id.turn, ConstraintSet.CHAIN_PACKED);
-        places.applyTo(views.found);
     }
 
     @Override

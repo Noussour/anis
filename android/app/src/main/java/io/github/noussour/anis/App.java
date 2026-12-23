@@ -3,7 +3,9 @@ package io.github.noussour.anis;
 import android.app.Application;
 import android.app.UiModeManager;
 import android.content.Context;
+import android.graphics.Rect;
 import android.os.Build;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatDelegate;
 import io.github.noussour.anis.data.AccountRepository;
@@ -26,6 +28,7 @@ public class App extends Application {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private Clock clock = Clock.systemDefaultZone();
     private boolean praying;
+    private Rect fold;
     private Settings settings;
     private QuranDatabase quran;
     private PrayerSpec prayers;
@@ -101,6 +104,16 @@ public class App extends Application {
 
     public void setPraying(boolean praying) {
         this.praying = praying;
+    }
+
+    /** Where the last screen was folded, so the next one starts in the right places. */
+    @Nullable
+    public Rect fold() {
+        return fold;
+    }
+
+    public void setFold(@Nullable Rect fold) {
+        this.fold = fold;
     }
 
     @VisibleForTesting
