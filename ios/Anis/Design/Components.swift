@@ -99,6 +99,25 @@ struct IconLabel: View {
     }
 }
 
+// MARK: Motion
+
+extension View {
+    /// Shows a change of `value` instead of jumping to it. Nothing moves when the person asked for less motion.
+    func motion(_ duration: Duration, value: some Equatable) -> some View {
+        modifier(CalmMotion(duration: duration, value: value))
+    }
+}
+
+private struct CalmMotion<Value: Equatable>: ViewModifier {
+    let duration: Duration
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    func body(content: Content) -> some View {
+        content.animation(reducesMotion ? nil : .easeInOut(duration: duration.seconds), value: value)
+    }
+}
+
 // MARK: Buttons
 
 /// The one gold action of a screen: what to do now.
@@ -182,6 +201,7 @@ struct TileLabel: View {
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
         .hoverEffect()
+        .motion(Motion.quick, value: isSelected)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

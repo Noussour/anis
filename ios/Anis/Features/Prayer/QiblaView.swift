@@ -141,6 +141,7 @@ private struct QiblaDial: View {
 
     /// Follows the heading without going around when it passes north.
     @State private var angle: Double?
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         GeometryReader { geometry in
@@ -191,7 +192,7 @@ private struct QiblaDial: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
         .onChange(of: heading) { old, new in
-            withAnimation(.easeOut(duration: Motion.quick.seconds)) {
+            withAnimation(reducesMotion ? nil : .easeOut(duration: Motion.quick.seconds)) {
                 angle = turned - (new - old).remainder(dividingBy: 360)
             }
         }

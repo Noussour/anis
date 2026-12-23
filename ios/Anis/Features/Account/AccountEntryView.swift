@@ -100,6 +100,7 @@ struct AccountEntryView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
             }
+            .motion(Motion.calm, value: mode)
             .submitLabel(.done)
             .onSubmit(submit)
             .navigationTitle(mode == .signUp ? "account.signUp" : "account.logIn")

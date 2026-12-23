@@ -126,6 +126,7 @@ struct SummaryView: View {
                 }
             }
         }
+        .motion(Motion.quick, value: rakaat)
         .sensoryFeedback(.selection, trigger: rakaat)
     }
 

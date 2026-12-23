@@ -175,6 +175,7 @@ private struct ReminderRow: View {
             }
             Line()
         }
+        .motion(Motion.calm, value: preferences.reminds)
         .tint(Color(.anisPrimary))
         .alert("reminder.blocked", isPresented: $isBlocked) {
             Button("reminder.openSettings") {

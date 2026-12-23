@@ -43,6 +43,7 @@ struct PrepareView: View {
             }
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x4)
+            .motion(Motion.calm, value: preferences.advance)
             .readable()
         } footer: {
             Button {
