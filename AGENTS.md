@@ -32,6 +32,7 @@ Run from the repository root.
 | Format, then check | `make format`, `make lint` |
 | After changing `shared/design` | `make design` |
 | After changing `shared/reference` | `make fixtures` |
+| After changing how the Quran is drawn, its text or its font | `make drawing` |
 
 Android builds only in Docker. Do not install Android Studio, an Android SDK or an emulator on this computer.
 

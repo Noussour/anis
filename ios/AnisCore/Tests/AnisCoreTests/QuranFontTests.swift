@@ -24,7 +24,7 @@ struct QuranFontTests {
                 if height == 0 { onTheLine += 1 }
             }
         }
-        #expect(count == 179_594)
+        #expect(count == 179_528)
         #expect(onTheLine == 0)
     }
 

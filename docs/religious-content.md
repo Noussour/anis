@@ -16,8 +16,20 @@ This document overrides every other one. Its goal is simple: never show a wrong 
 
 A correct text can still be drawn wrong. We found two such mistakes and fixed them on both phones:
 
-- **Detached signs.** The phone may put two signs in another order, which separates one from its letter. An invisible joiner (U+034F) keeps the order of the source. It is added while drawing only: the stored text does not change.
+- **Displaced and missing signs.** The font expects the signs of a letter in the order of the source. Every text engine sorts them first, as Unicode asks, and merges a letter with its hamza or its madda. This changed 1,062 different words, in 2,057 verses. Some signs moved only a little, but others landed on the wrong letter: in a lam-alef, the madda and the vowel changed places. A ya with a hamza lost its two dots. An invisible mark between the two signs keeps them as written. It is added while drawing only: the stored text does not change. `Verse.drawable` holds the rule, once in each app.
 - **Cut words.** At tarawih sizes, a word wider than the screen was split between two lines. It is now drawn smaller, on one line. `QuranTextViewTest` checks one verse in five on Android. The iPhone has no such test.
+
+**The mark is U+061C.** Do not replace it without running the tests on both phones. We tried two others with a first, shorter rule: with U+034F, 169 verses stay wrong on Android, and with U+200F, 1,104 become wrong, because Android 12 and later cut a word there ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-15.0.0_r1/libs/minikin/LayoutUtils.cpp)). Android 8.0 is the only exception. It would take U+061C from another font ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-8.0.0_r1/libs/minikin/FontCollection.cpp)), so it gets U+200F, which it does not cut. This comes from reading its code: no test runs that version.
+
+**How it is checked.** `make drawing` lays out the 6,214 verses with HarfBuzz, once without any sorting or merging, which is what the font expects, and once as a phone does, with the mark. Every glyph must have the same place. It writes the result as digests in `shared/fixtures/drawing.json`. `QuranDrawingTest` on Android and `QuranFontTests` on iPhone then lay out every verse with the engine of the phone and must get the same glyphs.
+
+**The printed page to compare with** is the Warsh mushaf of the Complex, which has the same 604 pages ([scan](https://archive.org/details/mushaf-warsh-604)). We compared at least one word of most kinds of correction with it. Other Warsh editions use other dots and other verse numbers.
+
+**These are not mistakes.** The print of the Complex has them too:
+
+- Fa has one dot below, and qaf one dot above.
+- Ya, nun, fa and qaf have no dots at the end of a word ([explanation of the print](http://alamralateeq.blogspot.com/2016/11/blog-post_29.html)).
+- The hamza of some words stands beside the alef, and a small alef may cross the lam.
 
 This does not replace a specialist looking at real phones.
 

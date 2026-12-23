@@ -21,8 +21,8 @@ public record Verse(
     private static final Pattern SORTED =
             Pattern.compile(
                     "(?<=[\\u06DF\\u06EA\\u06EC\\u06D6\\u0653])(?=[\\u064E-\\u0650\\u0652\\u0670])"
-                            + "|(?<=[\\u0652\\u0653\\u0670])(?=\\u0654)"
-                            + "|(?<=\\u0670)(?=\\u0653)"
+                            + "|(?<=[\\u064A\\u0652\\u0653\\u0670])(?=\\u0654)"
+                            + "|(?<=[\\u0627\\u0670])(?=\\u0653)"
                             + "|(?<=[\\u064F\\u0650])(?=[\\u06E7\\u06E8])");
 
     /**
@@ -34,8 +34,9 @@ public record Verse(
 
     /**
      * The text to give to a text engine. The font expects the signs in the order of the source, but
-     * engines sort them, and some then land on another letter or make its dots disappear. An
-     * invisible mark between them keeps the order. See docs/religious-content.md.
+     * engines sort them and merge some with their letter. A sign then lands on another letter, or a
+     * letter loses its dots. An invisible mark between the two keeps them as written. See
+     * docs/religious-content.md.
      */
     public String drawable() {
         return SORTED.matcher(text).replaceAll(MARK);

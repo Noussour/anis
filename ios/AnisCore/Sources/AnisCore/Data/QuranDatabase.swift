@@ -7,9 +7,9 @@ public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable
     public let id: Int
     public let text: String
 
-    /// The text to give to a text engine. The font expects the signs in the order of the source, but engines sort them,
-    /// and some then land on another letter or make its dots disappear. An invisible mark (U+061C) between them keeps
-    /// the order. See docs/religious-content.md.
+    /// The text to give to a text engine. The font expects the signs in the order of the source, but engines sort them
+    /// and merge some with their letter. A sign then lands on another letter, or a letter loses its dots. An invisible
+    /// mark (U+061C) between the two keeps them as written. See docs/religious-content.md.
     public var drawable: String {
         let range = NSRange(location: 0, length: text.utf16.count)
         return Self.sorted.stringByReplacingMatches(in: text, range: range, withTemplate: "\u{061C}")
@@ -20,8 +20,8 @@ public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable
     private static let sorted: NSRegularExpression = {
         let rule = [
             #"(?<=[\u06DF\u06EA\u06EC\u06D6\u0653])(?=[\u064E-\u0650\u0652\u0670])"#,
-            #"(?<=[\u0652\u0653\u0670])(?=\u0654)"#,
-            #"(?<=\u0670)(?=\u0653)"#,
+            #"(?<=[\u064A\u0652\u0653\u0670])(?=\u0654)"#,
+            #"(?<=[\u0627\u0670])(?=\u0653)"#,
             #"(?<=[\u064F\u0650])(?=[\u06E7\u06E8])"#,
         ]
         guard let expression = try? NSRegularExpression(pattern: rule.joined(separator: "|")) else {
