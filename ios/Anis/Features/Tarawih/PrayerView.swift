@@ -50,7 +50,8 @@ struct PrayerView: View {
             }
         }
         .background(Color(.anisPrayerBackground))
-        .preferredColorScheme(.dark)
+        // Only here: `preferredColorScheme` would keep the next screens and the clock dark after the prayer.
+        .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .task {
