@@ -15,7 +15,7 @@
                         <subviews>
                             <imageView contentMode="center" image="art-mark" translatesAutoresizingMaskIntoConstraints="NO" id="mark"/>
                         </subviews>
-                        <color key="backgroundColor" red="0.168627" green="0.113725" blue="0.368627" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.133333" green="0.172549" blue="0.270588" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="mark" firstAttribute="centerX" secondItem="root" secondAttribute="centerX" id="middleX"/>
                             <constraint firstItem="mark" firstAttribute="centerY" secondItem="root" secondAttribute="centerY" id="middleY"/>

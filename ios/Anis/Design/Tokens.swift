@@ -41,23 +41,23 @@ nonisolated enum TypeStyle: CaseIterable {
 
     var size: CGFloat {
         switch self {
-        case .display: 34
-        case .title: 26
-        case .heading: 20
-        case .body: 17
-        case .label: 16
-        case .caption: 14
+        case .display: 30
+        case .title: 22
+        case .heading: 17
+        case .body: 16
+        case .label: 15
+        case .caption: 13
         }
     }
 
     var line: CGFloat {
         switch self {
-        case .display: 42
-        case .title: 34
-        case .heading: 28
-        case .body: 27
-        case .label: 24
-        case .caption: 21
+        case .display: 40
+        case .title: 32
+        case .heading: 26
+        case .body: 25
+        case .label: 23
+        case .caption: 20
         }
     }
 
