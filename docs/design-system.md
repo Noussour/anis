@@ -56,8 +56,8 @@ Use the role, never the palette and never a hex value.
 
 - **Flat colours only.** The build has no gradient to offer.
 - **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
-- **Colour never carries meaning alone** ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). In dark mode gold and light blue are almost equally bright. So tonight has a thicker ring than a recited night, its row has an arch and theirs a tick, and the next prayer has a line under it.
-- A moon on the background of a screen uses quiet greys, so that only the rings have a colour. On the sky it is cream. The lit part is always the paler one, also in the light theme. On Android these greys are `moon_dark_side` and `moon_lit_side`, two names for existing tokens.
+- **Colour never carries meaning alone** ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). In dark mode gold and light blue are almost equally bright. So tonight has a thicker ring than a recited night, its row has an arch (Android) or a ring (iPhone) and theirs a tick, and the next prayer has a line under it. On iPhone a recited moon also has a small tick.
+- A moon on the background of a screen uses quiet greys, so that only the rings have a colour. On the sky it is cream. The lit part is always the paler one, also in the light theme. On Android these greys are `moon_dark_side` and `moon_lit_side`, two names for existing tokens. On iPhone `NightMoon` chooses them, and a thin line keeps a full moon visible on white.
 - The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
 
 ## Type
@@ -101,7 +101,6 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 | Night scene | `illustrations/stars`, `hills`, `town`, `town-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen |
 | Illustrations | `illustrations/empty-khatma`, `group-khatma` | One per empty screen. No people, no Quran text |
 | Moon, arch, day arc, qibla dial | Drawn in code | They show data. The arch is one rak'a |
-| Star badge | Drawn in code | Eight points. Only around surah numbers, on iPhone. Android writes the number alone, to keep a row at 48 |
 
 The minaret is square with a lantern on top, as in Algeria.
 
@@ -115,7 +114,7 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Night scene | `ui/sky/NightScene` | `NightScene` |
 | Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `NightMoon`, `MoonGrid` |
 | Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
-| A tool and its value now | `ui/RowView` | `.rowStyle()` |
+| A tool and its value now | `ui/RowView` | `LinkRow` |
 | A number with − and + | `ui/StepperView` | `Stepper` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()`, `LinkRow` |
@@ -126,7 +125,7 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
 
-## Home and the nights, on Android
+## Home and the nights
 
 | Part | What it shows | Why |
 |---|---|---|
@@ -139,6 +138,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 The screen of a khatma starts with its moons, seven on a line as in a calendar, or six under 352 dp so that each keeps 48. The same nights follow in words. A moon or a row opens its night in place: verses, pages, rak'at, logging. Only one is open at a time, none at first. The button to pray stays at the bottom, except when another night is open.
 
 Each app keeps its platform's own habits: Material dialogs, toasts and Back on Android; sheets, navigation stack and system bars on iPhone. On iPhone, Liquid Glass stays on floating controls and never behind Quran text.
+
+The iPhone app has the same parts in the same order, with these differences. A night opens in a sheet at half height, the usual place for details there ([sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)), and the button to pray is in it. The largest text sizes show three nights on home instead of seven.
 
 ## Tarawih screen
 
