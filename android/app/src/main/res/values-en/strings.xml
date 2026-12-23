@@ -58,7 +58,7 @@
     <string name="login_wrong">The email or the password is not right</string>
     <string name="login_no_account">Create an account</string>
     <string name="login_done">Welcome, %1$s</string>
-    <string name="sign_up_title">New account</string>
+    <string name="sign_up_title">Create an account</string>
     <string name="sign_up_body">Stays on this device. The password cannot be recovered.</string>
     <string name="sign_up_action">Create an account</string>
     <string name="sign_up_done">Your account is ready</string>
@@ -77,7 +77,6 @@
     <string name="school_hanbali">Hanbali</string>
 
     <!-- Profile -->
-    <string name="profile_title">My account</string>
     <string name="profile_edit">My details</string>
     <string name="profile_password">Change the password</string>
     <string name="profile_logout">Log out</string>
@@ -103,7 +102,6 @@
     <string name="plan_title">Khatma plan</string>
 
     <!-- Khatmas -->
-    <string name="khatmas_title">My khatmas</string>
     <string name="khatmas_new">New khatma</string>
     <string name="khatmas_clear">Clear search and filters</string>
     <string name="khatmas_search">Name, date or member</string>
@@ -142,6 +140,7 @@
     <string name="khatma_default_name">Ramadan khatma</string>
     <string name="khatma_name">Name of the khatma</string>
     <string name="khatma_group">Group</string>
+    <string name="khatma_first_evening">First night</string>
     <string name="khatma_nights">Nights</string>
     <string name="khatma_rakaat">Rak’at</string>
     <string name="khatma_from">From surah</string>
@@ -163,7 +162,10 @@
     <string name="groups_title">Groups</string>
     <string name="groups_new">New group</string>
     <string name="groups_empty_title">Finish a khatma together</string>
-    <string name="group_people">People: %1$d</string>
+    <plurals name="group_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
     <string name="group_name">Name of the group</string>
     <string name="group_create">Create the group</string>
     <string name="group_created">The group is created</string>
@@ -271,10 +273,9 @@
     <string name="summary_discard_title">Leave this night without saving it?</string>
     <string name="summary_discard_body">Your plan stays as it was.</string>
     <string name="summary_guest">From the example plan, so it is not saved.</string>
-    <string name="summary_done">Finish</string>
+    <string name="summary_done">Done</string>
     <string name="prayer_forward">Move on</string>
     <string name="prayer_back">Go back</string>
-    <string name="rakaat_count">Rak’at: %1$d</string>
     <string name="home_read">Continue reading</string>
     <string name="home_month">My nights</string>
     <string name="home_waiting">A prayer is not saved yet</string>
@@ -306,7 +307,7 @@
     <string name="prayers_about">The times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
     <string name="qibla_north">N</string>
     <string name="qibla_calibrate">Move the device in a figure 8</string>
-    <string name="search_nothing">Nothing found</string>
+    <string name="search_nothing">No results</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
     <string name="page_short">p. %1$d</string>

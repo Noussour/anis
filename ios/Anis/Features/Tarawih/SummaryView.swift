@@ -92,6 +92,8 @@ struct SummaryView: View {
                         "summary.discardTitle", isPresented: $asksToDiscard, titleVisibility: .visible
                     ) {
                         Button("summary.discard", role: .destructive, action: close)
+                    } message: {
+                        Text("summary.discardBody")
                     }
                 }
             }

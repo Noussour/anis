@@ -31,6 +31,7 @@ final class PersonRow {
         views.role.setVisibility(role == Role.LEADER ? View.VISIBLE : View.GONE);
         views.people.setVisibility(people == 0 ? View.GONE : View.VISIBLE);
         views.people.setText(new Words(context).number(people));
-        views.people.setContentDescription(context.getString(R.string.group_people, people));
+        views.people.setContentDescription(
+                context.getResources().getQuantityString(R.plurals.group_people, people, people));
     }
 }

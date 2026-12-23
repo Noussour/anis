@@ -183,6 +183,8 @@ private struct ReminderRow: View {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             }
             Button("action.close", role: .cancel) {}
+        } message: {
+            Text("reminder.blockedBody")
         }
     }
 

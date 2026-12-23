@@ -103,6 +103,8 @@ public class HomeActivity extends Screen {
 
     private void show(State state) {
         KhatmaState khatma = state.khatma();
+        views.reading.setName(
+                state.reading().isEmpty() ? R.string.reader_title : R.string.home_read);
         views.reading.setValue(state.reading());
         views.groups.setVisibility(state.account() == null ? View.GONE : View.VISIBLE);
         views.groups.setValue(state.groups() == 0 ? "" : new Words(this).number(state.groups()));

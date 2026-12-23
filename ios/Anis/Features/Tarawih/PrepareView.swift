@@ -71,7 +71,11 @@ struct PrepareView: View {
             }
         }
         .task { await load() }
-        .alert("microphone.refused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
+        .alert("microphone.refused", isPresented: $isRefused) {
+            Button("action.close", role: .cancel) {}
+        } message: {
+            Text("microphone.refusedBody")
+        }
         .alert("tarawih.voluntary", isPresented: $explains) {
             Button("action.close", role: .cancel) {}
         } message: {

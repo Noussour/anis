@@ -29,6 +29,10 @@ public final class RowView extends LinearLayout {
         setValue("");
     }
 
+    public void setName(int text) {
+        views.rowName.setText(text);
+    }
+
     /** An empty value leaves its place to the name. */
     public void setValue(CharSequence value) {
         views.rowValue.setText(value);

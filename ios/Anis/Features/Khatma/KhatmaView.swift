@@ -106,7 +106,7 @@ struct KhatmaView: View {
     @ToolbarContentBuilder private func toolbar(_ plan: KhatmaPlan) -> some ToolbarContent {
         ToolbarItem {
             ShareLink(item: PlanText.write(plan, index: app.index, locale: locale)) {
-                IconLabel("action.share", .iconShare)
+                IconLabel("khatma.share", .iconShare)
             }
         }
         if plan.khatma.isEditable {
@@ -179,7 +179,7 @@ enum PlanText {
         let nights = plan.schedule.nights.compactMap { entry -> String? in
             guard let night = entry.verses, !night.isEmpty else { return nil }
             let day = plan.khatma.day(ofNight: entry.night).formatted(.dateTime.day().month(), in: locale)
-            return "\(entry.night.formatted(.number.locale(locale))). \(day): \(index.range(night, in: locale))"
+            return String(localized: "share.night \(entry.night) \(day) \(index.range(night, in: locale))")
         }
         let title = plan.khatma.isExample ? String(localized: "home.example") : plan.khatma.draft.name
         return ([title, ""] + nights + ["", String(localized: "share.footer")]).joined(separator: "\n")

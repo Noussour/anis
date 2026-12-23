@@ -57,9 +57,9 @@
     <string name="login_title">تسجيل الدخول</string>
     <string name="login_action">تسجيل الدخول</string>
     <string name="login_wrong">البريد أو كلمة السرّ غير صحيحة</string>
-    <string name="login_no_account">إنشاء حساب جديد</string>
+    <string name="login_no_account">إنشاء حساب</string>
     <string name="login_done">أهلًا %1$s</string>
-    <string name="sign_up_title">حساب جديد</string>
+    <string name="sign_up_title">إنشاء حساب</string>
     <string name="sign_up_body">يبقى على هذا الجهاز. لا يمكن استعادة كلمة السرّ.</string>
     <string name="sign_up_action">إنشاء حساب</string>
     <string name="sign_up_done">أُنشئ حسابك</string>
@@ -78,7 +78,6 @@
     <string name="school_hanbali">حنبلي</string>
 
     <!-- Profile -->
-    <string name="profile_title">حسابي</string>
     <string name="profile_edit">معلوماتي</string>
     <string name="profile_password">تغيير كلمة السرّ</string>
     <string name="profile_logout">تسجيل الخروج</string>
@@ -104,7 +103,6 @@
     <string name="plan_title">خطة الختم</string>
 
     <!-- Khatmas -->
-    <string name="khatmas_title">ختماتي</string>
     <string name="khatmas_new">ختمة جديدة</string>
     <string name="khatmas_clear">مسح البحث والتصفية</string>
     <string name="khatmas_search">الاسم أو التاريخ أو العضو</string>
@@ -143,6 +141,7 @@
     <string name="khatma_default_name">ختمة رمضان</string>
     <string name="khatma_name">اسم الختمة</string>
     <string name="khatma_group">المجموعة</string>
+    <string name="khatma_first_evening">أول ليلة</string>
     <string name="khatma_nights">الليالي</string>
     <string name="khatma_rakaat">الركعات</string>
     <string name="khatma_from">من سورة</string>
@@ -164,7 +163,14 @@
     <string name="groups_title">المجموعات</string>
     <string name="groups_new">مجموعة جديدة</string>
     <string name="groups_empty_title">اختموا معًا</string>
-    <string name="group_people">الأشخاص: %1$d</string>
+    <plurals name="group_people">
+        <item quantity="zero">لا أحد</item>
+        <item quantity="one">شخص واحد</item>
+        <item quantity="two">شخصان</item>
+        <item quantity="few">%1$d أشخاص</item>
+        <item quantity="many">%1$d شخصًا</item>
+        <item quantity="other">%1$d شخص</item>
+    </plurals>
     <string name="group_name">اسم المجموعة</string>
     <string name="group_create">إنشاء المجموعة</string>
     <string name="group_created">أُنشئت المجموعة</string>
@@ -205,7 +211,7 @@
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="language_system">مثل الجهاز</string>
-    <string name="settings_reading_size">حجم خطّ المصحف</string>
+    <string name="settings_reading_size">حجم نصّ المصحف</string>
     <string name="settings_about">عن أنيس</string>
     <string name="settings_about_rulings">أنيس مساعد على القراءة، ولا يعطي حكمًا شرعيًّا.</string>
 
@@ -272,10 +278,9 @@
     <string name="summary_discard_title">ترك هذه الليلة دون حفظ؟</string>
     <string name="summary_discard_body">تبقى خطتك كما كانت.</string>
     <string name="summary_guest">صلاة من الخطة المثال، فلا تُحفظ.</string>
-    <string name="summary_done">إنهاء</string>
+    <string name="summary_done">تم</string>
     <string name="prayer_forward">تقدّم</string>
     <string name="prayer_back">رجوع</string>
-    <string name="rakaat_count">الركعات: %1$d</string>
     <string name="home_read">متابعة القراءة</string>
     <string name="home_month">ليالي الشهر</string>
     <string name="home_waiting">صلاة لم تُسجَّل بعد</string>

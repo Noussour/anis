@@ -20,6 +20,7 @@ enum Reminder {
             let isha = date.addingTimeInterval(Double(lead * 60)).formatted(clock.timeFormat)
             let content = UNMutableNotificationContent()
             content.title = String(localized: "reminder.notification \(isha)")
+            content.body = String(localized: "reminder.notificationBody")
             content.sound = .default
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
