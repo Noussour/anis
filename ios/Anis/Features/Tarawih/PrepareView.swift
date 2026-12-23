@@ -24,13 +24,13 @@ struct PrepareView: View {
         } second: {
             VStack(spacing: Space.x5) {
                 distance(size: $preferences.tarawihSize)
-                HStack(alignment: .top, spacing: Space.x2) {
+                RowOrColumn(alignment: .top, spacing: Space.x2) {
                     choice(.tap, "advance.tap", .iconTap)
                     choice(.scroll, "advance.scroll", .iconScroll)
                     choice(.voice, "advance.voice", .iconVoice)
                 }
                 if preferences.advance != .tap { speed }
-                HStack(spacing: Space.x6) {
+                RowOrColumn(spacing: Space.x6) {
                     TouchZones(moves: preferences.advance != .tap)
                     VStack(alignment: .leading, spacing: Space.x4) {
                         IconLabel("tarawih.silence", .iconSilent)
@@ -110,7 +110,7 @@ struct PrepareView: View {
     }
 
     private var speed: some View {
-        HStack(spacing: Space.x4) {
+        RowOrColumn {
             IconLabel("advance.speed", .iconScroll).anisText(.label)
             Slider(
                 value: Binding {
@@ -208,6 +208,7 @@ private struct Preview: View {
 /// The screen as two halves: what a tap does on each of them.
 private struct TouchZones: View {
     let moves: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -218,7 +219,8 @@ private struct TouchZones: View {
                 .foregroundStyle(Color(.anisText))
                 .background(Color(.anisSurfaceTint))
         }
-        .frame(width: 96, height: 136)
+        // Large words need the whole width.
+        .frame(width: typeSize.isAccessibilitySize ? nil : 96, height: typeSize.isAccessibilitySize ? nil : 136)
         .clipShape(.rect(cornerRadius: Radius.card))
         .overlay {
             RoundedRectangle(cornerRadius: Radius.card).strokeBorder(
@@ -232,6 +234,7 @@ private struct TouchZones: View {
             Image(icon).rotationEffect(.degrees(isTurned ? 180 : 0))
             Text(title).anisText(.caption).minimumScaleFactor(0.6).lineLimit(1)
         }
+        .padding(.vertical, typeSize.isAccessibilitySize ? Space.x3 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

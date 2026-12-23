@@ -91,6 +91,39 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
     }
 }
 
+/// Things side by side. At the largest text sizes they go one under the other, because a row would cut the words.
+struct RowOrColumn<Content: View>: View {
+    var alignment = VerticalAlignment.center
+    var spacing = Space.x4
+    @ViewBuilder let content: Content
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: min(spacing, Space.x3)))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+    }
+}
+
+/// A row of a menu. At the largest text sizes the icon goes above the word, which needs the whole width.
+struct MenuLabelStyle: LabelStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.x1) {
+                configuration.icon
+                configuration.title
+            }
+        } else {
+            Label(configuration)
+        }
+    }
+}
+
 /// A list and what is chosen in it.
 struct ListAndDetail<Content: View, Detail: View>: View {
     @ViewBuilder let list: Content

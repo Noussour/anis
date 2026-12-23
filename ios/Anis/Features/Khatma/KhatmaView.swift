@@ -88,12 +88,14 @@ struct KhatmaView: View {
     private var progress: some View {
         VStack(alignment: .leading, spacing: Space.x2) {
             ForEach(people) { person in
-                HStack(spacing: Space.x3) {
+                RowOrColumn(spacing: Space.x3) {
                     InitialBadge(name: person.name)
                     Text(verbatim: person.name).anisText(.label)
                     Spacer(minLength: 0)
-                    Text(Double(person.percent) / 100, format: .percent).anisText(.caption)
-                    ProgressRing(percent: person.percent, side: 24)
+                    HStack(spacing: Space.x3) {
+                        Text(Double(person.percent) / 100, format: .percent).anisText(.caption)
+                        ProgressRing(percent: person.percent, side: 24)
+                    }
                 }
                 .foregroundStyle(Color(.anisText))
                 .accessibilityElement(children: .combine)

@@ -95,9 +95,9 @@ struct KhatmaForm: View {
         _ title: LocalizedStringKey, _ icon: ImageResource, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int
     ) -> some View {
         Stepper(value: value, in: range, step: step) {
-            HStack {
+            RowOrColumn(spacing: Space.x2) {
                 IconLabel(title, icon)
-                Spacer(minLength: Space.x2)
+                Spacer(minLength: 0)
                 Text(value.wrappedValue, format: .number).anisText(.heading)
             }
         }

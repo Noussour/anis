@@ -94,6 +94,7 @@ struct ArchRow: View {
     @Environment(AppModel.self) private var app
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 64
+    @ScaledMetric(relativeTo: .footnote) private var arch: CGFloat = 32
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x2, alignment: .top)], spacing: Space.x3)
@@ -103,8 +104,9 @@ struct ArchRow: View {
                     Text(index + 1, format: .number)
                         .anisText(.caption)
                         .foregroundStyle(Color(.anisText))
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .padding(.top, Space.x2)
-                        .frame(width: 32, height: 40)
+                        .frame(width: min(arch, 56), height: min(arch, 56) * 1.25)
                         .background(Color(.anisSurfaceTint), in: Arch())
                     Text(stop(index, end))
                         .anisText(.caption)

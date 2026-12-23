@@ -14,6 +14,7 @@ struct SummaryView: View {
     @State private var minutes: Int
     @State private var asksToDiscard = false
     @State private var failed = false
+    @ScaledMetric(relativeTo: .title3) private var arch: CGFloat = 44
 
     private let text: PrayerText
 
@@ -103,7 +104,9 @@ struct SummaryView: View {
     private var arches: some View {
         VStack(spacing: Space.x3) {
             Text("night.rakaat \(rakaat)").anisText(.heading).contentTransition(.numericText())
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: Size.touch), spacing: Space.x2)], spacing: Space.x3) {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: min(arch, 72) + Space.x1), spacing: Space.x2)], spacing: Space.x3
+            ) {
                 ForEach(1...text.rakaat, id: \.self) { number in
                     let isDone = number <= rakaat
                     Button {
@@ -113,9 +116,10 @@ struct SummaryView: View {
                     } label: {
                         Text(number, format: .number)
                             .anisText(.heading)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .foregroundStyle(isDone ? Color(.anisOnAccent) : Color(.anisTextMuted))
                             .padding(.top, Space.x2)
-                            .frame(width: 44, height: 54)
+                            .frame(width: min(arch, 72), height: min(arch, 72) + 10)
                             .background(isDone ? Color(.anisAccent) : Color(.anisSurfaceTint), in: Arch())
                             .frame(minWidth: Size.touch)
                             .contentShape(.rect)

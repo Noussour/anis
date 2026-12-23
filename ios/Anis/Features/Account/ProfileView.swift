@@ -43,6 +43,7 @@ struct ProfileView: View {
                 .rowStyle()
             }
         }
+        .labelStyle(MenuLabelStyle())
         .listSectionSpacing(Space.x4)
         .contentMargins(.top, Space.x2, for: .scrollContent)
         .anisText(.body)
@@ -57,7 +58,7 @@ struct ProfileView: View {
         NavigationLink {
             EditProfileView(account: account)
         } label: {
-            HStack(spacing: Space.x3) {
+            RowOrColumn(spacing: Space.x3) {
                 InitialBadge(name: account.name)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: account.name).anisText(.heading)

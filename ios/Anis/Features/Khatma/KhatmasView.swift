@@ -140,7 +140,8 @@ private struct KhatmaRow: View {
                 Text(verbatim: khatma.draft.name).anisText(.label).foregroundStyle(Color(.anisText))
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Space.x3) { facts }
-                    VStack(alignment: .leading, spacing: Space.x1) { facts }
+                    VStack(alignment: .leading, spacing: Space.x1) { facts }.fixedSize(
+                        horizontal: false, vertical: true)
                 }
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisTextMuted))

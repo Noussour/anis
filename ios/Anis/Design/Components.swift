@@ -180,6 +180,7 @@ struct TileLabel: View {
     let title: LocalizedStringKey
     let icon: ImageResource
     var isSelected = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ title: LocalizedStringKey, _ icon: ImageResource, isSelected: Bool = false) {
         self.title = title
@@ -188,7 +189,10 @@ struct TileLabel: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.x2) {
+        // Large words need the whole width, so they go beside the picture.
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(HStackLayout(spacing: Space.x4)) : AnyLayout(VStackLayout(spacing: Space.x2))
+        layout {
             Image(icon)
                 .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
                 .frame(width: Size.touch, height: Size.touch)
@@ -196,9 +200,9 @@ struct TileLabel: View {
             Text(title)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisText))
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLarge ? .leading : .center)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
         .contentShape(.rect)
         .hoverEffect()
         .motion(Motion.quick, value: isSelected)
@@ -230,6 +234,13 @@ nonisolated struct Arch: Shape {
 
 /// First letter of a person's name. There is no photo of anyone in the app.
 struct InitialBadge: View {
+    let name: String
+
+    // The name beside it needs the room more.
+    var body: some View { Initial(name: name).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+private struct Initial: View {
     let name: String
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 36
 

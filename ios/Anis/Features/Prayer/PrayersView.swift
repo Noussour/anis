@@ -138,6 +138,7 @@ struct PrayerRows: View {
                         }
                     }
                     .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
+                    .padding(.vertical, Space.x2)
                     .frame(minHeight: Size.touch)
                     .accessibilityElement(children: .combine)
                     Line()
