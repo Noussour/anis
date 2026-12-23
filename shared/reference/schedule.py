@@ -1,0 +1,48 @@
+"""Reference schedule: which night is recited, missed, next or later. docs/planner.md explains the rules.
+
+`logs` holds what one person really recited: (night, start, end), positions as in planner.py.
+`today` is the number of tonight, counted from the first night. It may be below 1 or above 30.
+"""
+from datetime import timedelta
+
+from planner import load_change_percent, plan
+
+LAST_NIGHT = 30
+NOON = 12
+
+
+def night_number(first_evening, now):
+    """A night belongs to its evening until noon the next day, because people pray after midnight."""
+    evening = now.date() if now.hour >= NOON else now.date() - timedelta(days=1)
+    return (evening - first_evening).days + 1
+
+
+def schedule(mushaf, start, target, nights, rakaat, logs, today):
+    logged = {night: (first, last) for night, first, last in logs}
+    position = max([start] + [last for _, last in logged.values()])
+    result = {"position": position, "next": None, "nightsLeft": 0, "loadChange": 0, "nights": []}
+    finished = position >= target
+    # Praying ahead of the calendar is allowed, going back to a missed night is not planned.
+    first_open = max(max(logged, default=0) + 1, min(today, LAST_NIGHT + 1))
+
+    planned = {}
+    if not finished and first_open <= LAST_NIGHT:
+        # After the planned nights, the nights up to the 30th are a reserve that takes everything left.
+        left = nights - first_open + 1 if first_open <= nights else 1
+        for offset, night in enumerate(plan(mushaf, position, target, left, rakaat)):
+            planned[first_open + offset] = night
+        result["next"], result["nightsLeft"] = first_open, left
+        if first_open > 1:
+            result["loadChange"] = load_change_percent(mushaf, start, target, nights, position, left)
+
+    for night in range(1, max([nights] + list(planned) + list(logged)) + 1):
+        if night in logged:
+            first, last = logged[night]
+            result["nights"].append({"night": night, "state": "RECITED", "start": first, "end": last, "rakaat": []})
+        elif night in planned:
+            result["nights"].append({"night": night, "state": "NEXT" if night == first_open else "LATER", **planned[night]})
+        else:
+            # Nothing to show. After the end of the khatma it is a free night, before it a missed one.
+            state = "FREE" if finished and night > max(logged, default=0) else "MISSED"
+            result["nights"].append({"night": night, "state": state, "start": None, "end": None, "rakaat": []})
+    return result

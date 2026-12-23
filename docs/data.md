@@ -70,6 +70,8 @@ Built by [`scripts/build_quran.py`](../scripts/build_quran.py) with the schema i
 | File | Rule | Used by |
 |---|---|---|
 | `planner.json` | Plans, missed nights, change of load | Python, Java, Swift |
+| `schedule.json` | Recited, missed, next and later nights | Python, Java. Swift: to do |
+| `prayer.json` | Prayer times of six cities on five days | Python, Java. Swift: to do |
 | `search.json` | Normalising a query and the text to search | Python, Java, Swift |
 | `qibla.json` | Bearing from four cities | Python, Java, Swift |
 | `password.json` | PBKDF2 output | Java, Swift |

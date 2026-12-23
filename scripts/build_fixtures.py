@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Write shared/fixtures/*.json from the reference code. Java and Swift must reproduce every value."""
+import datetime
 import hashlib
 import json
 import math
@@ -9,6 +10,8 @@ from pathlib import Path
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
+from prayer import times  # noqa: E402
+from schedule import night_number, schedule  # noqa: E402
 from search import normalize  # noqa: E402
 
 LAST = 6214
@@ -44,6 +47,50 @@ def planner():
     return {"cases": cases, "loadChanges": changes}
 
 
+def schedules():
+    m = mushaf()
+    ideal = [night["end"] for night in plan(m, 0, LAST, 29, 8)]
+    kept = [(n + 1, ([0] + ideal)[n], ideal[n]) for n in range(10)]
+    whole = {"start": 0, "target": LAST, "nights": 29, "rakaat": 8}
+    short = {"start": 0, "target": 292, "nights": 3, "rakaat": 8}
+    cases = []
+
+    def add(name, khatma, logs, today):
+        cases.append({"name": name, **khatma, "logs": [list(log) for log in logs], "today": today,
+                      "expected": schedule(m, **khatma, logs=logs, today=today)})
+
+    add("before the first night", short, [], -3)
+    add("first night", whole, [], 1)
+    add("ten nights kept, tonight is the eleventh", whole, kept, 11)
+    add("ten nights kept, already recited tonight", whole, kept, 10)
+    add("night 11 missed", whole, kept, 12)
+    add("nights 11 to 13 missed", whole, kept, 14)
+    add("recited less than planned", short, [(1, 0, 40)], 2)
+    add("recited more than planned", short, [(1, 0, 200)], 2)
+    add("gap between two logged nights", short, [(1, 0, 90), (3, 90, 200)], 3)
+    add("planned nights are over, reserve night", short, [(1, 0, 90)], 4)
+    add("after the thirtieth night", short, [(1, 0, 90)], 31)
+    add("finished early", short, [(1, 0, 292)], 2)
+    evening = datetime.date(2027, 2, 7)
+    clock = ("2027-02-07T20:30", "2027-02-08T01:15", "2027-02-08T11:59", "2027-02-08T12:00", "2027-02-06T21:00",
+             "2027-03-08T21:00")
+    numbers = [{"firstEvening": evening.isoformat(), "now": now,
+                "night": night_number(evening, datetime.datetime.fromisoformat(now))} for now in clock]
+    return {"cases": cases, "nightNumbers": numbers}
+
+
+def prayer():
+    spec = json.loads((SHARED / "spec" / "prayer.json").read_text())
+    cities = {city["code"]: city for city in json.loads((SHARED / "spec" / "cities.json").read_text())}
+    cases = []
+    for code in ("16", "31", "25", "11", "37", "54"):
+        for day in ("2027-02-08", "2027-03-09", "2027-06-21", "2027-12-21", "2028-02-29"):
+            city = cities[code]
+            cases.append({"city": code, "date": day, "minutes": times(datetime.date.fromisoformat(day), city["latitude"],
+                                                                      city["longitude"], spec["utcOffsetHours"], spec)})
+    return cases
+
+
 def search():
     # Everyday words only. Never put Quran text in a fixture.
     words = ["كِتَاب", "الكتابُ", "مَدْرَسَة", "مدرسه", "سؤال", "شيء", "  بيت   كبير ", "علـــم", "رأى", "abc 12", ""]
@@ -72,10 +119,11 @@ def password():
 
 def main():
     stale = []
-    for name, value in {"planner": planner(), "search": search(), "qibla": qibla(), "password": password()}.items():
+    for name, value in {"planner": planner(), "schedule": schedules(), "prayer": prayer(), "search": search(), "qibla": qibla(), "password": password()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
-        content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if name == "planner" else None,
-                             indent=None if name == "planner" else 2) + "\n"
+        compact = name in ("planner", "schedule")
+        content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
+                             indent=None if compact else 2) + "\n"
         if not path.exists() or path.read_text(encoding="utf-8") != content:
             stale.append(path.name)
             if "--check" not in sys.argv:

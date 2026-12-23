@@ -59,9 +59,11 @@ Consequences for the app:
 
 The parameters are in [`shared/spec/prayer.json`](../shared/spec/prayer.json): Fajr 18°, Isha 17°, Asr with a shadow of one length ([AlAdhan, Algeria](https://api.aladhan.com/v1/methods)).
 
+The other times agree within one minute with AlAdhan, checked in `shared/tests/test_prayer.py`. The cities are the capitals of the 58 wilayas in `shared/spec/cities.json`.
+
 **Maghrib is not settled.** For Algiers on 8 February 2027, three sources give 18:20, 18:22 and 18:24. A [reconstruction of the ministry's table](https://github.com/MihrabHQ/Mihrab/blob/main/src/providers/algeriaMethod.ts) suggests three minutes after sunset. Until the official table is compared:
 
-- show the later time, because breaking the fast early is the worse mistake;
+- show the later time (three minutes after sunset, rounded up), because breaking the fast early is the worse mistake;
 - show "unverified, follow your local adhan" on the same screen.
 
 ## Algerian law
