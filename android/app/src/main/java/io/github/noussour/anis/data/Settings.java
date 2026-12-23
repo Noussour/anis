@@ -1,0 +1,122 @@
+package io.github.noussour.anis.data;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Choices of this phone, kept in SharedPreferences. They exist without an account. */
+public final class Settings {
+    public static final int READING_SIZE_MIN = 20;
+    public static final int READING_SIZE_MAX = 48;
+    public static final int TARAWIH_SIZE_MIN = 28;
+    public static final int TARAWIH_SIZE_MAX = 72;
+    public static final int SPEED_MIN = 1;
+    public static final int SPEED_MAX = 10;
+
+    /** Order of the list on the settings screen. Dark is the first choice of Anis. */
+    public enum Theme {
+        DARK,
+        LIGHT,
+        SYSTEM
+    }
+
+    /** How the text moves in tarawih mode. */
+    public enum Advance {
+        TAP,
+        SCROLL,
+        SCROLL_WITH_VOICE
+    }
+
+    private static final String NAME = "app";
+
+    private final SharedPreferences store;
+
+    public Settings(Context context) {
+        store = context.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+    }
+
+    public boolean welcomeSeen() {
+        return store.getBoolean("welcomeSeen", false);
+    }
+
+    public void setWelcomeSeen() {
+        store.edit().putBoolean("welcomeSeen", true).apply();
+    }
+
+    public Theme theme() {
+        return Theme.valueOf(store.getString("theme", Theme.DARK.name()));
+    }
+
+    public void setTheme(Theme theme) {
+        store.edit().putString("theme", theme.name()).apply();
+    }
+
+    /** Size of the mushaf text in the reader, in sp. */
+    public int readingSize() {
+        return store.getInt("readingSize", 28);
+    }
+
+    public void setReadingSize(int size) {
+        store.edit().putInt("readingSize", size).apply();
+    }
+
+    /** Size of the mushaf text in tarawih mode, in sp. */
+    public int tarawihSize() {
+        return store.getInt("tarawihSize", 40);
+    }
+
+    public void setTarawihSize(int size) {
+        store.edit().putInt("tarawihSize", size).apply();
+    }
+
+    public Advance advance() {
+        return Advance.valueOf(store.getString("advance", Advance.TAP.name()));
+    }
+
+    public void setAdvance(Advance advance) {
+        store.edit().putString("advance", advance.name()).apply();
+    }
+
+    /** From 1, slow, to 10. */
+    public int speed() {
+        return store.getInt("speed", 4);
+    }
+
+    public void setSpeed(int speed) {
+        store.edit().putInt("speed", speed).apply();
+    }
+
+    /** Code of a wilaya in cities.json. */
+    public String city() {
+        return store.getString("city", PrayerSpec.DEFAULT_CITY);
+    }
+
+    public void setCity(String code) {
+        store.edit().putString("city", code).apply();
+    }
+
+    /** First verse visible in the reader when it was closed, 0 when it was never opened. */
+    public int readingVerse() {
+        return store.getInt("readingVerse", 0);
+    }
+
+    public void setReadingVerse(int id) {
+        store.edit().putInt("readingVerse", id).apply();
+    }
+
+    public boolean reminder() {
+        return store.getBoolean("reminder", false);
+    }
+
+    public void setReminder(boolean on) {
+        store.edit().putBoolean("reminder", on).apply();
+    }
+
+    /** Minutes between the reminder and Isha. */
+    public int reminderLead() {
+        return store.getInt("reminderLead", 15);
+    }
+
+    public void setReminderLead(int minutes) {
+        store.edit().putInt("reminderLead", minutes).apply();
+    }
+}

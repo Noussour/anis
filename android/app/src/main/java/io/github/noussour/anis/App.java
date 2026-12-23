@@ -1,8 +1,16 @@
 package io.github.noussour.anis;
 
 import android.app.Application;
+import android.app.UiModeManager;
 import android.content.Context;
+import android.os.Build;
+import androidx.appcompat.app.AppCompatDelegate;
+import io.github.noussour.anis.data.AccountRepository;
+import io.github.noussour.anis.data.GroupRepository;
+import io.github.noussour.anis.data.KhatmaRepository;
+import io.github.noussour.anis.data.PrayerSpec;
 import io.github.noussour.anis.data.QuranDatabase;
+import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.UserDatabase;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -11,8 +19,12 @@ import java.util.concurrent.Executors;
 /** Holds the objects that live as long as the app. */
 public class App extends Application {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
+    private Settings settings;
     private QuranDatabase quran;
-    private UserDatabase users;
+    private PrayerSpec prayers;
+    private AccountRepository accounts;
+    private GroupRepository groups;
+    private KhatmaRepository khatmas;
 
     public static App of(Context context) {
         return (App) context.getApplicationContext();
@@ -21,20 +33,63 @@ public class App extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        UserDatabase users = new UserDatabase(this);
+        settings = new Settings(this);
         quran = new QuranDatabase(this);
-        users = new UserDatabase(this);
+        prayers = new PrayerSpec(this);
+        accounts = new AccountRepository(users);
+        groups = new GroupRepository(users);
+        khatmas = new KhatmaRepository(users);
+        applyTheme();
+    }
+
+    public Settings settings() {
+        return settings;
     }
 
     public QuranDatabase quran() {
         return quran;
     }
 
-    public UserDatabase users() {
-        return users;
+    public PrayerSpec prayers() {
+        return prayers;
+    }
+
+    public AccountRepository accounts() {
+        return accounts;
+    }
+
+    public GroupRepository groups() {
+        return groups;
+    }
+
+    public KhatmaRepository khatmas() {
+        return khatmas;
     }
 
     /** Every database call and password hash runs here, never on the main thread. */
     public Executor background() {
         return background;
+    }
+
+    /** Dark unless the person chose otherwise. */
+    public void applyTheme() {
+        Settings.Theme theme = settings.theme();
+        AppCompatDelegate.setDefaultNightMode(
+                switch (theme) {
+                    case DARK -> AppCompatDelegate.MODE_NIGHT_YES;
+                    case LIGHT -> AppCompatDelegate.MODE_NIGHT_NO;
+                    case SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+                });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Also tells the system, so the start screen has the same theme.
+            getSystemService(UiModeManager.class)
+                    .setApplicationNightMode(
+                            switch (theme) {
+                                case DARK -> UiModeManager.MODE_NIGHT_YES;
+                                case LIGHT -> UiModeManager.MODE_NIGHT_NO;
+                                case SYSTEM -> UiModeManager.MODE_NIGHT_AUTO;
+                            });
+        }
     }
 }
