@@ -211,13 +211,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يبقى على هذا الهاتف. لا يمكن استعادة كلمة السرّ."
+            "value": "يبقى على هذا الجهاز. لا يمكن استعادة كلمة السرّ."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stays on this phone. The password cannot be recovered."
+            "value": "Stays on this device. The password cannot be recovered."
           }
         }
       }
@@ -738,13 +738,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحتاج الشخص إلى حساب على هذا الهاتف."
+            "value": "يحتاج الشخص إلى حساب على هذا الجهاز."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The person needs an account on this phone."
+            "value": "The person needs an account on this device."
           }
         }
       }
@@ -925,13 +925,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يوجد حساب بهذا البريد على هذا الهاتف"
+            "value": "لا يوجد حساب بهذا البريد على هذا الجهاز"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No account on this phone has this email"
+            "value": "No account on this device has this email"
           }
         }
       }
@@ -2140,13 +2140,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يوجد حساب بهذا البريد على هذا الهاتف"
+            "value": "يوجد حساب بهذا البريد على هذا الجهاز"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An account on this phone already uses this email"
+            "value": "An account on this device already uses this email"
           }
         }
       }
@@ -2327,13 +2327,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حرّك الهاتف على شكل 8"
+            "value": "حرّك الجهاز على شكل 8"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move the phone in a figure 8"
+            "value": "Move the device in a figure 8"
           }
         }
       }
@@ -2361,13 +2361,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا بوصلة في هذا الهاتف. أعلى الرسم هو الشمال."
+            "value": "لا بوصلة في هذا الجهاز. أعلى الرسم هو الشمال."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone has no compass. The top of the drawing is north."
+            "value": "This device has no compass. The top of the drawing is north."
           }
         }
       }
@@ -3126,13 +3126,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضبط الهاتف على الصامت"
+            "value": "اضبط الجهاز على الصامت"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Silence the phone"
+            "value": "Silence the device"
           }
         }
       }
@@ -3228,13 +3228,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كالهاتف"
+            "value": "كالجهاز"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Like the phone"
+            "value": "Like the device"
           }
         }
       }

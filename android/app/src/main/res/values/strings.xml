@@ -45,7 +45,7 @@
     <string name="problem_before_night_start">هذا الموضع قبل بداية الليلة</string>
     <string name="problem_after_limit">هذا الموضع بعد نهاية الليلة التالية أو الختمة</string>
     <string name="problem_bad_minutes">من 0 إلى 600 دقيقة</string>
-    <string name="problem_email_taken">يوجد حساب بهذا البريد على هذا الهاتف</string>
+    <string name="problem_email_taken">يوجد حساب بهذا البريد على هذا الجهاز</string>
     <string name="problem_wrong_password">كلمة السرّ غير صحيحة</string>
 
     <!-- Start -->
@@ -60,7 +60,7 @@
     <string name="login_no_account">إنشاء حساب جديد</string>
     <string name="login_done">أهلًا %1$s</string>
     <string name="sign_up_title">حساب جديد</string>
-    <string name="sign_up_body">يبقى على هذا الهاتف. لا يمكن استعادة كلمة السرّ.</string>
+    <string name="sign_up_body">يبقى على هذا الجهاز. لا يمكن استعادة كلمة السرّ.</string>
     <string name="sign_up_action">إنشاء حساب</string>
     <string name="sign_up_done">أُنشئ حسابك</string>
     <string name="field_name">الاسم</string>
@@ -171,9 +171,9 @@
     <string name="group_rename">تغيير الاسم</string>
     <string name="group_add">إضافة عضو</string>
     <string name="group_add_action">إضافة</string>
-    <string name="group_add_body">يحتاج الشخص إلى حساب على هذا الهاتف.</string>
+    <string name="group_add_body">يحتاج الشخص إلى حساب على هذا الجهاز.</string>
     <string name="group_added">أُضيف العضو</string>
-    <string name="group_unknown_email">لا يوجد حساب بهذا البريد على هذا الهاتف</string>
+    <string name="group_unknown_email">لا يوجد حساب بهذا البريد على هذا الجهاز</string>
     <string name="group_already_member">هذا الشخص في المجموعة</string>
     <string name="group_delete">حذف المجموعة</string>
     <string name="group_delete_title">حذف «%1$s»؟</string>
@@ -200,11 +200,11 @@
     <string name="settings_theme">المظهر</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
-    <string name="theme_system">مثل الهاتف</string>
+    <string name="theme_system">مثل الجهاز</string>
     <string name="settings_language">اللغة</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
-    <string name="language_system">مثل الهاتف</string>
+    <string name="language_system">مثل الجهاز</string>
     <string name="settings_reading_size">حجم خطّ المصحف</string>
     <string name="settings_about">عن أنيس</string>
     <string name="settings_about_rulings">أنيس مساعد على القراءة، ولا يعطي حكمًا شرعيًّا.</string>
@@ -233,7 +233,7 @@
     <string name="reminder_title">تذكير قبل العشاء</string>
     <string name="reminder_lead">قبل العشاء بـ %1$s</string>
     <string name="reminder_blocked_title">الإشعارات مغلقة</string>
-    <string name="reminder_blocked_body">اسمح لأنيس بالإشعارات في إعدادات الهاتف ليصل التذكير.</string>
+    <string name="reminder_blocked_body">اسمح لأنيس بالإشعارات في إعدادات الجهاز ليصل التذكير.</string>
     <string name="reminder_open_settings">فتح الإعدادات</string>
     <string name="reminder_channel">تذكير التراويح</string>
     <string name="reminder_notification_title">العشاء حوالي %1$s</string>
@@ -245,7 +245,7 @@
     <string name="qibla_turn_right">يمينًا %1$d°</string>
     <string name="qibla_turn_left">يسارًا %1$d°</string>
     <string name="qibla_ahead">القبلة أمامك</string>
-    <string name="qibla_no_compass">لا بوصلة في هذا الهاتف. أعلى الرسم هو الشمال.</string>
+    <string name="qibla_no_compass">لا بوصلة في هذا الجهاز. أعلى الرسم هو الشمال.</string>
 
     <!-- Tarawih: before -->
     <string name="tarawih_title">الاستعداد للتراويح</string>
@@ -255,8 +255,8 @@
     <string name="advance_scroll">تمرير بطيء</string>
     <string name="advance_speed">السرعة</string>
     <string name="microphone_refused_title">الميكروفون غير متاح</string>
-    <string name="microphone_refused_body">اخترنا التمرير البطيء. يمكنك السماح به من إعدادات الهاتف.</string>
-    <string name="tarawih_silence">اضبط الهاتف على الصامت</string>
+    <string name="microphone_refused_body">اخترنا التمرير البطيء. يمكنك السماح به من إعدادات الجهاز.</string>
+    <string name="tarawih_silence">اضبط الجهاز على الصامت</string>
     <string name="tarawih_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة. هذا الوضع لصلاة النافلة كالتراويح. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
     <string name="tarawih_start">ابدأ</string>
 
@@ -310,7 +310,7 @@
     <string name="zone_stop">توقّف</string>
     <string name="prayers_about">المواقيت محسوبة ولم تُقارن بعد بالجدول الرسمي. اتّبع أذان مسجدك، خاصّة في المغرب.</string>
     <string name="qibla_north">ش</string>
-    <string name="qibla_calibrate">حرّك الهاتف على شكل 8</string>
+    <string name="qibla_calibrate">حرّك الجهاز على شكل 8</string>
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>

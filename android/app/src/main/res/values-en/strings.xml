@@ -44,7 +44,7 @@
     <string name="problem_before_night_start">This is before the start of the night</string>
     <string name="problem_after_limit">This is after the end of the next night or of the khatma</string>
     <string name="problem_bad_minutes">From 0 to 600 minutes</string>
-    <string name="problem_email_taken">An account on this phone already uses this email</string>
+    <string name="problem_email_taken">An account on this device already uses this email</string>
     <string name="problem_wrong_password">This password is not right</string>
 
     <!-- Start -->
@@ -59,7 +59,7 @@
     <string name="login_no_account">Create an account</string>
     <string name="login_done">Welcome, %1$s</string>
     <string name="sign_up_title">New account</string>
-    <string name="sign_up_body">Stays on this phone. The password cannot be recovered.</string>
+    <string name="sign_up_body">Stays on this device. The password cannot be recovered.</string>
     <string name="sign_up_action">Create an account</string>
     <string name="sign_up_done">Your account is ready</string>
     <string name="field_name">Name</string>
@@ -170,9 +170,9 @@
     <string name="group_rename">Rename</string>
     <string name="group_add">Add a member</string>
     <string name="group_add_action">Add</string>
-    <string name="group_add_body">The person needs an account on this phone.</string>
+    <string name="group_add_body">The person needs an account on this device.</string>
     <string name="group_added">The member is added</string>
-    <string name="group_unknown_email">No account on this phone has this email</string>
+    <string name="group_unknown_email">No account on this device has this email</string>
     <string name="group_already_member">This person is already in the group</string>
     <string name="group_delete">Delete the group</string>
     <string name="group_delete_title">Delete “%1$s”?</string>
@@ -199,11 +199,11 @@
     <string name="settings_theme">Theme</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
-    <string name="theme_system">Same as the phone</string>
+    <string name="theme_system">Same as the device</string>
     <string name="settings_language">Language</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
-    <string name="language_system">Same as the phone</string>
+    <string name="language_system">Same as the device</string>
     <string name="settings_reading_size">Size of the Quran text</string>
     <string name="settings_about">About Anis</string>
     <string name="settings_about_rulings">Anis helps you read. It gives no religious ruling.</string>
@@ -232,7 +232,7 @@
     <string name="reminder_title">Reminder before Isha</string>
     <string name="reminder_lead">%1$s before Isha</string>
     <string name="reminder_blocked_title">Notifications are off</string>
-    <string name="reminder_blocked_body">Allow notifications for Anis in the settings of the phone to get the reminder.</string>
+    <string name="reminder_blocked_body">Allow notifications for Anis in the settings of the device to get the reminder.</string>
     <string name="reminder_open_settings">Open settings</string>
     <string name="reminder_channel">Tarawih reminder</string>
     <string name="reminder_notification_title">Isha is around %1$s</string>
@@ -244,7 +244,7 @@
     <string name="qibla_turn_right">%1$d° right</string>
     <string name="qibla_turn_left">%1$d° left</string>
     <string name="qibla_ahead">The qibla is ahead</string>
-    <string name="qibla_no_compass">This phone has no compass. The top of the drawing is north.</string>
+    <string name="qibla_no_compass">This device has no compass. The top of the drawing is north.</string>
 
     <!-- Tarawih: before -->
     <string name="tarawih_title">Prepare tarawih</string>
@@ -254,8 +254,8 @@
     <string name="advance_scroll">Slow scroll</string>
     <string name="advance_speed">Speed</string>
     <string name="microphone_refused_title">The microphone is not available</string>
-    <string name="microphone_refused_body">We chose slow scrolling. You can allow it in the settings of the phone.</string>
-    <string name="tarawih_silence">Silence the phone</string>
+    <string name="microphone_refused_body">We chose slow scrolling. You can allow it in the settings of the device.</string>
+    <string name="tarawih_silence">Silence the device</string>
     <string name="tarawih_notice">Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
     <string name="tarawih_start">Start</string>
 
@@ -305,7 +305,7 @@
     <string name="zone_stop">Stop</string>
     <string name="prayers_about">The times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
     <string name="qibla_north">N</string>
-    <string name="qibla_calibrate">Move the phone in a figure 8</string>
+    <string name="qibla_calibrate">Move the device in a figure 8</string>
     <string name="search_nothing">Nothing found</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
