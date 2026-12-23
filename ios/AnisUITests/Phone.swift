@@ -117,8 +117,13 @@ final class Phone {
         write(String(person.password.prefix(1)), in: "account.password", file: file, line: line)
         // At the first letter of a new password, the system offers its own and covers the form.
         if app.buttons["GenerateStrongPasswordButton"].waitForExistence(timeout: Self.patience) {
-            app.buttons["xmark"].tap()
-            doNotSee("GenerateStrongPasswordButton", file: file, line: line)
+            // On a busy computer the sheet is still moving, and the first tap can miss it.
+            wait(for: "the password of the system to close", file: file, line: line) {
+                guard self.app.buttons["GenerateStrongPasswordButton"].exists else { return true }
+                let close = self.app.buttons["xmark"]
+                if close.exists, close.isHittable { close.tap() }
+                return false
+            }
         }
         rewrite(person.password, in: "account.password", file: file, line: line)
         // The return key sends the form, as for a person who does not close the keyboard.
