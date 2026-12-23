@@ -3,10 +3,6 @@ import Testing
 @testable import AnisCore
 
 struct PlannerTests {
-    struct Index: Decodable {
-        let lettersUntil, surahEnds, divisionEnds: [Int]
-    }
-
     struct Fixture: Decodable {
         struct Case: Decodable, Sendable, CustomTestStringConvertible {
             struct PlannedNight: Decodable, Sendable {
@@ -28,10 +24,7 @@ struct PlannerTests {
     let planner: Planner
 
     init() throws {
-        let index: Index = try Shared.json("spec/warsh-index.json")
-        planner = Planner(
-            mushaf: Mushaf(
-                lettersUntil: index.lettersUntil, surahEnds: index.surahEnds, divisionEnds: index.divisionEnds))
+        planner = Planner(mushaf: try Shared.mushaf())
     }
 
     @Test(arguments: try Shared.fixture("planner", as: Fixture.self).cases)

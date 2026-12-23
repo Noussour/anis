@@ -1,5 +1,7 @@
 import Foundation
 
+@testable import AnisCore
+
 /// Files of the repository's shared folder, read in place.
 enum Shared {
     static let folder = URL(filePath: #filePath).appending(path: "../../../../../shared").standardized
@@ -10,6 +12,15 @@ enum Shared {
 
     static func json<Value: Decodable>(_ path: String) throws -> Value {
         try JSONDecoder().decode(Value.self, from: Data(contentsOf: folder.appending(path: path)))
+    }
+
+    private struct Index: Decodable {
+        let lettersUntil, surahEnds, divisionEnds: [Int]
+    }
+
+    static func mushaf() throws -> Mushaf {
+        let index: Index = try json("spec/warsh-index.json")
+        return Mushaf(lettersUntil: index.lettersUntil, surahEnds: index.surahEnds, divisionEnds: index.divisionEnds)
     }
 
     static let quran = folder.appending(path: "build/quran.db")

@@ -17,7 +17,8 @@ let package = Package(
         .target(
             name: "AnisCore",
             dependencies: [.product(name: "GRDB", package: "GRDB.swift")],
-            resources: [.copy("Resources/user")],  // Link to shared/db/user
+            // Links to shared/db/user and shared/spec
+            resources: [.copy("Resources/user"), .copy("Resources/cities.json"), .copy("Resources/prayer.json")],
             swiftSettings: settings
         ),
         .testTarget(name: "AnisCoreTests", dependencies: ["AnisCore"], swiftSettings: settings),

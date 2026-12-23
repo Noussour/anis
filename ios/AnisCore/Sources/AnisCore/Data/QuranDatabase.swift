@@ -2,13 +2,10 @@ import CryptoKit
 import Foundation
 import GRDB
 
-public struct Verse: Codable, Equatable, FetchableRecord, Sendable {
+/// One verse of the Warsh text, exactly as the source gives it.
+public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable {
     public let id: Int
-    public let surahNameArabic: String
-    public let surahNameLatin: String
-    public let number: Int
     public let text: String
-    public let pageLast: Int
 }
 
 /// The read-only Quran database made by scripts/build_quran.py.
@@ -41,16 +38,43 @@ public struct QuranDatabase: Sendable {
         }
     }
 
-    public func verse(id: Int) throws -> Verse? {
+    /// Surahs and pages, to name any verse.
+    public func index() throws -> MushafIndex {
         try reader.read { db in
-            try Verse.fetchOne(
+            let surahs = try Row.fetchAll(
                 db,
                 sql: """
-                    SELECT v.id, s.name_ar AS surahNameArabic, s.name_latin AS surahNameLatin, v.number, v.text,
-                           v.page_last AS pageLast
-                    FROM verse v JOIN surah s ON s.number = v.surah WHERE v.id = ?
-                    """,
-                arguments: [id])
+                    SELECT s.number, s.name_ar, s.name_latin, s.verse_count, s.first_verse_id, v.page_first
+                    FROM surah s JOIN verse v ON v.id = s.first_verse_id ORDER BY s.number
+                    """
+            ).map {
+                Surah(
+                    number: $0[0], nameArabic: $0[1], nameLatin: $0[2], verses: $0[3], firstVerse: $0[4], page: $0[5])
+            }
+            return MushafIndex(
+                surahs: surahs,
+                pageFirst: try Int.fetchAll(db, sql: "SELECT page_first FROM verse ORDER BY id"),
+                pageLast: try Int.fetchAll(db, sql: "SELECT page_last FROM verse ORDER BY id"))
+        }
+    }
+
+    /// The verses after boundary `start` up to boundary `end`.
+    public func verses(from start: Int, to end: Int) throws -> [Verse] {
+        try reader.read { db in
+            try Verse.fetchAll(
+                db, sql: "SELECT id, text FROM verse WHERE id > ? AND id <= ? ORDER BY id", arguments: [start, end])
+        }
+    }
+
+    /// Verses that contain the words, in the order of the mushaf. Marks and hamza are ignored. Nothing is found when
+    /// the query has no Arabic letter.
+    public func search(_ query: String, limit: Int) throws -> [Verse] {
+        let words = SearchText.normalize(query)
+        if words.isEmpty { return [] }
+        return try reader.read { db in
+            try Verse.fetchAll(
+                db, sql: "SELECT id, text FROM verse WHERE search_text LIKE ? ESCAPE '\\' ORDER BY id LIMIT ?",
+                arguments: [containing(words), limit])
         }
     }
 

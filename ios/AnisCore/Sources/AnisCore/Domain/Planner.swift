@@ -1,8 +1,11 @@
 /// One planned night: the verses after `start` up to `end`, cut into one part per rak'a.
-public struct Night: Equatable, Sendable {
+public struct Night: Codable, Equatable, Sendable {
     public let start: Int
     public let end: Int
     public let rakaaEnds: [Int]
+
+    /// With more nights than verses, some nights have nothing.
+    public var isEmpty: Bool { start == end }
 }
 
 /// Khatma planner. The rules are in docs/planner.md and shared/fixtures/planner.json proves them.

@@ -26,8 +26,6 @@ struct DatabaseTests {
     func opensTheVerifiedQuran() throws {
         let quran = try QuranDatabase(database: Shared.quran, manifest: Shared.manifest)
         #expect(try quran.mushaf().last == 6214)
-        #expect(try quran.verse(id: 6214)?.pageLast == 604)
-        #expect(try quran.verse(id: 6215) == nil)
     }
 
     @Test(.enabled(if: Shared.hasQuran, "Run `make quran` first"))
