@@ -62,9 +62,9 @@ struct AccountEntryView: View {
                     }
                 } header: {
                     InitialBadge(name: name)
-                        .scaleEffect(1.6)
+                        .scaleEffect(1.3)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, Space.x6)
+                        .padding(.vertical, Space.x3)
                 } footer: {
                     if mode == .signUp {
                         Label {

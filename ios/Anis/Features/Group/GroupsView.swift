@@ -50,18 +50,17 @@ struct GroupsView: View {
     private func row(_ group: KhatmaGroup) -> some View {
         HStack(spacing: Space.x4) {
             InitialBadge(name: group.name)
-            Text(verbatim: group.name).anisText(.heading).foregroundStyle(Color(.anisText))
+            Text(verbatim: group.name).anisText(.label).foregroundStyle(Color(.anisText))
             Spacer(minLength: 0)
             Label {
                 Text(group.people, format: .number)
             } icon: {
                 Image(.iconGroup)
             }
-            .anisText(.label)
+            .anisText(.caption)
             .foregroundStyle(Color(.anisTextMuted))
             .accessibilityLabel(Text("groups.people \(group.people)"))
         }
-        .padding(.vertical, Space.x2)
     }
 
     private func load() async {

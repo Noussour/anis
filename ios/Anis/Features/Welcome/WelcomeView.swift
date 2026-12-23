@@ -12,11 +12,11 @@ struct WelcomeView: View {
                 Group {
                     if isShort {
                         HStack(spacing: Space.x6) {
-                            title(moon: 88).frame(maxWidth: .infinity)
+                            title(moon: 72).frame(maxWidth: .infinity)
                             buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
                         }
                     } else {
-                        title(moon: 150)
+                        title(moon: 96)
                     }
                 }
                 .padding(Space.x6)

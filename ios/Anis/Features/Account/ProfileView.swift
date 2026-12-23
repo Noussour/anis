@@ -43,10 +43,13 @@ struct ProfileView: View {
                 .rowStyle()
             }
         }
+        .listSectionSpacing(Space.x4)
+        .contentMargins(.top, Space.x2, for: .scrollContent)
         .anisText(.body)
         .foregroundStyle(Color(.anisText))
         .anisBackground()
         .navigationTitle("tab.profile")
+        .toolbarTitleDisplayMode(.inlineLarge)
         .sheet(item: $entry) { AccountEntryView(mode: $0) }
     }
 
@@ -54,21 +57,20 @@ struct ProfileView: View {
         NavigationLink {
             EditProfileView(account: account)
         } label: {
-            HStack(spacing: Space.x4) {
+            HStack(spacing: Space.x3) {
                 InitialBadge(name: account.name)
-                VStack(alignment: .leading, spacing: Space.x1) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: account.name).anisText(.heading)
                     Text(verbatim: account.email).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
                 }
             }
-            .padding(.vertical, Space.x2)
         }
         .accessibilityHint("action.edit")
     }
 
     private var guest: some View {
-        VStack(spacing: Space.x4) {
-            Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
+        VStack(spacing: Space.x3) {
+            Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 168).accessibilityHidden(true)
             Button("account.signUp") { entry = .signUp }.buttonStyle(.accent)
             Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet)
         }

@@ -77,8 +77,8 @@ struct SizeSlider: View {
 private struct AboutView: View {
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.x6) {
-                Image(.artMark).resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: Space.x5) {
+                Image(.artMark).resizable().scaledToFit().frame(height: 64).frame(maxWidth: .infinity)
                 row("about.offline", .iconLock)
                 row("about.text", .iconQuran)
                 row("about.rulings", .iconInfo)
