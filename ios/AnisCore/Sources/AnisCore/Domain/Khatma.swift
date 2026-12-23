@@ -67,13 +67,14 @@ public struct KhatmaDraft: Equatable, Sendable {
         case name, nights, rakaat, range
     }
 
-    /// `logs` are the nights already recited by anyone, empty for a new khatma.
-    public func problems(logs: [NightLog] = []) -> [Field: Problem] {
+    /// `logs` are the nights already recited by anyone, and `savedNights` the number of nights before the change. That
+    /// number stays allowed when a night of the reserve was recited after them.
+    public func problems(logs: [NightLog] = [], savedNights: Int? = nil) -> [Field: Problem] {
         var problems: [Field: Problem] = [:]
         problems[.name] = AccountForm.nameProblem(name)
         if !Self.nightRange.contains(nights) {
             problems[.nights] = .badNights
-        } else if nights < logs.map(\.night).max() ?? 0 {
+        } else if nights < logs.map(\.night).max() ?? 0, nights != savedNights {
             problems[.nights] = .nightsAlreadyRecited
         }
         if !Self.rakaatRange.contains(rakaat) || !rakaat.isMultiple(of: 2) {

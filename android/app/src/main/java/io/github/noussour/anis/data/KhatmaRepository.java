@@ -118,8 +118,10 @@ public final class KhatmaRepository {
         db.beginTransaction();
         try {
             List<NightLog> logs = everyonesLogs(userId, khatmaId);
-            boolean movesStart = draft.start() != find(userId, khatmaId).start();
-            if (!KhatmaForm.check(draft, false, logs).isEmpty() || movesStart && !logs.isEmpty()) {
+            Khatma old = find(userId, khatmaId);
+            boolean movesStart = draft.start() != old.start();
+            if (!KhatmaForm.check(draft, false, logs, old.nights()).isEmpty()
+                    || movesStart && !logs.isEmpty()) {
                 throw new IllegalArgumentException("nights already recited do not fit");
             }
             db.update(TABLE, values, "id = ?", Sql.arguments(khatmaId));
@@ -249,6 +251,13 @@ public final class KhatmaRepository {
                     "khatma_id = ? AND user_id = ? AND night = (SELECT MIN(night) FROM night_log"
                             + " WHERE khatma_id = ? AND user_id = ? AND night > ?)",
                     Sql.arguments(khatmaId, userId, khatmaId, userId, night));
+            // A rak'a that now ends before its night starts belongs to the night before.
+            db.delete(
+                    "rakaa_log",
+                    "night_log_id IN (SELECT id FROM night_log WHERE khatma_id = ? AND user_id = ?)"
+                            + " AND end_verse <= (SELECT start_verse FROM night_log"
+                            + " WHERE id = rakaa_log.night_log_id)",
+                    Sql.arguments(khatmaId, userId));
             updateFinished(db, khatmaId);
             db.setTransactionSuccessful();
         } finally {

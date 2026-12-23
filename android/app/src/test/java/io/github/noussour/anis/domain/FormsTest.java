@@ -70,14 +70,25 @@ public class FormsTest {
                         KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
                         KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT,
                         KhatmaForm.Field.RANGE, Problem.EMPTY_RANGE),
-                KhatmaForm.check(draft("", 31, 7, 100, 100), true, List.of()));
+                KhatmaForm.check(draft("", 31, 7, 100, 100), true, List.of(), 0));
         assertEquals(
-                Map.of(), KhatmaForm.check(draft("Ramadan", 30, 40, 0, 6214), false, List.of()));
+                Map.of(), KhatmaForm.check(draft("Ramadan", 30, 40, 0, 6214), false, List.of(), 0));
         assertEquals(
                 Map.of(
                         KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
                         KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT),
-                KhatmaForm.check(draft("Ramadan", 0, 42, 0, 6214), false, List.of()));
+                KhatmaForm.check(draft("Ramadan", 0, 42, 0, 6214), false, List.of(), 0));
+    }
+
+    /** FR-013: the 30th night is a reserve, and must not block a change of name. */
+    @Test
+    public void aReserveNightDoesNotBlockTheForm() {
+        List<NightLog> reserve = List.of(new NightLog(30, 0, 250, null));
+        assertEquals(
+                Map.of(), KhatmaForm.check(draft("New name", 29, 8, 0, 250), false, reserve, 29));
+        assertEquals(
+                Map.of(KhatmaForm.Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED),
+                KhatmaForm.check(draft("New name", 28, 8, 0, 250), false, reserve, 29));
     }
 
     /** FR-013. */
@@ -87,8 +98,9 @@ public class FormsTest {
                 Map.of(
                         KhatmaForm.Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED,
                         KhatmaForm.Field.RANGE, Problem.RANGE_ALREADY_RECITED),
-                KhatmaForm.check(draft("Ramadan", 2, 8, 0, 249), false, TWO_NIGHTS));
-        assertEquals(Map.of(), KhatmaForm.check(draft("Ramadan", 3, 8, 0, 250), false, TWO_NIGHTS));
+                KhatmaForm.check(draft("Ramadan", 2, 8, 0, 249), false, TWO_NIGHTS, 3));
+        assertEquals(
+                Map.of(), KhatmaForm.check(draft("Ramadan", 3, 8, 0, 250), false, TWO_NIGHTS, 3));
     }
 
     @Test

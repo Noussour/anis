@@ -33,7 +33,12 @@ public struct Schedule: Equatable, Sendable {
 
     /// A night belongs to its evening until noon the next day: people pray after midnight.
     public static func night(at instant: Date, firstEvening: Day, secondsFromUTC: Int) -> Int {
-        Day(instant.addingTimeInterval(Double(-noon * 3600)), secondsFromUTC: secondsFromUTC) - firstEvening + 1
+        evening(at: instant, secondsFromUTC: secondsFromUTC) - firstEvening + 1
+    }
+
+    /// The date of the evening that this night belongs to.
+    public static func evening(at instant: Date, secondsFromUTC: Int) -> Day {
+        Day(instant.addingTimeInterval(Double(-noon * 3600)), secondsFromUTC: secondsFromUTC)
     }
 
     public init(planner: Planner, khatma: Khatma, logs: [NightLog], today: Int) throws(Planner.Failure) {

@@ -18,7 +18,8 @@ struct KhatmaForm: View {
     init(khatma: Khatma?) {
         self.khatma = khatma
         draft =
-            khatma?.draft ?? KhatmaDraft(name: String(localized: "khatma.defaultName"), firstEvening: .today, target: 0)
+            khatma?.draft
+            ?? KhatmaDraft(name: String(localized: "khatma.defaultName"), firstEvening: .tonight, target: 0)
     }
 
     var body: some View {
@@ -61,7 +62,9 @@ struct KhatmaForm: View {
         .failureAlert($failed)
     }
 
-    private var problems: [KhatmaDraft.Field: Problem] { draft.problems(logs: logs) }
+    private var problems: [KhatmaDraft.Field: Problem] {
+        draft.problems(logs: logs, savedNights: khatma?.draft.nights)
+    }
 
     @ViewBuilder private func problem(_ field: KhatmaDraft.Field) -> some View {
         if let problem = problems[field] { ProblemText(problem: problem) }

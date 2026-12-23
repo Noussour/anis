@@ -31,6 +31,15 @@ struct FormTests {
         #expect(draft.problems().isEmpty)
     }
 
+    // FR-013: the 30th night is a reserve, and must not block a change of name.
+    @Test func aReserveNightDoesNotBlockTheForm() {
+        let reserve = [NightLog(night: 30, start: 0, end: 250, minutes: nil)]
+        var draft = KhatmaDraft(name: "New name", firstEvening: Day(number: 0), nights: 29, target: 250)
+        #expect(draft.problems(logs: reserve, savedNights: 29).isEmpty)
+        draft.nights = 28
+        #expect(draft.problems(logs: reserve, savedNights: 29) == [.nights: .nightsAlreadyRecited])
+    }
+
     @Test func readsBothKindsOfDigits() {
         #expect("286".wholeNumber == 286)
         #expect(" ٢٨٦ ".wholeNumber == 286)

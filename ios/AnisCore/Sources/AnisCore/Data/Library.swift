@@ -28,8 +28,7 @@ public struct Library: Sendable {
 
     /// What a guest sees: a whole khatma that starts tonight.
     public func examplePlan(at instant: Date, secondsFromUTC: Int) throws -> KhatmaPlan {
-        let evening = Day(
-            number: Schedule.night(at: instant, firstEvening: Day(number: 0), secondsFromUTC: secondsFromUTC) - 1)
+        let evening = Schedule.evening(at: instant, secondsFromUTC: secondsFromUTC)
         return try KhatmaPlan(
             khatma: .example(firstEvening: evening, lastVerse: index.verses), logs: [], planner: planner, at: instant,
             secondsFromUTC: secondsFromUTC)
