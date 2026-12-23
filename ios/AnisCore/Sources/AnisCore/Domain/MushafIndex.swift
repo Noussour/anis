@@ -56,6 +56,13 @@ public struct MushafIndex: Sendable {
     public func firstPage(ofVerse verse: Int) -> Int { pageFirst[verse - 1] }
     public func lastPage(ofVerse verse: Int) -> Int { pageLast[verse - 1] }
 
+    /// The verses that start on this page. Empty when one long verse fills it.
+    public func verses(startingOnPage page: Int) -> Range<Int> {
+        let first = pageFirst.firstIndex { $0 >= page } ?? pageFirst.count
+        let next = pageFirst[first...].firstIndex { $0 > page } ?? pageFirst.count
+        return first + 1..<next + 1
+    }
+
     /// The first verse that starts on this page, or the verse that fills it.
     public func firstVerse(ofPage page: Int) -> Int? {
         page < 1 ? nil : pageLast.firstIndex { $0 >= page }.map { $0 + 1 }

@@ -272,6 +272,8 @@ struct RepositoryTests {
         #expect(index.firstVerse(ofPage: 1) == 1)
         #expect(index.firstVerse(ofPage: 604).map(index.lastPage) == 604)
         #expect(index.firstVerse(ofPage: 605) == nil)
+        #expect(index.verses(startingOnPage: 1) == 1..<8)
+        #expect((1...604).reduce(0) { $0 + index.verses(startingOnPage: $1).count } == Self.last)
         for verse in [1, 7, 8, 292, 293, Self.last] {
             #expect(index.surah(ofVerse: verse).start + index.number(ofVerse: verse) == verse)
         }
