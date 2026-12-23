@@ -68,5 +68,6 @@ With a free Apple ID the app stops opening after **7 days**: run `make iphone` a
 - The Simulator has no reliable microphone and no compass. Test both on the phone.
 - Fixtures are read from the Mac's disk, so `AnisCore` tests do not run on a real iPhone.
 - A custom font needs its line in `Config/Info.plist`.
+- iOS keeps an old copy of the launch screen and of its named colours and images. `LaunchScreen.storyboard` is generated with its colour written inside, so it is always dark. After a change of the logo, restart the phone and install again to see it.
 - `make quran` must run before the first build, or the resources are missing.
 - Do not add `sherpa-onnx` before release R3, see [voice-following.md](voice-following.md).

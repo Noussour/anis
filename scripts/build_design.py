@@ -249,7 +249,46 @@ def ios_files(tokens):
     for path in sorted((DESIGN / "fonts").glob("*.ttf")):
         files[IOS / "Resources" / "Fonts" / path.name] = path.read_bytes()
     files[IOS / "Design" / "Tokens.swift"] = swift_tokens(tokens)
+    files[IOS / "Resources" / "LaunchScreen.storyboard"] = launch_screen(tokens.always["sky"])
     return files
+
+
+def launch_screen(color):
+    """The colour is written inside: iOS keeps an old copy of the named colours after an update, and then shows white."""
+    red, green, blue = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!-- {NOTE} -->
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="launch">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="scene">
+            <objects>
+                <viewController id="launch" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="root">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView contentMode="center" image="art-mark" translatesAutoresizingMaskIntoConstraints="NO" id="mark"/>
+                        </subviews>
+                        <color key="backgroundColor" red="{red:.6f}" green="{green:.6f}" blue="{blue:.6f}" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="mark" firstAttribute="centerX" secondItem="root" secondAttribute="centerX" id="middleX"/>
+                            <constraint firstItem="mark" firstAttribute="centerY" secondItem="root" secondAttribute="centerY" id="middleY"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="first" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="art-mark" width="148" height="180"/>
+    </resources>
+</document>
+"""
 
 
 def swift_tokens(tokens):
