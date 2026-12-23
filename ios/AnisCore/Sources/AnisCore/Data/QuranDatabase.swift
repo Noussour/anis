@@ -7,15 +7,28 @@ public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable
     public let id: Int
     public let text: String
 
-    /// The text to give to a text engine. In seven words, the Unicode order of the marks would separate a mark from its
-    /// letter. An invisible joiner (U+034F) keeps the order of the source, see docs/religious-content.md.
+    /// The text to give to a text engine. The font expects the signs in the order of the source, but engines sort them,
+    /// and some then land on another letter or make its dots disappear. An invisible mark (U+061C) between them keeps
+    /// the order. See docs/religious-content.md.
     public var drawable: String {
-        text
-            .replacingOccurrences(
-                of: "\u{0627}\u{0670}\u{0653}", with: "\u{0627}\u{0670}\u{034F}\u{0653}", options: .literal
-            )
-            .replacingOccurrences(of: "\u{064F}\u{06E8}", with: "\u{064F}\u{034F}\u{06E8}", options: .literal)
+        let range = NSRange(location: 0, length: text.utf16.count)
+        return Self.sorted.stringByReplacingMatches(in: text, range: range, withTemplate: "\u{061C}")
     }
+
+    /// Between two signs that a text engine would sort or merge. The same rule as in scripts/build_drawing.py and in the
+    /// Android app.
+    private static let sorted: NSRegularExpression = {
+        let rule = [
+            #"(?<=[\u06DF\u06EA\u06EC\u06D6\u0653])(?=[\u064E-\u0650\u0652\u0670])"#,
+            #"(?<=[\u0652\u0653\u0670])(?=\u0654)"#,
+            #"(?<=\u0670)(?=\u0653)"#,
+            #"(?<=[\u064F\u0650])(?=[\u06E7\u06E8])"#,
+        ]
+        guard let expression = try? NSRegularExpression(pattern: rule.joined(separator: "|")) else {
+            fatalError("The rule for the signs of the Quran is not valid")
+        }
+        return expression
+    }()
 }
 
 /// The read-only Quran database made by scripts/build_quran.py.

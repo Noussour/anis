@@ -6,7 +6,7 @@ GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
-        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures png clean reset
+        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures drawing png clean reset
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -81,6 +81,9 @@ design: ## Turn tokens and SVG files into app resources
 
 fixtures: ## Rewrite the shared test cases from the reference code
 	@python3 scripts/build_fixtures.py
+
+drawing: ## Rewrite how each verse must be drawn. Needs `brew install harfbuzz`
+	@python3 scripts/build_drawing.py
 
 png: ## Redraw the icon and banner images after changing a brand SVG
 	@scripts/render_png.sh

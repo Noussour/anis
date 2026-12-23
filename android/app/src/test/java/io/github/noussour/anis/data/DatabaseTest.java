@@ -41,18 +41,6 @@ public class DatabaseTest {
         assertNull(quran.verse(6215));
     }
 
-    /** The marks of seven words need help to be drawn. The text of the database stays as it is. */
-    @Test
-    public void joinsTheMarksOfSevenVersesOnly() throws Exception {
-        QuranDatabase quran = new QuranDatabase(context);
-        int joined = 0;
-        for (Verse verse : quran.between(0, 6214)) {
-            assertEquals(verse.text(), verse.drawable().replace("\u034F", ""));
-            joined += verse.drawable().equals(verse.text()) ? 0 : 1;
-        }
-        assertEquals(7, joined);
-    }
-
     @Test
     public void refusesAChangedText() throws Exception {
         new QuranDatabase(context).mushaf(); // Makes the copy.

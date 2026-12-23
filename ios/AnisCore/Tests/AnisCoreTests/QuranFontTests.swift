@@ -1,5 +1,6 @@
 import AnisCore
 import CoreText
+import CryptoKit
 import Foundation
 import Testing
 
@@ -15,7 +16,6 @@ struct QuranFontTests {
         let last = 6214
         let verses = try QuranDatabase(database: Shared.quran, manifest: Shared.manifest).verses(from: 0, to: last)
         #expect(verses.count == last)
-        #expect(verses.count { Array($0.drawable.unicodeScalars) != Array($0.text.unicodeScalars) } == 7)
 
         var (count, onTheLine) = (0, 0)
         for text in verses.map(\.drawable) {
@@ -24,8 +24,39 @@ struct QuranFontTests {
                 if height == 0 { onTheLine += 1 }
             }
         }
-        #expect(count == 179_672)
+        #expect(count == 179_594)
         #expect(onTheLine == 0)
+    }
+
+    /// The font expects the signs in the order of the source. See docs/religious-content.md.
+    @Test func drawsEveryVerseAsTheFontExpects() throws {
+        struct Drawing: Decodable {
+            let marks: Int
+            let textSha256, glyphsSha256: String
+        }
+        let expected: Drawing = try Shared.fixture("drawing")
+        let file = Shared.folder.appending(path: "build/warsh.ttf")
+        let font = CTFontCreateWithFontDescriptor(try QuranFont.descriptor(of: file), Self.size, nil)
+        let verses = try QuranDatabase(database: Shared.quran, manifest: Shared.manifest).verses(from: 0, to: 6214)
+
+        for verse in verses {
+            let source = verse.drawable.unicodeScalars.filter { $0 != "\u{061C}" }
+            #expect(Array(source) == Array(verse.text.unicodeScalars))
+        }
+        #expect(verses.map { $0.drawable.utf16.count - $0.text.utf16.count }.reduce(0, +) == expected.marks)
+        #expect(Self.sha256(verses.map(\.drawable)) == expected.textSha256)
+        let glyphs = verses.map { verse in
+            Self.layout(verse.drawable, font).map(\.0).filter { !Self.invisible.contains($0) }.sorted()
+                .map(String.init).joined(separator: " ")
+        }
+        #expect(Self.sha256(glyphs) == expected.glyphsSha256)
+    }
+
+    /// A space or an invisible character, and what Core Text leaves when it removes a glyph.
+    private static let invisible: Set<CGGlyph> = [1, 0xFFFF]
+
+    private static func sha256(_ lines: [String]) -> String {
+        SHA256.hash(data: Data(lines.joined(separator: "\n").utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private static func layout(_ text: String, _ font: CTFont) -> [(CGGlyph, Double)] {
