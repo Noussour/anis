@@ -1,19 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic is the default language. -->
 <resources>
+    <!-- Everywhere -->
     <string name="app_name">أنيس</string>
+    <string name="back">رجوع</string>
+    <string name="close">إغلاق</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="failure_title">تعذّر إكمال العملية</string>
+    <string name="failure_body">لم يتغيّر شيء. أعد المحاولة، وإن تكرّر الأمر فأعد تشغيل التطبيق.</string>
+    <string name="not_allowed">هذا الإجراء خاصّ بقائد المجموعة.</string>
+    <string name="quran_failure_title">تعذّر فتح نصّ المصحف</string>
+    <string name="quran_failure_body">النصّ المحفوظ لا يطابق نسخته المرجعية، لذلك لن نعرضه. أعد تثبيت التطبيق.</string>
+    <string name="two_facts">%1$s · %2$s</string>
+
+    <!-- Sections -->
+    <string name="section_home">الرئيسية</string>
+    <string name="section_khatmas">الختمات</string>
+    <string name="section_quran">المصحف</string>
+    <string name="section_prayers">المواقيت</string>
+    <string name="section_profile">حسابي</string>
+
+    <!-- Places in the mushaf -->
+    <string name="place">%1$s، الآية %2$d</string>
+    <string name="place_to">حتى %1$s، الآية %2$d</string>
+    <string name="place_from_to">من %1$s إلى %2$s</string>
+    <string name="page">الصفحة %1$d</string>
+    <string name="pages">الصفحات %1$d إلى %2$d</string>
+    <string name="verses_done">الآية %1$d من %2$d</string>
+    <string name="percent">%1$d٪</string>
+    <string name="night_of">الليلة %1$d من %2$d</string>
+    <string name="night">الليلة %1$d</string>
+
+    <!-- Form problems -->
+    <string name="problem_required">هذا الحقل مطلوب</string>
+    <string name="problem_too_long">60 حرفًا على الأكثر</string>
+    <string name="problem_bad_email">اكتب بريدًا مثل name@example.org</string>
+    <string name="problem_short_password">8 أحرف على الأقل</string>
+    <string name="problem_different_passwords">كلمتا السرّ غير متطابقتين</string>
+    <string name="problem_bad_nights">من 1 إلى 30 ليلة</string>
+    <string name="problem_nights_already_recited">سجّلت ليالي أكثر من هذا العدد</string>
+    <string name="problem_bad_rakaat">عدد زوجي من 2 إلى 40</string>
+    <string name="problem_no_group">اختر مجموعة تقودها</string>
+    <string name="problem_empty_range">يجب أن تأتي النهاية بعد البداية</string>
+    <string name="problem_range_already_recited">تلوت أبعد من هذه النهاية</string>
+    <string name="problem_bad_verse">لا توجد آية بهذا الرقم في هذه السورة</string>
+    <string name="problem_before_night_start">هذا الموضع قبل بداية الليلة</string>
+    <string name="problem_after_limit">هذا الموضع بعد نهاية الليلة التالية أو الختمة</string>
+    <string name="problem_bad_minutes">من 0 إلى 600 دقيقة</string>
+    <string name="problem_email_taken">يوجد حساب بهذا البريد على هذا الهاتف</string>
+    <string name="problem_wrong_password">كلمة السرّ غير صحيحة</string>
+
+    <!-- Start -->
     <string name="welcome_title">اختم القرآن في رمضان</string>
-    <string name="welcome_body">صلِّ في بيتك من نصّ كبير وواضح، وخطتك محسوبة ركعة بركعة. بلا إنترنت ولا حساب.</string>
+    <string name="welcome_body">صلِّ في بيتك من نصّ كبير وواضح، وخطتك محسوبة ركعة بركعة. بلا إنترنت، ويمكنك البدء بلا حساب.</string>
     <string name="welcome_start">ابدأ</string>
+    <string name="welcome_login">لديّ حساب</string>
+
+    <!-- Accounts -->
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="login_body">حسابك يحفظ ختماتك ولياليك ومجموعاتك على هذا الهاتف وحده.</string>
+    <string name="login_action">دخول</string>
+    <string name="login_wrong">البريد أو كلمة السرّ غير صحيحة</string>
+    <string name="login_no_account">إنشاء حساب جديد</string>
+    <string name="login_done">أهلًا %1$s</string>
+    <string name="sign_up_title">حساب جديد</string>
+    <string name="sign_up_body">يبقى الحساب على هذا الهاتف. لا نرسل شيئًا، ولا يمكننا استعادة كلمة السرّ.</string>
+    <string name="sign_up_action">إنشاء الحساب</string>
+    <string name="sign_up_done">أُنشئ حسابك</string>
+    <string name="field_name">الاسم</string>
+    <string name="field_email">البريد الإلكتروني</string>
+    <string name="field_password">كلمة السرّ</string>
+    <string name="field_password_help">8 أحرف على الأقل</string>
+    <string name="field_password_again">تأكيد كلمة السرّ</string>
+    <string name="field_current_password">كلمة السرّ الحالية</string>
+    <string name="field_new_password">كلمة السرّ الجديدة</string>
+    <string name="field_city">المدينة</string>
+    <string name="field_school">المذهب</string>
+    <string name="school_maliki">مالكي</string>
+    <string name="school_hanafi">حنفي</string>
+    <string name="school_shafii">شافعي</string>
+    <string name="school_hanbali">حنبلي</string>
+
+    <!-- Profile -->
+    <string name="profile_title">حسابي</string>
+    <string name="profile_edit">تعديل المعلومات</string>
+    <string name="profile_groups">مجموعاتي</string>
+    <string name="profile_password">تغيير كلمة السرّ</string>
+    <string name="profile_settings">الإعدادات</string>
+    <string name="profile_logout">تسجيل الخروج</string>
+    <string name="profile_logout_done">خرجت من حسابك</string>
+    <string name="profile_delete">حذف الحساب</string>
+    <string name="profile_saved">حُفظت معلوماتك</string>
+    <string name="password_title">تغيير كلمة السرّ</string>
+    <string name="password_action">تغيير كلمة السرّ</string>
+    <string name="password_done">تغيّرت كلمة السرّ</string>
+    <string name="delete_account_title">حذف الحساب؟</string>
+    <string name="delete_account_body">ستُحذف معه ختماتك ولياليك نهائيًا، ولا يمكن استعادتها. اكتب كلمة السرّ للتأكيد.</string>
+    <string name="delete_account_done">حُذف حسابك وكل بياناته</string>
+    <string name="delete_account_leader_title">أنت تقود مجموعة</string>
+    <string name="delete_account_leader_body">سلّم القيادة لعضو آخر أو احذف المجموعة، ثم احذف حسابك.</string>
+    <string name="delete_account_leader_action">فتح مجموعاتي</string>
+
+    <!-- Home -->
+    <string name="home_greeting">السلام عليكم</string>
+    <string name="home_greeting_name">السلام عليكم، %1$s</string>
+    <string name="home_tonight">الليلة</string>
+    <string name="home_example">مثال: ختمة في 29 ليلة</string>
+    <string name="home_pray">صلِّ الآن</string>
+    <string name="home_see_plan">عرض الخطة</string>
+    <string name="home_no_khatma">لا توجد ختمة جارية</string>
+    <string name="home_no_khatma_body">أنشئ ختمة لتعرف أين تقف كل ليلة.</string>
+    <string name="home_create">إنشاء ختمة</string>
+    <string name="home_reading">متابعة القراءة</string>
+    <string name="home_reading_start">قراءة المصحف</string>
+    <string name="home_qibla">القبلة</string>
+    <string name="home_groups">المجموعات</string>
+    <string name="home_search">البحث في المصحف</string>
+    <string name="home_next_prayer">%1$s بعد %2$s</string>
+    <string name="home_unconfirmed">صلاة لم تُسجَّل بعد</string>
+    <string name="home_unconfirmed_body">أكّد أين وقفت لتبقى خطتك صحيحة.</string>
+    <string name="home_unconfirmed_action">تأكيد</string>
+    <string name="settings">الإعدادات</string>
+
+    <!-- Example plan -->
     <string name="plan_title">خطة الختم</string>
     <string name="plan_example">مثال لختمة كاملة</string>
     <string name="plan_nights">الليالي</string>
     <string name="plan_rakaat">الركعات كل ليلة</string>
     <string name="plan_pages">الصفحات</string>
-    <string name="plan_stop">حتى سورة %1$s، الآية %2$d</string>
-    <string name="plan_page">الصفحة %1$d</string>
-    <string name="plan_night">الليلة %1$d</string>
     <string name="plan_verified">نصّ المصحف برواية ورش مطابق لنسخته المرجعية.</string>
-    <string name="plan_failure_title">تعذّر فتح نصّ المصحف</string>
-    <string name="plan_failure_body">النصّ المحفوظ لا يطابق نسخته المرجعية، لذلك لن نعرضه. أعد تثبيت التطبيق.</string>
 </resources>

@@ -25,5 +25,35 @@
             android:name=".ui.plan.PlanActivity"
             android:exported="false"
             android:label="@string/plan_title" />
+
+        <activity
+            android:name=".ui.home.HomeActivity"
+            android:exported="false"
+            android:label="@string/section_home" />
+
+        <activity
+            android:name=".ui.account.LoginActivity"
+            android:exported="false"
+            android:label="@string/login_title" />
+
+        <activity
+            android:name=".ui.account.SignUpActivity"
+            android:exported="false"
+            android:label="@string/sign_up_title" />
+
+        <activity
+            android:name=".ui.account.ProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_title" />
+
+        <activity
+            android:name=".ui.account.EditProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_edit" />
+
+        <activity
+            android:name=".ui.account.ChangePasswordActivity"
+            android:exported="false"
+            android:label="@string/password_title" />
     </application>
 </manifest>

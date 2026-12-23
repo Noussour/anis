@@ -1,18 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Everywhere -->
     <string name="app_name">Anis</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="not_now">Not now</string>
+    <string name="failure_title">That did not work</string>
+    <string name="failure_body">Nothing changed. Try again, and restart the app if it happens again.</string>
+    <string name="not_allowed">Only the leader of the group can do this.</string>
+    <string name="quran_failure_title">The Quran text could not be opened</string>
+    <string name="quran_failure_body">The stored text does not match its reference copy, so Anis will not show it. Reinstall the app.</string>
+    <string name="two_facts">%1$s · %2$s</string>
+
+    <!-- Sections -->
+    <string name="section_home">Home</string>
+    <string name="section_khatmas">Khatmas</string>
+    <string name="section_quran">Quran</string>
+    <string name="section_prayers">Prayers</string>
+    <string name="section_profile">Account</string>
+
+    <!-- Places in the mushaf -->
+    <string name="place">%1$s, verse %2$d</string>
+    <string name="place_to">To %1$s, verse %2$d</string>
+    <string name="place_from_to">From %1$s to %2$s</string>
+    <string name="page">Page %1$d</string>
+    <string name="pages">Pages %1$d to %2$d</string>
+    <string name="verses_done">Verse %1$d of %2$d</string>
+    <string name="percent">%1$d%%</string>
+    <string name="night_of">Night %1$d of %2$d</string>
+    <string name="night">Night %1$d</string>
+
+    <!-- Form problems -->
+    <string name="problem_required">Fill in this field</string>
+    <string name="problem_too_long">60 characters at most</string>
+    <string name="problem_bad_email">Write an email like name@example.org</string>
+    <string name="problem_short_password">At least 8 characters</string>
+    <string name="problem_different_passwords">The two passwords are different</string>
+    <string name="problem_bad_nights">From 1 to 30 nights</string>
+    <string name="problem_nights_already_recited">You already logged more nights than this</string>
+    <string name="problem_bad_rakaat">An even number from 2 to 40</string>
+    <string name="problem_no_group">Choose a group that you lead</string>
+    <string name="problem_empty_range">The end must come after the start</string>
+    <string name="problem_range_already_recited">You already recited past this end</string>
+    <string name="problem_bad_verse">This surah has no verse with this number</string>
+    <string name="problem_before_night_start">This is before the start of the night</string>
+    <string name="problem_after_limit">This is after the end of the next night or of the khatma</string>
+    <string name="problem_bad_minutes">From 0 to 600 minutes</string>
+    <string name="problem_email_taken">An account on this phone already uses this email</string>
+    <string name="problem_wrong_password">This password is not right</string>
+
+    <!-- Start -->
     <string name="welcome_title">Finish the Quran this Ramadan</string>
-    <string name="welcome_body">Pray at home from large, clear text, with a plan worked out for every rak’a. No internet, no account.</string>
+    <string name="welcome_body">Pray at home from large, clear text, with a plan worked out for every rak’a. No internet, and no account needed to begin.</string>
     <string name="welcome_start">Start</string>
+    <string name="welcome_login">I have an account</string>
+
+    <!-- Accounts -->
+    <string name="login_title">Log in</string>
+    <string name="login_body">Your account keeps your khatmas, nights and groups on this phone only.</string>
+    <string name="login_action">Log in</string>
+    <string name="login_wrong">The email or the password is not right</string>
+    <string name="login_no_account">Create an account</string>
+    <string name="login_done">Welcome, %1$s</string>
+    <string name="sign_up_title">New account</string>
+    <string name="sign_up_body">The account stays on this phone. Nothing is sent, and nobody can recover the password for you.</string>
+    <string name="sign_up_action">Create the account</string>
+    <string name="sign_up_done">Your account is ready</string>
+    <string name="field_name">Name</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Password</string>
+    <string name="field_password_help">At least 8 characters</string>
+    <string name="field_password_again">Password again</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_password">New password</string>
+    <string name="field_city">City</string>
+    <string name="field_school">School of law</string>
+    <string name="school_maliki">Maliki</string>
+    <string name="school_hanafi">Hanafi</string>
+    <string name="school_shafii">Shafi’i</string>
+    <string name="school_hanbali">Hanbali</string>
+
+    <!-- Profile -->
+    <string name="profile_title">My account</string>
+    <string name="profile_edit">Edit my details</string>
+    <string name="profile_groups">My groups</string>
+    <string name="profile_password">Change the password</string>
+    <string name="profile_settings">Settings</string>
+    <string name="profile_logout">Log out</string>
+    <string name="profile_logout_done">You are logged out</string>
+    <string name="profile_delete">Delete the account</string>
+    <string name="profile_saved">Your details are saved</string>
+    <string name="password_title">Change the password</string>
+    <string name="password_action">Change the password</string>
+    <string name="password_done">Your password has changed</string>
+    <string name="delete_account_title">Delete the account?</string>
+    <string name="delete_account_body">Your khatmas and nights go with it, for good. Type your password to confirm.</string>
+    <string name="delete_account_done">Your account and all its data are deleted</string>
+    <string name="delete_account_leader_title">You lead a group</string>
+    <string name="delete_account_leader_body">Hand the group over to another member or delete it, then delete your account.</string>
+    <string name="delete_account_leader_action">Open my groups</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Peace be upon you</string>
+    <string name="home_greeting_name">Peace be upon you, %1$s</string>
+    <string name="home_tonight">Tonight</string>
+    <string name="home_example">Example: a khatma in 29 nights</string>
+    <string name="home_pray">Pray now</string>
+    <string name="home_see_plan">See the plan</string>
+    <string name="home_no_khatma">No khatma in progress</string>
+    <string name="home_no_khatma_body">Create a khatma to know where to stop each night.</string>
+    <string name="home_create">Create a khatma</string>
+    <string name="home_reading">Continue reading</string>
+    <string name="home_reading_start">Read the mushaf</string>
+    <string name="home_qibla">Qibla</string>
+    <string name="home_groups">Groups</string>
+    <string name="home_search">Search the Quran</string>
+    <string name="home_next_prayer">%1$s in %2$s</string>
+    <string name="home_unconfirmed">A prayer is not saved yet</string>
+    <string name="home_unconfirmed_body">Confirm where you stopped to keep your plan right.</string>
+    <string name="home_unconfirmed_action">Confirm</string>
+    <string name="settings">Settings</string>
+
+    <!-- Example plan -->
     <string name="plan_title">Khatma plan</string>
     <string name="plan_example">Example for one full khatma</string>
     <string name="plan_nights">Nights</string>
     <string name="plan_rakaat">Rak’at each night</string>
     <string name="plan_pages">Pages</string>
-    <string name="plan_stop">To %1$s, verse %2$d</string>
-    <string name="plan_page">Page %1$d</string>
-    <string name="plan_night">Night %1$d</string>
     <string name="plan_verified">The Warsh text matches its reference copy.</string>
-    <string name="plan_failure_title">The Quran text could not be opened</string>
-    <string name="plan_failure_body">The stored text does not match its reference copy, so Anis will not show it. Reinstall the app.</string>
 </resources>

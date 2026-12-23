@@ -1,11 +1,7 @@
 package io.github.noussour.anis.ui.plan;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import io.github.noussour.anis.App;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityPlanBinding;
@@ -14,15 +10,14 @@ import io.github.noussour.anis.databinding.HeaderPlanBinding;
 import io.github.noussour.anis.domain.Mushaf;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Planner;
-import io.github.noussour.anis.ui.Insets;
+import io.github.noussour.anis.ui.Screen;
 import java.io.IOException;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Shows where each night of a full khatma stops. */
-public class PlanActivity extends AppCompatActivity {
-    private static final String TAG = "PlanActivity";
+public class PlanActivity extends Screen {
     private static final int NIGHTS = 29;
     private static final int RAKAAT = 8;
     private static final int PAGES = 604;
@@ -32,10 +27,8 @@ public class PlanActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         views = ActivityPlanBinding.inflate(getLayoutInflater());
-        setContentView(views.getRoot());
-        Insets.padForSystemBars(views.getRoot());
+        show(views.getRoot(), views.toolbar);
 
         HeaderPlanBinding header =
                 HeaderPlanBinding.inflate(getLayoutInflater(), views.nights, false);
@@ -50,18 +43,14 @@ public class PlanActivity extends AppCompatActivity {
                 null,
                 false);
 
-        App app = App.of(this);
-        app.background().execute(() -> load(app.quran()));
+        load(() -> rows(app.quran()), this::show);
     }
 
-    private void load(QuranDatabase quran) {
-        try {
-            List<NightRow> rows = rows(quran);
-            runOnUiThread(() -> show(rows));
-        } catch (IOException | RuntimeException e) {
-            Log.e(TAG, "The Quran database did not open", e);
-            runOnUiThread(this::showFailure);
-        }
+    @Override
+    protected void onFailure(Exception e) {
+        views.loading.setVisibility(View.GONE);
+        views.nights.setVisibility(View.GONE);
+        views.failure.setVisibility(View.VISIBLE);
     }
 
     private static List<NightRow> rows(QuranDatabase quran) throws IOException {
@@ -83,11 +72,5 @@ public class PlanActivity extends AppCompatActivity {
     private void show(List<NightRow> rows) {
         views.loading.setVisibility(View.GONE);
         views.nights.setAdapter(new NightAdapter(rows));
-    }
-
-    private void showFailure() {
-        views.loading.setVisibility(View.GONE);
-        views.nights.setVisibility(View.GONE);
-        views.failure.setVisibility(View.VISIBLE);
     }
 }

@@ -33,6 +33,7 @@ public final class QuranDatabase {
     private final Context context;
     private SQLiteDatabase database;
     private Mushaf mushaf;
+    private MushafIndex index;
 
     public QuranDatabase(Context context) {
         this.context = context.getApplicationContext();
@@ -68,7 +69,20 @@ public final class QuranDatabase {
         return verses("v.id > ? AND v.id <= ?", Sql.arguments(start, end));
     }
 
-    public List<Surah> surahs() throws IOException {
+    /** Read once, then kept: every list names verses. */
+    public synchronized MushafIndex index() throws IOException {
+        if (index == null) {
+            SQLiteDatabase db = open();
+            index =
+                    new MushafIndex(
+                            surahs(),
+                            integers(db, "SELECT page_first FROM verse ORDER BY id"),
+                            integers(db, "SELECT page_last FROM verse ORDER BY id"));
+        }
+        return index;
+    }
+
+    private List<Surah> surahs() throws IOException {
         List<Surah> surahs = new ArrayList<>();
         String sql =
                 "SELECT s.number, s.name_ar, s.name_latin, s.verse_count, s.first_verse_id, v.page_first"

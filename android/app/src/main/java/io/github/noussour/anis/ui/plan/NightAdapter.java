@@ -55,13 +55,13 @@ final class NightAdapter extends BaseAdapter {
         Locale locale = resources.getConfiguration().getLocales().get(0);
         boolean english = locale.getLanguage().equals("en");
         views.number.setText(NumberFormat.getInstance(locale).format(row.night()));
-        views.number.setContentDescription(resources.getString(R.string.plan_night, row.night()));
+        views.number.setContentDescription(resources.getString(R.string.night, row.night()));
         views.stop.setText(
                 resources.getString(
-                        R.string.plan_stop,
+                        R.string.place_to,
                         english ? row.surahLatin() : row.surahArabic(),
                         row.verse()));
-        views.page.setText(resources.getString(R.string.plan_page, row.page()));
+        views.page.setText(resources.getString(R.string.page, row.page()));
         return views.getRoot();
     }
 }

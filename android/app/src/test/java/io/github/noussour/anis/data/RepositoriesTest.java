@@ -359,7 +359,8 @@ public class RepositoriesTest {
     @Test
     public void findsVersesWithoutTheirMarks() throws Exception {
         QuranDatabase quran = new QuranDatabase(ApplicationProvider.getApplicationContext());
-        List<Surah> surahs = quran.surahs();
+        MushafIndex index = quran.index();
+        List<Surah> surahs = index.surahs();
         assertEquals(114, surahs.size());
         assertEquals(LAST, surahs.get(113).end());
         assertEquals(-1, surahs.get(0).endOf(8));
@@ -376,6 +377,12 @@ public class RepositoriesTest {
         assertEquals(List.of(), quran.search("%", 10));
         assertEquals(List.of(), quran.search("  ", 10));
 
+        for (int id : new int[] {1, 7, 8, 292, 293, LAST}) {
+            Verse verse = quran.verse(id);
+            assertEquals(verse.surah(), index.surahOf(id).number());
+            assertEquals(verse.number(), index.numberOf(id));
+            assertEquals(verse.pageLast(), index.lastPageOf(id));
+        }
         assertEquals(7, quran.between(0, 7).size());
         assertEquals(1, quran.firstVerseOfPage(1));
         assertEquals(604, quran.verse(quran.firstVerseOfPage(604)).pageLast());

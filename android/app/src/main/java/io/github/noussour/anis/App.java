@@ -4,6 +4,7 @@ import android.app.Application;
 import android.app.UiModeManager;
 import android.content.Context;
 import android.os.Build;
+import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatDelegate;
 import io.github.noussour.anis.data.AccountRepository;
 import io.github.noussour.anis.data.GroupRepository;
@@ -12,6 +13,8 @@ import io.github.noussour.anis.data.PrayerSpec;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.UserDatabase;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -19,6 +22,7 @@ import java.util.concurrent.Executors;
 /** Holds the objects that live as long as the app. */
 public class App extends Application {
     private final ExecutorService background = Executors.newSingleThreadExecutor();
+    private Clock clock = Clock.systemDefaultZone();
     private Settings settings;
     private QuranDatabase quran;
     private PrayerSpec prayers;
@@ -70,6 +74,16 @@ public class App extends Application {
     /** Every database call and password hash runs here, never on the main thread. */
     public Executor background() {
         return background;
+    }
+
+    /** The only source of "now", so that a test can choose the evening. */
+    public LocalDateTime now() {
+        return LocalDateTime.now(clock);
+    }
+
+    @VisibleForTesting
+    public void setClock(Clock clock) {
+        this.clock = clock;
     }
 
     /** Dark unless the person chose otherwise. */

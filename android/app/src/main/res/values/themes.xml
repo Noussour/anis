@@ -6,34 +6,146 @@
     <style name="Base.Theme.Anis" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/anis_primary</item>
         <item name="colorOnPrimary">@color/anis_on_primary</item>
-        <item name="colorSecondary">@color/anis_accent</item>
-        <item name="colorOnSecondary">@color/anis_on_accent</item>
+        <item name="colorPrimaryContainer">@color/anis_surface_tint</item>
+        <item name="colorOnPrimaryContainer">@color/anis_text</item>
+        <item name="colorSecondary">@color/anis_primary</item>
+        <item name="colorOnSecondary">@color/anis_on_primary</item>
+        <item name="colorSecondaryContainer">@color/anis_surface_tint</item>
+        <item name="colorOnSecondaryContainer">@color/anis_text</item>
         <item name="android:colorBackground">@color/anis_background</item>
         <item name="colorOnBackground">@color/anis_text</item>
         <item name="colorSurface">@color/anis_surface</item>
         <item name="colorOnSurface">@color/anis_text</item>
         <item name="colorOnSurfaceVariant">@color/anis_text_muted</item>
-        <item name="colorSurfaceContainer">@color/anis_surface_tint</item>
+        <item name="colorSurfaceContainerLow">@color/anis_surface</item>
+        <item name="colorSurfaceContainer">@color/anis_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/anis_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/anis_surface_tint</item>
+        <item name="colorSurfaceInverse">@color/anis_text</item>
+        <item name="colorOnSurfaceInverse">@color/anis_background</item>
+        <item name="colorPrimaryInverse">@color/anis_outline_strong</item>
         <item name="colorOutline">@color/anis_outline_strong</item>
         <item name="colorOutlineVariant">@color/anis_outline</item>
         <item name="colorError">@color/anis_danger</item>
         <item name="colorOnError">@color/anis_on_danger</item>
-        <item name="colorControlNormal">@color/anis_text</item>
+        <item name="colorControlNormal">@color/anis_text_muted</item>
         <item name="android:windowBackground">@color/anis_background</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
+        <!-- Material components take their text from here. -->
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Anis.Heading</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Anis.Heading</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Anis.Label</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Anis.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Anis.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Anis.Caption</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Anis.Label</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Anis.Caption</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Anis.Caption</item>
         <item name="toolbarStyle">@style/Widget.Anis.Toolbar</item>
+        <item name="textInputStyle">@style/Widget.Anis.Field</item>
     </style>
 
+    <!-- Tarawih mode looks the same in both themes: near black, one soft white. -->
+    <style name="Theme.Anis.Prayer">
+        <item name="android:windowBackground">@color/anis_prayer_background</item>
+        <item name="android:soundEffectsEnabled">false</item>
+        <item name="android:hapticFeedbackEnabled">false</item>
+    </style>
+
+    <!-- Bars -->
     <style name="Widget.Anis.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="titleTextAppearance">@style/TextAppearance.Anis.Title</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Anis.Heading</item>
         <item name="titleTextColor">@color/anis_text</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.Anis.Caption</item>
+        <item name="subtitleTextColor">@color/anis_text_muted</item>
     </style>
 
-    <!-- The one warm action of a screen. -->
+    <style name="Widget.Anis.Toolbar.Back">
+        <item name="navigationIcon">@drawable/ic_back</item>
+        <item name="navigationIconTint">@color/anis_text</item>
+        <item name="navigationContentDescription">@string/back</item>
+    </style>
+
+    <style name="Widget.Anis.Sections" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/anis_surface</item>
+        <item name="itemIconTint">@color/section_item</item>
+        <item name="itemTextColor">@color/section_item</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Anis.Caption</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Anis.Caption</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Text: size and colour together -->
+    <style name="Widget.Anis.Text" parent="Widget.AppCompat.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Body</item>
+        <item name="android:textColor">@color/anis_text</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Display">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Display</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Title">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Title</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Heading">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Heading</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Label">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Label</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Muted">
+        <item name="android:textColor">@color/anis_text_muted</item>
+    </style>
+
+    <style name="Widget.Anis.Text.Caption">
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Caption</item>
+        <item name="android:textColor">@color/anis_text_muted</item>
+    </style>
+
+    <!-- A state, such as "paused" -->
+    <style name="Widget.Anis.Text.Pill" parent="Widget.Anis.Text.Caption">
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:textColor">@color/anis_text</item>
+        <item name="android:paddingHorizontal">@dimen/space_3</item>
+        <item name="android:paddingVertical">@dimen/space_1</item>
+    </style>
+
+    <!-- A line with an icon that explains something -->
+    <style name="Widget.Anis.Text.Note" parent="Widget.Anis.Text.Caption">
+        <item name="android:background">@drawable/bg_panel</item>
+        <item name="android:textColor">@color/anis_text</item>
+        <item name="android:padding">@dimen/space_4</item>
+        <item name="android:drawablePadding">@dimen/space_3</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="drawableStartCompat">@drawable/ic_info</item>
+        <item name="drawableTint">@color/anis_primary</item>
+    </style>
+
+    <!-- On the dusk card -->
+    <style name="Widget.Anis.Text.HeroTitle" parent="Widget.Anis.Text.Title">
+        <item name="android:textColor">@color/anis_on_hero</item>
+    </style>
+
+    <style name="Widget.Anis.Text.HeroLabel" parent="Widget.Anis.Text.Label">
+        <item name="android:textColor">@color/anis_on_hero</item>
+    </style>
+
+    <style name="Widget.Anis.Text.HeroCaption" parent="Widget.Anis.Text.Caption">
+        <item name="android:textColor">@color/anis_on_hero</item>
+    </style>
+
+    <!-- Buttons. Accent: the one warm action of a screen. -->
     <style name="Widget.Anis.Button.Accent" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/anis_accent</item>
         <item name="android:textColor">@color/anis_on_accent</item>
+        <item name="iconTint">@color/anis_on_accent</item>
+        <item name="iconGravity">textStart</item>
         <item name="android:textAppearance">@style/TextAppearance.Anis.Heading</item>
         <item name="android:textAlignment">center</item>
         <item name="android:minHeight">@dimen/size_touch</item>
@@ -42,10 +154,96 @@
         <item name="cornerRadius">@dimen/radius_pill</item>
     </style>
 
+    <style name="Widget.Anis.Button.Quiet" parent="Widget.Material3.Button.TonalButton">
+        <item name="backgroundTint">@color/anis_surface_tint</item>
+        <item name="android:textColor">@color/anis_text</item>
+        <item name="iconTint">@color/anis_primary</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="cornerRadius">@dimen/radius_pill</item>
+    </style>
+
+    <style name="Widget.Anis.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/anis_primary</item>
+        <item name="iconTint">@color/anis_primary</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+    </style>
+
+    <style name="Widget.Anis.Button.Danger" parent="Widget.Anis.Button.Text">
+        <item name="android:textColor">@color/anis_danger</item>
+        <item name="iconTint">@color/anis_danger</item>
+    </style>
+
+    <style name="Widget.Anis.Button.Icon" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/anis_text</item>
+    </style>
+
+    <!-- A row that opens something: icon, words -->
+    <style name="Widget.Anis.Button.Row" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/anis_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Label</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="iconTint">@color/anis_primary</item>
+        <item name="iconPadding">@dimen/space_4</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">@dimen/space_5</item>
+        <item name="android:paddingEnd">@dimen/space_5</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_card</item>
+    </style>
+
+    <!-- Fields -->
+    <style name="Widget.Anis.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/radius_control</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_control</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_control</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_control</item>
+        <item name="boxBackgroundColor">@color/anis_surface</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="errorEnabled">true</item>
+    </style>
+
+    <style name="Widget.Anis.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/bg_field</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingEnd">@dimen/space_8</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:popupBackground">@drawable/bg_panel</item>
+    </style>
+
+    <!-- Cards -->
     <style name="Widget.Anis.Card" parent="Widget.Material3.CardView.Outlined">
         <item name="cardBackgroundColor">@color/anis_surface</item>
         <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="strokeColor">@color/anis_outline</item>
         <item name="strokeWidth">@dimen/stroke_hairline</item>
+    </style>
+
+    <!-- Lists: the space between rows belongs to the rows -->
+    <style name="Widget.Anis.List" parent="Widget.AppCompat.ListView">
+        <item name="android:clipToPadding">false</item>
+        <item name="android:divider">@null</item>
+        <item name="android:listSelector">@android:color/transparent</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_4</item>
+        <item name="android:paddingBottom">@dimen/space_6</item>
+        <item name="android:scrollbarStyle">outsideOverlay</item>
+    </style>
+
+    <!-- Thin progress bar -->
+    <style name="Widget.Anis.Progress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorColor">@color/anis_primary</item>
+        <item name="trackColor">@color/anis_surface_tint</item>
+    </style>
+
+    <style name="Widget.Anis.Progress.Hero">
+        <item name="indicatorColor">@color/anis_accent</item>
+        <item name="trackColor">@color/anis_hero_start</item>
     </style>
 </resources>

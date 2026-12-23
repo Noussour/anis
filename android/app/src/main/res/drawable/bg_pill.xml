@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small label for a state. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/anis_surface_tint" />
+    <corners android:radius="@dimen/radius_pill" />
+</shape>

@@ -1,39 +1,42 @@
 package io.github.noussour.anis.ui.welcome;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import io.github.noussour.anis.databinding.ActivityWelcomeBinding;
 import io.github.noussour.anis.ui.Insets;
-import io.github.noussour.anis.ui.plan.PlanActivity;
+import io.github.noussour.anis.ui.Screen;
+import io.github.noussour.anis.ui.account.LoginActivity;
+import io.github.noussour.anis.ui.home.HomeActivity;
 
-/** First screen. Later launches go straight to the plan. */
-public class WelcomeActivity extends AppCompatActivity {
-    private static final String PREFERENCES = "app";
-    private static final String KEY_SEEN = "welcomeSeen";
-
+/** First screen. Later launches go straight to Home. */
+public class WelcomeActivity extends Screen {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        SharedPreferences preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
-        if (preferences.getBoolean(KEY_SEEN, false)) {
-            openPlan();
+        if (app.settings().welcomeSeen()) {
+            openHome();
             return;
         }
-        EdgeToEdge.enable(this);
         ActivityWelcomeBinding views = ActivityWelcomeBinding.inflate(getLayoutInflater());
         setContentView(views.getRoot());
-        Insets.padForSystemBars(views.getRoot());
-        views.start.setOnClickListener(view -> {
-            preferences.edit().putBoolean(KEY_SEEN, true).apply();
-            openPlan();
-        });
+        Insets.pad(views.getRoot());
+        ActivityResultLauncher<Intent> login =
+                registerForActivityResult(
+                        new ActivityResultContracts.StartActivityForResult(),
+                        result -> {
+                            if (result.getResultCode() == RESULT_OK) {
+                                openHome();
+                            }
+                        });
+        views.start.setOnClickListener(view -> openHome());
+        views.login.setOnClickListener(view -> login.launch(new Intent(this, LoginActivity.class)));
     }
 
-    private void openPlan() {
-        startActivity(new Intent(this, PlanActivity.class));
+    private void openHome() {
+        app.settings().setWelcomeSeen();
+        startActivity(new Intent(this, HomeActivity.class));
         finish();
     }
 }

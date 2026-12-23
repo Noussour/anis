@@ -41,7 +41,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Anis.Label"
                     android:textColor="@color/anis_text"
-                    tools:text="@string/plan_stop" />
+                    tools:text="@string/place_to" />
 
                 <TextView
                     android:id="@+id/page"
@@ -49,7 +49,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.Anis.Caption"
                     android:textColor="@color/anis_text_muted"
-                    tools:text="@string/plan_page" />
+                    tools:text="@string/page" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

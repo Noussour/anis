@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drop-down field: same edge as the text fields, with an arrow at the end. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/anis_surface" />
+            <stroke
+                android:width="@dimen/stroke_hairline"
+                android:color="@color/anis_outline_strong" />
+            <corners android:radius="@dimen/radius_control" />
+        </shape>
+    </item>
+    <item
+        android:width="@dimen/size_icon"
+        android:height="@dimen/size_icon"
+        android:drawable="@drawable/ic_expand"
+        android:end="@dimen/space_3"
+        android:gravity="end|center_vertical" />
+</layer-list>
