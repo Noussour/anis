@@ -53,7 +53,8 @@ struct KhatmaView: View {
         let night = night(of: plan)
         return VStack(spacing: 0) {
             VStack(spacing: Space.x4) {
-                if plan.khatma.status != .active || plan.schedule.loadChange != 0 { status(plan) }
+                // Two percent more is less than half a page, so it is not worth saying.
+                if plan.khatma.status != .active || abs(plan.schedule.loadChange) >= 3 { status(plan) }
                 MoonGrid(
                     khatma: plan.khatma, nights: plan.schedule.nights,
                     selection: Binding {

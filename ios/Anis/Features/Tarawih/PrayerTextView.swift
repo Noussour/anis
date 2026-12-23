@@ -41,6 +41,8 @@ final class PrayerTextController: UIViewController {
     private var exactOffset = 0.0
 
     private var rows: [PrayerText.Row] { content.text.rows }
+    /// Width of a line.
+    private var room: CGFloat { table.bounds.width - 2 * VerseCell.side }
 
     init(_ content: PrayerTextView) {
         self.content = content
@@ -261,8 +263,8 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         if let height = heights[indexPath.row] { return height }
         var height = MarkCell.height
         if case .verse(let id, _) = rows[indexPath.row] {
-            let room = CGSize(width: table.bounds.width - 2 * VerseCell.side, height: .greatestFiniteMagnitude)
-            let bounds = styled(id).boundingRect(with: room, options: .usesLineFragmentOrigin, context: nil)
+            let page = CGSize(width: room, height: .greatestFiniteMagnitude)
+            let bounds = styled(id).boundingRect(with: page, options: .usesLineFragmentOrigin, context: nil)
             height = (bounds.height / lineHeight).rounded(.up) * lineHeight + 2 * VerseCell.margin
         }
         heights[indexPath.row] = height
@@ -286,9 +288,13 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         style.minimumLineHeight = lineHeight
         style.maximumLineHeight = lineHeight
         let index = id - content.text.night.start - 1
-        return NSAttributedString(
-            string: content.verses.indices.contains(index) ? content.verses[index].drawable : "",
-            attributes: [.font: font, .paragraphStyle: style, .foregroundColor: UIColor(resource: .anisPrayerText)])
+        let text = NSMutableAttributedString.quran(
+            content.verses.indices.contains(index) ? content.verses[index].drawable : "",
+            size: content.size, width: room)
+        text.addAttributes(
+            [.paragraphStyle: style, .foregroundColor: UIColor(resource: .anisPrayerText)],
+            range: NSRange(location: 0, length: text.length))
+        return text
     }
 }
 

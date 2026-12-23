@@ -88,13 +88,19 @@ struct PrepareView: View {
         Color(.anisPrayerBackground)
             .frame(height: 210)
             .overlay(alignment: .top) {
-                Text(verbatim: firstVerse?.drawable ?? "")
+                GeometryReader { page in
+                    let width = page.size.width - 2 * Space.x4
+                    Text(
+                        AttributedString(
+                            .quran(firstVerse?.drawable ?? "", size: preferences.tarawihSize, width: width))
+                    )
                     .quranText(size: preferences.tarawihSize)
                     .foregroundStyle(Color(.anisPrayerText))
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(width: width, alignment: .leading)
                     .padding(.horizontal, Space.x4)
                     .environment(\.layoutDirection, .rightToLeft)
+                }
             }
             .clipped()
             .accessibilityElement(children: .combine)
@@ -102,9 +108,12 @@ struct PrepareView: View {
 
     private func distance(size: Binding<Double>) -> some View {
         let metres = Measurement(value: size.wrappedValue / Self.sizePerMetre, unit: UnitLength.meters)
+        // The Arabic word for "two metres" would need another case after "from", so only its letter.
+        let isArabic = locale.language.languageCode == .arabic
         let text = metres.formatted(
             .measurement(
-                width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+                width: isArabic ? .narrow : .abbreviated, usage: .asProvided,
+                numberFormatStyle: .number.precision(.fractionLength(1))))
         return VStack(spacing: Space.x2) {
             Label {
                 Text("tarawih.distance \(text)")

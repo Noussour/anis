@@ -37,6 +37,25 @@ extension UIFont {
     static func quran(size: Double) -> UIFont { CTFontCreateWithFontDescriptor(quranDescriptor, size, nil) as UIFont }
 }
 
+extension NSAttributedString {
+    /// A text of the Quran for lines of this width. A word that is wider than the line is drawn smaller: cutting it
+    /// between two lines would change how it is read. See docs/religious-content.md.
+    static func quran(_ text: String, size: Double, width: Double) -> NSMutableAttributedString {
+        let result = NSMutableAttributedString(string: text, attributes: [.font: UIFont.quran(size: size)])
+        guard width > 1 else { return result }
+        for word in text.split(separator: " ") {
+            let range = NSRange(word.startIndex..<word.endIndex, in: text)
+            var fitted = size
+            while case let measured = result.attributedSubstring(from: range).size().width, measured > width - 1 {
+                // Measured again after each step, because each size rounds its letters its own way.
+                fitted *= min((width - 1) / measured, 0.99)
+                result.addAttribute(.font, value: UIFont.quran(size: fitted), range: range)
+            }
+        }
+        return result
+    }
+}
+
 extension TypeStyle {
     fileprivate var reference: Font.TextStyle {
         switch self {

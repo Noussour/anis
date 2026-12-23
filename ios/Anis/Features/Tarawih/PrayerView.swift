@@ -23,7 +23,7 @@ struct PrayerView: View {
                 .accessibilityLabel("tarawih.finish")
                 Spacer()
                 Label {
-                    Text(verbatim: "\(rakaa.formatted()) / \(draft.night.rakaaEnds.count.formatted())")
+                    Text("part.of \(rakaa) \(draft.night.rakaaEnds.count)")
                 } icon: {
                     Image(.iconArch)
                 }
