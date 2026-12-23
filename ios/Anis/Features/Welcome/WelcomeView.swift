@@ -54,7 +54,7 @@ struct WelcomeView: View {
 
     private func buttons(_ quiet: Color) -> some View {
         VStack(spacing: Space.x3) {
-            Button("welcome.start", action: start).buttonStyle(.accent)
+            Button("welcome.start", action: start).buttonStyle(.accent).accessibilityIdentifier("welcome.start")
             Button {
                 logsIn = true
             } label: {
@@ -62,6 +62,7 @@ struct WelcomeView: View {
                 Text("welcome.logIn").anisText(.label).frame(minHeight: Size.touch).contentShape(.rect)
             }
             .foregroundStyle(quiet)
+            .accessibilityIdentifier("welcome.logIn")
         }
     }
 }

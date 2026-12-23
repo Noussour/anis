@@ -64,6 +64,7 @@ struct QuranView: View {
                 page == nil
             {
                 ContentUnavailableView { IconLabel("search.nothing", .iconSearch) }
+                    .accessibilityIdentifier("search.nothing")
             }
         }
     }
@@ -82,6 +83,7 @@ struct QuranView: View {
 
     private func row(_ surah: Surah) -> some View {
         NavigationLink(value: Place.surah(surah.number)) { SurahRow(surah: surah) }
+            .accessibilityIdentifier("surah.\(surah.number)")
             .navigationLinkIndicatorVisibility(.hidden)
             .plainRowStyle(isSelected: isShown(.surah(surah.number)))
     }
@@ -100,6 +102,7 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
+            .accessibilityIdentifier("page.\(page)")
             .plainRowStyle(isSelected: isShown(.page(page)))
         }
         if let verse = app.index.verse(at: text) {
@@ -111,6 +114,7 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
+            .accessibilityIdentifier("verse.\(verse)")
             .plainRowStyle(isSelected: isShown(.verse(verse)))
         }
         ForEach(app.index.surahs(matching: text), content: row)
@@ -124,6 +128,7 @@ struct QuranView: View {
                         .foregroundStyle(Color(.anisTextMuted))
                 }
             }
+            .accessibilityIdentifier("verse.\(verse.id)")
             .plainRowStyle(isSelected: isShown(.verse(verse.id)))
         }
     }

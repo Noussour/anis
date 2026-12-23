@@ -22,7 +22,7 @@ enum Launch {
         guard let database = Bundle.main.url(forResource: "quran", withExtension: "db"),
             let manifest = Bundle.main.url(forResource: "manifest", withExtension: "json")
         else { throw CocoaError(.fileNoSuchFile) }
-        let folder = URL.applicationSupportDirectory
+        let folder = Storage.folder
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try Library(
             quran: QuranDatabase(database: database, manifest: manifest),
@@ -149,7 +149,7 @@ enum TarawihEntry: Identifiable {
 
 /// Small values of one person, outside of the database because they change during a prayer or while reading.
 private enum Stored {
-    private static let defaults = UserDefaults.standard
+    private static let defaults = Storage.defaults
 
     private static func key(_ name: String, _ user: Int64?) -> String { "\(name).\(user ?? 0)" }
 

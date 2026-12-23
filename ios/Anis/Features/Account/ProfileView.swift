@@ -30,6 +30,7 @@ struct ProfileView: View {
                 } label: {
                     IconLabel("settings.title", .iconSettings)
                 }
+                .accessibilityIdentifier("profile.settings")
             }
             .rowStyle()
             if app.account != nil {
@@ -39,6 +40,7 @@ struct ProfileView: View {
                     } label: {
                         IconLabel("account.logOut", .iconLogout)
                     }
+                    .accessibilityIdentifier("profile.logOut")
                 }
                 .rowStyle()
             }
@@ -67,13 +69,14 @@ struct ProfileView: View {
             }
         }
         .accessibilityHint("action.edit")
+        .accessibilityIdentifier("profile.person")
     }
 
     private var guest: some View {
         VStack(spacing: Space.x3) {
             Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 168).accessibilityHidden(true)
-            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent)
-            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet)
+            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent).accessibilityIdentifier("profile.signUp")
+            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet).accessibilityIdentifier("profile.logIn")
         }
         .frame(maxWidth: .infinity)
     }

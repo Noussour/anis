@@ -23,6 +23,7 @@ struct PrayerView: View {
                 .keyboardShortcut(.cancelAction)
                 .hoverEffect()
                 .accessibilityLabel("tarawih.finish")
+                .accessibilityIdentifier("tarawih.finish")
                 Spacer()
                 Label {
                     Text("part.of \(rakaa) \(draft.night.rakaaEnds.count)")
@@ -32,6 +33,7 @@ struct PrayerView: View {
                 .anisText(.label)
                 .accessibilityElement()
                 .accessibilityLabel(Text("rakaa.of \(rakaa) \(draft.night.rakaaEnds.count)"))
+                .accessibilityIdentifier("tarawih.rakaa.\(rakaa)")
             }
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)

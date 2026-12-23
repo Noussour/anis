@@ -298,6 +298,7 @@ extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
         case .verse(let id, _):
             let cell = tableView.dequeueReusableCell(withIdentifier: "verse", for: indexPath)
             (cell as? VerseCell)?.label.attributedText = styled(id)
+            (cell as? VerseCell)?.label.accessibilityIdentifier = "verse.\(id)"
             return cell
         case .mark(let rakaa):
             let cell = tableView.dequeueReusableCell(withIdentifier: "mark", for: indexPath)
@@ -406,6 +407,7 @@ private struct StopMark: View {
         .frame(height: MarkCell.height)
         .accessibilityElement()
         .accessibilityLabel(Text("rakaa.end \(rakaa)"))
+        .accessibilityIdentifier("mark.\(rakaa)")
     }
 
     private var line: some View { Color(.anisSkyAccent).frame(height: 3) }

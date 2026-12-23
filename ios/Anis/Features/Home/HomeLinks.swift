@@ -20,6 +20,7 @@ struct HomeLinks: View {
                     LinkRow("home.read", .iconBookmark)
                 }
             }
+            .accessibilityIdentifier("home.read")
             Line()
             NavigationLink {
                 QiblaView()

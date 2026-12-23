@@ -22,6 +22,7 @@ struct Tonight: View {
                     Text("home.waiting").anisText(.heading)
                     Button("home.confirm") { app.tarawih = app.waitingDraft.map(TarawihEntry.confirm) }
                         .buttonStyle(.accent)
+                        .accessibilityIdentifier("home.confirm")
                 } else if let plan, let next = plan.schedule.next {
                     if let night = next.verses, !night.isEmpty {
                         NightSummary(night: night, rakaat: night.rakaaEnds.count, onSky: onSky)
@@ -31,12 +32,14 @@ struct Tonight: View {
                             IconLabel("home.pray", .iconArch)
                         }
                         .buttonStyle(.accent)
+                        .accessibilityIdentifier("home.pray")
                     } else {
                         Text(Schedule.State.free.name).anisText(.heading)
                     }
                 } else {
                     Text(plan == nil ? "khatmas.first" : "khatma.over").anisText(.heading)
                     Button(action: createKhatma) { IconLabel("khatmas.new", .iconPlus) }.buttonStyle(.accent)
+                        .accessibilityIdentifier("home.create")
                 }
             }
         }
@@ -84,5 +87,6 @@ struct NightsRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("home.month"))
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("home.month")
     }
 }

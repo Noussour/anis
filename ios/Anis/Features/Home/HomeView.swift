@@ -84,6 +84,7 @@ private struct HomeSky: View {
                         .anisText(.title)
                         .foregroundStyle(Color(.anisOnSky))
                         .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier(name)
                     if state.plan != nil {
                         Text(verbatim: date).anisText(.caption).foregroundStyle(Color(.anisOnSkyMuted))
                     }
@@ -105,6 +106,13 @@ private struct HomeSky: View {
         if plan.khatma.isExample { return Text("home.example") }
         guard let next = plan.schedule.next else { return Text(verbatim: plan.khatma.draft.name) }
         return Text("night.of \(next.night) \(plan.khatma.draft.nights)")
+    }
+
+    /// For the screen tests, which do not read words.
+    private var name: String {
+        guard let plan = state.plan else { return "home.none" }
+        if plan.khatma.isExample { return "home.example" }
+        return plan.schedule.next.map { "home.night.\($0.night)" } ?? "home.over"
     }
 
     /// The evening of the night to recite: after midnight it is still the one before.

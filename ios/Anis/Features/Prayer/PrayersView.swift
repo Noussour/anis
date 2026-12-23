@@ -40,6 +40,7 @@ struct PrayersView: View {
                 } label: {
                     IconLabel("prayers.city", .iconPlace)
                 }
+                .accessibilityIdentifier("prayers.city")
             }
         }
         .sheet(isPresented: $choosesCity) {

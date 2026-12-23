@@ -40,12 +40,12 @@ struct KhatmasView: View {
 
     private var guest: some View {
         EmptyScreen(art: .artEmptyKhatma, title: "khatmas.first") {
-            Button("account.signUp") { signsUp = true }.buttonStyle(.accent)
+            Button("account.signUp") { signsUp = true }.buttonStyle(.accent).accessibilityIdentifier("khatmas.signUp")
             NavigationLink {
                 KhatmaView(id: nil)
             } label: {
                 IconLabel("home.example", .iconMoon)
-            }.buttonStyle(.quiet)
+            }.buttonStyle(.quiet).accessibilityIdentifier("khatmas.example")
         }
     }
 
@@ -55,7 +55,7 @@ struct KhatmasView: View {
                 creates = true
             } label: {
                 IconLabel("khatmas.new", .iconPlus)
-            }.buttonStyle(.accent)
+            }.buttonStyle(.accent).accessibilityIdentifier("khatmas.create")
         }
     }
 
@@ -79,6 +79,7 @@ struct KhatmasView: View {
     private func list(_ khatmas: [Khatma]) -> some View {
         List(khatmas, selection: $selection) { khatma in
             NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                .accessibilityIdentifier("khatmas.row")
                 .navigationLinkIndicatorVisibility(.hidden)
                 .plainRowStyle(isSelected: width == .regular && khatma.id == selection)
         }
@@ -111,6 +112,7 @@ struct KhatmasView: View {
                 } label: {
                     IconLabel("khatmas.new", .iconPlus)
                 }
+                .accessibilityIdentifier("khatmas.create")
             }
         }
     }

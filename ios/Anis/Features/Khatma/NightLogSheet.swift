@@ -142,6 +142,7 @@ private struct SaveToolbar: ViewModifier {
                     IconLabel("action.save", .iconCheck)
                 }
                 .disabled(!canSave || isSaving)
+                .accessibilityIdentifier("form.save")
             }
         }
         .interactiveDismissDisabled(isSaving)

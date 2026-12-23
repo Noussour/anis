@@ -52,6 +52,7 @@ private struct MoonCell: View {
         .accessibilityLabel(Text("night.number \(entry.night)"))
         .accessibilityValue(Text(entry.state.name))
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("night.\(entry.night).\(entry.state.rawValue)")
     }
 
     private var color: Color {

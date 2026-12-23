@@ -53,6 +53,7 @@ struct PrepareView: View {
             }
             .buttonStyle(.accent)
             .disabled(plan.schedule.next == nil)
+            .accessibilityIdentifier("tarawih.start")
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
@@ -86,6 +87,7 @@ struct PrepareView: View {
     /// The first words, at the size of the prayer.
     private var preview: some View {
         Preview(text: firstVerse?.drawable ?? "", size: preferences.tarawihSize)
+            .accessibilityIdentifier("tarawih.preview")
     }
 
     private func distance(size: Binding<Double>) -> some View {
@@ -106,6 +108,7 @@ struct PrepareView: View {
             .contentTransition(.numericText())
             SizeSlider(title: "tarawih.size", value: size, range: Preferences.tarawihSizes)
                 .accessibilityValue(text)
+                .accessibilityIdentifier("tarawih.size")
         }
     }
 
@@ -148,6 +151,7 @@ struct PrepareView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("tarawih.notice")
     }
 
     private func choose(_ advance: Preferences.Advance) async {
