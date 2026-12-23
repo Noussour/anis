@@ -25,6 +25,7 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.PrayerDraft;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -78,6 +79,16 @@ public class TarawihActivityTest {
         assertEquals(first, app.drafts().read(7));
         app.drafts().clear(8);
         assertEquals(first, app.drafts().read(7));
+    }
+
+    /** QR-007: the storage may fail for a moment, and the prayer is still there. */
+    @Test
+    public void aFailureKeepsThePrayer() {
+        PrayerDraft draft = app.drafts().read(7);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> activity.onFailure(new IOException("disk")));
+        }
+        assertEquals(draft.night(), app.drafts().read(7).night());
     }
 
     /** FR-051 and FR-056. */
