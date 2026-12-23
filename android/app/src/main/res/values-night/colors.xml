@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="moon_dark_side">@color/anis_sky_line</color>
+    <color name="moon_lit_side">@color/anis_on_sky_muted</color>
 </resources>

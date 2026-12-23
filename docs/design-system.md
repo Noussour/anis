@@ -57,7 +57,7 @@ Use the role, never the palette and never a hex value.
 - **Flat colours only.** The build has no gradient to offer.
 - **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
 - **Colour never carries meaning alone** ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). In dark mode gold and light blue are almost equally bright. So tonight has a thicker ring than a recited night, its row has an arch and theirs a tick, and the next prayer has a line under it.
-- A moon on the background of a screen uses quiet greys, so that only the rings have a colour. On the sky it is cream. On Android these greys are `moon_dark_side` and `moon_lit_side`, two names for existing tokens.
+- A moon on the background of a screen uses quiet greys, so that only the rings have a colour. On the sky it is cream. The lit part is always the paler one, also in the light theme. On Android these greys are `moon_dark_side` and `moon_lit_side`, two names for existing tokens.
 - The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
 
 ## Type

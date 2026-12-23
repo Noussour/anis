@@ -2,6 +2,6 @@
 <!-- Colours of the tokens under another name, where a drawing needs one role in each theme. -->
 <resources>
     <!-- A moon on the background of a screen. On the sky, it uses the colours of the sky. -->
-    <color name="moon_dark_side">@color/anis_outline</color>
-    <color name="moon_lit_side">@color/anis_on_sky_muted</color>
+    <color name="moon_dark_side">@color/anis_outline_strong</color>
+    <color name="moon_lit_side">@color/anis_outline</color>
 </resources>

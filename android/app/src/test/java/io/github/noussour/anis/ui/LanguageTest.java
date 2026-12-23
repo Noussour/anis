@@ -56,10 +56,11 @@ public class LanguageTest {
                 ActivityScenario.launch(new Intent(app, HomeActivity.class))) {
             screen.onActivity(activity -> {
                 assertEquals(language, new Words(activity).locale().getLanguage());
-                TextView day = activity.findViewById(R.id.tonight_date);
-                assertEquals(layout, day.getLayoutDirection());
-                assertEquals(text, day.getTextDirection());
-                assertTrue(day.getText().length() > 0);
+                // Filled at once. The rest of the screen waits for the database.
+                TextView prayer = activity.findViewById(R.id.next_prayer).findViewById(R.id.name);
+                assertEquals(layout, prayer.getLayoutDirection());
+                assertEquals(text, prayer.getTextDirection());
+                assertTrue(prayer.getText().length() > 0);
             });
         }
     }
