@@ -96,17 +96,20 @@ struct IconLabel: View {
 
 /// The one gold action of a screen: what to do now.
 struct AccentButtonStyle: ButtonStyle {
+    private static let height = Size.touch + Space.x2
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.heading)
             .foregroundStyle(Color(.anisOnAccent))
+            .multilineTextAlignment(.center)
             .padding(.horizontal, Space.x6)
-            .frame(maxWidth: Room.button, minHeight: Size.touch + Space.x2)
-            .background(Color(.anisSkyAccent), in: .capsule)
+            .padding(.vertical, Space.x2)
+            .frame(maxWidth: Room.button, minHeight: Self.height)
+            .background(Color(.anisSkyAccent), in: .button(height: Self.height))
             .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(.button(height: Self.height))
             .hoverEffect(.lift)
             .frame(maxWidth: .infinity)
     }
@@ -121,13 +124,21 @@ struct QuietButtonStyle: ButtonStyle {
         configuration.label
             .anisText(.label)
             .foregroundStyle(onSky ? Color(.anisOnSky) : Color(.anisText))
+            .multilineTextAlignment(.center)
             .padding(.horizontal, Space.x5)
+            .padding(.vertical, Space.x2)
             .frame(minHeight: Size.touch)
-            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .capsule)
+            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .button(height: Size.touch))
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(.button(height: Size.touch))
             .hoverEffect(.lift)
     }
+}
+
+extension Shape where Self == RoundedRectangle {
+    /// A pill at its usual height. When large text makes the button higher, the corners stay the same, so that they do
+    /// not cut into the lines.
+    fileprivate static func button(height: CGFloat) -> RoundedRectangle { RoundedRectangle(cornerRadius: height / 2) }
 }
 
 extension ButtonStyle where Self == AccentButtonStyle {
