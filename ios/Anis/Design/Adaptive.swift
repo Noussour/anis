@@ -55,14 +55,14 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
                 VStack(spacing: fold.height) {
                     pane(first, Pane(height: fold.minY)).frame(height: fold.minY)
                     pane(second, Pane(height: size.height - fold.maxY))
-                        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
                 }
             } else if fold != nil || isWide(size) {
                 let side = fold?.minX ?? size.width / 2
                 HStack(spacing: fold?.width ?? 0) {
                     pane(first, Pane(height: size.height, isBeside: true)).frame(width: side)
                     pane(second, Pane(height: size.height, isBeside: true))
-                        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
                 }
             } else {
                 ScrollView {
@@ -72,10 +72,13 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
                     }
                     .environment(\.pane, Pane(height: size.height))
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bar }
             }
         }
     }
+
+    /// In a stack, because an inset with no view at all lets the person scroll the whole screen away.
+    private var bar: some View { VStack(spacing: 0) { footer } }
 
     /// The largest text sizes need the whole width.
     private func isWide(_ size: CGSize) -> Bool {
