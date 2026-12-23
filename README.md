@@ -8,11 +8,11 @@
 - **Read together.** Finish one khatma as a family, with one person leading.
 - **Private by design.** No internet, no ads, no recording. An account is optional and stays on your phone.
 
-<img src="docs/assets/screens.png" alt="Start screen, plan in English, plan in Arabic">
+<img src="docs/assets/screens.png" alt="Home, tarawih mode, khatma details and prayer times in Arabic, dark theme">
 
 ## Status
 
-Early development. Today both apps open and compute a full plan on the phone. Accounts, reading, tarawih mode, prayer times and qibla come next, first on Android, then on iPhone. Voice following comes last.
+The Android app is complete for its first release: accounts and groups, khatmas with a plan that adapts, the Warsh mushaf with search, tarawih mode, prayer times, reminder and qibla. It is tested in Docker and still has to be tried on real phones. The iPhone app opens and computes a plan, and its screens come next. Voice following comes last.
 
 The Quran text comes unchanged from the King Fahd Complex and is verified, letter for letter, before it is shown. Anis is a reading aid, for voluntary prayers only. It gives no religious ruling.
 

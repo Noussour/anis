@@ -9,7 +9,9 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 | Name, email, city, school of law | `user.db` on the phone | Account deleted |
 | Password | PBKDF2 hash and salt, never the password | Account deleted |
 | Khatmas, nights, rak'at, groups | `user.db` | Khatma or account deleted |
-| Settings, last place read | `SharedPreferences` or `UserDefaults` | App deleted |
+| Last place read | `SharedPreferences` or `UserDefaults`, one for each account | Account deleted |
+| Settings | `SharedPreferences` or `UserDefaults` | App deleted |
+| Prayer waiting for a confirmation | `SharedPreferences`, one for each account | Confirmed, discarded, or account deleted |
 | Voice | Nowhere. Processed in memory, then forgotten | Immediately |
 
 ## Rules
@@ -27,8 +29,9 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 
 | Permission | When it is asked | If refused |
 |---|---|---|
-| Microphone | First time the person turns on voice following | Tap and slow scrolling still work |
+| Microphone | When the person chooses scrolling with the voice, before the prayer. Only the loudness is measured | Slow scrolling without the voice, and tap |
 | Notifications | When the person turns on a reminder | No reminder |
+| Restart of the phone (Android) | Never asked, granted by the system. Sets the reminder again | |
 | Location | Never. The person picks a city | |
 
 Say why before the system dialog appears. Never ask at first start.

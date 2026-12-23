@@ -122,7 +122,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-016-1: Test data: the "missed" cases and `loadChanges` in `shared/fixtures/planner.json`.
 - AC-016-2: The message is neutral. It never blames the person.
 
-**FR-017 (Must, both) Finish.** When the last verse is logged, the app shall set the status to finished.
+**FR-017 (Must, both) Finish.** When the last verse is logged, the app shall set the status to finished. A group khatma is finished when everyone in the group has reached the last verse.
 
 ### Groups
 
@@ -159,7 +159,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the rak'a number and the stop mark.
 
-**FR-052 (Must, iPhone; Should, Android) Advance by tap.** When the person taps anywhere on the lower half, the app shall move forward by one block. The next lines are always visible before the current block ends.
+**FR-052 (Must, iPhone; Should, Android) Advance by tap.** When the person taps anywhere on the lower half, the app shall move forward by one block. The next lines are always visible before the current block ends. A tap on the upper half goes back by one block, or stops the slow scrolling. A tap on the lower half always moves on, even when the slow scrolling waits for a voice.
 
 **FR-053 (Should, both) Slow scrolling.** Where the person chose it before the prayer, the app shall scroll at a fixed speed while a voice is heard and stop in silence.
 

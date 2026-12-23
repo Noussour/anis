@@ -23,17 +23,22 @@ io.github.noussour.anis
 ├── data/               SQL lives here only. One repository per entity, returns records
 ├── domain/             rules and form validators, no android.* import
 └── ui/
-    ├── Insets.java
-    └── <feature>/      activity, adapter, row
+    ├── Screen.java         base activity: toolbar, sections bar, background work, errors
+    ├── MemberScreen.java   base of the screens that need an account
+    ├── Words, Language     numbers, dates and names in the right language
+    ├── Fields, Ask         form helpers, dialogs
+    ├── LargeText, Insets   text at 200%, system bars and keyboard
+    └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
 ```
 
-Copy the shape of [`PlanActivity`](../android/app/src/main/java/io/github/noussour/anis/ui/plan/PlanActivity.java) and [`NightAdapter`](../android/app/src/main/java/io/github/noussour/anis/ui/plan/NightAdapter.java) for a new list screen.
+Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/noussour/anis/ui/khatma/KhatmasActivity.java) and [`KhatmaAdapter`](../android/app/src/main/java/io/github/noussour/anis/ui/khatma/KhatmaAdapter.java) for a new list screen.
 
 ## Rules
 
 **Screens**
 - One activity per screen, opened with an explicit intent. Pass an id in the extras, not an object.
-- In `onCreate`: `EdgeToEdge.enable`, inflate the binding, `Insets.padForSystemBars`. Forms also need the keyboard inset.
+- Extend `Screen`, inflate the binding, then call `show(root, toolbar)` or `showSection(root, bar, id)`. They handle the system bars, the keyboard and Back.
+- A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest.
 - `exported="false"` for every activity except the start screen.
 - Back: use `OnBackPressedCallback`. `onBackPressed()` is no longer called on recent versions.
 - Keep what the person typed when the phone rotates: every field has an id, other state goes in `onSaveInstanceState`.
@@ -41,7 +46,7 @@ Copy the shape of [`PlanActivity`](../android/app/src/main/java/io/github/nousso
 - `switch` on `R.id` does not compile. Use `if`.
 
 **Data**
-- Every database call and every password hash runs in `App.background()`, then `runOnUiThread`. Check `isDestroyed()` before showing a dialog.
+- Every database call and every password hash goes through `Screen.load(work, show)`: the work runs in the background, and `show` is skipped when the screen is closed.
 - `try (Cursor cursor = ...)`, `getColumnIndexOrThrow`, and `?` parameters, always.
 - Several writes that belong together share one transaction.
 - The repository checks the role and throws `SecurityException`. The screen only hides the action.
@@ -72,12 +77,20 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 ## Definition of done for a step
 
 1. The acceptance criteria of the [PRD](PRD.md) have tests.
-2. Each new screen has a screenshot in Arabic light and English dark, and someone looked at both.
+2. Each new screen has a screenshot in Arabic dark and English light, and someone looked at both.
 3. `make lint` and `make test` pass.
 4. The step is ticked in [implementation-plan.md](implementation-plan.md) and [course-map.md](course-map.md).
 
 ## Known traps
 
+- A `ListView` cancels a movement that starts before it has seen the finger leave. Call `super.dispatchTouchEvent` first.
+- `scrollListBy` moves at most by the height of the list without its padding. `TarawihActivity.jump` goes in parts.
+- `setSelection` does nothing outside touch mode when every row is disabled.
+- A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
+- `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.
+- A dialog closes when the phone is turned, with what was typed in it. The forms keep their text.
+- With more nights than verses, a night can be empty: check `Night.isEmpty()`.
+- The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.
 - From API 36, a fixed height cuts Arabic letters.
 - Robolectric has a newer SQLite than an API 26 phone.

@@ -19,7 +19,7 @@ Test through the public methods of the domain and data classes, and through whol
 - **A rule shared by both apps:** a new case in `shared/fixtures`, produced by the reference code. Never copy a case into one app.
 - **A form:** the validator in `domain/`, one case per error in the PRD.
 - **A repository:** a real SQLite database, no mock. Always include the refused case, for example a member who tries to delete the group.
-- **A screen:** one screenshot in Arabic light and one in English dark. Look at them before committing.
+- **A screen:** one screenshot in Arabic dark and one in English light. Look at them before committing.
 
 Put the criterion ID in the test: `// AC-010-2`.
 

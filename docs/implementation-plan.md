@@ -14,19 +14,19 @@ Work from top to bottom. Push each finished step directly to `main`. Tick a step
 
 Read [android.md](android.md) first. Course topics for each step are in [course-map.md](course-map.md).
 
-- [ ] **A1 Accounts.** FR-001, FR-002, FR-006, FR-080. `AccountRepository`, `SessionRepository`, `SignUpActivity`, `LoginActivity`, form validation in `domain/`, `HomeActivity` with a grid of tiles
-- [ ] **A2 Profile.** FR-003, FR-004, FR-005. View, edit with radio buttons for the school, change password, delete with a dialog
-- [ ] **A3 Khatma.** FR-010 to FR-017. `KhatmaRepository`, form, list, details with the plan, night log, recalculation
-- [ ] **A4 Find.** FR-031 to FR-033. Search field, type and status filters, date range, sort
-- [ ] **A5 Groups.** FR-007, FR-020, FR-021. Role checks in the repository, handover, export through a `FileProvider`
-- [ ] **A6 Reader.** FR-030, FR-040 to FR-042. Virtualised list, one verse per row, Complex's font, saved place
-- [ ] **A7 Prayer times and qibla.** FR-060, FR-061, FR-070. Table layout, compass sensor, reminder restored by a `BroadcastReceiver`
-- [ ] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
-- [ ] **A9 Delivery.** Run on an API 26 phone and a recent one, tick [course-map.md](course-map.md), prepare the demo data and script
+- [x] **A1 Accounts.** FR-001, FR-002, FR-006, FR-080. `AccountRepository`, `SessionRepository`, `SignUpActivity`, `LoginActivity`, form validation in `domain/`, `HomeActivity` with a grid of tiles
+- [x] **A2 Profile.** FR-003, FR-004, FR-005. View, edit with radio buttons for the school, change password, delete with a dialog
+- [x] **A3 Khatma.** FR-010 to FR-017. `KhatmaRepository`, form, list, details with the plan, night log, recalculation
+- [x] **A4 Find.** FR-031 to FR-033. Search field, type and status filters, date range, sort
+- [x] **A5 Groups.** FR-007, FR-020, FR-021. Role checks in the repository, handover, export through a `FileProvider`
+- [x] **A6 Reader.** FR-030, FR-040 to FR-042. Virtualised list, one verse per row, Complex's font, saved place
+- [x] **A7 Prayer times and qibla.** FR-060, FR-061, FR-070. Table layout, compass sensor, reminder restored by a `BroadcastReceiver`
+- [x] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
+- [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
 
-Read [ios.md](ios.md) first.
+Read [ios.md](ios.md) first. The Android app is the reference for behaviour. Two rules still need their Swift version, and their cases are ready in `shared/fixtures`: `schedule.json` (nights recited, missed and next) for I1, `prayer.json` for I4.
 
 - [ ] **I1 Khatma.** FR-010 to FR-017 without groups
 - [ ] **I2 Reader.** FR-030, FR-040 to FR-042

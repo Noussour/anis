@@ -2,6 +2,8 @@
 
 **Direction: the sky after Maghrib.** Night indigo at the top, violet in the middle, one warm line of light on the horizon. It should feel calm enough for prayer and warm enough for every day.
 
+**Dark first.** The app is used at night, so dark is the default theme and the one to design first. Light and "same as the phone" are choices in the settings.
+
 Source of truth: [`shared/design`](../shared/design). Run `make design` after a change. Both apps then receive the same colours, sizes, icons and illustrations.
 
 ## Logo
@@ -79,6 +81,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Main action | `Widget.Anis.Button.Accent` | `.buttonStyle(.accent)` |
 | Card | `Widget.Anis.Card` | `Color(.anisSurface)` with `Radius.card` |
 | Dusk card | `@drawable/bg_dusk` | `.background(.dusk)` |
+| Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger` | |
+| Field, list, note | `Widget.Anis.Field`, `.List`, `.Text.Note` | |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
@@ -89,12 +93,12 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 
 - `prayer-background`, `prayer-text`, nothing else bright. Contrast above 7:1.
 - Text in the middle, stop mark, rak'a number in a corner. No bar, no button, no clock.
-- Lower half of the screen is the tap area.
+- Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
 
 ## Every screen, before it is done
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
-- [ ] Light, dark, 200% text, small phone
+- [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states
 - [ ] Plain words. The button says what happens: "Create the khatma", not "OK"
