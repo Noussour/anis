@@ -6,7 +6,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:ellipsize="end"
-    android:gravity="center_vertical"
+    android:gravity="start|center_vertical"
+    android:layoutDirection="locale"
     android:maxLines="1"
     android:minHeight="@dimen/size_touch"
-    android:paddingHorizontal="@dimen/space_4" />
+    android:paddingHorizontal="@dimen/space_4"
+    android:textAlignment="viewStart" />

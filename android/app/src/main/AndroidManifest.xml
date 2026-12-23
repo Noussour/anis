@@ -22,7 +22,7 @@
         </activity>
 
         <activity
-            android:name=".ui.plan.PlanActivity"
+            android:name=".ui.khatma.PlanActivity"
             android:exported="false"
             android:label="@string/plan_title" />
 
@@ -55,5 +55,20 @@
             android:name=".ui.account.ChangePasswordActivity"
             android:exported="false"
             android:label="@string/password_title" />
+
+        <activity
+            android:name=".ui.khatma.KhatmaActivity"
+            android:exported="false"
+            android:label="@string/plan_title" />
+
+        <activity
+            android:name=".ui.khatma.KhatmaFormActivity"
+            android:exported="false"
+            android:label="@string/khatma_form_new" />
+
+        <activity
+            android:name=".ui.khatma.NightActivity"
+            android:exported="false"
+            android:label="@string/khatma_log" />
     </application>
 </manifest>

@@ -4,31 +4,32 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import io.github.noussour.anis.R;
-import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
-import io.github.noussour.anis.domain.KhatmaForm;
-import io.github.noussour.anis.domain.Mushaf;
-import io.github.noussour.anis.domain.Night;
-import io.github.noussour.anis.domain.Planner;
+import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
-import io.github.noussour.anis.ui.plan.PlanActivity;
+import io.github.noussour.anis.ui.khatma.KhatmaActivity;
+import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
+import io.github.noussour.anis.ui.khatma.KhatmaState;
+import io.github.noussour.anis.ui.khatma.PlanActivity;
 
 /** Main screen: tonight first, then the other parts of the app. */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
 
-    /** What the screen shows. {@code account} is null for a guest. */
-    private record State(Account account, MushafIndex index, Night tonight) {}
+    /**
+     * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
+     * person without an active khatma.
+     */
+    private record State(Account account, KhatmaState khatma) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityHomeBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), views.sections.getRoot(), R.id.section_home);
-        views.plan.setOnClickListener(view -> startActivity(new Intent(this, PlanActivity.class)));
-        views.tonightProgress.setVisibility(View.GONE);
+        views.tonight.setVisibility(View.INVISIBLE);
         views.settings.setVisibility(View.GONE);
         views.tiles.setVisibility(View.GONE);
     }
@@ -41,28 +42,70 @@ public class HomeActivity extends Screen {
     }
 
     private State read() throws Exception {
-        Mushaf mushaf = app.quran().mushaf();
-        Night first =
-                new Planner(mushaf)
-                        .plan(
-                                0,
-                                mushaf.last(),
-                                KhatmaForm.DEFAULT_NIGHTS,
-                                KhatmaForm.DEFAULT_RAKAAT)
-                        .get(0);
-        return new State(app.accounts().current(), app.quran().index(), first);
+        Account account = app.accounts().current();
+        return new State(
+                account,
+                account == null
+                        ? KhatmaState.example(app)
+                        : KhatmaState.current(app, account.id()));
     }
 
     private void show(State state) {
-        Words words = new Words(this);
         views.greeting.setText(
                 state.account() == null
                         ? getString(R.string.home_greeting)
                         : getString(R.string.home_greeting_name, state.account().name()));
-        views.tonightLabel.setText(R.string.home_example);
+        showTonight(state);
+        views.tonight.setVisibility(View.VISIBLE);
+    }
+
+    private void showTonight(State state) {
+        KhatmaState khatma = state.khatma();
+        Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
+        boolean guest = state.account() == null;
+        views.tonightProgress.setVisibility(khatma == null || guest ? View.GONE : View.VISIBLE);
+        if (khatma == null) {
+            views.tonightLabel.setText(R.string.home_tonight);
+            views.tonightRange.setText(R.string.home_no_khatma);
+            views.tonightPages.setText(R.string.home_no_khatma_body);
+            views.plan.setVisibility(View.GONE);
+            views.pray.setVisibility(View.VISIBLE);
+            views.pray.setText(R.string.home_create);
+            views.pray.setIconResource(R.drawable.ic_plus);
+            views.pray.setOnClickListener(
+                    view -> startActivity(new Intent(this, KhatmaFormActivity.class)));
+            return;
+        }
+        Words words = new Words(this);
+        views.pray.setVisibility(View.GONE);
+        views.plan.setVisibility(View.VISIBLE);
+        views.plan.setOnClickListener(view -> {
+            if (guest) {
+                startActivity(new Intent(this, PlanActivity.class));
+            } else {
+                KhatmaActivity.open(this, khatma.khatma().id());
+            }
+        });
+        if (next == null) {
+            views.tonightLabel.setText(khatma.khatma().name());
+            views.tonightRange.setText(R.string.khatma_over_title);
+            views.tonightPages.setText(R.string.khatma_over_body);
+            return;
+        }
+        views.tonightLabel.setText(
+                guest
+                        ? getString(R.string.home_example)
+                        : getString(
+                                R.string.two_facts,
+                                khatma.khatma().name(),
+                                getString(
+                                        R.string.night_of,
+                                        next.night(),
+                                        khatma.khatma().nights())));
         views.tonightRange.setText(
-                words.range(state.index(), state.tonight().start(), state.tonight().end()));
+                words.range(khatma.index(), next.verses().start(), next.verses().end()));
         views.tonightPages.setText(
-                words.pages(state.index(), state.tonight().start(), state.tonight().end()));
+                words.pages(khatma.index(), next.verses().start(), next.verses().end()));
+        views.tonightProgress.setProgress(khatma.khatma().percent());
     }
 }

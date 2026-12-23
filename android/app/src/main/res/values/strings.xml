@@ -28,6 +28,7 @@
     <string name="place_to">حتى %1$s، الآية %2$d</string>
     <string name="place_from_to">من %1$s إلى %2$s</string>
     <string name="page">الصفحة %1$d</string>
+    <string name="place_same_surah">%1$s، من الآية %2$d إلى %3$d</string>
     <string name="pages">الصفحات %1$d إلى %2$d</string>
     <string name="verses_done">الآية %1$d من %2$d</string>
     <string name="percent">%1$d٪</string>
@@ -132,4 +133,85 @@
     <string name="plan_rakaat">الركعات كل ليلة</string>
     <string name="plan_pages">الصفحات</string>
     <string name="plan_verified">نصّ المصحف برواية ورش مطابق لنسخته المرجعية.</string>
+
+    <!-- Khatmas -->
+    <string name="khatmas_title">ختماتي</string>
+    <string name="khatmas_new">ختمة جديدة</string>
+    <string name="khatmas_empty_title">ابدأ ختمتك الأولى</string>
+    <string name="khatmas_empty_body">الختمة هي إتمام القرآن كاملًا. نقسمه على لياليك وركعاتك، وتعرف كل ليلة أين تقف.</string>
+    <string name="khatmas_no_match">لا توجد ختمة بهذه الشروط</string>
+    <string name="khatmas_clear">مسح البحث والتصفية</string>
+    <string name="khatmas_search">الاسم أو التاريخ أو العضو</string>
+    <string name="khatmas_filter">تصفية وترتيب</string>
+    <string name="filter_type">النوع</string>
+    <string name="filter_status">الحالة</string>
+    <string name="filter_sort">الترتيب</string>
+    <string name="filter_any">الكل</string>
+    <string name="filter_from">من تاريخ</string>
+    <string name="filter_to">إلى تاريخ</string>
+    <string name="filter_date_clear">مسح التاريخ</string>
+    <string name="sort_date">تاريخ البداية</string>
+    <string name="sort_name">الاسم</string>
+    <string name="sort_progress">التقدّم</string>
+    <string name="sort_descending">تنازلي</string>
+    <string name="sort_ascending">تصاعدي</string>
+    <string name="type_alone">فردية</string>
+    <string name="type_group">جماعية</string>
+    <string name="status_active">جارية</string>
+    <string name="status_paused">متوقّفة</string>
+    <string name="status_finished">مكتملة</string>
+    <string name="khatma_facts">%1$s · %2$s</string>
+    <string name="khatma_edit">تعديل</string>
+    <string name="khatma_pause">إيقاف مؤقت</string>
+    <string name="khatma_resume">استئناف</string>
+    <string name="khatma_share">مشاركة الخطة</string>
+    <string name="khatma_deleted">حُذفت الختمة</string>
+    <string name="khatma_delete_title">حذف «%1$s»؟</string>
+    <string name="khatma_delete_body">ستُحذف الخطة وكل الليالي المسجّلة نهائيًا.</string>
+    <string name="khatma_log">تسجيل هذه الليلة</string>
+    <string name="khatma_finished_title">اكتملت الختمة</string>
+    <string name="khatma_over_title">انتهت الليالي المخطّطة</string>
+    <string name="khatma_over_body">عدّل تاريخ البداية أو عدد الليالي لإكمال ما بقي.</string>
+    <string name="khatma_paused_title">الختمة متوقّفة</string>
+    <string name="khatma_paused_body">خطتك محفوظة كما هي. استأنفها متى شئت.</string>
+    <string name="khatma_heavier">أعدنا توزيع ما بقي: كل ليلة أطول بنحو %1$s من الخطة الأولى.</string>
+    <string name="khatma_lighter">أعدنا توزيع ما بقي: كل ليلة أقصر بنحو %1$s من الخطة الأولى.</string>
+    <string name="khatma_change_nights">تغيير عدد الليالي</string>
+    <string name="night_missed">لم تُسجَّل</string>
+    <string name="night_nothing">لا شيء مخطّط</string>
+    <string name="night_state_recited">مسجّلة</string>
+    <string name="night_state_next">الليلة القادمة</string>
+    <string name="night_state_tonight">الليلة</string>
+
+    <!-- Khatma form -->
+    <string name="khatma_form_new">ختمة جديدة</string>
+    <string name="khatma_form_edit">تعديل الختمة</string>
+    <string name="khatma_default_name">ختمة رمضان</string>
+    <string name="khatma_name">اسم الختمة</string>
+    <string name="khatma_group">المجموعة</string>
+    <string name="khatma_no_group">أنشئ مجموعة أولًا من «مجموعاتي».</string>
+    <string name="khatma_first_evening">مساء أول ليلة</string>
+    <string name="khatma_nights">عدد الليالي</string>
+    <string name="khatma_nights_help">من 1 إلى 30</string>
+    <string name="khatma_rakaat">الركعات كل ليلة</string>
+    <string name="khatma_rakaat_help">عدد زوجي</string>
+    <string name="khatma_from">من سورة</string>
+    <string name="khatma_to">إلى نهاية سورة</string>
+    <string name="khatma_note">ملاحظة (اختياري)</string>
+    <string name="khatma_form_nights_hint">شهر رمضان 29 أو 30 ليلة. إذا خطّطت 29 تبقى الأخيرة احتياطًا.</string>
+    <string name="khatma_create">إنشاء الختمة</string>
+    <string name="khatma_created">أُنشئت الختمة</string>
+    <string name="khatma_saved">حُفظت الختمة</string>
+
+    <!-- One night -->
+    <string name="night_where">أين توقّفت؟</string>
+    <string name="night_surah">السورة</string>
+    <string name="night_verse">رقم الآية</string>
+    <string name="night_minutes">المدّة بالدقائق (اختياري)</string>
+    <string name="night_save">حفظ الليلة</string>
+    <string name="night_saved">حُفظت الليلة</string>
+    <string name="night_planned">المخطّط</string>
+    <string name="night_recited">ما تلوته</string>
+    <string name="night_rakaat">توقّف كل ركعة</string>
+    <string name="rakaa">الركعة %1$d</string>
 </resources>

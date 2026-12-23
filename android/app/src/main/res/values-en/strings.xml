@@ -27,6 +27,7 @@
     <string name="place_to">To %1$s, verse %2$d</string>
     <string name="place_from_to">From %1$s to %2$s</string>
     <string name="page">Page %1$d</string>
+    <string name="place_same_surah">%1$s, verses %2$d to %3$d</string>
     <string name="pages">Pages %1$d to %2$d</string>
     <string name="verses_done">Verse %1$d of %2$d</string>
     <string name="percent">%1$d%%</string>
@@ -131,4 +132,85 @@
     <string name="plan_rakaat">Rak’at each night</string>
     <string name="plan_pages">Pages</string>
     <string name="plan_verified">The Warsh text matches its reference copy.</string>
+
+    <!-- Khatmas -->
+    <string name="khatmas_title">My khatmas</string>
+    <string name="khatmas_new">New khatma</string>
+    <string name="khatmas_empty_title">Start your first khatma</string>
+    <string name="khatmas_empty_body">A khatma is one full reading of the Quran. Anis divides it over your nights and rak’at, so you know where to stop each night.</string>
+    <string name="khatmas_no_match">No khatma matches</string>
+    <string name="khatmas_clear">Clear search and filters</string>
+    <string name="khatmas_search">Name, date or member</string>
+    <string name="khatmas_filter">Filter and sort</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_status">Status</string>
+    <string name="filter_sort">Sort by</string>
+    <string name="filter_any">All</string>
+    <string name="filter_from">From date</string>
+    <string name="filter_to">To date</string>
+    <string name="filter_date_clear">Clear the date</string>
+    <string name="sort_date">Start date</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_progress">Progress</string>
+    <string name="sort_descending">Descending</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="type_alone">Alone</string>
+    <string name="type_group">Group</string>
+    <string name="status_active">Active</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_finished">Finished</string>
+    <string name="khatma_facts">%1$s · %2$s</string>
+    <string name="khatma_edit">Edit</string>
+    <string name="khatma_pause">Pause</string>
+    <string name="khatma_resume">Resume</string>
+    <string name="khatma_share">Share the plan</string>
+    <string name="khatma_deleted">The khatma is deleted</string>
+    <string name="khatma_delete_title">Delete “%1$s”?</string>
+    <string name="khatma_delete_body">The plan and every logged night go for good.</string>
+    <string name="khatma_log">Log this night</string>
+    <string name="khatma_finished_title">The khatma is finished</string>
+    <string name="khatma_over_title">The planned nights are over</string>
+    <string name="khatma_over_body">Change the start date or the number of nights to finish the rest.</string>
+    <string name="khatma_paused_title">The khatma is paused</string>
+    <string name="khatma_paused_body">Your plan stays as it is. Resume whenever you want.</string>
+    <string name="khatma_heavier">The rest is spread again: each night is about %1$s longer than first planned.</string>
+    <string name="khatma_lighter">The rest is spread again: each night is about %1$s shorter than first planned.</string>
+    <string name="khatma_change_nights">Change the number of nights</string>
+    <string name="night_missed">Not logged</string>
+    <string name="night_nothing">Nothing planned</string>
+    <string name="night_state_recited">Logged</string>
+    <string name="night_state_next">Next night</string>
+    <string name="night_state_tonight">Tonight</string>
+
+    <!-- Khatma form -->
+    <string name="khatma_form_new">New khatma</string>
+    <string name="khatma_form_edit">Edit the khatma</string>
+    <string name="khatma_default_name">Ramadan khatma</string>
+    <string name="khatma_name">Name of the khatma</string>
+    <string name="khatma_group">Group</string>
+    <string name="khatma_no_group">Create a group first in “My groups”.</string>
+    <string name="khatma_first_evening">Evening of the first night</string>
+    <string name="khatma_nights">Number of nights</string>
+    <string name="khatma_nights_help">From 1 to 30</string>
+    <string name="khatma_rakaat">Rak’at each night</string>
+    <string name="khatma_rakaat_help">An even number</string>
+    <string name="khatma_from">From surah</string>
+    <string name="khatma_to">To the end of surah</string>
+    <string name="khatma_note">Note (optional)</string>
+    <string name="khatma_form_nights_hint">Ramadan has 29 or 30 nights. With 29, the last one stays as a reserve.</string>
+    <string name="khatma_create">Create the khatma</string>
+    <string name="khatma_created">The khatma is created</string>
+    <string name="khatma_saved">The khatma is saved</string>
+
+    <!-- One night -->
+    <string name="night_where">Where did you stop?</string>
+    <string name="night_surah">Surah</string>
+    <string name="night_verse">Verse number</string>
+    <string name="night_minutes">Minutes (optional)</string>
+    <string name="night_save">Save the night</string>
+    <string name="night_saved">The night is saved</string>
+    <string name="night_planned">Planned</string>
+    <string name="night_recited">Recited</string>
+    <string name="night_rakaat">Where each rak’a stops</string>
+    <string name="rakaa">Rak’a %1$d</string>
 </resources>

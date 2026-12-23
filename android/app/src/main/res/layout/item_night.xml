@@ -6,6 +6,7 @@
     android:paddingTop="@dimen/space_3">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card"
         style="@style/Widget.Anis.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -51,6 +52,16 @@
                     android:textColor="@color/anis_text_muted"
                     tools:text="@string/page" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/state"
+                style="@style/Widget.Anis.Text.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:visibility="gone"
+                tools:text="@string/night_state_tonight"
+                tools:visibility="visible" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </FrameLayout>

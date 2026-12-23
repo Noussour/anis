@@ -73,6 +73,14 @@ public final class Words {
 
     /** The verses after boundary {@code start} up to boundary {@code end}. */
     public String range(MushafIndex index, int start, int end) {
+        Surah first = index.surahOf(start + 1);
+        if (first.number() == index.surahOf(end).number()) {
+            return context.getString(
+                    R.string.place_same_surah,
+                    surah(first),
+                    index.numberOf(start + 1),
+                    index.numberOf(end));
+        }
         return context.getString(
                 R.string.place_from_to, place(index, start + 1), place(index, end));
     }
