@@ -28,6 +28,8 @@ io.github.noussour.anis
     ├── Words, Language     numbers, dates and names in the right language
     ├── Fields, Ask         form helpers, dialogs
     ├── LargeText, Insets   text at 200%, system bars and keyboard
+    ├── Room                how much room the window has: the only place that decides a layout
+    ├── TwoPanes, Column, ReadableList   two parts side by side, widest line of a form or a list
     ├── StepperView, TileView, EvenGrid   small views shared by several screens
     ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code
     └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
@@ -39,11 +41,13 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 
 **Screens**
 - One activity per screen, opened with an explicit intent. Pass an id in the extras, not an object.
-- Extend `Screen`, inflate the binding, then call `show(root, toolbar)` or `showSection(root, bar, id)`. They handle the system bars, the keyboard and Back.
+- Extend `Screen`, inflate the binding, then call `show(root, toolbar)` or `showSection(root, id)`. They handle the system bars, the keyboard and Back.
 - A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest, or overrides `onGuest` when it has something to show.
 - `exported="false"` for every activity except the start screen.
 - Back: use `OnBackPressedCallback`. `onBackPressed()` is no longer called on recent versions.
 - Keep what the person typed when the phone rotates: every field has an id, other state goes in `onSaveInstanceState`.
+- Every screen works in every window. Ask `Room`, never the kind of device. See "Every screen size" in [design-system.md](design-system.md). `screen_sections.xml` has two versions: a bar at the bottom, and a rail in `layout-w600dp`.
+- What fills a screen on a phone and a part of it on a tablet is a pane, without an activity of its own: `KhatmaPane`, `ReaderPane`.
 - Use `start` and `end`, never `left` and `right`.
 - `switch` on `R.id` does not compile. Use `if`.
 
@@ -70,7 +74,7 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 |---|---|
 | Build the APK | `make android` |
 | All tests | `make test-android` |
-| Draw the screens | `make android-screens`, then look at `android/app/src/test/screenshots/` |
+| Draw the screens, on a phone and in larger windows | `make android-screens`, then look at `android/app/src/test/screenshots/` |
 | Lint and format | `make lint`, `make format` |
 | Anything else | `docker compose run --rm android ./gradlew <task>` |
 
@@ -87,9 +91,11 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 
 - A `ListView` cancels a movement that starts before it has seen the finger leave. Call `super.dispatchTouchEvent` first.
 - `scrollListBy` moves at most by the height of the list without its padding. `TarawihActivity.jump` goes in parts.
-- `setSelection` does nothing outside touch mode when every row is disabled.
 - A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
 - `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.
+- With a keyboard, `setSelection` does nothing in a list without a row to select. `ReadableList` answers that it is in touch mode when it holds a text.
+- Two layouts in the same window can use the same id, and Android then mixes their saved states and stops the app. `Room.putBeside` keeps the detail out of the state of the list.
+- Robolectric has no system bars and no camera. `WindowScreenshotTest` adds them, or a covered button would not be seen.
 - A dialog closes when the phone is turned, with what was typed in it. The forms keep their text.
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
 - The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.

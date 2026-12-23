@@ -116,6 +116,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |
+| Two parts, side by side when there is room | `ui/TwoPanes` | `TwoPanes` |
+| Widest line or button | `ui/Column`, `ui/ReadableList` | `Room.readable`, `Room.button` |
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
 
@@ -128,10 +130,33 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 - Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
 - It works in both orientations. Long lines help: about 13 characters or more on a line ([Atilgan and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720185)).
 
+## Every screen size
+
+A layout follows the room of its window, never the name of the device or how it is held: a tablet can show Anis in a small window, and a phone can unfold ([Apple, layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Android, window size classes](https://developer.android.com/develop/ui/views/layout/use-window-size-classes)). Every function exists in every size. Sizes are in points on iPhone and iPad, in dp on Android.
+
+| Room | What changes | Why |
+|---|---|---|
+| Width under 600 | One column. Sections at the bottom | Compact width, a phone held upright |
+| Width 600 or more | Android: the sections move to the side, where the text starts. iPad: the system tab bar | Android asks for [no bottom bar on large screens](https://developer.android.com/develop/ui/views/layout/build-responsive-navigation). Apple prefers a [tab bar on iPad](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
+| Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
+| Height under 480 | The same from a width of 520. No town, no stars, a small moon. The filters take two lines | Almost every phone on its side is that low. A picture never takes the place of a control |
+| Width 840 or more, on Android. The regular size on iPad | A list keeps what was opened beside it: khatmas, surahs | [List and detail](https://developer.apple.com/design/human-interface-guidelines/split-views): show one more level when there is room |
+| Height 1000 or more, or a wide tablet | Home shows the six times of the day, not only the next one | Room is used for content, not for larger pictures |
+| Largest text sizes | The two parts are always one under the other | A half column would cut the words |
+
+- **Widest line** 672, the readable width of iPadOS. Lists, forms and the reader stop there and stay in the middle. **Widest button** 480. [Android asks for the same](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality): no button or field as wide as a tablet.
+- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched.
+- **The mushaf** shows two facing pages on iPad when each has at least 400 and 14 letters of its size. The odd page is on the right, as in the printed book. The Android reader is one continuous list, so it keeps one column.
+- **iPhone Duo.** Half folded, each part of a screen stays on its own side of the fold, and the prayer text stays in one half ([Apple, designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)). Closing the phone keeps what was open.
+- **Android foldables** are treated as a window of their size. The position of the hinge needs the `androidx.window` library, which Anis does not have.
+- **Keyboard and page turner.** In tarawih mode, down, page down, left and space move on; up, page up and right go back; Escape finishes. In the reader, the left and right arrows turn the pages on iPad, and up, down, page up, page down and space move the text on Android. Android lists show the row under the mouse or the focus.
+- **Distance.** A point is larger on a 13-inch iPad (0.19 mm) than on a phone (0.16 mm). So the distance shown before the prayer is a little too short there, never too long.
+
 ## Every screen, before it is done
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
 - [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
+- [ ] Phone on its side, tablet both ways, unfolded phone. `make android-screens` draws them
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states
 - [ ] Plain words. The button says what happens: "Create the khatma", not "OK"

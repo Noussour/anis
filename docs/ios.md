@@ -21,7 +21,7 @@ ios/
 ├── Config/               Info.plist, signing. Local.xcconfig is yours and ignored by git
 ├── Anis/                 app target: main actor by default
 │   ├── App/              start, AppModel shared by every screen, Preferences
-│   ├── Design/           Tokens.swift is generated. Components, NightSky and Words are ours
+│   ├── Design/           Tokens.swift is generated. Components, NightSky, Words and Adaptive are ours
 │   ├── Features/<name>/  one file per screen
 │   ├── Services/         compass, microphone, reminder
 │   └── Resources/        strings, assets, fonts
@@ -42,6 +42,7 @@ Copy the shape of [`GroupsView`](../ios/Anis/Features/Group/GroupsView.swift) fo
 - **Strings** go in `Localizable.xcstrings` with a key such as `plan.title`, Arabic and English. Arabic is the source language.
 - **Design:** only `Color(.anis…)`, `Space`, `Radius`, `TypeStyle`. `anisText` keeps Dynamic Type. Quran text uses `quranText`, and in tarawih mode `NSMutableAttributedString.quran`, which never cuts a word.
 - **Use leading and trailing**, never left and right. Mirror directional icons.
+- **Every size:** iPhone, iPad and iPhone Duo run the same app. Ask `Room` or the `GeometryReader`, never the kind of device or its orientation. A screen with two parts uses `TwoPanes`, which also respects the fold. See "Every screen size" in [design-system.md](design-system.md).
 - **Liquid Glass:** keep system bars as they are, no glass behind Quran text.
 - **Tarawih mode** is a `UITableView`, because each tap needs the exact place of every line. **Screen on:** `isIdleTimerDisabled` is true only while the screen is open. An app cannot turn on Focus, so ask the person before the prayer.
 
@@ -50,7 +51,7 @@ Copy the shape of [`GroupsView`](../ios/Anis/Features/Group/GroupsView.swift) fo
 | | |
 |---|---|
 | Fast tests | `make test-ios` |
-| Run in the Simulator | `make ios`, or `ANIS_SIMULATOR="iPhone 17" make ios` |
+| Run in the Simulator | `make ios`, or `ANIS_SIMULATOR="iPad mini (A17 Pro)" make ios` for another device |
 | Run on your iPhone | `make iphone` |
 | Open Xcode | `make xcode` |
 | Format, lint | `make format`, `make lint` |
@@ -67,6 +68,8 @@ With a free Apple ID the app stops opening after **7 days**: run `make iphone` a
 
 - The Simulator has no reliable microphone and no compass. Test both on the phone.
 - Fixtures are read from the Mac's disk, so `AnisCore` tests do not run on a real iPhone.
+- The fold is known from iOS 27.1 only, and only while the iPhone Duo is half open.
+- A `ScrollView` ignores a position that is set after it appeared. The mushaf gives it in `init`.
 - A custom font needs its line in `Config/Info.plist`.
 - iOS keeps an old copy of the launch screen and of its named colours and images. `LaunchScreen.storyboard` is generated with its colour written inside, so it is always dark. After a change of the logo, restart the phone and install again to see it.
 - `make quran` must run before the first build, or the resources are missing.

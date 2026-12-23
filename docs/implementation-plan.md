@@ -22,6 +22,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A6 Reader.** FR-030, FR-040 to FR-042. Virtualised list, one verse per row, Complex's font, saved place
 - [x] **A7 Prayer times and qibla.** FR-060, FR-061, FR-070. Table layout, compass sensor, reminder restored by a `BroadcastReceiver`
 - [x] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
+- [x] **A10 Every size.** Phones on their side, tablets, foldables, keyboard. Drawn in Docker, not yet seen on a real tablet
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
@@ -33,6 +34,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I3 Tarawih mode.** FR-050 to FR-053, FR-056, FR-057
 - [x] **I4 Prayer times and qibla.** FR-060, FR-061, FR-070
 - [x] **I5 Accounts and groups.** FR-001 to FR-007, FR-020, FR-021
+- [x] **I7 Every size.** iPad and iPhone Duo, closed, half open and open. Looked at in the Simulator
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)
