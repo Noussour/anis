@@ -1,6 +1,6 @@
 # Anis
 
-Offline companion for finishing the Quran in tarawih at home. Two native apps, `android/` (Java, graded by a teacher) and `ios/` (Swift), share data and test cases in `shared/`.
+Offline companion for finishing the Quran, every day of the year or in tarawih at home. Two native apps, `android/` (Java, graded by a teacher) and `ios/` (Swift), share data and test cases in `shared/`.
 
 If this file and the existing code disagree, follow the code and report the mismatch.
 

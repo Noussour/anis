@@ -80,6 +80,18 @@ public class FormsTest {
                 KhatmaForm.check(draft("Ramadan", 0, 42, 0, 6214), false, List.of(), 0));
     }
 
+    /** FR-010: a daily khatma lasts a year at most and has no rak'at. */
+    @Test
+    public void aDailyKhatmaHasItsOwnLimits() {
+        assertEquals(Map.of(), KhatmaForm.check(daily(366, 1), false, List.of(), 0));
+        assertEquals(Map.of(), KhatmaForm.check(daily(1, 1), false, List.of(), 0));
+        assertEquals(
+                Map.of(
+                        KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
+                        KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT),
+                KhatmaForm.check(daily(367, 8), false, List.of(), 0));
+    }
+
     /** FR-013: the 30th night is a reserve, and must not block a change of name. */
     @Test
     public void aReserveNightDoesNotBlockTheForm() {
@@ -118,6 +130,7 @@ public class FormsTest {
                 new Khatma(
                         1,
                         "Ramadan",
+                        KhatmaKind.TARAWIH,
                         0,
                         null,
                         true,
@@ -148,9 +161,22 @@ public class FormsTest {
         assertEquals(Problem.BAD_MINUTES, NightForm.checkMinutes("601"));
     }
 
+    private static KhatmaDraft daily(int days, int rakaat) {
+        LocalDate start = LocalDate.of(2027, 5, 1);
+        return new KhatmaDraft("Mine", KhatmaKind.DAILY, 0, start, days, rakaat, 0, 6214, "");
+    }
+
     private static KhatmaDraft draft(String name, int nights, int rakaat, int start, int target) {
         return new KhatmaDraft(
-                name, 0, LocalDate.of(2027, 2, 7), nights, rakaat, start, target, "");
+                name,
+                KhatmaKind.TARAWIH,
+                0,
+                LocalDate.of(2027, 2, 7),
+                nights,
+                rakaat,
+                start,
+                target,
+                "");
     }
 
     private static char[] chars(String text) {

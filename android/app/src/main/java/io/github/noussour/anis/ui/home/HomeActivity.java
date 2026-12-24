@@ -11,8 +11,10 @@ import androidx.annotation.StringRes;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.domain.Account;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Room;
@@ -30,15 +32,15 @@ import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 
-/** Main screen: where the person stands tonight, then the tools of the app. */
+/** Main screen: where the person stands today, then the tools of the app. */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
-     * person without an active khatma. {@code waiting} is true when a prayer was not confirmed.
+     * person without an active khatma. {@code waiting} was not confirmed, or is null.
      */
-    private record State(Account account, KhatmaState khatma, boolean waiting) {}
+    private record State(Account account, KhatmaState khatma, PrayerDraft waiting) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,11 +86,11 @@ public class HomeActivity extends Screen {
     private State read() throws Exception {
         Account account = app.accounts().current();
         return account == null
-                ? new State(null, KhatmaState.example(app), false)
+                ? new State(null, KhatmaState.example(app), null)
                 : new State(
                         account,
                         KhatmaState.current(app, account.id()),
-                        app.drafts().read(account.id()) != null);
+                        app.drafts().read(account.id()));
     }
 
     private void showNextPrayer() {
@@ -108,14 +110,22 @@ public class HomeActivity extends Screen {
         views.month.setVisibility(khatma == null ? View.GONE : View.VISIBLE);
         views.month.setOnClickListener(view -> KhatmaActivity.open(this, khatma.khatma().id()));
         Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
-        if (state.waiting()) {
-            showOnly(R.string.home_waiting);
+        boolean daily = khatma != null && khatma.khatma().kind() == KhatmaKind.DAILY;
+        if (state.waiting() != null) {
+            showOnly(
+                    state.waiting().kind() == KhatmaKind.DAILY
+                            ? R.string.home_waiting_daily
+                            : R.string.home_waiting);
             offer(
                     R.string.home_confirm,
                     R.drawable.ic_check,
                     view -> SummaryActivity.open(this, state.account().id()));
         } else if (next == null) {
-            showOnly(khatma == null ? R.string.khatmas_first : R.string.khatma_over);
+            if (khatma == null) {
+                showOnly(R.string.khatmas_first);
+            } else {
+                showOnly(daily ? R.string.khatma_over_daily : R.string.khatma_over);
+            }
             offer(R.string.khatmas_new, R.drawable.ic_plus, view -> open(KhatmaFormActivity.class));
         } else if (next.verses().isEmpty()) {
             showOnly(R.string.night_nothing);
@@ -123,8 +133,8 @@ public class HomeActivity extends Screen {
         } else {
             showNight(khatma, next);
             offer(
-                    R.string.home_pray,
-                    R.drawable.ic_arch,
+                    daily ? R.string.home_read : R.string.home_pray,
+                    daily ? R.drawable.ic_quran : R.drawable.ic_arch,
                     view -> PrepareActivity.open(this, khatma.khatma().id()));
         }
         views.tonight.setVisibility(View.VISIBLE);
@@ -132,15 +142,19 @@ public class HomeActivity extends Screen {
 
     private void showNight(KhatmaState khatma, Schedule.Entry next) {
         Words words = new Words(this);
+        boolean daily = khatma.khatma().kind() == KhatmaKind.DAILY;
         views.tonightLabel.setVisibility(View.VISIBLE);
         views.tonightLabel.setText(
                 khatma.isExample()
                         ? getString(R.string.home_example)
-                        : getString(R.string.night_of, next.night(), khatma.khatma().nights()));
+                        : getString(
+                                daily ? R.string.day_of : R.string.night_of,
+                                next.night(),
+                                khatma.khatma().nights()));
         views.tonightRange.setText(words.range(khatma.index(), next.verses()));
         views.facts.setVisibility(View.VISIBLE);
         words.showPages(views.pages, khatma.index(), next.verses());
-        words.showRakaat(views.rakaat, next.verses().rakaaEnds().size());
+        words.showRakaat(views.rakaat, daily ? 0 : next.verses().rakaaEnds().size());
     }
 
     private void showOnly(@StringRes int title) {

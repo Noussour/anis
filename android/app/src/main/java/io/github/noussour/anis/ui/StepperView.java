@@ -7,6 +7,7 @@ import android.os.Parcelable;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.LinearLayout;
 import androidx.core.os.BundleCompat;
 import io.github.noussour.anis.R;
@@ -18,6 +19,7 @@ import java.util.function.IntFunction;
 public final class StepperView extends LinearLayout {
     private static final String PARENT = "parent";
     private static final String VALUE = "value";
+    private static final int REPEAT_MILLIS = 80;
 
     private final ViewStepperBinding views;
     private final int from;
@@ -44,6 +46,8 @@ public final class StepperView extends LinearLayout {
         views.stepperMore.setContentDescription(context.getString(R.string.more, label));
         views.stepperLess.setOnClickListener(view -> move(-step));
         views.stepperMore.setOnClickListener(view -> move(step));
+        repeat(views.stepperLess, -step);
+        repeat(views.stepperMore, step);
         setGravity(Gravity.CENTER_VERTICAL);
         setMinimumHeight(getResources().getDimensionPixelSize(R.dimen.size_row));
         LargeText.wrap(this, views.stepperLabel);
@@ -77,6 +81,24 @@ public final class StepperView extends LinearLayout {
         int next = by > 0 ? (value - from) / step + 1 : (value - from - 1) / step;
         setValue(from + next * step);
         onChange.accept(value);
+    }
+
+    /** A finger that stays on the button goes on, as far as a year of days. */
+    private void repeat(View button, int by) {
+        Runnable next =
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        if (button.isPressed()) {
+                            move(by);
+                            button.postDelayed(this, REPEAT_MILLIS);
+                        }
+                    }
+                };
+        button.setOnLongClickListener(view -> {
+            next.run();
+            return true;
+        });
     }
 
     @Override

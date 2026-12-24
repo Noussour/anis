@@ -4,8 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * A prayer that was started and is not confirmed yet. {@code userId} and {@code khatmaId} are 0 for
- * the example plan of a guest.
+ * A prayer, or a part of a daily khatma, that was started and is not confirmed yet. {@code userId}
+ * and {@code khatmaId} are 0 for the example plan of a guest.
  *
  * @param row first visible row of the text
  * @param rakaat rak'at probably finished
@@ -26,6 +26,19 @@ public record PrayerDraft(
 
     public PrayerDraft startedAt(Instant now) {
         return new PrayerDraft(userId, khatmaId, night, verses, 0, 0, now, now);
+    }
+
+    /** Tarawih has two rak'at at least, and a day of reading is one part. */
+    public KhatmaKind kind() {
+        return verses.rakaaEnds().size() == 1 ? KhatmaKind.DAILY : KhatmaKind.TARAWIH;
+    }
+
+    /**
+     * Where a day of reading probably stopped: its end, or the verse before the first one on the
+     * screen. It is an estimate, so the person confirms it.
+     */
+    public int readUntil() {
+        return rakaat > 0 ? verses.end() : Math.min(verses.start() + row, verses.end());
     }
 
     public boolean isExample() {

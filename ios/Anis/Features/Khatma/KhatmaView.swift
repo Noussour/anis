@@ -1,7 +1,7 @@
 import AnisCore
 import SwiftUI
 
-/// One khatma: its month as a sky, then the night chosen in it.
+/// One khatma: a month of it as a sky, then the night or the day chosen in it.
 struct KhatmaView: View {
     /// Nil for the example plan of a guest.
     let id: Int64?
@@ -12,6 +12,8 @@ struct KhatmaView: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var plan: KhatmaPlan?
+    /// Written once: a plan of a year has many lines.
+    @State private var planText = ""
     @State private var people: [MemberProgress] = []
     @State private var selection: Int?
     @State private var edits = false
@@ -66,7 +68,7 @@ struct KhatmaView: View {
                 Button {
                     app.pray(plan)
                 } label: {
-                    IconLabel("home.pray", .iconArch)
+                    IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
                 }
                 .buttonStyle(.accent)
                 .padding(.horizontal, Space.x5)
@@ -84,9 +86,7 @@ struct KhatmaView: View {
             case .paused: IconLabel("khatma.paused", .iconPause)
             case .active:
                 Label {
-                    Text(
-                        "khatma.load \((Double(plan.schedule.loadChange) / 100).formatted(.percent.sign(strategy: .always())))"
-                    )
+                    Text(load(plan))
                 } icon: {
                     Image(.iconQuran)
                 }
@@ -94,6 +94,17 @@ struct KhatmaView: View {
         }
         .anisText(.label)
         .foregroundStyle(Color(.anisOnSky))
+    }
+
+    private func load(_ plan: KhatmaPlan) -> LocalizedStringKey {
+        let (draft, schedule) = (plan.khatma.draft, plan.schedule)
+        if draft.kind == .daily {
+            // After months without reading, a percentage would say nothing.
+            let pages = app.index.pagesEach(from: schedule.position, to: draft.target, parts: schedule.nightsLeft)
+            return draft.kind.pagesEach(pages)
+        }
+        let change = (Double(schedule.loadChange) / 100).formatted(.percent.sign(strategy: .always()))
+        return "khatma.load \(change)"
     }
 
     private var progress: some View {
@@ -114,7 +125,7 @@ struct KhatmaView: View {
 
     @ToolbarContentBuilder private func toolbar(_ plan: KhatmaPlan) -> some ToolbarContent {
         ToolbarItem {
-            ShareLink(item: PlanText.write(plan, index: app.index, locale: locale)) {
+            ShareLink(item: planText) {
                 IconLabel("action.share", .iconShare)
             }
         }
@@ -154,6 +165,10 @@ struct KhatmaView: View {
         }
     }
 
+    private func writePlan() {
+        planText = plan.map { PlanText.write($0, index: app.index, locale: locale) } ?? ""
+    }
+
     private func change(_ work: @escaping @Sendable (Library, Int64) throws -> Void) {
         guard let user = app.account?.id else { return }
         Task {
@@ -168,6 +183,7 @@ struct KhatmaView: View {
     private func load() async {
         guard let id else {
             plan = try? await app.currentPlan()
+            writePlan()
             return
         }
         guard let user = app.account?.id, let loaded = try? await app.plan(of: id) else {
@@ -176,13 +192,14 @@ struct KhatmaView: View {
             return
         }
         plan = loaded
+        writePlan()
         if loaded.khatma.isGroup {
             people = (try? await app.read { try $0.khatmas.people(of: id, for: user) }) ?? []
         }
     }
 }
 
-/// Everything about one night: where it starts and stops, its rak'at, and what to do with it.
+/// Everything about one night or day: where it starts and stops, its rak'at, and what to do with it.
 private struct NightDetails: View {
     let plan: KhatmaPlan
     let number: Int
@@ -198,7 +215,7 @@ private struct NightDetails: View {
         VStack(alignment: .leading, spacing: Space.x4) {
             VStack(alignment: .leading, spacing: Space.x1) {
                 HStack(spacing: Space.x2) {
-                    Text("night.number \(number)")
+                    Text(plan.khatma.draft.kind.part(number))
                     Text(
                         plan.khatma.day(ofNight: number).formatted(
                             .dateTime.weekday(.wide).day().month(.wide), in: locale))
@@ -228,11 +245,14 @@ private struct NightDetails: View {
         .sheet(isPresented: $logs) { NightLogSheet(plan: plan, night: number) }
     }
 
-    private var ends: [Int] { entry.state == .recited ? confirmedEnds : entry.verses?.rakaaEnds ?? [] }
+    private var ends: [Int] {
+        if plan.khatma.draft.kind == .daily { return [] }
+        return entry.state == .recited ? confirmedEnds : entry.verses?.rakaaEnds ?? []
+    }
 
     private var title: String {
         if let night = entry.verses, !night.isEmpty { return app.index.range(night, in: locale) }
-        return String(localized: entry.state.name)
+        return String(localized: plan.khatma.draft.kind.name(of: entry.state))
     }
 
     @ViewBuilder private var actions: some View {

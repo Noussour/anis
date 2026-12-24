@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.account.SignUpActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
@@ -47,7 +48,15 @@ public class ShortKhatmaTest {
                         .create(
                                 user,
                                 new KhatmaDraft(
-                                        "Short", 0, app.now().toLocalDate(), 29, 8, 0, 7, ""));
+                                        "Short",
+                                        KhatmaKind.TARAWIH,
+                                        0,
+                                        app.now().toLocalDate(),
+                                        29,
+                                        8,
+                                        0,
+                                        7,
+                                        ""));
     }
 
     @Test

@@ -8,6 +8,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -15,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.PrayerDraft;
@@ -49,7 +51,12 @@ public class SummaryActivityTest {
                                 "16",
                                 School.MALIKI);
         LocalDate first = LocalDate.of(2027, 2, 8);
-        khatma = app.khatmas().create(user, new KhatmaDraft("Test", 0, first, 29, 8, 0, 6214, ""));
+        khatma =
+                app.khatmas()
+                        .create(
+                                user,
+                                new KhatmaDraft(
+                                        "Test", KhatmaKind.TARAWIH, 0, first, 29, 8, 0, 6214, ""));
         Night night = new Night(0, 40, List.of(10, 20, 30, 40));
         app.drafts()
                 .save(
@@ -68,6 +75,31 @@ public class SummaryActivityTest {
         assertEquals(20, log.end());
         assertEquals(Integer.valueOf(25), log.minutes());
         assertNull(app.drafts().read(user));
+    }
+
+    /** A day of reading has no rak'at: the verse before the first one on the screen is proposed. */
+    @Test
+    public void savesADayOfReading() throws Exception {
+        LocalDate first = LocalDate.of(2027, 5, 1);
+        long daily =
+                app.khatmas()
+                        .create(
+                                user,
+                                new KhatmaDraft(
+                                        "Mine", KhatmaKind.DAILY, 0, first, 90, 1, 0, 6214, ""));
+        Night day = new Night(0, 70, List.of(70));
+        app.drafts()
+                .save(new PrayerDraft(user, daily, 1, day, 33, 0, START, START.plusSeconds(600)));
+        try (ActivityScenario<SummaryActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                assertEquals(View.GONE, activity.findViewById(R.id.arches).getVisibility());
+                assertEquals(View.GONE, activity.findViewById(R.id.rakaat_count).getVisibility());
+                activity.findViewById(R.id.submit).performClick();
+            });
+            waitForWork();
+        }
+        assertEquals(33, app.khatmas().logs(user, daily).get(0).end());
+        assertEquals(List.of(), app.khatmas().rakaaEnds(user, daily, 1));
     }
 
     @Test

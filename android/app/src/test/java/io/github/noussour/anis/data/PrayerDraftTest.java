@@ -8,6 +8,7 @@ import android.content.Context;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
@@ -190,6 +191,7 @@ public class PrayerDraftTest {
     }
 
     private static KhatmaDraft plan(int target) {
-        return new KhatmaDraft("Ramadan", 0, LocalDate.of(2027, 2, 7), 29, 8, 0, target, "");
+        return new KhatmaDraft(
+                "Ramadan", KhatmaKind.TARAWIH, 0, LocalDate.of(2027, 2, 7), 29, 8, 0, target, "");
     }
 }

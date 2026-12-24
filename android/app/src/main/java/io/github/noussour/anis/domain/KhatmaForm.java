@@ -6,8 +6,6 @@ import java.util.Map;
 
 /** Rules of the khatma form. The same limits are constraints of the database. */
 public final class KhatmaForm {
-    public static final int DEFAULT_NIGHTS = 29;
-    public static final int DEFAULT_RAKAAT = 8;
     private static final int MAX_RAKAAT = 40;
 
     public enum Field {
@@ -42,12 +40,12 @@ public final class KhatmaForm {
             lastNight = Math.max(lastNight, log.night());
             position = Math.max(position, log.end());
         }
-        if (draft.nights() < 1 || draft.nights() > Schedule.LAST_NIGHT) {
+        if (draft.nights() < 1 || draft.nights() > draft.kind().mostNights()) {
             problems.put(Field.NIGHTS, Problem.BAD_NIGHTS);
         } else if (draft.nights() < lastNight && draft.nights() != savedNights) {
             problems.put(Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED);
         }
-        if (draft.rakaat() < 2 || draft.rakaat() > MAX_RAKAAT || draft.rakaat() % 2 != 0) {
+        if (!isRakaat(draft.kind(), draft.rakaat())) {
             problems.put(Field.RAKAAT, Problem.BAD_RAKAAT);
         }
         if (draft.target() <= draft.start()) {
@@ -56,6 +54,12 @@ public final class KhatmaForm {
             problems.put(Field.RANGE, Problem.RANGE_ALREADY_RECITED);
         }
         return problems;
+    }
+
+    private static boolean isRakaat(KhatmaKind kind, int rakaat) {
+        return kind == KhatmaKind.DAILY
+                ? rakaat == kind.defaultRakaat()
+                : rakaat >= 2 && rakaat <= MAX_RAKAAT && rakaat % 2 == 0;
     }
 
     /** Returns -1 when the text is not a whole number. Accepts Arabic and Western digits. */

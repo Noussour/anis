@@ -23,6 +23,7 @@
         android:layout_weight="1">
 
         <io.github.noussour.anis.ui.Column
+            android:id="@+id/recited"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -68,21 +69,29 @@
             android:visibility="gone"
             tools:visibility="visible">
 
-            <TextView
-                style="@style/Widget.Anis.Text.Fact"
+            <!-- It takes the place of the rak'at for a daily khatma. -->
+            <LinearLayout
+                android:id="@+id/last_verse"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/summary_last_verse"
-                android:textAppearance="@style/TextAppearance.Anis.Heading"
-                android:textColor="@color/anis_text"
-                app:drawableStartCompat="@drawable/ic_bookmark"
-                app:drawableTint="@color/anis_text" />
+                android:orientation="vertical">
 
-            <io.github.noussour.anis.ui.khatma.VersePicker
-                android:id="@+id/verse"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/space_2" />
+                <TextView
+                    style="@style/Widget.Anis.Text.Fact"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/summary_last_verse"
+                    android:textAppearance="@style/TextAppearance.Anis.Heading"
+                    android:textColor="@color/anis_text"
+                    app:drawableStartCompat="@drawable/ic_bookmark"
+                    app:drawableTint="@color/anis_text" />
+
+                <io.github.noussour.anis.ui.khatma.VersePicker
+                    android:id="@+id/verse"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/space_2" />
+            </LinearLayout>
 
             <View style="@style/Widget.Anis.Line" />
 
@@ -115,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/space_5"
                     android:layout_marginTop="@dimen/space_2"
-                    android:text="@string/night_save"
+                    android:text="@string/save"
                     app:icon="@drawable/ic_check" />
 
                 <com.google.android.material.button.MaterialButton

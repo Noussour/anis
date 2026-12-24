@@ -26,12 +26,13 @@ public struct Library: Sendable {
             secondsFromUTC: secondsFromUTC)
     }
 
-    /// What a guest sees: a whole khatma that starts tonight.
+    /// What a guest sees: a whole khatma that starts today.
     public func examplePlan(at instant: Date, secondsFromUTC: Int) throws -> KhatmaPlan {
-        let evening = Schedule.evening(at: instant, secondsFromUTC: secondsFromUTC)
+        let kind = KhatmaKind.usual(on: Day(instant, secondsFromUTC: secondsFromUTC))
+        let first = kind.day(at: instant, secondsFromUTC: secondsFromUTC)
         return try KhatmaPlan(
-            khatma: .example(firstEvening: evening, lastVerse: index.verses), logs: [], planner: planner, at: instant,
-            secondsFromUTC: secondsFromUTC)
+            khatma: .example(kind, firstEvening: first, lastVerse: index.verses), logs: [], planner: planner,
+            at: instant, secondsFromUTC: secondsFromUTC)
     }
 }
 
@@ -45,7 +46,7 @@ public struct KhatmaPlan: Equatable, Sendable {
         self.khatma = khatma
         self.logs = logs
         let today = Schedule.night(
-            at: instant, firstEvening: khatma.draft.firstEvening, secondsFromUTC: secondsFromUTC)
+            at: instant, of: khatma.draft.kind, firstEvening: khatma.draft.firstEvening, secondsFromUTC: secondsFromUTC)
         schedule = try Schedule(planner: planner, khatma: khatma, logs: logs, today: today)
     }
 

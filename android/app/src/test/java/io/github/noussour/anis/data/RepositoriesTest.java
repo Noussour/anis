@@ -15,6 +15,7 @@ import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Member;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
@@ -244,7 +245,15 @@ public class RepositoriesTest {
                 sara,
                 id,
                 new KhatmaDraft(
-                        "Second half", 0, LocalDate.of(2027, 2, 9), 20, 12, 3000, LAST, "note"));
+                        "Second half",
+                        KhatmaKind.TARAWIH,
+                        0,
+                        LocalDate.of(2027, 2, 9),
+                        20,
+                        12,
+                        3000,
+                        LAST,
+                        "note"));
         khatma = khatmas.find(sara, id);
         assertEquals("Second half", khatma.name());
         assertEquals(20, khatma.nights());
@@ -304,6 +313,39 @@ public class RepositoriesTest {
         assertEquals("New name", khatmas.find(sara, id).name());
     }
 
+    /** FR-010, FR-013: a khatma of a year, and its kind is fixed once something is logged. */
+    @Test
+    public void aDailyKhatmaGoesOnAfterItsPlan() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        KhatmaDraft tarawih = draft("Ramadan", 0, "2027-02-07");
+        KhatmaDraft daily =
+                new KhatmaDraft(
+                        "My khatma",
+                        KhatmaKind.DAILY,
+                        0,
+                        LocalDate.of(2027, 5, 1),
+                        365,
+                        KhatmaKind.DAILY.defaultRakaat(),
+                        0,
+                        LAST,
+                        "");
+        long id = khatmas.create(sara, tarawih);
+        khatmas.update(sara, id, daily);
+        assertEquals(KhatmaKind.DAILY, khatmas.find(sara, id).kind());
+        khatmas.logNight(sara, id, 1, 20, null, List.of());
+        assertThrows(IllegalArgumentException.class, () -> khatmas.update(sara, id, tarawih));
+        khatmas.logNight(sara, id, 999, 40, null, List.of());
+        for (int day : new int[] {0, 1000}) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> khatmas.logNight(sara, id, day, 40, null, List.of()));
+        }
+        long prayed = khatmas.create(sara, tarawih);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> khatmas.logNight(sara, prayed, 31, 40, null, List.of()));
+    }
+
     /** FR-017. */
     @Test
     public void finishesWithTheLastVerse() throws Exception {
@@ -331,14 +373,20 @@ public class RepositoriesTest {
         LocalDate first = LocalDate.of(2027, 2, 7);
         for (KhatmaDraft wrong :
                 List.of(
-                        new KhatmaDraft("Ours", circle, first, 29, 8, 0, 400, ""),
-                        new KhatmaDraft("Ours", circle, first, 29, 8, 600, LAST, ""),
-                        new KhatmaDraft("Ours", circle, first, 2, 8, 0, LAST, ""))) {
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 29, 8, 0, 400, ""),
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 29, 8, 600, LAST, ""),
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 2, 8, 0, LAST, ""))) {
             assertThrows(IllegalArgumentException.class, () -> khatmas.update(omar, id, wrong));
         }
         assertEquals(1, khatmas.everyonesLogs(omar, id).size());
         assertRefused(() -> khatmas.everyonesLogs(sara, id));
-        khatmas.update(omar, id, new KhatmaDraft("Ours", circle, first, 20, 8, 0, 500, ""));
+        khatmas.update(
+                omar,
+                id,
+                new KhatmaDraft("Ours", KhatmaKind.TARAWIH, circle, first, 20, 8, 0, 500, ""));
         assertEquals(100, khatmas.find(sara, id).percent());
     }
 
@@ -495,7 +543,16 @@ public class RepositoriesTest {
     }
 
     private static KhatmaDraft draft(String name, long groupId, String firstEvening) {
-        return new KhatmaDraft(name, groupId, LocalDate.parse(firstEvening), 29, 8, 0, LAST, "");
+        return new KhatmaDraft(
+                name,
+                KhatmaKind.TARAWIH,
+                groupId,
+                LocalDate.parse(firstEvening),
+                29,
+                8,
+                0,
+                LAST,
+                "");
     }
 
     private static KhatmaFilter text(String text) {

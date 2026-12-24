@@ -11,6 +11,7 @@ import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import io.github.noussour.anis.SharedFiles;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -25,7 +26,7 @@ public class DatabaseTest {
     public void createsTheUserDatabaseFromTheSharedFiles() {
         try (UserDatabase users = new UserDatabase(context)) {
             SQLiteDatabase db = users.getWritableDatabase();
-            assertEquals(1, db.getVersion());
+            assertEquals(2, db.getVersion());
             try (Cursor c = db.rawQuery("SELECT * FROM group_role", null)) {
                 assertEquals(0, c.getCount());
             }
@@ -34,6 +35,56 @@ public class DatabaseTest {
                     SQLiteConstraintException.class,
                     () -> db.execSQL("INSERT INTO session (id, user_id) VALUES (1, 99)"));
         }
+    }
+
+    /** A person who already uses the app loses nothing, and their khatmas are tarawih. */
+    @Test
+    public void anUpgradeKeepsEveryRow() throws Exception {
+        File file = context.getDatabasePath("user.db");
+        file.getParentFile().mkdirs();
+        String before;
+        try (SQLiteDatabase old = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+            UserDatabase.run(context, old, "user/0001_init.sql");
+            for (String statement : SharedFiles.text("fixtures/user-version-1.sql").split(";\n")) {
+                old.execSQL(statement);
+            }
+            old.setVersion(1);
+            before = rows(old);
+        }
+        try (UserDatabase users = new UserDatabase(context)) {
+            SQLiteDatabase db = users.getWritableDatabase();
+            assertEquals(before, rows(db));
+            assertEquals("TARAWIH/", text(db, "SELECT DISTINCT kind FROM khatma"));
+            assertEquals("", text(db, "PRAGMA foreign_key_check"));
+            db.execSQL(
+                    "INSERT INTO khatma (owner_id, name, kind, start_date, nights, rakaat)"
+                            + " VALUES (1, 'New', 'DAILY', '2027-05-01', 365, 1)");
+            assertEquals("4/", text(db, "SELECT MAX(id) FROM khatma"));
+        }
+    }
+
+    private static String rows(SQLiteDatabase db) {
+        return text(
+                        db,
+                        "SELECT id, owner_id, group_id, name, riwaya, start_date, nights, rakaat,"
+                                + " start_verse, target_verse, status, note, created_at, updated_at"
+                                + " FROM khatma ORDER BY id")
+                + text(db, "SELECT * FROM night_log ORDER BY id")
+                + text(db, "SELECT * FROM rakaa_log ORDER BY night_log_id, rakaa")
+                + text(db, "SELECT * FROM membership")
+                + text(db, "SELECT id, name, leader_id FROM khatma_group");
+    }
+
+    private static String text(SQLiteDatabase db, String query) {
+        StringBuilder text = new StringBuilder();
+        try (Cursor c = db.rawQuery(query, null)) {
+            while (c.moveToNext()) {
+                for (int i = 0; i < c.getColumnCount(); i++) {
+                    text.append(c.getString(i)).append(i + 1 < c.getColumnCount() ? "|" : "/");
+                }
+            }
+        }
+        return text.toString();
     }
 
     @Test

@@ -2,7 +2,8 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-MIGRATIONS = sorted((Path(__file__).resolve().parent.parent / "db" / "user").glob("*.sql"))
+SHARED = Path(__file__).resolve().parent.parent
+MIGRATIONS = sorted((SHARED / "db" / "user").glob("*.sql"))
 
 
 def statements(path):
@@ -22,11 +23,14 @@ class UserSchemaTest(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
-        for path in MIGRATIONS:
-            for statement in statements(path):
-                self.db.execute(statement)
         self.db.execute("PRAGMA foreign_keys = ON")
+        for path in MIGRATIONS:
+            self.run_file(path)
         self.leader, self.member = self.user("leader@example.test"), self.user("member@example.test")
+
+    def run_file(self, path):
+        for statement in statements(path):
+            self.db.execute(statement)
 
     def user(self, email):
         return self.db.execute(
@@ -39,7 +43,7 @@ class UserSchemaTest(unittest.TestCase):
         return group
 
     def khatma(self, **changes):
-        row = {"owner_id": self.leader, "group_id": None, "name": "Ramadan", "start_date": "2027-02-07",
+        row = {"owner_id": self.leader, "group_id": None, "name": "Ramadan", "kind": "TARAWIH", "start_date": "2027-02-07",
                "nights": 29, "rakaat": 8, **changes}
         return self.db.execute(
             f"INSERT INTO khatma ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})", tuple(row.values())).lastrowid
@@ -64,9 +68,41 @@ class UserSchemaTest(unittest.TestCase):
         self.khatma()
         for bad in ({"nights": 0}, {"nights": 31}, {"rakaat": 7}, {"rakaat": 0}, {"name": "  "}, {"status": "LATE"},
                     {"start_date": "2027-02-30"}, {"start_date": "7/2/2027"}, {"owner_id": None},
-                    {"group_id": self.group()}, {"start_verse": 6214}, {"target_verse": 6215}, {"riwaya": "hafs"}):
+                    {"group_id": self.group()}, {"start_verse": 6214}, {"target_verse": 6215}, {"riwaya": "hafs"}, {"kind": None}, {"kind": "WEEKLY"},
+                    {"kind": "DAILY"}, {"kind": "DAILY", "rakaat": 1, "nights": 367},
+                    {"kind": "DAILY", "rakaat": 1, "nights": 0}, {"kind": "TARAWIH", "rakaat": 1}):
             with self.subTest(bad):
                 self.rejects(self.khatma, **bad)
+
+    def test_a_daily_khatma_may_last_a_year(self):
+        for days in (1, 7, 90, 365, 366):
+            self.khatma(kind="DAILY", rakaat=1, nights=days)
+
+    def test_version_2_keeps_every_row(self):
+        for foreign_keys in ("ON", "OFF"):  # Android runs an upgrade with foreign keys, the iPhone without.
+            with self.subTest(foreign_keys=foreign_keys):
+                self.db = sqlite3.connect(":memory:")
+                self.addCleanup(self.db.close)
+                self.db.execute(f"PRAGMA foreign_keys = {foreign_keys}")
+                self.run_file(MIGRATIONS[0])
+                self.run_file(SHARED / "fixtures" / "user-version-1.sql")
+                before = self.rows()
+                self.run_file(MIGRATIONS[1])
+                self.assertEqual(self.rows(), before)
+                self.assertEqual(self.db.execute("SELECT DISTINCT kind FROM khatma").fetchall(), [("TARAWIH",)])
+                self.leader = 1
+                self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
+                self.assertEqual(self.db.execute("PRAGMA integrity_check").fetchall(), [("ok",)])
+                self.assertEqual(self.db.execute("SELECT name FROM sqlite_master WHERE name LIKE 'old_%'").fetchall(), [])
+                # The last khatma was deleted before the upgrade. Its number is not given to another one.
+                self.assertEqual(self.khatma(kind="DAILY", rakaat=1, nights=365), 4)
+
+    def rows(self):
+        khatma = ("id, owner_id, group_id, name, riwaya, start_date, nights, rakaat, start_verse, target_verse, status, note,"
+                  " created_at, updated_at")
+        return [self.db.execute(f"SELECT {columns} FROM {table} ORDER BY 1, 2").fetchall()
+                for table, columns in (("khatma", khatma), ("night_log", "*"), ("rakaa_log", "*"), ("user", "*"),
+                                       ("khatma_group", "*"), ("membership", "*"))]
 
     def test_roles(self):
         group = self.group()
@@ -95,7 +131,7 @@ class UserSchemaTest(unittest.TestCase):
         insert = "INSERT INTO night_log (khatma_id, user_id, night, start_verse, end_verse) VALUES (?,?,?,?,?)"
         self.db.execute(insert, (khatma, self.leader, 1, 0, 153))
         for bad in ((khatma, self.leader, 1, 153, 200), (khatma, self.leader, 2, 200, 153),
-                    (khatma, self.leader, 31, 0, 1), (999, self.leader, 2, 0, 1)):
+                    (khatma, self.leader, 0, 0, 1), (khatma, self.leader, 1000, 0, 1), (999, self.leader, 2, 0, 1)):
             with self.subTest(bad):
                 self.rejects(self.db.execute, insert, bad)
 

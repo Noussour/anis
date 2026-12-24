@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.EditProfileActivity;
 import io.github.noussour.anis.ui.account.LoginActivity;
@@ -188,6 +189,7 @@ public class ScreenshotTest extends ScreenDrawing {
                                 leader,
                                 new KhatmaDraft(
                                         "Family khatma",
+                                        KhatmaKind.TARAWIH,
                                         group,
                                         LocalDate.of(2027, 2, 7),
                                         10,
@@ -265,6 +267,46 @@ public class ScreenshotTest extends ScreenDrawing {
         startPrayer(demoKhatma(), 40, 6);
         draw("summary", new Intent(app, SummaryActivity.class).putExtra("userId", me()));
         draw("home_unconfirmed", new Intent(app, HomeActivity.class));
+    }
+
+    // A daily khatma: no night, no prayer and no rak'at anywhere.
+
+    @Test
+    public void dailyHomeForAGuest() throws Exception {
+        aDayInJune();
+        draw("daily_home_guest", new Intent(app, HomeActivity.class));
+    }
+
+    @Test
+    public void dailyHome() throws Exception {
+        demoDailyKhatma();
+        draw("daily_home", new Intent(app, HomeActivity.class));
+    }
+
+    @Test
+    public void dailyKhatma() throws Exception {
+        long khatma = demoDailyKhatma();
+        draw("daily_khatma", new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma));
+    }
+
+    @Test
+    public void dailyForm() throws Exception {
+        aDayInJune();
+        demoAccount();
+        draw("daily_form", new Intent(app, KhatmaFormActivity.class));
+    }
+
+    @Test
+    public void dailyPrepare() throws Exception {
+        long khatma = demoDailyKhatma();
+        draw("daily_prepare", new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma));
+    }
+
+    @Test
+    public void dailySummary() throws Exception {
+        startPrayer(demoDailyKhatma(), 9, 0);
+        draw("daily_summary", new Intent(app, SummaryActivity.class).putExtra("userId", me()));
+        draw("daily_home_unconfirmed", new Intent(app, HomeActivity.class));
     }
 
     private void draw(String name, Intent screen) throws Exception {

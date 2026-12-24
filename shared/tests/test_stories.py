@@ -8,20 +8,20 @@ from pathlib import Path
 SHARED = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SHARED / "reference"))
 from planner import Mushaf  # noqa: E402
-from ramadan import LAST, Month, stories  # noqa: E402
-from schedule import LAST_NIGHT, log_night, night_number  # noqa: E402
+from schedule import LAST_NIGHT, MOST_NIGHTS, log_night, night_number  # noqa: E402
+from stories import LAST, Story, stories  # noqa: E402
 
 INDEX = json.loads((SHARED / "spec" / "warsh-index.json").read_text())
 WARSH = Mushaf(INDEX["lettersUntil"], INDEX["surahEnds"], INDEX["divisionEnds"])
 
 
-class CheckedMonth(Month):
+class CheckedStory(Story):
     """Checks after every step what docs/planner.md promises for every khatma."""
 
     def look(self, *arguments, **options):
         state = super().look(*arguments, **options)
         step = self.steps[-1]
-        tonight = night_number(self.first, datetime.datetime.fromisoformat(step["now"]))
+        tonight = night_number(self.first, datetime.datetime.fromisoformat(step["now"]), self.khatma["kind"])
         self.check(state, self.logs[step["person"]], tonight)
         return state
 
@@ -43,11 +43,11 @@ class CheckedMonth(Month):
             test.assertEqual(planned, [])
             return
         following = max([tonight, 1] + [night + 1 for night in recited])
-        if following > LAST_NIGHT:
+        if following > LAST_NIGHT[khatma["kind"]]:
             test.assertIsNone(state["next"])
             test.assertEqual(planned, [])
             return
-        test.assertEqual(state["next"], following, "tonight, or the night after the last one recited")
+        test.assertEqual(state["next"], following, "today, or the night after the last one recited")
         test.assertEqual([night["night"] for night in planned],
                          list(range(following, max(khatma["nights"], following) + 1)))
         for night in planned:
@@ -60,13 +60,13 @@ class CheckedMonth(Month):
         test.assertEqual(position, khatma["target"], "the plan ends at the target")
 
 
-class RamadanTest(unittest.TestCase):
+class StoriesTest(unittest.TestCase):
     def setUp(self):
-        CheckedMonth.test = self
+        CheckedStory.test = self
 
     def test_the_stories_keep_the_rules(self):
-        # CheckedMonth compares after every step. One story ends before the last verse.
-        ends = [story["steps"][-1]["then"]["status"] for story in stories(WARSH, CheckedMonth)]
+        # CheckedStory compares after every step. One story ends before the last verse.
+        ends = [story["steps"][-1]["then"]["status"] for story in stories(WARSH, CheckedStory)]
         self.assertEqual(ends.count("FINISHED"), len(ends) - 1)
 
     def test_only_the_corrected_night_and_the_start_of_the_next_one_change(self):
@@ -77,39 +77,39 @@ class RamadanTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 log_night(0, LAST, logs, night, end)
 
-    def test_random_months_keep_the_rules(self):
-        self.random_months(range(40))
+    def test_random_khatmas_keep_the_rules(self):
+        for seed in range(40):
+            for kind in MOST_NIGHTS:
+                with self.subTest(seed=seed, kind=kind):
+                    self.random_khatma(random.Random(seed), kind)
 
-    def random_months(self, seeds):
-        for seed in seeds:
-            with self.subTest(seed=seed):
-                self.random_month(random.Random(seed))
-
-    def random_month(self, chance):
+    def random_khatma(self, chance, kind):
+        most, tarawih = MOST_NIGHTS[kind], kind == "TARAWIH"
         start = chance.choice((0, 0, chance.randrange(LAST)))
-        month = CheckedMonth(WARSH, "random", nights=chance.choice((29, 30, chance.randint(1, 30))),
-                             rakaat=2 * chance.randint(1, 20), start=start,
-                             target=chance.choice((LAST, chance.randint(start + 1, LAST))),
-                             first=datetime.date(2027, 1, 1) + datetime.timedelta(days=chance.randrange(800)))
-        logs = month.logs["Sara"]
+        khatma = CheckedStory(WARSH, "random", kind=kind, nights=chance.choice((29, 30, chance.randint(1, most))),
+                              rakaat=2 * chance.randint(1, 20) if tarawih else 1, start=start,
+                              target=chance.choice((LAST, chance.randint(start + 1, LAST))),
+                              first=datetime.date(2027, 1, 1) + datetime.timedelta(days=chance.randrange(800)))
+        logs = khatma.logs["Sara"]
         for _ in range(31):
-            state = month.look(at=chance.choice(("21:30", "00:10", "11:59", "12:00")))
+            state = khatma.look(at=chance.choice(("21:30", "00:10", "11:59", "12:00")))
             event = chance.random()
             if state["next"] and event < 0.7:
                 tonight = state["nights"][state["next"] - 1]
                 end = chance.choice((tonight["end"], tonight["end"], chance.choice(tonight["rakaat"]),
-                                     min(tonight["end"] + chance.randint(1, 300), month.khatma["target"])))
-                month.log(tonight["night"], end)
+                                     min(tonight["end"] + chance.randint(1, 300), khatma.khatma["target"])))
+                khatma.log(tonight["night"], end)
             elif logs and event < 0.8:
                 index = chance.randrange(len(logs))
                 night, begin, _ = logs[index]
-                limit = logs[index + 1][2] if index + 1 < len(logs) else month.khatma["target"]
-                month.log(night, chance.randint(begin, limit))
+                limit = logs[index + 1][2] if index + 1 < len(logs) else khatma.khatma["target"]
+                khatma.log(night, chance.randint(begin, limit))
             elif event < 0.9:
                 last = max([night for night, _, _ in logs], default=1)
-                month.edit(nights=chance.randint(last, 30), rakaat=2 * chance.randint(1, 20))
-            logs = month.logs["Sara"]
-            month.sleep()
+                khatma.edit(nights=chance.randint(last, max(last, most)),
+                            rakaat=2 * chance.randint(1, 20) if tarawih else 1)
+            logs = khatma.logs["Sara"]
+            khatma.sleep(1 if tarawih else chance.randint(0, 15))
 
 
 if __name__ == "__main__":

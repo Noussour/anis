@@ -25,22 +25,63 @@ extension MushafIndex {
         return night.start + 1 == night.end ? first : "\(first) – \(last)"
     }
 
+    /// What the plan asks for each day or night, from one boundary to another.
+    func pagesEach(from start: Int, to end: Int, parts: Int) -> Int {
+        let pages = lastPage(ofVerse: end) - firstPage(ofVerse: start + 1) + 1
+        return (pages + parts - 1) / parts
+    }
+
     /// "84 – 106"
     func pages(_ night: Night, in locale: Locale) -> String {
         let first = firstPage(ofVerse: night.start + 1)
         let last = lastPage(ofVerse: night.end)
+        return first == last ? first.formatted(.number.locale(locale)) : (first...last).text(in: locale)
+    }
+}
+
+extension ClosedRange<Int> {
+    /// Digits have no direction, so Arabic needs the mark that keeps the first number on the right.
+    func text(in locale: Locale) -> String {
         let format = IntegerFormatStyle<Int>.number.locale(locale)
-        // Digits have no direction, so Arabic needs the mark that keeps the first page on the right.
         let mark = locale.language.characterDirection == .rightToLeft ? "\u{200F}" : ""
-        return first == last ? first.formatted(format) : "\(mark)\(first.formatted(format)) – \(last.formatted(format))"
+        return "\(mark)\(lowerBound.formatted(format)) – \(upperBound.formatted(format))"
+    }
+}
+
+/// How each kind of khatma speaks: a daily one has days that are read, not nights that are prayed.
+extension KhatmaKind {
+    static var usualToday: KhatmaKind { usual(on: .today) }
+
+    /// The date of now. After midnight, the night of tarawih is still the one before.
+    var today: Day { day(at: .now, secondsFromUTC: TimeZone.current.secondsFromGMT()) }
+
+    var name: LocalizedStringKey { self == .daily ? "khatma.kind.daily" : "khatma.kind.tarawih" }
+    var icon: ImageResource { self == .daily ? .iconQuran : .iconArch }
+    var defaultName: String { String(localized: self == .daily ? "khatma.defaultName.daily" : "khatma.defaultName") }
+    /// The one button that starts.
+    var start: LocalizedStringKey { self == .daily ? "home.read" : "home.pray" }
+
+    func part(_ number: Int) -> LocalizedStringKey {
+        self == .daily ? "day.number \(number)" : "night.number \(number)"
+    }
+
+    func pagesEach(_ pages: Int) -> LocalizedStringKey {
+        self == .daily ? "khatma.pagesEachDay \(pages)" : "khatma.pagesEachNight \(pages)"
+    }
+
+    func name(of state: Schedule.State) -> LocalizedStringResource {
+        switch state {
+        case .recited: "night.state.recited"
+        case .missed: "night.state.missed"
+        case .next: self == .daily ? "day.state.next" : "night.state.next"
+        case .later: "night.state.later"
+        case .free: "night.state.free"
+        }
     }
 }
 
 extension Day {
     static var today: Day { Day(.now, secondsFromUTC: TimeZone.current.secondsFromGMT()) }
-
-    /// The evening of this night: after midnight it is still the one before.
-    static var tonight: Day { Schedule.evening(at: .now, secondsFromUTC: TimeZone.current.secondsFromGMT()) }
 
     /// Dates are stored without a time zone, so they are written in UTC.
     func formatted(_ style: Date.FormatStyle, in locale: Locale) -> String {

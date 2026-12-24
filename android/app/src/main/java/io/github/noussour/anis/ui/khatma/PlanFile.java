@@ -7,6 +7,7 @@ import android.net.Uri;
 import androidx.core.content.FileProvider;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.Khatma;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Words;
 import java.io.File;
@@ -25,6 +26,7 @@ final class PlanFile {
         Khatma khatma = state.khatma();
         String title = state.isExample() ? context.getString(R.string.home_example) : khatma.name();
         StringBuilder text = new StringBuilder(title).append("\n\n");
+        int line = khatma.kind() == KhatmaKind.DAILY ? R.string.share_day : R.string.share_night;
         for (Schedule.Entry entry : state.schedule().nights()) {
             if (entry.verses() == null || entry.verses().isEmpty()) {
                 continue;
@@ -32,7 +34,7 @@ final class PlanFile {
             String verses = words.range(state.index(), entry.verses());
             text.append(
                             context.getString(
-                                    R.string.share_night,
+                                    line,
                                     entry.night(),
                                     words.day(state.dateOf(entry.night())),
                                     verses))

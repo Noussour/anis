@@ -11,6 +11,7 @@ import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
 import io.github.noussour.anis.databinding.ItemProgressBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Khatma;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
@@ -26,12 +27,15 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * One khatma: its month as a sky, then the night chosen in it. It fills its own screen, or a part
- * of the list of khatmas in a wide window.
+ * One khatma: a month of it as a sky, then the night or the day chosen in it. It fills its own
+ * screen, or a part of the list of khatmas in a wide window.
  */
 final class KhatmaPane {
     /** Small changes come from cutting at natural places, not from the person. */
     private static final int LOAD_CHANGE_WORTH_SAYING = 3;
+
+    /** A longer plan is shown one month at a time, so what was chosen stays close to its moon. */
+    private static final int MONTH = 30;
 
     private final Screen screen;
     private final App app;
@@ -44,6 +48,9 @@ final class KhatmaPane {
 
     /** Number of the night whose details are shown, 0 until the plan is read. */
     private int chosen;
+
+    /** Number of the first night on the screen. */
+    private int first;
 
     private record Loaded(long userId, KhatmaState state, List<Progress> people) {}
 
@@ -60,6 +67,8 @@ final class KhatmaPane {
         LargeText.stack(views.facts);
         views.toolbar.setOnMenuItemClickListener(this::onAction);
         views.pray.setOnClickListener(view -> PrepareActivity.open(screen, khatmaId));
+        views.earlier.setOnClickListener(view -> showMonth(first - MONTH));
+        views.later.setOnClickListener(view -> showMonth(first + MONTH));
         views.log.setOnClickListener(view -> NightActivity.open(screen, khatmaId, chosen));
     }
 
@@ -116,8 +125,16 @@ final class KhatmaPane {
         pause.setVisible(khatma.editable() && khatma.status() != Khatma.Status.FINISHED);
         pause.setTitle(paused() ? R.string.khatma_resume : R.string.khatma_pause);
 
+        boolean daily = khatma.kind() == KhatmaKind.DAILY;
+        views.pray.setText(daily ? R.string.home_read : R.string.home_pray);
+        views.pray.setIconResource(daily ? R.drawable.ic_quran : R.drawable.ic_arch);
         showStatus();
-        showMonth();
+        int count = state.schedule().nights().size();
+        if (chosen == 0 || chosen > count) {
+            chosen = state.schedule().next() == 0 ? count : state.schedule().next();
+        }
+        showMonth(chosen - (chosen - 1) % MONTH);
+        choose(chosen);
         showPeople(loaded.people());
         boolean hasNote = khatma.note() != null && !khatma.note().isEmpty();
         views.note.setVisibility(hasNote ? View.VISIBLE : View.GONE);
@@ -138,7 +155,13 @@ final class KhatmaPane {
                     showStatus(screen.getString(R.string.status_finished), R.drawable.ic_check);
             case ACTIVE -> {
                 views.status.setVisibility(View.GONE);
-                if (Math.abs(change) >= LOAD_CHANGE_WORTH_SAYING) {
+                if (Math.abs(change) < LOAD_CHANGE_WORTH_SAYING) {
+                    return;
+                }
+                if (state.khatma().kind() == KhatmaKind.DAILY) {
+                    // After months without reading, a percentage would say nothing.
+                    showStatus(pagesLeft(), R.drawable.ic_quran);
+                } else {
                     String signed =
                             (change > 0 ? "+" : "−") + new Words(screen).percent(Math.abs(change));
                     showStatus(screen.getString(R.string.khatma_load, signed), R.drawable.ic_quran);
@@ -147,31 +170,53 @@ final class KhatmaPane {
         }
     }
 
+    private String pagesLeft() {
+        Schedule schedule = state.schedule();
+        Khatma khatma = state.khatma();
+        return new Words(screen)
+                .pagesEach(
+                        khatma.kind(),
+                        state.index(),
+                        schedule.position(),
+                        khatma.target(),
+                        schedule.nightsLeft());
+    }
+
     private void showStatus(String text, @DrawableRes int icon) {
         views.status.setText(text);
         views.status.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         views.status.setVisibility(View.VISIBLE);
     }
 
-    private void showMonth() {
-        Schedule schedule = state.schedule();
+    private void showMonth(int first) {
+        this.first = first;
+        List<Schedule.Entry> nights = state.schedule().nights();
+        int last = Math.min(first + MONTH - 1, nights.size());
+        views.months.setVisibility(nights.size() > MONTH ? View.VISIBLE : View.GONE);
+        views.daysShown.setText(
+                screen.getString(R.string.days_shown, new Words(screen).numbers(first, last)));
+        views.earlier.setEnabled(first > 1);
+        views.later.setEnabled(last < nights.size());
         views.nights.removeAllViews();
-        for (Schedule.Entry entry : schedule.nights()) {
+        for (Schedule.Entry entry : nights.subList(first - 1, last)) {
             Moon moon = Moon.ofEvening(state.dateOf(entry.night()));
             MoonCell cell =
-                    new MoonCell(views.getRoot().getContext(), entry.night(), entry.state(), moon);
+                    new MoonCell(
+                            views.getRoot().getContext(),
+                            state.khatma().kind(),
+                            entry.night(),
+                            entry.state(),
+                            moon);
+            cell.setSelected(entry.night() == chosen);
             cell.setOnClickListener(view -> choose(entry.night()));
             views.nights.addView(cell);
         }
-        int count = schedule.nights().size();
-        int first = schedule.next() == 0 ? count : schedule.next();
-        choose(chosen == 0 || chosen > count ? first : chosen);
     }
 
     private void choose(int night) {
         chosen = night;
         for (int i = 0; i < views.nights.getChildCount(); i++) {
-            views.nights.getChildAt(i).setSelected(i + 1 == night);
+            views.nights.getChildAt(i).setSelected(first + i == night);
         }
         Words words = new Words(screen);
         Schedule.Entry entry = state.schedule().nights().get(night - 1);
@@ -182,13 +227,13 @@ final class KhatmaPane {
         views.day.setText(
                 screen.getString(
                         R.string.two_facts,
-                        screen.getString(R.string.night, night),
+                        words.part(state.khatma().kind(), night),
                         words.day(state.dateOf(night))));
         views.facts.setVisibility(nothing ? View.GONE : View.VISIBLE);
         if (nothing) {
             views.range.setText(
                     verses == null
-                            ? screen.getString(MoonCell.name(entry.state()))
+                            ? screen.getString(MoonCell.name(state.khatma().kind(), entry.state()))
                             : screen.getString(R.string.night_nothing));
         } else {
             views.range.setText(words.range(state.index(), verses));
@@ -229,6 +274,9 @@ final class KhatmaPane {
     }
 
     private void showRakaat(List<Integer> ends) {
+        if (state.khatma().kind() == KhatmaKind.DAILY) {
+            ends = List.of();
+        }
         new Words(screen).showRakaat(views.rakaat, ends.size());
         views.arches.setVisibility(ends.isEmpty() ? View.GONE : View.VISIBLE);
         int start =

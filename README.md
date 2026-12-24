@@ -1,8 +1,8 @@
 <img src="docs/assets/banner.png" alt="Anis. Recite. It follows.">
 
-**Anis** (أنيس, "companion") helps you finish the Quran this Ramadan, praying at home, even if you have not memorised it.
+**Anis** (أنيس, "companion") helps you finish the Quran: a little every day of the year, or in tarawih at home, even if you have not memorised it.
 
-- **A plan that forgives.** Tell it your nights and rak'at. Miss one, and the rest is recalculated from where you really stopped.
+- **A plan that forgives.** Choose a week, a month, a year, or the nights of Ramadan. Miss one, and the rest is recalculated from where you really stopped.
 - **Tarawih mode.** Large Warsh text, a dark quiet screen, and the exact place to stop in each rak'a.
 - **Hands free, in time.** The text will follow your voice. If it loses you, it waits. It never corrects you.
 - **Read together.** Finish one khatma as a family, with one person leading.

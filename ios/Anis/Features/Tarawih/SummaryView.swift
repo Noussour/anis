@@ -24,31 +24,22 @@ struct SummaryView: View {
         let text = PrayerText(night: draft.night)
         self.text = text
         rakaat = draft.rakaat
-        verse = max(text.end(after: draft.rakaat), draft.night.start + 1)
+        let end = draft.kind == .daily ? draft.readUntil : text.end(after: draft.rakaat)
+        verse = max(end, draft.night.start + 1)
         minutes = draft.minutes
     }
 
     var body: some View {
         TwoPanes {
-            arches.padding(Space.x5).readable()
+            Group {
+                if draft.kind == .tarawih { arches } else { lastVerse }
+            }
+            .padding(Space.x5)
+            .readable()
         } second: {
             VStack(spacing: Space.x6) {
-                if draft.khatmaID == nil {
-                    Text("tarawih.exampleNotSaved")
-                        .anisText(.body)
-                        .foregroundStyle(Color(.anisTextMuted))
-                        .multilineTextAlignment(.center)
-                } else if let plan {
-                    let limits = NightLimits(of: draft.nightNumber, khatma: plan.khatma, logs: plan.logs)
-                    VStack(spacing: Space.x1) {
-                        IconLabel("summary.lastVerse", .iconBookmark)
-                            .anisText(.heading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        VersePicker(
-                            index: app.index, range: min(limits.start + 1, limits.end)...limits.end, verse: $verse)
-                    }
-                    MinutesStepper(minutes: $minutes)
-                }
+                if draft.kind == .tarawih { lastVerse }
+                if draft.khatmaID != nil, plan != nil { MinutesStepper(minutes: $minutes) }
             }
             .padding(Space.x5)
             .readable()
@@ -60,10 +51,10 @@ struct SummaryView: View {
                     Button {
                         Task { await save() }
                     } label: {
-                        IconLabel("night.save", .iconCheck)
+                        IconLabel("action.save", .iconCheck)
                     }
                     .buttonStyle(.accent)
-                    .disabled(rakaat == 0 || plan == nil)
+                    .disabled(draft.kind == .tarawih && rakaat == 0 || plan == nil)
                 }
                 Button {
                     goBack()
@@ -77,7 +68,7 @@ struct SummaryView: View {
         }
         .foregroundStyle(Color(.anisText))
         .background(Color(.anisBackground))
-        .navigationTitle("night.number \(draft.nightNumber)")
+        .navigationTitle(draft.kind.part(draft.nightNumber))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if draft.khatmaID != nil {
@@ -97,6 +88,24 @@ struct SummaryView: View {
         }
         .task { await load() }
         .failureAlert($failed)
+    }
+
+    @ViewBuilder private var lastVerse: some View {
+        if draft.khatmaID == nil {
+            Text("tarawih.exampleNotSaved")
+                .anisText(.body)
+                .foregroundStyle(Color(.anisTextMuted))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        } else if let plan {
+            let limits = NightLimits(of: draft.nightNumber, khatma: plan.khatma, logs: plan.logs)
+            VStack(spacing: Space.x1) {
+                IconLabel("summary.lastVerse", .iconBookmark)
+                    .anisText(.heading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                VersePicker(index: app.index, range: min(limits.start + 1, limits.end)...limits.end, verse: $verse)
+            }
+        }
     }
 
     /// One arch for each rak'a. A tap says how many were prayed.
@@ -145,7 +154,7 @@ struct SummaryView: View {
     private func save() async {
         guard let khatma = draft.khatmaID, let user = app.account?.id else { return }
         let (night, verse, minutes) = (draft.nightNumber, verse, minutes)
-        let ends = text.confirmedEnds(rakaat: rakaat, end: verse)
+        let ends = draft.kind == .daily ? [] : text.confirmedEnds(rakaat: rakaat, end: verse)
         do {
             try await app.write {
                 try $0.khatmas.logNight(

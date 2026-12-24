@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.SharedFiles;
 import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Mushaf;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
@@ -29,11 +30,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * Replays the months of shared/fixtures/ramadan.json on a real database, one evening after the
- * other. The stories are written in shared/reference/ramadan.py.
+ * Replays the khatmas of shared/fixtures/stories.json on a real database, one day after the other.
+ * The stories are written in shared/reference/stories.py.
  */
 @RunWith(AndroidJUnit4.class)
-public class RamadanTest {
+public class StoriesTest {
     private UserDatabase database;
     private AccountRepository accounts;
     private GroupRepository groups;
@@ -62,17 +63,17 @@ public class RamadanTest {
 
     /** FR-012, FR-013, FR-015, AC-015-1, AC-016-1, FR-017. */
     @Test
-    public void everyMonthGoesAsInTheReference() throws Exception {
-        JSONArray months = new JSONArray(SharedFiles.text("fixtures/ramadan.json"));
-        assertTrue(months.length() > 0);
-        for (int i = 0; i < months.length(); i++) {
-            replay(months.getJSONObject(i), i);
+    public void everyStoryGoesAsInTheReference() throws Exception {
+        JSONArray stories = new JSONArray(SharedFiles.text("fixtures/stories.json"));
+        assertTrue(stories.length() > 0);
+        for (int i = 0; i < stories.length(); i++) {
+            replay(stories.getJSONObject(i), i);
         }
     }
 
-    private void replay(JSONObject month, int number) throws Exception {
+    private void replay(JSONObject story, int number) throws Exception {
         Map<String, Long> people = new LinkedHashMap<>();
-        JSONArray names = month.getJSONArray("people");
+        JSONArray names = story.getJSONArray("people");
         for (int i = 0; i < names.length(); i++) {
             String name = names.getString(i);
             String email = name + number + "@example.org";
@@ -88,19 +89,20 @@ public class RamadanTest {
                 khatmas.create(
                         owner,
                         new KhatmaDraft(
-                                month.getString("name"),
+                                story.getString("name"),
+                                KhatmaKind.valueOf(story.getString("kind")),
                                 group,
-                                LocalDate.parse(month.getString("firstEvening")),
-                                month.getInt("nights"),
-                                month.getInt("rakaat"),
-                                month.getInt("start"),
-                                month.getInt("target"),
+                                LocalDate.parse(story.getString("firstEvening")),
+                                story.getInt("nights"),
+                                story.getInt("rakaat"),
+                                story.getInt("start"),
+                                story.getInt("target"),
                                 ""));
 
-        JSONArray steps = month.getJSONArray("steps");
+        JSONArray steps = story.getJSONArray("steps");
         for (int i = 0; i < steps.length(); i++) {
             JSONObject step = steps.getJSONObject(i);
-            String moment = month.getString("name") + ", " + step.getString("now") + ", step " + i;
+            String moment = story.getString("name") + ", " + step.getString("now") + ", step " + i;
             long person = people.get(step.getString("person"));
             Map<Long, List<NightLog>> before = logs(people, id);
             act(step, owner, person, id);
@@ -112,8 +114,8 @@ public class RamadanTest {
             for (NightLog log : khatmas.logs(people.get(name), id)) {
                 actual.add(List.of(log.night(), log.start(), log.end()));
             }
-            JSONArray expected = month.getJSONObject("logs").getJSONArray(name);
-            assertEquals(month.getString("name"), expected, new JSONArray(nested(actual)));
+            JSONArray expected = story.getJSONObject("logs").getJSONArray(name);
+            assertEquals(story.getString("name"), expected, new JSONArray(nested(actual)));
         }
     }
 
@@ -131,6 +133,7 @@ public class RamadanTest {
                     id,
                     new KhatmaDraft(
                             old.name(),
+                            old.kind(),
                             old.groupId(),
                             LocalDate.parse(
                                     edit.optString("firstEvening", old.firstEvening().toString())),
@@ -146,7 +149,7 @@ public class RamadanTest {
         JSONObject then = step.getJSONObject("then");
         Khatma khatma = khatmas.find(person, id);
         LocalDateTime now = LocalDateTime.parse(step.getString("now"));
-        int today = Schedule.nightNumber(khatma.firstEvening(), now);
+        int today = Schedule.nightNumber(khatma.kind(), khatma.firstEvening(), now);
         List<NightLog> logs = khatmas.logs(person, id);
         Schedule schedule = Schedule.of(planner, khatma, logs, today);
 

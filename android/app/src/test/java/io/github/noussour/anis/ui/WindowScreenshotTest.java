@@ -55,6 +55,18 @@ public class WindowScreenshotTest extends ScreenDrawing {
         drawAll("tablet_side", "-w1280dp-h800dp-land-mdpi");
     }
 
+    /** A daily khatma has no rak'at to show in the first part. */
+    @Test
+    public void dailyKhatmaOnATablet() throws Exception {
+        long khatma = demoDailyKhatma();
+        String size = "-w1280dp-h800dp-land-mdpi";
+        Intent plan = new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma);
+        drawIn("tablet_side", size, "daily_khatma", plan);
+        startPrayer(khatma, 9, 0);
+        Intent summary = new Intent(app, SummaryActivity.class).putExtra("userId", me());
+        drawIn("tablet_side", size, "daily_summary", summary);
+    }
+
     /** The khatma beside the list has views with the same ids as the list. */
     @Test
     public void turningATabletKeepsTheList() throws Exception {

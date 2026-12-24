@@ -13,7 +13,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
-import io.github.noussour.anis.domain.KhatmaForm;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Mushaf;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Planner;
@@ -72,10 +72,11 @@ abstract class ScreenDrawing {
         KhatmaDraft draft =
                 new KhatmaDraft(
                         "Ramadan 1448",
+                        KhatmaKind.TARAWIH,
                         0,
                         LocalDate.of(2027, 2, 7),
-                        KhatmaForm.DEFAULT_NIGHTS,
-                        KhatmaForm.DEFAULT_RAKAAT,
+                        KhatmaKind.TARAWIH.defaultNights(),
+                        KhatmaKind.TARAWIH.defaultRakaat(),
                         0,
                         mushaf.last(),
                         "");
@@ -87,6 +88,31 @@ abstract class ScreenDrawing {
             app.khatmas().logNight(user, khatma, night, planned.end(), 45, planned.rakaaEnds());
         }
         return khatma;
+    }
+
+    /** A khatma of a year on its 46th day, in June, with two days missed. Returns the khatma. */
+    final long demoDailyKhatma() throws Exception {
+        aDayInJune();
+        long user = demoAccount();
+        Mushaf mushaf = app.quran().mushaf();
+        LocalDate start = LocalDate.of(2027, 5, 1);
+        KhatmaDraft draft =
+                new KhatmaDraft(
+                        "My khatma", KhatmaKind.DAILY, 0, start, 365, 1, 0, mushaf.last(), "");
+        long khatma = app.khatmas().create(user, draft);
+        List<Night> plan = new Planner(mushaf).plan(0, mushaf.last(), 365, 1);
+        for (int day = 1; day <= 45; day++) {
+            if (day != 38 && day != 41) {
+                app.khatmas().logNight(user, khatma, day, plan.get(day - 1).end(), 10, List.of());
+            }
+        }
+        return khatma;
+    }
+
+    /** Far from Ramadan. */
+    final void aDayInJune() {
+        app.setClock(
+                Clock.fixed(Instant.parse("2027-06-15T07:20:00Z"), ZoneId.of("Africa/Algiers")));
     }
 
     final long demoAccount() throws Exception {

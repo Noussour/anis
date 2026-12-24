@@ -33,13 +33,14 @@ struct PrepareView: View {
                 HStack(spacing: Space.x6) {
                     TouchZones(moves: preferences.advance != .tap)
                     VStack(alignment: .leading, spacing: Space.x5) {
-                        IconLabel("tarawih.silence", .iconSilent)
+                        if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
                         IconLabel("tarawih.finishHint", .iconClose)
                     }
                     .anisText(.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                notice
+                // The notice is about prayer.
+                if kind == .tarawih { notice }
             }
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x5)
@@ -48,7 +49,7 @@ struct PrepareView: View {
             Button {
                 begin()
             } label: {
-                IconLabel("tarawih.start", .iconArch)
+                IconLabel("tarawih.start", kind.icon)
             }
             .buttonStyle(.accent)
             .disabled(plan.schedule.next == nil)
@@ -77,6 +78,8 @@ struct PrepareView: View {
             Text("tarawih.notice")
         }
     }
+
+    private var kind: KhatmaKind { plan.khatma.draft.kind }
 
     private var title: String {
         plan.schedule.next?.verses.map { app.index.range($0, in: locale) } ?? ""

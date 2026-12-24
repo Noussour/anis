@@ -9,6 +9,7 @@ import android.widget.Toast;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivitySummaryBinding;
 import io.github.noussour.anis.databinding.ItemArchBinding;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerText;
@@ -16,8 +17,12 @@ import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
+import java.util.List;
 
-/** After the prayer: the person confirms or corrects the estimate, then saves it (FR-057). */
+/**
+ * After the prayer, or the reading of a day: the person confirms or corrects the estimate, then
+ * saves it (FR-057).
+ */
 public class SummaryActivity extends Screen {
     private static final String USER_ID = "userId";
     private static final String RAKAAT = "rakaat";
@@ -46,7 +51,7 @@ public class SummaryActivity extends Screen {
         rakaat = savedInstanceState == null ? draft.rakaat() : savedInstanceState.getInt(RAKAAT);
         views = ActivitySummaryBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
-        views.toolbar.setTitle(getString(R.string.night, draft.night()));
+        views.toolbar.setTitle(new Words(this).part(draft.kind(), draft.night()));
         views.toolbar.getMenu().findItem(R.id.discard).setVisible(!draft.isExample());
         views.toolbar.setOnMenuItemClickListener(item -> {
             askToDiscard();
@@ -54,7 +59,15 @@ public class SummaryActivity extends Screen {
         });
         views.minutes.setWords(new Words(this)::minutes);
         views.minutes.setValue(draft.minutes());
-        showArches();
+        if (draft.kind() == KhatmaKind.TARAWIH) {
+            showArches();
+        } else {
+            views.rakaatCount.setVisibility(View.GONE);
+            views.arches.setVisibility(View.GONE);
+            views.form.removeView(views.lastVerse);
+            views.lastVerse.setVisibility(View.GONE);
+            views.recited.addView(views.lastVerse);
+        }
         views.back.setOnClickListener(view -> {
             TarawihActivity.open(this, draft.userId());
             finish();
@@ -90,10 +103,12 @@ public class SummaryActivity extends Screen {
             views.submit.setOnClickListener(view -> close());
             return;
         }
+        boolean daily = draft.kind() == KhatmaKind.DAILY;
         NightForm limits = NightForm.of(khatma.khatma(), khatma.logs(), draft.night());
-        views.verse.show(khatma.index(), limits, text.endAfter(rakaat));
+        views.verse.show(khatma.index(), limits, daily ? draft.readUntil() : text.endAfter(rakaat));
+        views.lastVerse.setVisibility(View.VISIBLE);
         views.form.setVisibility(View.VISIBLE);
-        views.submit.setEnabled(rakaat > 0);
+        views.submit.setEnabled(daily || rakaat > 0);
         views.submit.setOnClickListener(view -> submit());
     }
 
@@ -133,6 +148,8 @@ public class SummaryActivity extends Screen {
     private void submit() {
         int end = views.verse.verse();
         Integer minutes = views.minutes.value() == 0 ? null : views.minutes.value();
+        boolean daily = draft.kind() == KhatmaKind.DAILY;
+        List<Integer> ends = daily ? List.of() : text.confirmed(rakaat, end);
         views.submit.setEnabled(false);
         load(
                 () -> {
@@ -143,7 +160,7 @@ public class SummaryActivity extends Screen {
                                     draft.night(),
                                     end,
                                     minutes,
-                                    text.confirmed(rakaat, end));
+                                    ends);
                     return true;
                 },
                 done -> {

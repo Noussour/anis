@@ -335,6 +335,27 @@ struct RepositoryTests {
         #expect(try quran.verses(from: 0, to: 7).map(\.id) == Array(1...7))
     }
 
+    // FR-010, FR-013: a khatma of a year, and its kind is fixed once something is logged.
+    @Test func aDailyKhatmaGoesOnAfterItsPlan() throws {
+        let sara = try signUp("Sara").id
+        let first = try #require(Day(iso: "2027-05-01"))
+        let daily = KhatmaDraft(name: "Mine", kind: .daily, firstEvening: first, nights: 365, target: Self.last)
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.update(id, with: daily, by: sara)
+        #expect(try khatmas.find(id, for: sara)?.draft == daily)
+        try khatmas.logNight(1, of: id, by: sara, end: 20)
+        #expect(throws: KhatmaRepository.Failure.doesNotFitRecitedNights) {
+            try khatmas.update(id, with: draft("Ramadan"), by: sara)
+        }
+        try khatmas.logNight(999, of: id, by: sara, end: 40)
+        let prayed = try khatmas.create(draft("Ramadan"), by: sara)
+        for (khatma, night) in [(id, 0), (id, 1000), (prayed, 31)] {
+            #expect(throws: KhatmaRepository.Failure.doesNotFitRecitedNights) {
+                try khatmas.logNight(night, of: khatma, by: sara, end: 40)
+            }
+        }
+    }
+
     private func signUp(_ name: String, email: String? = nil) throws -> Account {
         try accounts.signUp(
             name: name, email: email ?? "\(name.lowercased())@example.org", password: Self.password, city: "16",
@@ -342,7 +363,7 @@ struct RepositoryTests {
     }
 
     private func draft(_ name: String, group: Int64? = nil, day: String = "2027-02-07") -> KhatmaDraft {
-        KhatmaDraft(name: name, groupID: group, firstEvening: Day(iso: day)!, target: Self.last)
+        KhatmaDraft(name: name, kind: .tarawih, groupID: group, firstEvening: Day(iso: day)!, target: Self.last)
     }
 
     private func count(_ table: String) throws -> Int? {

@@ -147,6 +147,19 @@ final class PrayerDraftTests {
             rakaaEnds: text.confirmedEnds(rakaat: draft.rakaat, end: end))
     }
 
+    /// A day of reading has no rak'at: the verse before the first one on the screen is proposed.
+    @Test func aDayOfReadingStopsAtTheScreen() {
+        var day = PrayerDraft(
+            khatmaID: 1, nightNumber: 1, night: Night(start: 100, end: 170, rakaaEnds: [170]), started: Self.start)
+        #expect(day.kind == .daily)
+        #expect(day.readUntil == 100)
+        day.move(toRow: 33, rakaat: 0, at: Self.start)
+        #expect(day.readUntil == 133)
+        day.move(toRow: 60, rakaat: 1, at: Self.start)
+        #expect(day.readUntil == 170)
+        #expect(started(1).kind == .tarawih)
+    }
+
     private func started(_ khatma: Int64?, row: Int = 0, rakaat: Int = 0, seconds: Double = 0) -> PrayerDraft {
         var draft = PrayerDraft(khatmaID: khatma, nightNumber: 2, night: Self.night, started: Self.start)
         draft.move(toRow: row, rakaat: rakaat, at: Self.start + seconds)
@@ -172,6 +185,6 @@ final class PrayerDraftTests {
     }
 
     private static func plan(target: Int = 6214) throws -> KhatmaDraft {
-        KhatmaDraft(name: "Ramadan", firstEvening: try #require(Day(iso: "2027-02-07")), target: target)
+        KhatmaDraft(name: "Ramadan", kind: .tarawih, firstEvening: try #require(Day(iso: "2027-02-07")), target: target)
     }
 }

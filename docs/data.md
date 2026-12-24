@@ -2,7 +2,7 @@
 
 ## User database
 
-Source: [`shared/db/user/0001_init.sql`](../shared/db/user/0001_init.sql). It runs unchanged on both phones.
+Source: [`shared/db/user`](../shared/db/user), one numbered file per version. The files run unchanged on both phones.
 
 ```mermaid
 erDiagram
@@ -23,6 +23,7 @@ erDiagram
 | Deleting an account removes its khatmas, logs, memberships and session | `ON DELETE CASCADE` |
 | At most one open session per phone | `CHECK (id = 1)` |
 | Roles are read, never stored twice | View `group_role` |
+| A khatma is `TARAWIH` or `DAILY`, with the limits of its kind ([planner.md](planner.md)) | `CHECK` |
 
 Handing over a group takes two writes in one transaction: change `leader_id`, then insert the former leader into `membership`.
 
@@ -36,6 +37,8 @@ Handing over a group takes two writes in one transaction: change `leader_id`, th
 2. Raise the version in `UserDatabase.java`. The iPhone reads the files in name order.
 3. Add a test that starts from the previous version, upgrades, and checks the data and `PRAGMA foreign_key_check`.
 4. Run `make test`.
+
+SQLite cannot change a `CHECK`, so version 2 writes three tables again. The rows wait in copies, and the tables are dropped **children first**: with foreign keys on, dropping `khatma` would delete its nights. Android upgrades with foreign keys on, the iPhone checks them at the end. `shared/fixtures/user-version-1.sql` has the rows of an older phone, and all three test suites upgrade them.
 
 File rules, because Android splits the file itself: a statement ends with `;` at the end of a line, comments are on their own line, no triggers.
 
@@ -70,12 +73,13 @@ Built by [`scripts/build_quran.py`](../scripts/build_quran.py) with the schema i
 | File | Rule | Used by |
 |---|---|---|
 | `planner.json` | Plans, missed nights, change of load | Python, Java, Swift |
-| `schedule.json` | Recited, missed, next and later nights. Which night an instant belongs to | Python, Java, Swift |
-| `ramadan.json` | Whole months, step by step: nights missed, corrected or cut short, pauses, changes, groups | Python, Java, Swift |
+| `schedule.json` | Recited, missed, next and later nights. Which night an instant belongs to, and which kind a date proposes | Python, Java, Swift |
+| `stories.json` | Whole khatmas of both kinds, step by step: nights missed, corrected or cut short, pauses, changes, groups | Python, Java, Swift |
+| `user-version-1.sql` | Rows of a phone before the upgrade to version 2. Written by hand | Python, Java, Swift |
 | `prayer.json` | Prayer times of six cities on five days | Python, Java, Swift |
 | `moon.json` | Phase of the moon on an evening | Python, Java, Swift |
 | `search.json` | Normalising a query and the text to search | Python, Java, Swift |
 | `qibla.json` | Bearing from four cities | Python, Java, Swift |
 | `password.json` | PBKDF2 output | Java, Swift |
 
-`make fixtures` rewrites them from the reference code. A changed expected value must have a reason, told to the team.
+`make fixtures` rewrites the JSON files from the reference code. A changed expected value must have a reason, told to the team.

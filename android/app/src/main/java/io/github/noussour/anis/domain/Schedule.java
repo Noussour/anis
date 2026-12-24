@@ -16,9 +16,6 @@ import java.util.TreeMap;
  * @param loadChange how much heavier each remaining night is than first planned, in percent
  */
 public record Schedule(int position, int next, int nightsLeft, int loadChange, List<Entry> nights) {
-    public static final int LAST_NIGHT = 30;
-    private static final int NOON = 12;
-
     public enum State {
         RECITED,
         MISSED,
@@ -34,14 +31,9 @@ public record Schedule(int position, int next, int nightsLeft, int loadChange, L
         nights = List.copyOf(nights);
     }
 
-    /** A night belongs to its evening until noon the next day: people pray after midnight. */
-    public static int nightNumber(LocalDate firstEvening, LocalDateTime now) {
-        return (int) ChronoUnit.DAYS.between(firstEvening, evening(now)) + 1;
-    }
-
-    /** The date of the evening that this night belongs to. */
-    public static LocalDate evening(LocalDateTime now) {
-        return now.getHour() >= NOON ? now.toLocalDate() : now.toLocalDate().minusDays(1);
+    /** The number of today. It may be below 1, or above the last night of the plan. */
+    public static int nightNumber(KhatmaKind kind, LocalDate firstEvening, LocalDateTime now) {
+        return (int) ChronoUnit.DAYS.between(firstEvening, kind.dateOf(now)) + 1;
     }
 
     public static Schedule of(Planner planner, Khatma khatma, List<NightLog> logs, int today) {
@@ -53,14 +45,15 @@ public record Schedule(int position, int next, int nightsLeft, int loadChange, L
         }
         int lastRecited = recited.isEmpty() ? 0 : recited.lastKey();
         boolean finished = position >= khatma.target();
-        int firstOpen = Math.max(lastRecited + 1, Math.min(today, LAST_NIGHT + 1));
+        int lastNight = khatma.kind().lastNight();
+        int firstOpen = Math.max(lastRecited + 1, Math.min(today, lastNight + 1));
 
         Map<Integer, Night> planned = new TreeMap<>();
         int next = 0;
         int left = 0;
         int loadChange = 0;
-        if (!finished && firstOpen <= LAST_NIGHT) {
-            // After the planned nights, a reserve night takes everything left.
+        if (!finished && firstOpen <= lastNight) {
+            // After the planned nights, the next one takes everything left.
             left = Math.max(khatma.nights() - firstOpen + 1, 1);
             next = firstOpen;
             int night = firstOpen;

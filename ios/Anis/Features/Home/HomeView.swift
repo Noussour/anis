@@ -1,7 +1,7 @@
 import AnisCore
 import SwiftUI
 
-/// One question: where do I stand tonight? One gold answer.
+/// One question: where do I stand today? One gold answer.
 struct HomeView: View {
     fileprivate enum State: Equatable {
         case loading, failed
@@ -30,7 +30,7 @@ struct HomeView: View {
         .navigationTitle("tab.home")
         .task(id: app.changes) { await load() }
         .onChange(of: scenePhase) {
-            // The night may have changed while the app was closed.
+            // The day may have changed while the app was closed.
             if scenePhase == .active { Task { await load() } }
         }
         .sheet(isPresented: $createsKhatma) { KhatmaForm(khatma: nil) }
@@ -49,7 +49,7 @@ struct HomeView: View {
             NavigationLink {
                 ReaderView()
             } label: {
-                TileLabel("home.read", .iconBookmark)
+                TileLabel("tab.quran", .iconBookmark)
             }
             NavigationLink {
                 QiblaView()
@@ -113,8 +113,8 @@ private struct Tonight: View {
                         // A low screen has no empty sky for them.
                         if !pane.isShort { Stars(height: 260) }
                     }
-                if app.waitingDraft != nil {
-                    waiting
+                if let draft = app.waitingDraft {
+                    waiting(draft)
                 } else if let plan, let next = plan.schedule.next, let night = next.verses, !night.isEmpty {
                     TonightCard(plan: plan, number: next.night, night: night)
                 } else {
@@ -124,16 +124,23 @@ private struct Tonight: View {
         }
     }
 
-    private var waiting: some View {
+    private func waiting(_ draft: PrayerDraft) -> some View {
         VStack(spacing: Space.x5) {
-            Text("home.waiting").skyTitle()
-            Button("home.confirm") { app.tarawih = app.waitingDraft.map(TarawihEntry.confirm) }.buttonStyle(.accent)
+            Text(draft.kind == .daily ? "home.waiting.daily" : "home.waiting").skyTitle()
+            Button("home.confirm") { app.tarawih = .confirm(draft) }.buttonStyle(.accent)
         }
     }
 
     private func nothing(_ plan: KhatmaPlan?) -> some View {
         VStack(spacing: Space.x5) {
-            Text(plan == nil ? "khatmas.first" : "khatma.over").skyTitle()
+            Group {
+                switch plan?.khatma.draft.kind {
+                case nil: Text("khatmas.first")
+                case .daily: Text("khatma.over.daily")
+                case .tarawih: Text("khatma.over")
+                }
+            }
+            .skyTitle()
             Button {
                 createKhatma()
             } label: {
@@ -151,17 +158,23 @@ private struct TonightCard: View {
     @Environment(AppModel.self) private var app
     @Environment(\.locale) private var locale
 
+    private var kind: KhatmaKind { plan.khatma.draft.kind }
+    private var place: LocalizedStringKey {
+        let nights = plan.khatma.draft.nights
+        return kind == .daily ? "day.of \(number) \(nights)" : "night.of \(number) \(nights)"
+    }
+
     var body: some View {
         VStack(spacing: Space.x3) {
-            Text(plan.khatma.isExample ? "home.example" : "night.of \(number) \(plan.khatma.draft.nights)")
+            Text(plan.khatma.isExample ? "home.example" : place)
                 .anisText(.label)
                 .foregroundStyle(Color(.anisOnSkyMuted))
             Text(app.index.range(night, in: locale)).skyTitle()
-            NightFacts(night: night, rakaat: night.rakaaEnds.count, onSky: true)
+            NightFacts(night: night, rakaat: kind == .daily ? 0 : night.rakaaEnds.count, onSky: true)
             Button {
                 app.pray(plan)
             } label: {
-                IconLabel("home.pray", .iconArch)
+                IconLabel(kind.start, kind.icon)
             }
             .buttonStyle(.accent)
             .padding(.top, Space.x3)
@@ -255,7 +268,7 @@ private struct NextPrayerRow: View {
     }
 }
 
-extension Text {
+extension View {
     func skyTitle() -> some View {
         anisText(.title)
             .foregroundStyle(Color(.anisOnSky))

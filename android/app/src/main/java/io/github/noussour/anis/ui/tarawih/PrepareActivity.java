@@ -17,6 +17,7 @@ import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityPrepareBinding;
 import io.github.noussour.anis.domain.Account;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Ask;
@@ -27,7 +28,7 @@ import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.quran.QuranFont;
 
-/** Everything is chosen here, so that nothing is asked after the prayer starts (FR-050). */
+/** Everything is chosen here, so that nothing is asked after the start (FR-050). */
 public class PrepareActivity extends Screen {
     private static final String KHATMA_ID = "khatmaId";
 
@@ -109,6 +110,12 @@ public class PrepareActivity extends Screen {
         views.toolbar.setTitle(words.range(state.khatma().index(), draft.verses()));
         views.firstVerse.setTypeface(state.font());
         views.firstVerse.setVerse(state.first().drawable());
+        if (draft.kind() == KhatmaKind.DAILY) {
+            // These are about prayer.
+            views.notice.setVisibility(View.GONE);
+            views.silence.setVisibility(View.GONE);
+            views.start.setIconResource(R.drawable.ic_quran);
+        }
         views.panes.setVisibility(View.VISIBLE);
         views.start.setEnabled(true);
         views.start.setOnClickListener(view -> {

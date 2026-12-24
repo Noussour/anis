@@ -12,9 +12,9 @@ sys.path.insert(0, str(SHARED / "reference"))
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
-from ramadan import stories  # noqa: E402
-from schedule import night_number, schedule  # noqa: E402
+from schedule import LAST_NIGHT, night_number, schedule  # noqa: E402
 from search import normalize  # noqa: E402
+from stories import stories  # noqa: E402
 
 LAST = 6214
 KAABA = (21.4225241, 39.8261818)
@@ -53,8 +53,8 @@ def schedules():
     m = mushaf()
     ideal = [night["end"] for night in plan(m, 0, LAST, 29, 8)]
     kept = [(n + 1, ([0] + ideal)[n], ideal[n]) for n in range(10)]
-    whole = {"start": 0, "target": LAST, "nights": 29, "rakaat": 8}
-    short = {"start": 0, "target": 292, "nights": 3, "rakaat": 8}
+    whole = {"kind": "TARAWIH", "start": 0, "target": LAST, "nights": 29, "rakaat": 8}
+    short = {"kind": "TARAWIH", "start": 0, "target": 292, "nights": 3, "rakaat": 8}
     cases = []
 
     def add(name, khatma, logs, today):
@@ -73,21 +73,41 @@ def schedules():
     add("planned nights are over, reserve night", short, [(1, 0, 90)], 4)
     add("after the thirtieth night", short, [(1, 0, 90)], 31)
     add("finished early", short, [(1, 0, 292)], 2)
+
+    # Without rak'at: each day has one part, which ends where the day ends.
+    week = {"kind": "DAILY", "start": 0, "target": LAST, "nights": 7, "rakaat": 1}
+    season = {**week, "nights": 90}
+    year = {**week, "nights": 365}
+    days = [night["end"] for night in plan(m, 0, LAST, 90, 1)]
+    read = [(n + 1, ([0] + days)[n], days[n]) for n in range(20)]
+    add("daily, first of seven days", week, [], 1)
+    add("daily, first of ninety days", season, [], 1)
+    add("daily, twenty of ninety days read", season, read, 21)
+    add("daily, five of ninety days missed", season, read, 26)
+    add("daily, day 40 of a year, nothing read", year, [], 40)
+    add("daily, the last planned day", week, [(1, 0, 900), (5, 900, 4000)], 7)
+    add("daily, after the planned days", week, [(1, 0, 900), (5, 900, 4000)], 12)
     evening = datetime.date(2027, 2, 7)
     clock = ("2027-02-07T20:30", "2027-02-08T01:15", "2027-02-08T11:59", "2027-02-08T12:00", "2027-02-06T21:00",
              "2027-03-08T21:00")
     # The end of a year, then the end of February in a leap year.
     others = (("2027-12-30", "2028-01-01T00:40"), ("2027-12-30", "2028-01-01T12:00"), ("2028-02-28", "2028-03-01T09:00"))
-    numbers = [{"firstEvening": first, "now": now,
-                "night": night_number(datetime.date.fromisoformat(first), datetime.datetime.fromisoformat(now))}
-               for first, now in [(evening.isoformat(), now) for now in clock] + list(others)]
+    numbers = [{"kind": kind, "firstEvening": first, "now": now,
+                "night": night_number(datetime.date.fromisoformat(first), datetime.datetime.fromisoformat(now), kind)}
+               for kind in LAST_NIGHT for first, now in [(evening.isoformat(), now) for now in clock] + list(others)]
     # The same instant for a person who travels: the clock of the place decides.
     instant = datetime.datetime(2027, 2, 10, 10, 30, tzinfo=datetime.timezone.utc)
-    travels = [{"firstEvening": evening.isoformat(), "instant": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    travels = [{"kind": kind, "firstEvening": evening.isoformat(), "instant": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "minutesFromUtc": minutes, "night": night_number(
-                    evening, instant.astimezone(datetime.timezone(datetime.timedelta(minutes=minutes))))}
-               for minutes in (-660, 60, 89, 90, 120, 840)]
-    return {"cases": cases, "nightNumbers": numbers, "travels": travels}
+                    evening, instant.astimezone(datetime.timezone(datetime.timedelta(minutes=minutes))), kind)}
+               for kind in LAST_NIGHT for minutes in (-660, 60, 89, 90, 120, 809, 810, 840)]
+    # The first and last days of Sha'ban and Ramadan in the Umm al-Qura calendar, and ordinary days around them.
+    usual = [{"date": date, "kind": kind} for kind, dates in {
+        "DAILY": ("2026-01-19", "2026-03-20", "2026-12-24", "2027-01-08", "2027-03-09", "2027-06-15", "2028-12-16",
+                  "2029-02-14"),
+        "TARAWIH": ("2026-01-20", "2026-03-19", "2027-01-09", "2027-02-08", "2027-03-08", "2028-12-17", "2029-02-13"),
+    }.items() for date in dates]
+    return {"cases": cases, "nightNumbers": numbers, "travels": travels, "usualKinds": usual}
 
 
 def prayer():
@@ -134,28 +154,28 @@ def password():
             "iterations": rounds, "keyHex": key.hex()}
 
 
-def by_step(months):
-    """One step on each line, so that a story can be read from one evening to the next."""
+def by_step(told):
+    """One step on each line, so that a story can be read from one day to the next."""
     def line(value):
         return json.dumps(value, ensure_ascii=False)
 
     written = []
-    for month in months:
-        steps = ",\n".join("  " + line(step) for step in month["steps"])
-        head = line({key: value for key, value in month.items() if key not in ("steps", "logs")})
-        written.append(f'{head[:-1]}, "steps": [\n{steps}],\n "logs": {line(month["logs"])}}}')
+    for story in told:
+        steps = ",\n".join("  " + line(step) for step in story["steps"])
+        head = line({key: value for key, value in story.items() if key not in ("steps", "logs")})
+        written.append(f'{head[:-1]}, "steps": [\n{steps}],\n "logs": {line(story["logs"])}}}')
     return "[" + ",\n".join(written) + "]\n"
 
 
 def main():
     stale = []
-    for name, value in {"planner": planner(), "schedule": schedules(), "ramadan": stories(mushaf()), "prayer": prayer(),
+    for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(),
                         "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
         compact = name in ("planner", "schedule")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
                              indent=None if compact else 2) + "\n"
-        if name == "ramadan":
+        if name == "stories":
             content = by_step(value)
         if not path.exists() or path.read_text(encoding="utf-8") != content:
             stale.append(path.name)

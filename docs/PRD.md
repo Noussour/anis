@@ -9,7 +9,7 @@
 
 ## 1. Summary
 
-Anis (أنيس, "companion") helps a person finish the Quran during Ramadan while praying tarawih at home, without having memorised it. It shows large mushaf text in the Warsh riwaya, plans each night and each rak'a, and recalculates the plan from what was really recited. Later it follows the voice, so nobody touches the phone while praying. It works fully offline. An account is optional and stays on the phone.
+Anis (أنيس, "companion") helps a person finish the Quran: during Ramadan, praying tarawih at home without having memorised it, or at any time of the year, a little every day. It shows large mushaf text in the Warsh riwaya, plans each day, or each night and each rak'a, and recalculates the plan from what was really recited. Later it follows the voice, so nobody touches the phone while praying. It works fully offline. An account is optional and stays on the phone.
 
 ## 2. Problem and evidence
 
@@ -64,7 +64,7 @@ If R3 is not ready, R2 still works: a tap or slow scrolling moves the text.
 ## 7. Main journeys
 
 1. **Start (Must).** Open, tap Start, see the plan. No account.
-2. **Plan (Must).** Create a khatma with a start date, a number of nights and of rak'at. See each night's stop.
+2. **Plan (Must).** Create a khatma for every day or for tarawih, with a start date and a length. See each day's or night's stop.
 3. **Pray (Must on iPhone, Should on Android).** Open tonight, check the settings, put the phone down, pray, then confirm what was recited.
 4. **Recover (Must).** Miss a night, open the app, accept the new plan.
 5. **Share (Must on Android).** Create a group, add members, see everyone's progress.
@@ -103,15 +103,17 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 ### Khatma, the main entity
 
-**FR-010 (Must, both) Create.** When the form is valid, the app shall save a khatma with a name, a type (alone or group), a start date, 1 to 30 nights, an even number of 2 to 40 rak'at, and an optional note.
-- AC-010-1: Default values are 29 nights and 8 rak'at. The 30th night stays free as a reserve.
+**FR-010 (Must, both) Create.** When the form is valid, the app shall save a khatma with a name, a type (alone or group), a kind (every day or tarawih), a start date, a length and an optional note. Tarawih has 1 to 30 nights and an even number of 2 to 40 rak'at. A daily khatma has 1 to 366 days and no rak'at.
+- AC-010-1: Default values are 30 days, or 29 nights and 8 rak'at. The 30th night stays free as a reserve.
 - AC-010-2: Each invalid field shows its own error. A confirmation follows a successful save.
+- AC-010-3: The form proposes tarawih in Sha'ban and Ramadan, and every day in the other months.
+- AC-010-4: A daily khatma never speaks of nights, prayer, rak'at or Ramadan, and never shows the notice of FR-050.
 
 **FR-011 (Must, both) List.** The app shall list the person's khatmas with name, type, status, dates and progress. An empty list explains what a khatma is and offers to create one.
 
 **FR-012 (Must, both) Details.** The app shall show each night's start, stop and pages, each rak'a's stop, and what was really recited.
 
-**FR-013 (Must, both) Edit.** When the number of nights, the rak'at or the dates change, the app shall recalculate only the nights not yet recited.
+**FR-013 (Must, both) Edit.** When the number of nights, the rak'at or the dates change, the app shall recalculate only the nights not yet recited. The kind can change until something is logged.
 
 **FR-014 (Must, both) Delete.** When the person confirms in a dialog that names the khatma, the app shall delete it with its logs.
 
@@ -155,7 +157,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 ### Tarawih mode
 
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
-- AC-050-1: A notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
+- AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
 
 **FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the rak'a number and the stop mark.
 
@@ -239,7 +241,7 @@ One meaning, one spelling, in code and in the interface.
 | Term | Arabic | Meaning here |
 |---|---|---|
 | Khatma | ختمة | One complete reading of the Quran, and the plan for it. Main entity |
-| Night | ليلة | One evening of the plan, numbered from 1 |
+| Night, day | ليلة، يوم | One part of the plan, numbered from 1. A night of tarawih, or a day of a daily khatma. In code always `night` |
 | Rak'a, rak'at | ركعة، ركعات | Unit of prayer. In code: `rakaa`, plural `rakaat` |
 | Riwaya | رواية | Transmission of the reading. Anis uses Warsh |
 | Juz', hizb, thumn | جزء، حزب، ثمن | 30 parts, 60 halves, 480 eighths of a hizb |

@@ -3,10 +3,10 @@ import Testing
 
 @testable import AnisCore
 
-/// Replays the months of shared/fixtures/ramadan.json on a real database, one evening after the other. The stories are
-/// written in shared/reference/ramadan.py.
-struct RamadanTests {
-    struct Month: Decodable, Sendable, CustomTestStringConvertible {
+/// Replays the khatmas of shared/fixtures/stories.json on a real database, one day after the other. The stories are
+/// written in shared/reference/stories.py.
+struct StoriesTests {
+    struct Story: Decodable, Sendable, CustomTestStringConvertible {
         struct Step: Decodable, Sendable {
             struct Edit: Decodable, Sendable {
                 let firstEvening: String?
@@ -24,7 +24,7 @@ struct RamadanTests {
             let edit: Edit?
             let then: Then
         }
-        let name, firstEvening: String
+        let name, firstEvening, kind: String
         let start, target, nights, rakaat: Int
         let people: [String]
         let steps: [Step]
@@ -46,31 +46,32 @@ struct RamadanTests {
     }
 
     // FR-012, FR-013, FR-015, AC-015-1, AC-016-1, FR-017
-    @Test(arguments: try Shared.fixture("ramadan", as: [Month].self))
-    func everyMonthGoesAsInTheReference(_ month: Month) throws {
+    @Test(arguments: try Shared.fixture("stories", as: [Story].self))
+    func everyStoryGoesAsInTheReference(_ story: Story) throws {
         var people: [String: Int64] = [:]
-        for name in month.people {
+        for name in story.people {
             people[name] =
                 try accounts.signUp(
                     name: name, email: "\(name)@example.org", password: "ramadan-2027", city: "16", school: .maliki
                 ).id
         }
-        let owner = try #require(people[month.people[0]])
+        let owner = try #require(people[story.people[0]])
         var group: Int64?
-        if month.people.count > 1 {
+        if story.people.count > 1 {
             let circle = try groups.create(named: "Family", by: owner)
-            for name in month.people.dropFirst() {
+            for name in story.people.dropFirst() {
                 #expect(try groups.add(email: "\(name)@example.org", to: circle, by: owner) == .added)
             }
             group = circle
         }
         let id = try khatmas.create(
             KhatmaDraft(
-                name: month.name, groupID: group, firstEvening: try #require(Day(iso: month.firstEvening)),
-                nights: month.nights, rakaat: month.rakaat, start: month.start, target: month.target),
+                name: story.name, kind: try #require(KhatmaKind(rawValue: story.kind)), groupID: group,
+                firstEvening: try #require(Day(iso: story.firstEvening)),
+                nights: story.nights, rakaat: story.rakaat, start: story.start, target: story.target),
             by: owner)
 
-        for (number, step) in month.steps.enumerated() {
+        for (number, step) in story.steps.enumerated() {
             let moment = "\(step.now), step \(number)"
             let person = try #require(people[step.person])
             let before = try people.mapValues { try khatmas.logs(of: id, by: $0) }
@@ -82,11 +83,11 @@ struct RamadanTests {
             try check(step, of: id, person: person, moment)
         }
         for (name, person) in people {
-            #expect(try khatmas.logs(of: id, by: person).map { [$0.night, $0.start, $0.end] } == month.logs[name])
+            #expect(try khatmas.logs(of: id, by: person).map { [$0.night, $0.start, $0.end] } == story.logs[name])
         }
     }
 
-    private func act(_ step: Month.Step, on id: Int64, owner: Int64, person: Int64) throws {
+    private func act(_ step: Story.Step, on id: Int64, owner: Int64, person: Int64) throws {
         if let log = step.log {
             try khatmas.logNight(log[0], of: id, by: person, end: log[1])
         } else if let pause = step.pause {
@@ -100,10 +101,11 @@ struct RamadanTests {
         }
     }
 
-    private func check(_ step: Month.Step, of id: Int64, person: Int64, _ moment: String) throws {
+    private func check(_ step: Story.Step, of id: Int64, person: Int64, _ moment: String) throws {
         let khatma = try #require(try khatmas.find(id, for: person))
         let now = try Date(step.now + ":00Z", strategy: .iso8601)
-        let today = Schedule.night(at: now, firstEvening: khatma.draft.firstEvening, secondsFromUTC: 0)
+        let today = Schedule.night(
+            at: now, of: khatma.draft.kind, firstEvening: khatma.draft.firstEvening, secondsFromUTC: 0)
         let logs = try khatmas.logs(of: id, by: person)
         let schedule = try Schedule(planner: planner, khatma: khatma, logs: logs, today: today)
 

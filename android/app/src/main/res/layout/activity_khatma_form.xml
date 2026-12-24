@@ -29,6 +29,34 @@
             android:paddingHorizontal="@dimen/space_5"
             android:paddingBottom="@dimen/space_6">
 
+            <!-- What the khatma is for decides everything below. -->
+            <LinearLayout
+                android:id="@+id/kind"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_5"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <io.github.noussour.anis.ui.TileView
+                    android:id="@+id/daily"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/khatma_kind_daily"
+                    app:icon="@drawable/ic_quran" />
+
+                <io.github.noussour.anis.ui.TileView
+                    android:id="@+id/tarawih"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/khatma_kind_tarawih"
+                    app:icon="@drawable/ic_arch" />
+            </LinearLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/name_layout"
                 style="@style/Widget.Anis.Field"
@@ -61,6 +89,25 @@
                 android:layout_marginTop="@dimen/space_2"
                 app:icon="@drawable/ic_calendar"
                 tools:text="7 February 2027" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/lengths"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                app:chipSpacingHorizontal="@dimen/space_2"
+                app:chipSpacingVertical="0dp"
+                app:singleSelection="true" />
+
+            <io.github.noussour.anis.ui.StepperView
+                android:id="@+id/days"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/khatma_days"
+                app:from="1"
+                app:icon="@drawable/ic_sun"
+                app:step="1"
+                app:to="366" />
 
             <io.github.noussour.anis.ui.StepperView
                 android:id="@+id/nights"

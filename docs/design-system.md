@@ -2,7 +2,7 @@
 
 **Direction: the month as a sky.** The anchor is one real object: the moon of Ramadan over an Algerian town. Flat shapes, like cut paper. No decoration that says nothing.
 
-**Signature:** a khatma is 29 moons. Each one has the real phase of its evening, and a gold tick when the night is recited. This is the only bold element. Everything else stays quiet.
+**Signature:** a khatma is a sky of moons, 29 for tarawih, 30 at a time for a longer plan. Each one has the real phase of its evening, and a gold tick when the night or the day is recited. This is the only bold element. Everything else stays quiet.
 
 **No design decision without a source.** A new screen, colour or component starts from evidence: platform guidance, a study, or what a real app does and what its reviews say. Write the source here. An opinion counts as an opinion.
 
@@ -22,7 +22,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 
 | Rule in Anis | Why |
 |---|---|
-| Home answers one question: where do I stand tonight? One action | Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
+| Home answers one question: where do I stand today? One action | Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
 | Show, then name. No sentence that repeats a picture or a title | People read about 20% of the words of a page ([NN/g](https://www.nngroup.com/articles/how-little-do-users-read/)) |
 | An icon has a word next to it, except for the few that everyone knows | [NN/g on icons](https://www.nngroup.com/articles/icon-usability/), [Apple on tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
 | Details wait behind one tap, never two | [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |
@@ -33,6 +33,10 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | No streak, no ranking. A missed night is a quiet outline, never red | Users call streaks discouraging after an illness ([Quranly](https://apps.apple.com/ca/app/quranly/id1559233786) reviews) |
 | The day is an arc, with the name and the time of every prayer | The arc alone is hard to read ([Helios](https://apps.apple.com/us/app/helios-golden-hour-forecast/id1260649184) reviews) |
 | The qibla dial disappears when the compass is not accurate | A [study of 25 apps](https://ijps.um.edu.my/index.php/fiqh/article/download/61089/18534/173953) found 32% off by 3° or more |
+| The first choice of a new khatma is its kind, as two pictures: every day or tarawih. The words and the fields follow it | [Werd](https://play.google.com/store/apps/details?id=com.werd.app) and [Quran Habit](https://apps.apple.com/app/id6760786830) also keep a Ramadan khatma apart from the others |
+| Five usual lengths, a week, 1, 3 and 6 months, a year, then any number of days | [Quran Khatam Planner](https://apps.garmin.com/apps/83846475-28aa-4f49-ab49-720698c67245) offers fixed plans of 7 to 365 days beside any number. A chip is made for [one choice in a small set](https://m2.material.io/components/chips) |
+| A plan of more than 30 parts shows 30 moons at a time, with two arrows, and opens at today | The day that was chosen stays close to its moon. A [date picker](https://m1.material.io/components/pickers.html) also goes one month at a time |
+| After missed days, a daily khatma says its pages each day, not a percentage | In the test story of a year, the percentage passes 10,000 near the end |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.
@@ -48,14 +52,14 @@ Use the role, never the palette and never a hex value.
 | `surface-tint` | Selected row, quiet button | `#f0e9fe` | `#30254c` |
 | `text`, `text-muted` | Main and secondary text | `#1d1433`, `#5a4b85` | `#f8f3e8`, `#c6bcdb` |
 | `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
-| `accent` | **Tonight, now or done** | `#eeb52f` | `#f7c548` |
+| `accent` | **Today, now or done** | `#eeb52f` | `#f7c548` |
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
 | `danger` | Error, deletion | | |
 | `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
 | `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
 
 - **Flat colours only.** The build has no gradient to offer.
-- **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
+- **Gold has one meaning:** today or tonight, now, or done. The main button of a screen is gold because it is what to do now.
 - Colour never carries meaning alone: a recited night also has a tick.
 - The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
 
@@ -112,7 +116,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Night scene | `ui/sky/NightScene` | `NightScene` |
 | Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `MoonGrid` |
 | Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
-| A number with − and + | `ui/StepperView` | `Stepper` |
+| A number with − and +. Holding a button goes on | `ui/StepperView` | `Stepper` |
+| One of a few usual values | `Widget.Anis.Chip` | The lengths in `KhatmaForm` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |

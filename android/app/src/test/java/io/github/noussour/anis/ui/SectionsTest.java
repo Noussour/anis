@@ -28,6 +28,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
@@ -322,7 +323,11 @@ public class SectionsTest {
                                 School.MALIKI);
         LocalDate first = LocalDate.of(2027, 2, 8);
         for (int i = 1; i <= count; i++) {
-            app.khatmas().create(user, new KhatmaDraft("Test " + i, 0, first, 29, 8, 0, 6214, ""));
+            app.khatmas()
+                    .create(
+                            user,
+                            new KhatmaDraft(
+                                    "Test " + i, KhatmaKind.TARAWIH, 0, first, 29, 8, 0, 6214, ""));
         }
     }
 

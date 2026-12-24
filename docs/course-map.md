@@ -41,7 +41,7 @@ The Android app is graded against "Projet : développement d'une application mob
 | One app for phones and tablets: `layout-w600dp`, `values-h480dp`, size in dp | `screen_sections.xml`, `Room`, `TwoPanes`, `Fold` |
 | Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, filters of the khatmas, prayer times, tarawih screen, khatma row, qibla |
 | `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters |
-| `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package |
+| `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package. `UserDatabase.onUpgrade` keeps every row |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
 | `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | School and theme, last verse, reminder, khatma row, deletion, confirmations |
 | Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column` |

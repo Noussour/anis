@@ -16,11 +16,11 @@ public struct Khatma: Equatable, Identifiable, Sendable {
     /// The furthest verse this person recited.
     public let position: Int
 
-    /// The plan a guest sees: the whole Quran with the default values, starting tonight.
-    public static func example(firstEvening: Day, lastVerse: Int) -> Khatma {
+    /// The plan a guest sees: the whole Quran with the default values, starting today.
+    public static func example(_ kind: KhatmaKind, firstEvening: Day, lastVerse: Int) -> Khatma {
         Khatma(
-            id: 0, draft: KhatmaDraft(name: "", firstEvening: firstEvening, target: lastVerse), groupName: nil,
-            isEditable: false, status: .active, position: 0)
+            id: 0, draft: KhatmaDraft(name: "", kind: kind, firstEvening: firstEvening, target: lastVerse),
+            groupName: nil, isEditable: false, status: .active, position: 0)
     }
 
     public var isExample: Bool { id == 0 }
@@ -34,12 +34,9 @@ public struct Khatma: Equatable, Identifiable, Sendable {
 
 /// The values a person chooses for a khatma.
 public struct KhatmaDraft: Equatable, Sendable {
-    public static let defaultNights = 29
-    public static let defaultRakaat = 8
-    public static let nightRange = 1...Schedule.lastNight
-    public static let rakaatRange = 2...40
-
     public var name: String
+    /// Fixed once something is recited. Change it with `change(to:)`.
+    public private(set) var kind: KhatmaKind
     /// Nil for a khatma recited alone.
     public var groupID: Int64?
     public var firstEvening: Day
@@ -50,17 +47,25 @@ public struct KhatmaDraft: Equatable, Sendable {
     public var note: String
 
     public init(
-        name: String, groupID: Int64? = nil, firstEvening: Day, nights: Int = defaultNights,
-        rakaat: Int = defaultRakaat, start: Int = 0, target: Int, note: String = ""
+        name: String, kind: KhatmaKind, groupID: Int64? = nil, firstEvening: Day, nights: Int? = nil,
+        rakaat: Int? = nil, start: Int = 0, target: Int, note: String = ""
     ) {
         self.name = name
+        self.kind = kind
         self.groupID = groupID
         self.firstEvening = firstEvening
-        self.nights = nights
-        self.rakaat = rakaat
+        self.nights = nights ?? kind.defaultNights
+        self.rakaat = rakaat ?? kind.defaultRakaat
         self.start = start
         self.target = target
         self.note = note
+    }
+
+    /// The numbers of one kind mean nothing for the other, so they start again.
+    public mutating func change(to kind: KhatmaKind) {
+        self.kind = kind
+        nights = kind.defaultNights
+        rakaat = kind.defaultRakaat
     }
 
     public enum Field: Hashable, Sendable {
@@ -72,12 +77,12 @@ public struct KhatmaDraft: Equatable, Sendable {
     public func problems(logs: [NightLog] = [], savedNights: Int? = nil) -> [Field: Problem] {
         var problems: [Field: Problem] = [:]
         problems[.name] = AccountForm.nameProblem(name)
-        if !Self.nightRange.contains(nights) {
+        if !kind.nightRange.contains(nights) {
             problems[.nights] = .badNights
         } else if nights < logs.map(\.night).max() ?? 0, nights != savedNights {
             problems[.nights] = .nightsAlreadyRecited
         }
-        if !Self.rakaatRange.contains(rakaat) || !rakaat.isMultiple(of: 2) {
+        if !kind.rakaatRange.contains(rakaat) || kind == .tarawih && !rakaat.isMultiple(of: 2) {
             problems[.rakaat] = .badRakaat
         }
         if target <= start {

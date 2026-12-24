@@ -1,22 +1,60 @@
 import AnisCore
 import SwiftUI
 
-/// The nights of a khatma as moons. The phase is the date. Gold and a tick mean recited, a gold ring means tonight.
+/// The nights or days of a khatma as moons. The phase is the date. Gold and a tick mean recited, a gold ring means now.
+/// A longer plan is shown one month at a time, so what was chosen stays close to its moon.
 struct MoonGrid: View {
     let khatma: Khatma
     let nights: [Schedule.Entry]
     @Binding var selection: Int
 
+    private static let month = 30
+    /// Nil until an arrow is used: then the month of what is selected.
+    @State private var month: Int?
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 50
 
+    private var shown: Int { month ?? (selection - 1) / Self.month }
+
     var body: some View {
+        VStack(spacing: Space.x3) {
+            if nights.count > Self.month { months }
+            moons
+        }
+        .onChange(of: nights.count) { month = nil }
+    }
+
+    private var months: some View {
+        let first = shown * Self.month + 1
+        let last = min(first + Self.month - 1, nights.count)
+        return HStack {
+            arrow("days.before", to: shown - 1).rotationEffect(.degrees(180)).disabled(first == 1)
+            Text("days.shown \((first...last).text(in: locale))")
+                .anisText(.label)
+                .foregroundStyle(Color(.anisOnSky))
+                .frame(maxWidth: .infinity)
+            arrow("days.after", to: shown + 1).disabled(last == nights.count)
+        }
+    }
+
+    private func arrow(_ title: LocalizedStringKey, to month: Int) -> some View {
+        Button {
+            self.month = month
+        } label: {
+            Image(.iconChevron).frame(width: Size.touch, height: Size.touch).contentShape(.rect)
+        }
+        .foregroundStyle(Color(.anisOnSky))
+        .accessibilityLabel(Text(title))
+    }
+
+    private var moons: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x1)], spacing: Space.x3) {
-            ForEach(nights) { entry in
+            ForEach(nights.dropFirst(shown * Self.month).prefix(Self.month)) { entry in
                 Button {
                     selection = entry.night
                 } label: {
                     MoonCell(
-                        night: entry.night, state: entry.state,
+                        kind: khatma.draft.kind, night: entry.night, state: entry.state,
                         phase: Moon(evening: khatma.day(ofNight: entry.night)).phase,
                         isSelected: entry.night == selection)
                 }
@@ -27,6 +65,7 @@ struct MoonGrid: View {
 }
 
 private struct MoonCell: View {
+    let kind: KhatmaKind
     let night: Int
     let state: Schedule.State
     let phase: Double
@@ -54,8 +93,8 @@ private struct MoonCell: View {
         .background(isSelected ? Color(.anisSkyShape) : .clear, in: .rect(cornerRadius: Radius.control))
         .contentShape(.rect)
         .accessibilityElement()
-        .accessibilityLabel(Text("night.number \(night)"))
-        .accessibilityValue(Text(state.name))
+        .accessibilityLabel(Text(kind.part(night)))
+        .accessibilityValue(Text(kind.name(of: state)))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -76,18 +115,6 @@ private struct MoonCell: View {
             .padding(2.5)
             .background(Color(.anisSkyAccent), in: .circle)
             .overlay(Circle().strokeBorder(Color(.anisSky), lineWidth: 1.5).padding(-1.5))
-    }
-}
-
-extension Schedule.State {
-    var name: LocalizedStringResource {
-        switch self {
-        case .recited: "night.state.recited"
-        case .missed: "night.state.missed"
-        case .next: "night.state.next"
-        case .later: "night.state.later"
-        case .free: "night.state.free"
-        }
     }
 }
 

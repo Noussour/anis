@@ -67,7 +67,7 @@ public class ScheduleTest {
     }
 
     @Test
-    public void aNightLastsUntilNoon() throws Exception {
+    public void aNightLastsUntilNoonAndADayUntilMidnight() throws Exception {
         JSONArray cases =
                 new JSONObject(SharedFiles.text("fixtures/schedule.json"))
                         .getJSONArray("nightNumbers");
@@ -77,6 +77,7 @@ public class ScheduleTest {
                     expected.getString("now"),
                     expected.getInt("night"),
                     Schedule.nightNumber(
+                            KhatmaKind.valueOf(expected.getString("kind")),
                             LocalDate.parse(expected.getString("firstEvening")),
                             LocalDateTime.parse(expected.getString("now"))));
         }
@@ -84,7 +85,7 @@ public class ScheduleTest {
 
     /** A person who travels: the clock of the place decides. */
     @Test
-    public void tonightFollowsTheClockOfThePlace() throws Exception {
+    public void todayFollowsTheClockOfThePlace() throws Exception {
         JSONArray cases =
                 new JSONObject(SharedFiles.text("fixtures/schedule.json")).getJSONArray("travels");
         for (int i = 0; i < cases.length(); i++) {
@@ -95,8 +96,25 @@ public class ScheduleTest {
                     place.toString(),
                     expected.getInt("night"),
                     Schedule.nightNumber(
+                            KhatmaKind.valueOf(expected.getString("kind")),
                             LocalDate.parse(expected.getString("firstEvening")),
                             LocalDateTime.now(clock)));
+        }
+    }
+
+    /** FR-010: tarawih is only proposed in Sha'ban and in Ramadan. */
+    @Test
+    public void proposesTheKindOfTheSeason() throws Exception {
+        JSONArray cases =
+                new JSONObject(SharedFiles.text("fixtures/schedule.json"))
+                        .getJSONArray("usualKinds");
+        for (int i = 0; i < cases.length(); i++) {
+            JSONObject expected = cases.getJSONObject(i);
+            String date = expected.getString("date");
+            assertEquals(
+                    date,
+                    KhatmaKind.valueOf(expected.getString("kind")),
+                    KhatmaKind.usualOn(LocalDate.parse(date)));
         }
     }
 
@@ -104,6 +122,7 @@ public class ScheduleTest {
         return new Khatma(
                 1,
                 "test",
+                KhatmaKind.valueOf(input.getString("kind")),
                 0,
                 null,
                 true,

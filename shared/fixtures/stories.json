@@ -1,4 +1,4 @@
-[{"name": "every night as planned", "firstEvening": "2027-02-07", "start": 0, "target": 6214, "nights": 29, "rakaat": 8, "people": ["Sara"], "steps": [
+[{"name": "every night as planned", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 0, "target": 6214, "nights": 29, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-02-07T21:30", "person": "Sara", "log": [1, 153], "then": {"status": "ACTIVE", "position": 153, "next": 2, "nightsLeft": 28, "loadChange": 0, "tonight": [153, 171, 190, 201, 217, 227, 238, 252, 263], "nights": "1R 1N 27L"}},
   {"now": "2027-02-08T21:30", "person": "Sara", "log": [2, 263], "then": {"status": "ACTIVE", "position": 263, "next": 3, "nightsLeft": 27, "loadChange": 0, "tonight": [263, 272, 287, 300, 318, 333, 354, 372, 394], "nights": "2R 1N 26L"}},
   {"now": "2027-02-09T21:30", "person": "Sara", "log": [3, 394], "then": {"status": "ACTIVE", "position": 394, "next": 4, "nightsLeft": 26, "loadChange": 0, "tonight": [394, 412, 435, 451, 470, 487, 502, 515, 527], "nights": "3R 1N 25L"}},
@@ -30,7 +30,7 @@
   {"now": "2027-03-07T21:30", "person": "Sara", "log": [29, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "29R"}},
   {"now": "2027-03-08T21:30", "person": "Sara", "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "29R"}}],
  "logs": {"Sara": [[1, 0, 153], [2, 153, 263], [3, 263, 394], [4, 394, 527], [5, 527, 667], [6, 667, 789], [7, 789, 956], [8, 956, 1118], [9, 1118, 1271], [10, 1271, 1404], [11, 1404, 1598], [12, 1598, 1753], [13, 1753, 1984], [14, 1984, 2144], [15, 2144, 2348], [16, 2348, 2593], [17, 2593, 2788], [18, 2788, 3008], [19, 3008, 3298], [20, 3298, 3497], [21, 3497, 3654], [22, 3654, 3964], [23, 3964, 4206], [24, 4206, 4454], [25, 4454, 4610], [26, 4610, 5054], [27, 5054, 5194], [28, 5194, 5567], [29, 5567, 6214]]}},
-{"name": "thirty nights with every kind of mistake", "firstEvening": "2027-02-07", "start": 0, "target": 6214, "nights": 30, "rakaat": 8, "people": ["Sara"], "steps": [
+{"name": "thirty nights with every kind of mistake", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 0, "target": 6214, "nights": 30, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-02-07T21:30", "person": "Sara", "log": [1, 147], "then": {"status": "ACTIVE", "position": 147, "next": 2, "nightsLeft": 29, "loadChange": 0, "tonight": [147, 163, 182, 194, 207, 223, 234, 247, 257], "nights": "1R 1N 28L"}},
   {"now": "2027-02-08T21:30", "person": "Sara", "log": [2, 257], "then": {"status": "ACTIVE", "position": 257, "next": 3, "nightsLeft": 28, "loadChange": 0, "tonight": [257, 268, 280, 291, 306, 324, 342, 365, 382], "nights": "2R 1N 27L"}},
   {"now": "2027-02-09T21:30", "person": "Sara", "log": [3, 382], "then": {"status": "ACTIVE", "position": 382, "next": 4, "nightsLeft": 27, "loadChange": 0, "tonight": [382, 404, 424, 444, 456, 472, 492, 503, 515], "nights": "3R 1N 26L"}},
@@ -64,7 +64,7 @@
   {"now": "2027-03-07T21:30", "person": "Sara", "log": [29, 5455], "then": {"status": "ACTIVE", "position": 5455, "next": 30, "nightsLeft": 1, "loadChange": 30, "tonight": [5455, 5528, 5598, 5688, 5804, 5906, 6020, 6116, 6214], "nights": "10R 3M 1R 2M 13R 1N"}},
   {"now": "2027-03-08T21:30", "person": "Sara", "log": [30, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "10R 3M 1R 2M 14R"}}],
  "logs": {"Sara": [[1, 0, 147], [2, 147, 257], [3, 257, 382], [4, 382, 451], [5, 451, 520], [6, 520, 667], [7, 667, 809], [8, 809, 908], [9, 908, 1054], [10, 1054, 1238], [14, 1238, 1393], [17, 1393, 1598], [18, 1598, 1807], [19, 1807, 2144], [20, 2144, 2593], [21, 2593, 2927], [22, 2927, 3336], [23, 3336, 3557], [24, 3557, 3782], [25, 3782, 4162], [26, 4162, 4454], [27, 4454, 4715], [28, 4715, 5127], [29, 5127, 5455], [30, 5455, 6214]]}},
-{"name": "half of the Quran, without the first and the last night", "firstEvening": "2027-02-07", "start": 3153, "target": 6214, "nights": 10, "rakaat": 8, "people": ["Sara"], "steps": [
+{"name": "half of the Quran, without the first and the last night", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 3153, "target": 6214, "nights": 10, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-02-08T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 3153, "next": 2, "nightsLeft": 9, "loadChange": 11, "tonight": [3153, 3194, 3220, 3258, 3286, 3319, 3342, 3371, 3405], "nights": "1M 1N 8L"}},
   {"now": "2027-02-08T21:30", "person": "Sara", "log": [2, 3405], "then": {"status": "ACTIVE", "position": 3405, "next": 3, "nightsLeft": 8, "loadChange": 10, "tonight": [3405, 3433, 3464, 3484, 3517, 3539, 3557, 3579, 3600], "nights": "1M 1R 1N 7L"}},
   {"now": "2027-02-09T21:30", "person": "Sara", "log": [3, 3600], "then": {"status": "ACTIVE", "position": 3600, "next": 4, "nightsLeft": 7, "loadChange": 11, "tonight": [3600, 3623, 3654, 3677, 3700, 3744, 3803, 3882, 3964], "nights": "1M 2R 1N 6L"}},
@@ -77,7 +77,7 @@
   {"now": "2027-02-17T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 5473, "next": 11, "nightsLeft": 1, "loadChange": 9, "tonight": [5473, 5567, 5634, 5733, 5823, 5923, 6020, 6116, 6214], "nights": "1M 8R 1M 1N"}},
   {"now": "2027-02-17T21:30", "person": "Sara", "log": [11, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1M 8R 1M 1R"}}],
  "logs": {"Sara": [[2, 3153, 3405], [3, 3405, 3600], [4, 3600, 3964], [5, 3964, 4206], [6, 4206, 4490], [7, 4490, 4762], [8, 4762, 5140], [9, 5140, 5473], [11, 5473, 6214]]}},
-{"name": "finished early, then corrected", "firstEvening": "2027-02-07", "start": 3153, "target": 6214, "nights": 10, "rakaat": 8, "people": ["Sara"], "steps": [
+{"name": "finished early, then corrected", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 3153, "target": 6214, "nights": 10, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-02-07T21:30", "person": "Sara", "log": [1, 3336], "then": {"status": "ACTIVE", "position": 3336, "next": 2, "nightsLeft": 9, "loadChange": 1, "tonight": [3336, 3360, 3381, 3405, 3433, 3457, 3479, 3497, 3527], "nights": "1R 1N 8L"}},
   {"now": "2027-02-08T21:30", "person": "Sara", "log": [2, 4127], "then": {"status": "ACTIVE", "position": 4127, "next": 3, "nightsLeft": 8, "loadChange": -25, "tonight": [4127, 4144, 4159, 4174, 4195, 4213, 4229, 4242, 4259], "nights": "2R 1N 7L"}},
   {"now": "2027-02-09T21:30", "person": "Sara", "log": [3, 4859], "then": {"status": "ACTIVE", "position": 4859, "next": 4, "nightsLeft": 7, "loadChange": -55, "tonight": [4859, 4894, 4929, 4975, 5020, 5057, 5066, 5074, 5082], "nights": "3R 1N 6L"}},
@@ -87,7 +87,7 @@
   {"now": "2027-02-12T21:30", "person": "Sara", "log": [5, 6174], "then": {"status": "ACTIVE", "position": 6174, "next": 6, "nightsLeft": 5, "loadChange": -99, "tonight": [6174, 6175, 6176, 6177, 6178, 6179, 6181, 6181, 6182], "nights": "5R 1N 4L"}},
   {"now": "2027-02-12T21:30", "person": "Sara", "log": [6, 6182], "then": {"status": "ACTIVE", "position": 6182, "next": 7, "nightsLeft": 4, "loadChange": -99, "tonight": [6182, 6183, 6184, 6186, 6187, 6188, 6189, 6190, 6191], "nights": "6R 1N 3L"}}],
  "logs": {"Sara": [[1, 3153, 3336], [2, 3336, 4127], [3, 4127, 4859], [4, 4859, 5682], [5, 5682, 6174], [6, 6174, 6182]]}},
-{"name": "two people, each at their own pace", "firstEvening": "2027-02-07", "start": 0, "target": 292, "nights": 4, "rakaat": 8, "people": ["Sara", "Omar"], "steps": [
+{"name": "two people, each at their own pace", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 0, "target": 292, "nights": 4, "rakaat": 8, "people": ["Sara", "Omar"], "steps": [
   {"now": "2027-02-07T21:30", "person": "Sara", "log": [1, 97], "then": {"status": "ACTIVE", "position": 97, "next": 2, "nightsLeft": 3, "loadChange": -1, "tonight": [97, 108, 118, 129, 138, 149, 159, 171, 182], "nights": "1R 1N 2L"}},
   {"now": "2027-02-07T21:30", "person": "Omar", "log": [1, 59], "then": {"status": "ACTIVE", "position": 59, "next": 2, "nightsLeft": 3, "loadChange": 16, "tonight": [59, 68, 81, 91, 101, 111, 123, 135, 147], "nights": "1R 1N 2L"}},
   {"now": "2027-02-08T21:30", "person": "Sara", "log": [2, 292], "then": {"status": "ACTIVE", "position": 292, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "2R 2F"}},
@@ -96,7 +96,7 @@
   {"now": "2027-02-10T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 292, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "2R 2F"}},
   {"now": "2027-02-10T21:30", "person": "Omar", "log": [4, 292], "then": {"status": "FINISHED", "position": 292, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1R 1M 2R"}}],
  "logs": {"Sara": [[1, 0, 97], [2, 97, 292]], "Omar": [[1, 0, 59], [3, 59, 194], [4, 194, 292]]}},
-{"name": "over the new year, with a clock that is wrong for a while", "firstEvening": "2027-12-30", "start": 0, "target": 789, "nights": 5, "rakaat": 8, "people": ["Sara"], "steps": [
+{"name": "over the new year, with a clock that is wrong for a while", "firstEvening": "2027-12-30", "kind": "TARAWIH", "start": 0, "target": 789, "nights": 5, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-12-30T21:30", "person": "Sara", "log": [1, 182], "then": {"status": "ACTIVE", "position": 182, "next": 2, "nightsLeft": 4, "loadChange": 1, "tonight": [182, 194, 213, 226, 238, 252, 265, 280, 292], "nights": "1R 1N 3L"}},
   {"now": "2028-01-01T00:40", "person": "Sara", "log": [2, 292], "then": {"status": "ACTIVE", "position": 292, "next": 3, "nightsLeft": 3, "loadChange": 4, "tonight": [292, 314, 342, 368, 394, 424, 446, 470, 492], "nights": "2R 1N 2L"}},
   {"now": "2028-01-02T11:59", "person": "Sara", "then": {"status": "ACTIVE", "position": 292, "next": 3, "nightsLeft": 3, "loadChange": 4, "tonight": [292, 314, 342, 368, 394, 424, 446, 470, 492], "nights": "2R 1N 2L"}},
@@ -107,10 +107,74 @@
   {"now": "2028-01-02T21:30", "person": "Sara", "log": [4, 564], "then": {"status": "ACTIVE", "position": 564, "next": 5, "nightsLeft": 1, "loadChange": 55, "tonight": [564, 590, 620, 656, 679, 709, 735, 758, 789], "nights": "2R 1M 1R 1N"}},
   {"now": "2028-01-03T21:30", "person": "Sara", "log": [5, 789], "then": {"status": "FINISHED", "position": 789, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "2R 1M 2R"}}],
  "logs": {"Sara": [[1, 0, 182], [2, 182, 292], [4, 292, 564], [5, 564, 789]]}},
-{"name": "the thirty nights are over, then the dates change", "firstEvening": "2027-02-07", "start": 0, "target": 292, "nights": 3, "rakaat": 8, "people": ["Sara"], "steps": [
+{"name": "the thirty nights are over, then the dates change", "firstEvening": "2027-02-07", "kind": "TARAWIH", "start": 0, "target": 292, "nights": 3, "rakaat": 8, "people": ["Sara"], "steps": [
   {"now": "2027-02-07T21:30", "person": "Sara", "log": [1, 119], "then": {"status": "ACTIVE", "position": 119, "next": 2, "nightsLeft": 2, "loadChange": 1, "tonight": [119, 132, 147, 157, 171, 183, 194, 203, 217], "nights": "1R 1N 1L"}},
   {"now": "2027-03-09T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 119, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1R 2M"}},
   {"now": "2027-03-09T21:30", "person": "Sara", "edit": {"firstEvening": "2027-03-08"}, "then": {"status": "ACTIVE", "position": 119, "next": 2, "nightsLeft": 2, "loadChange": 1, "tonight": [119, 132, 147, 157, 171, 183, 194, 203, 217], "nights": "1R 1N 1L"}},
   {"now": "2027-03-09T21:30", "person": "Sara", "log": [2, 217], "then": {"status": "ACTIVE", "position": 217, "next": 3, "nightsLeft": 1, "loadChange": 5, "tonight": [217, 225, 236, 243, 254, 264, 272, 285, 292], "nights": "2R 1N"}},
   {"now": "2027-03-10T21:30", "person": "Sara", "log": [3, 292], "then": {"status": "FINISHED", "position": 292, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "3R"}}],
- "logs": {"Sara": [[1, 0, 119], [2, 119, 217], [3, 217, 292]]}}]
+ "logs": {"Sara": [[1, 0, 119], [2, 119, 217], [3, 217, 292]]}},
+{"name": "seven days, at any hour of the day", "firstEvening": "2027-05-03", "kind": "DAILY", "start": 0, "target": 6214, "nights": 7, "rakaat": 1, "people": ["Sara"], "steps": [
+  {"now": "2027-05-03T06:10", "person": "Sara", "log": [1, 492], "then": {"status": "ACTIVE", "position": 492, "next": 2, "nightsLeft": 6, "loadChange": 2, "tonight": [492, 956], "nights": "1R 1N 5L"}},
+  {"now": "2027-05-04T00:05", "person": "Sara", "then": {"status": "ACTIVE", "position": 492, "next": 2, "nightsLeft": 6, "loadChange": 2, "tonight": [492, 956], "nights": "1R 1N 5L"}},
+  {"now": "2027-05-04T23:55", "person": "Sara", "log": [2, 956], "then": {"status": "ACTIVE", "position": 956, "next": 3, "nightsLeft": 5, "loadChange": 5, "tonight": [956, 1598], "nights": "2R 1N 4L"}},
+  {"now": "2027-05-05T21:30", "person": "Sara", "log": [3, 1598], "then": {"status": "ACTIVE", "position": 1598, "next": 4, "nightsLeft": 4, "loadChange": 7, "tonight": [1598, 2593], "nights": "3R 1N 3L"}},
+  {"now": "2027-05-06T21:30", "person": "Sara", "log": [4, 2593], "then": {"status": "ACTIVE", "position": 2593, "next": 5, "nightsLeft": 3, "loadChange": 5, "tonight": [2593, 3527], "nights": "4R 1N 2L"}},
+  {"now": "2027-05-07T21:30", "person": "Sara", "log": [5, 3527], "then": {"status": "ACTIVE", "position": 3527, "next": 6, "nightsLeft": 2, "loadChange": 8, "tonight": [3527, 4563], "nights": "5R 1N 1L"}},
+  {"now": "2027-05-08T21:30", "person": "Sara", "log": [6, 4563], "then": {"status": "ACTIVE", "position": 4563, "next": 7, "nightsLeft": 1, "loadChange": 6, "tonight": [4563, 6214], "nights": "6R 1N"}},
+  {"now": "2027-05-09T23:59", "person": "Sara", "then": {"status": "ACTIVE", "position": 4563, "next": 7, "nightsLeft": 1, "loadChange": 6, "tonight": [4563, 6214], "nights": "6R 1N"}},
+  {"now": "2027-05-10T00:00", "person": "Sara", "then": {"status": "ACTIVE", "position": 4563, "next": 8, "nightsLeft": 1, "loadChange": 6, "tonight": [4563, 6214], "nights": "6R 1M 1N"}},
+  {"now": "2027-05-10T09:00", "person": "Sara", "log": [8, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "6R 1M 1R"}}],
+ "logs": {"Sara": [[1, 0, 492], [2, 492, 956], [3, 956, 1598], [4, 1598, 2593], [5, 2593, 3527], [6, 3527, 4563], [8, 4563, 6214]]}},
+{"name": "ninety days with days missed, corrected and read ahead", "firstEvening": "2027-09-01", "kind": "DAILY", "start": 0, "target": 6214, "nights": 90, "rakaat": 1, "people": ["Sara"], "steps": [
+  {"now": "2027-09-01T21:30", "person": "Sara", "log": [1, 65], "then": {"status": "ACTIVE", "position": 65, "next": 2, "nightsLeft": 89, "loadChange": 0, "tonight": [65, 106], "nights": "1R 1N 88L"}},
+  {"now": "2027-09-02T21:30", "person": "Sara", "log": [2, 106], "then": {"status": "ACTIVE", "position": 106, "next": 3, "nightsLeft": 88, "loadChange": 0, "tonight": [106, 147], "nights": "2R 1N 87L"}},
+  {"now": "2027-09-03T21:30", "person": "Sara", "log": [3, 147], "then": {"status": "ACTIVE", "position": 147, "next": 4, "nightsLeft": 87, "loadChange": 0, "tonight": [147, 190], "nights": "3R 1N 86L"}},
+  {"now": "2027-09-04T21:30", "person": "Sara", "log": [4, 190], "then": {"status": "ACTIVE", "position": 190, "next": 5, "nightsLeft": 86, "loadChange": 0, "tonight": [190, 223], "nights": "4R 1N 85L"}},
+  {"now": "2027-09-08T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 190, "next": 8, "nightsLeft": 83, "loadChange": 4, "tonight": [190, 223], "nights": "4R 3M 1N 82L"}},
+  {"now": "2027-09-08T21:30", "person": "Sara", "log": [8, 223], "then": {"status": "ACTIVE", "position": 223, "next": 9, "nightsLeft": 82, "loadChange": 4, "tonight": [223, 257], "nights": "4R 3M 1R 1N 81L"}},
+  {"now": "2027-09-08T21:30", "person": "Sara", "log": [9, 257], "then": {"status": "ACTIVE", "position": 257, "next": 10, "nightsLeft": 81, "loadChange": 4, "tonight": [257, 292], "nights": "4R 3M 2R 1N 80L"}},
+  {"now": "2027-09-09T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 257, "next": 10, "nightsLeft": 81, "loadChange": 4, "tonight": [257, 292], "nights": "4R 3M 2R 1N 80L"}},
+  {"now": "2027-09-09T21:30", "person": "Sara", "log": [6, 206], "then": {"status": "ACTIVE", "position": 257, "next": 10, "nightsLeft": 81, "loadChange": 4, "tonight": [257, 292], "nights": "4R 1M 1R 1M 2R 1N 80L"}},
+  {"now": "2027-09-11T21:30", "person": "Sara", "pause": true, "then": {"status": "PAUSED", "position": 257, "next": 11, "nightsLeft": 80, "loadChange": 5, "tonight": [257, 292], "nights": "4R 1M 1R 1M 2R 1M 1N 79L"}},
+  {"now": "2027-10-01T21:30", "person": "Sara", "pause": false, "then": {"status": "ACTIVE", "position": 257, "next": 31, "nightsLeft": 60, "loadChange": 40, "tonight": [257, 306], "nights": "4R 1M 1R 1M 2R 21M 1N 59L"}},
+  {"now": "2027-10-01T21:30", "person": "Sara", "log": [31, 606], "then": {"status": "ACTIVE", "position": 606, "next": 32, "nightsLeft": 59, "loadChange": 28, "tonight": [606, 667], "nights": "4R 1M 1R 1M 2R 21M 1R 1N 58L"}},
+  {"now": "2027-10-02T21:30", "person": "Sara", "edit": {"nights": 60}, "then": {"status": "ACTIVE", "position": 606, "next": 32, "nightsLeft": 29, "loadChange": 74, "tonight": [606, 709], "nights": "4R 1M 1R 1M 2R 21M 1R 1N 28L"}},
+  {"now": "2027-10-02T21:30", "person": "Sara", "log": [32, 709], "then": {"status": "ACTIVE", "position": 709, "next": 33, "nightsLeft": 28, "loadChange": 74, "tonight": [709, 815], "nights": "4R 1M 1R 1M 2R 21M 2R 1N 27L"}},
+  {"now": "2027-10-03T21:30", "person": "Sara", "log": [33, 815], "then": {"status": "ACTIVE", "position": 815, "next": 34, "nightsLeft": 27, "loadChange": 74, "tonight": [815, 940], "nights": "4R 1M 1R 1M 2R 21M 3R 1N 26L"}},
+  {"now": "2027-10-04T21:30", "person": "Sara", "edit": {"nights": 120}, "then": {"status": "ACTIVE", "position": 815, "next": 34, "nightsLeft": 87, "loadChange": 8, "tonight": [815, 858], "nights": "4R 1M 1R 1M 2R 21M 3R 1N 86L"}},
+  {"now": "2027-11-13T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 815, "next": 74, "nightsLeft": 47, "loadChange": 100, "tonight": [815, 884], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1N 46L"}},
+  {"now": "2027-11-13T21:30", "person": "Sara", "log": [74, 2384], "then": {"status": "ACTIVE", "position": 2384, "next": 75, "nightsLeft": 46, "loadChange": 25, "tonight": [2384, 2455], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1R 1N 45L"}},
+  {"now": "2027-12-13T21:30", "person": "Sara", "log": [104, 4093], "then": {"status": "ACTIVE", "position": 4093, "next": 105, "nightsLeft": 16, "loadChange": 72, "tonight": [4093, 4174], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1R 29M 1R 1N 15L"}},
+  {"now": "2028-01-02T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 4093, "next": 124, "nightsLeft": 1, "loadChange": 2657, "tonight": [4093, 6214], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1R 29M 1R 19M 1N"}},
+  {"now": "2028-01-02T21:30", "person": "Sara", "log": [124, 6014], "then": {"status": "ACTIVE", "position": 6014, "next": 125, "nightsLeft": 1, "loadChange": 29, "tonight": [6014, 6214], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1R 29M 1R 19M 1R 1N"}},
+  {"now": "2028-01-03T21:30", "person": "Sara", "log": [125, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "4R 1M 1R 1M 2R 21M 3R 40M 1R 29M 1R 19M 2R"}}],
+ "logs": {"Sara": [[1, 0, 65], [2, 65, 106], [3, 106, 147], [4, 147, 190], [6, 190, 206], [8, 206, 223], [9, 223, 257], [31, 257, 606], [32, 606, 709], [33, 709, 815], [74, 815, 2384], [104, 2384, 4093], [124, 4093, 6014], [125, 6014, 6214]]}},
+{"name": "a whole year, with weeks without reading", "firstEvening": "2027-11-20", "kind": "DAILY", "start": 0, "target": 6214, "nights": 365, "rakaat": 1, "people": ["Sara"], "steps": [
+  {"now": "2027-11-20T21:30", "person": "Sara", "log": [1, 22], "then": {"status": "ACTIVE", "position": 22, "next": 2, "nightsLeft": 364, "loadChange": 0, "tonight": [22, 32], "nights": "1R 1N 363L"}},
+  {"now": "2027-11-21T21:30", "person": "Sara", "log": [2, 32], "then": {"status": "ACTIVE", "position": 32, "next": 3, "nightsLeft": 363, "loadChange": 0, "tonight": [32, 45], "nights": "2R 1N 362L"}},
+  {"now": "2027-11-22T21:30", "person": "Sara", "log": [3, 45], "then": {"status": "ACTIVE", "position": 45, "next": 4, "nightsLeft": 362, "loadChange": 0, "tonight": [45, 61], "nights": "3R 1N 361L"}},
+  {"now": "2028-01-12T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 45, "next": 54, "nightsLeft": 312, "loadChange": 16, "tonight": [45, 63], "nights": "3R 50M 1N 311L"}},
+  {"now": "2028-01-12T21:30", "person": "Sara", "log": [54, 763], "then": {"status": "ACTIVE", "position": 763, "next": 55, "nightsLeft": 311, "loadChange": -7, "tonight": [763, 774], "nights": "3R 50M 1R 1N 310L"}},
+  {"now": "2028-04-21T21:30", "person": "Sara", "log": [154, 3276], "then": {"status": "ACTIVE", "position": 3276, "next": 155, "nightsLeft": 211, "loadChange": -39, "tonight": [3276, 3283], "nights": "3R 50M 1R 99M 1R 1N 210L"}},
+  {"now": "2028-11-07T21:30", "person": "Sara", "log": [354, 3405], "then": {"status": "ACTIVE", "position": 3405, "next": 355, "nightsLeft": 11, "loadChange": 992, "tonight": [3405, 3557], "nights": "3R 50M 1R 99M 1R 199M 1R 1N 10L"}},
+  {"now": "2028-11-08T21:30", "person": "Sara", "log": [355, 3557], "then": {"status": "ACTIVE", "position": 3557, "next": 356, "nightsLeft": 10, "loadChange": 996, "tonight": [3557, 3700], "nights": "3R 50M 1R 99M 1R 199M 2R 1N 9L"}},
+  {"now": "2028-11-17T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 3557, "next": 364, "nightsLeft": 2, "loadChange": 5381, "tonight": [3557, 4563], "nights": "3R 50M 1R 99M 1R 199M 2R 8M 1N 1L"}},
+  {"now": "2028-11-18T00:00", "person": "Sara", "then": {"status": "ACTIVE", "position": 3557, "next": 365, "nightsLeft": 1, "loadChange": 10863, "tonight": [3557, 6214], "nights": "3R 50M 1R 99M 1R 199M 2R 9M 1N"}},
+  {"now": "2028-11-19T00:00", "person": "Sara", "then": {"status": "ACTIVE", "position": 3557, "next": 366, "nightsLeft": 1, "loadChange": 10863, "tonight": [3557, 6214], "nights": "3R 50M 1R 99M 1R 199M 2R 10M 1N"}},
+  {"now": "2028-12-29T21:30", "person": "Sara", "log": [406, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "3R 50M 1R 99M 1R 199M 2R 50M 1R"}}],
+ "logs": {"Sara": [[1, 0, 22], [2, 22, 32], [3, 32, 45], [54, 45, 763], [154, 763, 3276], [354, 3276, 3405], [355, 3405, 3557], [406, 3557, 6214]]}},
+{"name": "two people read the same days", "firstEvening": "2028-02-27", "kind": "DAILY", "start": 3153, "target": 6214, "nights": 30, "rakaat": 1, "people": ["Sara", "Omar"], "steps": [
+  {"now": "2028-02-27T21:30", "person": "Sara", "log": [1, 3236], "then": {"status": "ACTIVE", "position": 3236, "next": 2, "nightsLeft": 29, "loadChange": 0, "tonight": [3236, 3298], "nights": "1R 1N 28L"}},
+  {"now": "2028-02-27T21:30", "person": "Omar", "log": [1, 3336], "then": {"status": "ACTIVE", "position": 3336, "next": 2, "nightsLeft": 29, "loadChange": -6, "tonight": [3336, 3405], "nights": "1R 1N 28L"}},
+  {"now": "2028-03-01T21:30", "person": "Omar", "then": {"status": "ACTIVE", "position": 3336, "next": 4, "nightsLeft": 27, "loadChange": 1, "tonight": [3336, 3405], "nights": "1R 2M 1N 26L"}},
+  {"now": "2028-03-01T21:30", "person": "Sara", "log": [4, 6214], "then": {"status": "ACTIVE", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1R 2M 1R 26F"}},
+  {"now": "2028-03-01T21:30", "person": "Omar", "log": [4, 6214], "then": {"status": "FINISHED", "position": 6214, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1R 2M 1R 26F"}}],
+ "logs": {"Sara": [[1, 3153, 3236], [4, 3236, 6214]], "Omar": [[1, 3153, 3336], [4, 3336, 6214]]}},
+{"name": "the days that can be logged are over, then the dates change", "firstEvening": "2027-01-01", "kind": "DAILY", "start": 0, "target": 292, "nights": 7, "rakaat": 1, "people": ["Sara"], "steps": [
+  {"now": "2027-01-01T21:30", "person": "Sara", "log": [1, 65], "then": {"status": "ACTIVE", "position": 65, "next": 2, "nightsLeft": 6, "loadChange": 0, "tonight": [65, 106], "nights": "1R 1N 5L"}},
+  {"now": "2029-09-25T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 65, "next": 999, "nightsLeft": 1, "loadChange": 497, "tonight": [65, 292], "nights": "1R 997M 1N"}},
+  {"now": "2029-09-26T21:30", "person": "Sara", "then": {"status": "ACTIVE", "position": 65, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "1R 6M"}},
+  {"now": "2029-09-26T21:30", "person": "Sara", "edit": {"firstEvening": "2029-09-25"}, "then": {"status": "ACTIVE", "position": 65, "next": 2, "nightsLeft": 6, "loadChange": 0, "tonight": [65, 106], "nights": "1R 1N 5L"}},
+  {"now": "2029-09-26T21:30", "person": "Sara", "log": [2, 292], "then": {"status": "FINISHED", "position": 292, "next": null, "nightsLeft": 0, "loadChange": 0, "tonight": [], "nights": "2R 5F"}}],
+ "logs": {"Sara": [[1, 0, 65], [2, 65, 292]]}}]

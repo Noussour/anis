@@ -15,13 +15,14 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.widget.TextViewCompat;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.Schedule.State;
 import io.github.noussour.anis.ui.Words;
 
 /**
- * One night of a khatma as a moon, with its number below. The phase is the date. Gold and a tick
- * mean recited, a gold ring means the night to recite now, and dashes mean no moon was lit.
+ * One night or day of a khatma as a moon, with its number below. The phase is the date. Gold and a
+ * tick mean recited, a gold ring means the one to recite now, and dashes mean no moon was lit.
  */
 @SuppressLint("ViewConstructor") // Only made in code, one for each night.
 public final class MoonCell extends AppCompatTextView {
@@ -35,7 +36,7 @@ public final class MoonCell extends AppCompatTextView {
     private final State state;
     private final double phase;
 
-    public MoonCell(Context context, int night, State state, Moon moon) {
+    public MoonCell(Context context, KhatmaKind kind, int night, State state, Moon moon) {
         super(context);
         this.state = state;
         phase = moon.phase();
@@ -52,16 +53,17 @@ public final class MoonCell extends AppCompatTextView {
         setContentDescription(
                 context.getString(
                         R.string.two_facts,
-                        context.getString(R.string.night, night),
-                        context.getString(name(state))));
+                        new Words(context).part(kind, night),
+                        context.getString(name(kind, state))));
     }
 
-    /** What a screen reader says, and the title of a night without verses. */
-    public static int name(State state) {
+    /** What a screen reader says, and the title of a part without verses. */
+    public static int name(KhatmaKind kind, State state) {
         return switch (state) {
             case RECITED -> R.string.night_state_recited;
             case MISSED -> R.string.night_state_missed;
-            case NEXT -> R.string.night_state_next;
+            case NEXT ->
+                    kind == KhatmaKind.DAILY ? R.string.day_state_next : R.string.night_state_next;
             case LATER -> R.string.night_state_later;
             case FREE -> R.string.night_nothing;
         };

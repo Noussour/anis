@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One khatma: its month as a sky, then the night chosen in it. -->
+<!-- One khatma: a month of it as a sky, then the night or the day chosen in it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -40,6 +40,44 @@
                 android:layout_marginBottom="@dimen/space_3"
                 android:visibility="gone"
                 tools:text="@string/status_paused" />
+
+            <!-- Only for a plan that is longer than one month. -->
+            <LinearLayout
+                android:id="@+id/months"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/earlier"
+                    style="@style/Widget.Anis.Button.Icon.Sky"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/days_before"
+                    android:rotation="180"
+                    app:icon="@drawable/ic_chevron" />
+
+                <TextView
+                    android:id="@+id/days_shown"
+                    style="@style/Widget.Anis.Text.Sky.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAlignment="center"
+                    tools:text="@string/days_shown" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/later"
+                    style="@style/Widget.Anis.Button.Icon.Sky"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/days_after"
+                    app:icon="@drawable/ic_chevron" />
+            </LinearLayout>
 
             <io.github.noussour.anis.ui.EvenGrid
                 android:id="@+id/nights"
