@@ -39,6 +39,9 @@ extension MushafIndex {
 extension Day {
     static var today: Day { Day(.now, secondsFromUTC: TimeZone.current.secondsFromGMT()) }
 
+    /// The evening of this night: after midnight it is still the one before.
+    static var tonight: Day { Schedule.evening(at: .now, secondsFromUTC: TimeZone.current.secondsFromGMT()) }
+
     /// Dates are stored without a time zone, so they are written in UTC.
     func formatted(_ style: Date.FormatStyle, in locale: Locale) -> String {
         var style = style.locale(locale)

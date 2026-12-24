@@ -70,7 +70,8 @@ Built by [`scripts/build_quran.py`](../scripts/build_quran.py) with the schema i
 | File | Rule | Used by |
 |---|---|---|
 | `planner.json` | Plans, missed nights, change of load | Python, Java, Swift |
-| `schedule.json` | Recited, missed, next and later nights | Python, Java, Swift |
+| `schedule.json` | Recited, missed, next and later nights. Which night an instant belongs to | Python, Java, Swift |
+| `ramadan.json` | Whole months, step by step: nights missed, corrected or cut short, pauses, changes, groups | Python, Java, Swift |
 | `prayer.json` | Prayer times of six cities on five days | Python, Java, Swift |
 | `moon.json` | Phase of the moon on an evening | Python, Java, Swift |
 | `search.json` | Normalising a query and the text to search | Python, Java, Swift |

@@ -30,7 +30,7 @@ public record KhatmaState(
 
     /** The plan a guest sees: the whole Quran with the default values, starting tonight. */
     public static KhatmaState example(App app) throws IOException {
-        LocalDate today = app.now().toLocalDate();
+        LocalDate tonight = Schedule.evening(app.now());
         Mushaf mushaf = app.quran().mushaf();
         Khatma khatma =
                 new Khatma(
@@ -39,7 +39,7 @@ public record KhatmaState(
                         0,
                         null,
                         false,
-                        today,
+                        tonight,
                         KhatmaForm.DEFAULT_NIGHTS,
                         KhatmaForm.DEFAULT_RAKAAT,
                         0,

@@ -12,6 +12,7 @@ sys.path.insert(0, str(SHARED / "reference"))
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
+from ramadan import stories  # noqa: E402
 from schedule import night_number, schedule  # noqa: E402
 from search import normalize  # noqa: E402
 
@@ -75,9 +76,18 @@ def schedules():
     evening = datetime.date(2027, 2, 7)
     clock = ("2027-02-07T20:30", "2027-02-08T01:15", "2027-02-08T11:59", "2027-02-08T12:00", "2027-02-06T21:00",
              "2027-03-08T21:00")
-    numbers = [{"firstEvening": evening.isoformat(), "now": now,
-                "night": night_number(evening, datetime.datetime.fromisoformat(now))} for now in clock]
-    return {"cases": cases, "nightNumbers": numbers}
+    # The end of a year, then the end of February in a leap year.
+    others = (("2027-12-30", "2028-01-01T00:40"), ("2027-12-30", "2028-01-01T12:00"), ("2028-02-28", "2028-03-01T09:00"))
+    numbers = [{"firstEvening": first, "now": now,
+                "night": night_number(datetime.date.fromisoformat(first), datetime.datetime.fromisoformat(now))}
+               for first, now in [(evening.isoformat(), now) for now in clock] + list(others)]
+    # The same instant for a person who travels: the clock of the place decides.
+    instant = datetime.datetime(2027, 2, 10, 10, 30, tzinfo=datetime.timezone.utc)
+    travels = [{"firstEvening": evening.isoformat(), "instant": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "minutesFromUtc": minutes, "night": night_number(
+                    evening, instant.astimezone(datetime.timezone(datetime.timedelta(minutes=minutes))))}
+               for minutes in (-660, 60, 89, 90, 120, 840)]
+    return {"cases": cases, "nightNumbers": numbers, "travels": travels}
 
 
 def prayer():
@@ -124,13 +134,29 @@ def password():
             "iterations": rounds, "keyHex": key.hex()}
 
 
+def by_step(months):
+    """One step on each line, so that a story can be read from one evening to the next."""
+    def line(value):
+        return json.dumps(value, ensure_ascii=False)
+
+    written = []
+    for month in months:
+        steps = ",\n".join("  " + line(step) for step in month["steps"])
+        head = line({key: value for key, value in month.items() if key not in ("steps", "logs")})
+        written.append(f'{head[:-1]}, "steps": [\n{steps}],\n "logs": {line(month["logs"])}}}')
+    return "[" + ",\n".join(written) + "]\n"
+
+
 def main():
     stale = []
-    for name, value in {"planner": planner(), "schedule": schedules(), "prayer": prayer(), "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
+    for name, value in {"planner": planner(), "schedule": schedules(), "ramadan": stories(mushaf()), "prayer": prayer(),
+                        "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
         compact = name in ("planner", "schedule")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
                              indent=None if compact else 2) + "\n"
+        if name == "ramadan":
+            content = by_step(value)
         if not path.exists() or path.read_text(encoding="utf-8") != content:
             stale.append(path.name)
             if "--check" not in sys.argv:

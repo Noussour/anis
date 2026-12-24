@@ -29,7 +29,12 @@ struct ScheduleTests {
             let night: Int
         }
         let cases: [Case]
+        struct Travel: Decodable {
+            let firstEvening, instant: String
+            let minutesFromUtc, night: Int
+        }
         let nightNumbers: [NightNumber]
+        let travels: [Travel]
     }
 
     // AC-016-1
@@ -58,11 +63,33 @@ struct ScheduleTests {
         #expect(schedule.nights == nights)
     }
 
+    /// A person who travels: the clock of the place decides.
+    @Test func tonightFollowsTheClockOfThePlace() throws {
+        for expected in try Shared.fixture("schedule", as: Fixture.self).travels {
+            let now = try Date(expected.instant, strategy: .iso8601)
+            let evening = try #require(Day(iso: expected.firstEvening))
+            let night = Schedule.night(at: now, firstEvening: evening, secondsFromUTC: expected.minutesFromUtc * 60)
+            #expect(night == expected.night, "\(expected.minutesFromUtc) minutes from UTC")
+        }
+    }
+
     @Test func aNightLastsUntilNoon() throws {
         for expected in try Shared.fixture("schedule", as: Fixture.self).nightNumbers {
             let now = try Date(expected.now + ":00Z", strategy: .iso8601)
             let evening = try #require(Day(iso: expected.firstEvening))
             #expect(Schedule.night(at: now, firstEvening: evening, secondsFromUTC: 0) == expected.night)
+        }
+    }
+
+    /// FR-006: the example starts tonight, and after midnight tonight is still the same evening.
+    @Test(.enabled(if: Shared.hasQuran, "Run `make quran` first"))
+    func theExampleStartsOnTheEveningOfThisNight() throws {
+        let library = try Library(
+            quran: QuranDatabase(database: Shared.quran, manifest: Shared.manifest), user: .inMemory())
+        for now in ["2027-02-07T21:30:00Z", "2027-02-08T01:15:00Z"] {
+            let example = try library.examplePlan(at: Date(now, strategy: .iso8601), secondsFromUTC: 0)
+            #expect(example.khatma.day(ofNight: 1) == Day(iso: "2027-02-07"), "\(now)")
+            #expect(example.schedule.next?.night == 1, "\(now)")
         }
     }
 }

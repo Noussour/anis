@@ -21,6 +21,7 @@ import io.github.noussour.anis.domain.KhatmaForm;
 import io.github.noussour.anis.domain.KhatmaForm.Field;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Problem;
+import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
@@ -81,7 +82,7 @@ public class KhatmaFormActivity extends MemberScreen {
             views.name.setText(R.string.khatma_default_name);
             views.nights.setValue(KhatmaForm.DEFAULT_NIGHTS);
             views.rakaat.setValue(KhatmaForm.DEFAULT_RAKAAT);
-            showDate(app.now().toLocalDate());
+            showDate(Schedule.evening(app.now()));
         } else {
             showDate((LocalDate) savedInstanceState.getSerializable(FIRST_EVENING));
         }
@@ -222,7 +223,9 @@ public class KhatmaFormActivity extends MemberScreen {
                         surahs.get(views.from.getSelectedItemPosition()).start(),
                         surahs.get(views.to.getSelectedItemPosition()).end(),
                         Fields.text(views.note));
-        Map<Field, Problem> problems = KhatmaForm.check(draft, group != 0, choices.logs());
+        int savedNights = choices.khatma() == null ? 0 : choices.khatma().nights();
+        Map<Field, Problem> problems =
+                KhatmaForm.check(draft, group != 0, choices.logs(), savedNights);
         showProblem(views.nightsProblem, problems.get(Field.NIGHTS));
         showProblem(views.rangeProblem, problems.get(Field.RANGE));
         if (!Fields.report(fields, problems)) {

@@ -67,13 +67,14 @@ public struct KhatmaDraft: Equatable, Sendable {
         case name, nights, rakaat, range
     }
 
-    /// `logs` are the nights already recited by anyone, empty for a new khatma.
-    public func problems(logs: [NightLog] = []) -> [Field: Problem] {
+    /// `logs` are the nights already recited by anyone, and `savedNights` the number of nights before the change. That
+    /// number stays allowed when a night of the reserve was recited after them.
+    public func problems(logs: [NightLog] = [], savedNights: Int? = nil) -> [Field: Problem] {
         var problems: [Field: Problem] = [:]
         problems[.name] = AccountForm.nameProblem(name)
         if !Self.nightRange.contains(nights) {
             problems[.nights] = .badNights
-        } else if nights < logs.map(\.night).max() ?? 0 {
+        } else if nights < logs.map(\.night).max() ?? 0, nights != savedNights {
             problems[.nights] = .nightsAlreadyRecited
         }
         if !Self.rakaatRange.contains(rakaat) || !rakaat.isMultiple(of: 2) {
@@ -142,5 +143,11 @@ public struct NightLimits: Equatable, Sendable {
         guard let verse else { return .badVerse }
         if verse < start { return .beforeNightStart }
         return verse > end ? .afterLimit : nil
+    }
+
+    /// The verse that the form shows first: what was logged, else what was planned, else where the night starts. Never
+    /// the furthest verse, because saving it without a look would finish the khatma.
+    public func proposal(logged: Int?, planned: Int?) -> Int {
+        min(max(logged ?? planned ?? start, min(start + 1, end)), end)
     }
 }

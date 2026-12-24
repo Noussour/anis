@@ -180,6 +180,56 @@ struct RepositoryTests {
         #expect(try khatmas.logs(of: id, by: sara) == logs, "a refused night changes nothing")
     }
 
+    // FR-015
+    @Test func aMissedNightProposesWhereItStarts() throws {
+        let sara = try signUp("Sara").id
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.logNight(3, of: id, by: sara, end: 300)
+        let khatma = try #require(try khatmas.find(id, for: sara))
+        let last = NightLimits(of: 4, khatma: khatma, logs: try khatmas.logs(of: id, by: sara))
+        #expect(last.end == khatma.draft.target)
+        #expect(last.proposal(logged: nil, planned: nil) == 301, "one tap must not finish the khatma")
+        #expect(last.proposal(logged: nil, planned: 420) == 420)
+        #expect(last.proposal(logged: 350, planned: 420) == 350)
+        try khatmas.logNight(5, of: id, by: sara, end: 500)
+        let between = NightLimits(of: 4, khatma: khatma, logs: try khatmas.logs(of: id, by: sara))
+        #expect(between.proposal(logged: nil, planned: nil) == 301, "nor take the verses of the next night")
+        #expect(between.proposal(logged: 900, planned: nil) == 500)
+    }
+
+    // FR-015: a rak'a never ends before its night starts.
+    @Test func aLongerNightTakesTheRakaatOfTheNextOne() throws {
+        let sara = try signUp("Sara").id
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.logNight(1, of: id, by: sara, end: 100)
+        try khatmas.logNight(2, of: id, by: sara, end: 200, rakaaEnds: [125, 150, 175, 200])
+        try khatmas.logNight(1, of: id, by: sara, end: 150)
+        #expect(try khatmas.rakaaEnds(ofNight: 2, khatma: id, by: sara) == [175, 200])
+        // A prayer planned before the night before was corrected.
+        try khatmas.logNight(2, of: id, by: sara, end: 200, rakaaEnds: [125, 150, 175, 200])
+        #expect(try khatmas.rakaaEnds(ofNight: 2, khatma: id, by: sara) == [175, 200])
+    }
+
+    // FR-013
+    @Test func aKhatmaWithAReserveNightCanBeRenamed() throws {
+        let sara = try signUp("Sara").id
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.logNight(30, of: id, by: sara, end: 100)
+        try khatmas.update(id, with: draft("New name"), by: sara)
+        #expect(try khatmas.find(id, for: sara)?.draft.name == "New name")
+    }
+
+    @Test func changingOnlyTheMinutesKeepsTheConfirmedRakaat() throws {
+        let sara = try signUp("Sara").id
+        let id = try khatmas.create(draft("Ramadan"), by: sara)
+        try khatmas.logNight(1, of: id, by: sara, end: 100, minutes: 45, rakaaEnds: [50, 100])
+        try khatmas.correctNight(1, of: id, by: sara, end: 100, minutes: 60)
+        #expect(try khatmas.rakaaEnds(ofNight: 1, khatma: id, by: sara) == [50, 100])
+        #expect(try khatmas.logs(of: id, by: sara).map(\.minutes) == [60])
+        try khatmas.correctNight(1, of: id, by: sara, end: 90, minutes: 60)
+        #expect(try khatmas.rakaaEnds(ofNight: 1, khatma: id, by: sara) == [])
+    }
+
     // FR-013
     @Test func theLeaderKeepsTheNightsOfTheMembers() throws {
         let sara = try signUp("Sara").id

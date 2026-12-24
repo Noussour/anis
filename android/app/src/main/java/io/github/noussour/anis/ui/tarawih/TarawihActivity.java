@@ -28,6 +28,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityTarawihBinding;
@@ -519,10 +520,15 @@ public class TarawihActivity extends Screen {
         app.drafts().save(draft);
     }
 
-    /** AC-040-1. Nothing of a wrong text is shown, so there is no prayer to continue. */
+    /**
+     * AC-040-1. Nothing of a wrong text is shown, so there is no prayer to continue. After any
+     * other failure the prayer stays, and home offers it again (QR-007).
+     */
     @Override
     protected void onFailure(Exception e) {
-        app.drafts().clear(draft.userId());
+        if (e instanceof QuranDatabase.TextMismatchException) {
+            app.drafts().clear(draft.userId());
+        }
         super.onFailure(e);
     }
 }

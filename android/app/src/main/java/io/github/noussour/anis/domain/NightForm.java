@@ -4,7 +4,7 @@ import java.util.List;
 
 /** Where a night starts, and how far it may go. */
 public record NightForm(int start, int limit) {
-    private static final int MAX_MINUTES = 600;
+    static final int MAX_MINUTES = 600;
 
     /**
      * A night starts where the one before it stopped. It may reach the end of the next logged

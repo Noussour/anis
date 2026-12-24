@@ -104,7 +104,9 @@ public struct KhatmaRepository: Sendable {
         try writer.write { db in
             let old = try Self.requireEditable(db, khatma, for: user)
             let logs = try Self.logs(db, of: khatma)
-            guard draft.problems(logs: logs).isEmpty, logs.isEmpty || draft.start == old.draft.start else {
+            guard draft.problems(logs: logs, savedNights: old.draft.nights).isEmpty,
+                logs.isEmpty || draft.start == old.draft.start
+            else {
                 throw Failure.doesNotFitRecitedNights
             }
             try db.execute(
@@ -201,8 +203,24 @@ public struct KhatmaRepository: Sendable {
                         WHERE khatma_id = :khatma AND user_id = :user AND night > :night)
                     """,
                 arguments: ["end": end, "khatma": khatmaID, "user": user, "night": night])
+            // A rak'a that now ends before its night starts belongs to the night before.
+            try db.execute(
+                sql: """
+                    DELETE FROM rakaa_log
+                    WHERE night_log_id IN (SELECT id FROM night_log WHERE khatma_id = ? AND user_id = ?)
+                      AND end_verse <= (SELECT start_verse FROM night_log WHERE id = rakaa_log.night_log_id)
+                    """,
+                arguments: [khatmaID, user])
             try Self.updateFinished(db, khatmaID)
         }
+    }
+
+    /// Saves a night from its form. The rak'at confirmed after a prayer stay when only the minutes change.
+    public func correctNight(_ night: Int, of khatmaID: Int64, by user: Int64, end: Int, minutes: Int?) throws {
+        let confirmed = try rakaaEnds(ofNight: night, khatma: khatmaID, by: user)
+        try logNight(
+            night, of: khatmaID, by: user, end: end, minutes: minutes, rakaaEnds: confirmed.last == end ? confirmed : []
+        )
     }
 
     /// End of each rak'a confirmed on one night, empty when the night was logged by hand.

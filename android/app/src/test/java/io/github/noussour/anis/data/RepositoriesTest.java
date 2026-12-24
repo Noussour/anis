@@ -280,6 +280,30 @@ public class RepositoriesTest {
         assertEquals("a refused night changes nothing", 2, khatmas.logs(sara, id).size());
     }
 
+    /** FR-015: a rak'a never ends before its night starts. */
+    @Test
+    public void aLongerNightTakesTheRakaatOfTheNextOne() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 1, 100, null, List.of());
+        khatmas.logNight(sara, id, 2, 200, null, List.of(125, 150, 175, 200));
+        khatmas.logNight(sara, id, 1, 150, null, List.of());
+        assertEquals(List.of(175, 200), khatmas.rakaaEnds(sara, id, 2));
+        // A prayer planned before the night before was corrected.
+        khatmas.logNight(sara, id, 2, 200, null, List.of(125, 150, 175, 200));
+        assertEquals(List.of(175, 200), khatmas.rakaaEnds(sara, id, 2));
+    }
+
+    /** FR-013. */
+    @Test
+    public void aKhatmaWithAReserveNightCanBeRenamed() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 30, 100, null, List.of());
+        khatmas.update(sara, id, draft("New name", 0, "2027-02-07"));
+        assertEquals("New name", khatmas.find(sara, id).name());
+    }
+
     /** FR-017. */
     @Test
     public void finishesWithTheLastVerse() throws Exception {

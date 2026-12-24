@@ -28,7 +28,11 @@ public struct PrayerDraft: Codable, Equatable, Sendable {
         seen = instant
     }
 
-    public var minutes: Int { max(0, Int(seen.timeIntervalSince(started) / 60)) }
+    /// Inside the limits of the form, even when the clock of the phone was changed meanwhile.
+    public var minutes: Int {
+        let limits = NightLimits.minutes
+        return min(max(Int(seen.timeIntervalSince(started) / 60), limits.lowerBound), limits.upperBound)
+    }
 }
 
 /// The rows of the tarawih screen: the verses of each rak'a, then the mark where it stops. The next rak'a follows its

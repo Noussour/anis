@@ -23,9 +23,11 @@ public final class KhatmaForm {
     /**
      * @param needsGroup the person chose a group khatma
      * @param logs nights already recited, empty for a new khatma
+     * @param savedNights the number of nights before the change, 0 for a new khatma. It stays
+     *     allowed when a night of the reserve was recited after them
      */
     public static Map<Field, Problem> check(
-            KhatmaDraft draft, boolean needsGroup, List<NightLog> logs) {
+            KhatmaDraft draft, boolean needsGroup, List<NightLog> logs, int savedNights) {
         Map<Field, Problem> problems = new EnumMap<>(Field.class);
         Problem badName = AccountForm.checkName(draft.name());
         if (badName != null) {
@@ -42,7 +44,7 @@ public final class KhatmaForm {
         }
         if (draft.nights() < 1 || draft.nights() > Schedule.LAST_NIGHT) {
             problems.put(Field.NIGHTS, Problem.BAD_NIGHTS);
-        } else if (draft.nights() < lastNight) {
+        } else if (draft.nights() < lastNight && draft.nights() != savedNights) {
             problems.put(Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED);
         }
         if (draft.rakaat() < 2 || draft.rakaat() > MAX_RAKAAT || draft.rakaat() % 2 != 0) {

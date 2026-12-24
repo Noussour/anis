@@ -16,17 +16,17 @@ The rule behind every plan. Reference: [`shared/reference/planner.py`](../shared
 
 ## Which night is tonight
 
-Reference: [`shared/reference/schedule.py`](../shared/reference/schedule.py), cases in `shared/fixtures/schedule.json`.
+Reference: [`shared/reference/schedule.py`](../shared/reference/schedule.py), cases in `shared/fixtures/schedule.json`. Whole months, one evening after the other, are written as stories in [`shared/reference/ramadan.py`](../shared/reference/ramadan.py). Both apps replay them on a real database, from `shared/fixtures/ramadan.json`.
 
-1. **A night belongs to its evening until noon the next day**, because people pray after midnight. The start date is the evening of the first tarawih.
+1. **A night belongs to its evening until noon the next day**, because people pray after midnight. The clock of the phone decides, in its present time zone. The start date is the evening of the first tarawih, so after midnight a new khatma proposes the evening before.
 2. The **position** is the furthest verse recited. Each person has their own, also in a group.
 3. The **next night** is tonight, or the night after the last one recited when that is later. Praying ahead is allowed.
 4. Nights without a record before the next night are **missed**. They stay empty and nothing blames the person. They can still be filled in later.
-5. After the planned nights, the nights up to the 30th are a **reserve**: one night takes everything left. After the 30th, the person changes the dates or the number of nights.
+5. After the planned nights, the nights up to the 30th are a **reserve**: one night takes everything left. After the 30th, the person changes the dates or the number of nights. A night recited in the reserve does not block other changes of the khatma.
 
 ## Missing a night
 
-There is no special case. The app calls the same function from the real position with the nights that remain. Nights already recited never change.
+There is no special case. The app calls the same function from the real position with the nights that remain. Nights already recited never change, except when the night before one of them is corrected: it then starts later, and the rak'at that end before its new start are removed.
 
 The app states the change of load as a percentage, `load_change_percent`, rounded half up. It says it once, without blame, and offers two choices: accept, or change the number of nights.
 
