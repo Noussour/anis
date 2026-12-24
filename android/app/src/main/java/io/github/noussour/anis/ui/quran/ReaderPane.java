@@ -30,6 +30,8 @@ final class ReaderPane {
     private MushafIndex index;
     private long userId;
     private ReaderAdapter adapter;
+    private ReaderVoice voice;
+    private boolean listens;
     private int asked;
 
     /** The surah and the page named at the top, 0 before the text is shown. */
@@ -44,7 +46,11 @@ final class ReaderPane {
         this.app = App.of(screen);
         this.views = views;
         views.toolbar.setOnMenuItemClickListener(item -> {
-            askForSize();
+            if (item.getItemId() == R.id.size) {
+                askForSize();
+            } else if (voice != null) {
+                voice.toggle();
+            }
             return true;
         });
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
@@ -70,6 +76,21 @@ final class ReaderPane {
                 this::show);
     }
 
+    boolean isListening() {
+        return voice != null && voice.isOn();
+    }
+
+    /** Follows the voice again as soon as the text is shown, when the phone was turned. */
+    void listen() {
+        listens = true;
+    }
+
+    void stopListening() {
+        if (voice != null) {
+            voice.stop();
+        }
+    }
+
     boolean isOpen() {
         return adapter != null;
     }
@@ -81,21 +102,28 @@ final class ReaderPane {
                 new ReaderAdapter(text.verses(), index, text.font(), app.settings().readingSize());
         views.loading.setVisibility(View.GONE);
         views.verses.setAdapter(adapter);
+        voice = new ReaderVoice(screen, views, adapter, text.verses());
         goTo(asked > 0 ? asked : Math.max(app.settings().readingVerse(userId), 1));
         views.verses.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
                     @Override
-                    public void onScrollStateChanged(AbsListView list, int state) {}
+                    public void onScrollStateChanged(AbsListView list, int state) {
+                        voice.onScroll(state);
+                    }
 
                     @Override
                     public void onScroll(AbsListView list, int top, int visible, int total) {
                         showPlace(adapter.verseAt(top));
                     }
                 });
+        if (listens) {
+            voice.toggle();
+        }
     }
 
     private void goTo(int verse) {
         views.verses.setSelection(adapter.positionOf(Math.min(verse, index.verses())));
+        views.verses.post(voice::onMovedByHand);
     }
 
     /** Called for every movement of the list, so it changes nothing while the place is the same. */

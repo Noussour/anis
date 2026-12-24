@@ -35,4 +35,18 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center" />
     </FrameLayout>
+
+    <!-- Until the first words are found. -->
+    <TextView
+        android:id="@+id/voice_hint"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:drawablePadding="@dimen/space_2"
+        android:gravity="center_vertical"
+        android:padding="@dimen/space_4"
+        android:text="@string/reader_voice_hint"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_voice" />
 </LinearLayout>

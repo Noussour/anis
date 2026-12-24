@@ -1,4 +1,4 @@
-package io.github.noussour.anis.ui.tarawih;
+package io.github.noussour.anis.ui.voice;
 
 import android.Manifest;
 import android.app.Service;
@@ -22,9 +22,9 @@ import io.github.noussour.anis.domain.Passage;
 import java.util.function.Consumer;
 
 /**
- * Follows the voice while the tarawih screen is bound to it (FR-054). The model runs on the phone,
- * and the sound stays in memory for 7 seconds: nothing is written or sent. The work runs on its own
- * thread, because a service runs on the main one.
+ * Follows the voice while a screen with the text is bound to it (FR-043 and FR-054). The model runs
+ * on the phone, and the sound stays in memory for 7 seconds: nothing is written or sent. The work
+ * runs on its own thread, because a service runs on the main one.
  */
 public class VoiceService extends Service {
     /** Two seconds of sound wait here while the model works. */
@@ -34,28 +34,49 @@ public class VoiceService extends Service {
     private static final int WAITING_MILLIS = 10;
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Ear ear = new Ear();
+    private final Ear ear = new Here();
     private volatile boolean listening;
     @Nullable private volatile VoiceFollower follower;
 
-    /** What the screen sees of the service. */
-    public final class Ear extends Binder {
+    /** What a screen sees of the service. Moving and looking work as soon as it listens. */
+    public interface Ear extends IBinder {
         /**
-         * Starts at this letter. {@code screen} gets an answer each half second on the main thread,
-         * and null when the microphone is refused, missing or taken by a call.
+         * {@code screen} gets an answer each half second on the main thread, and null when the
+         * microphone is refused, missing or taken by a call.
          */
-        void listen(Passage passage, int place, Consumer<VoiceFollower.Answer> screen) {
+        void listen(Passage passage, Consumer<VoiceFollower.Answer> screen);
+
+        /** The person is at this letter. */
+        void move(int place);
+
+        /** The person starts anywhere between these letters. */
+        void look(int from, int until);
+    }
+
+    private final class Here extends Binder implements Ear {
+        @Override
+        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
             if (!listening) {
                 listening = true;
-                new Thread(() -> work(passage, place, screen), "voice").start();
+                VoiceFollower made = new VoiceFollower(passage);
+                follower = made;
+                new Thread(() -> work(made, screen), "voice").start();
             }
         }
 
-        /** The person turned the page. */
-        void move(int place) {
+        @Override
+        public void move(int place) {
             VoiceFollower current = follower;
             if (current != null) {
                 current.move(place);
+            }
+        }
+
+        @Override
+        public void look(int from, int until) {
+            VoiceFollower current = follower;
+            if (current != null) {
+                current.look(from, until);
             }
         }
     }
@@ -77,15 +98,13 @@ public class VoiceService extends Service {
         super.onDestroy();
     }
 
-    private void work(Passage passage, int place, Consumer<VoiceFollower.Answer> screen) {
+    private void work(VoiceFollower made, Consumer<VoiceFollower.Answer> screen) {
         AudioRecord microphone = microphone();
         OfflineRecognizer model = null;
         try {
             if (microphone != null) {
                 model = new OfflineRecognizer(getAssets(), config());
-                VoiceFollower made = new VoiceFollower(writer(model), passage, place);
-                follower = made;
-                listen(microphone, made, screen);
+                listen(microphone, writer(model), made, screen);
             }
         } catch (IllegalStateException | IllegalArgumentException e) {
             Log.w("VoiceService", "the voice cannot be followed");
@@ -146,7 +165,10 @@ public class VoiceService extends Service {
     }
 
     private void listen(
-            AudioRecord microphone, VoiceFollower made, Consumer<VoiceFollower.Answer> screen) {
+            AudioRecord microphone,
+            VoiceFollower.Recognizer writer,
+            VoiceFollower made,
+            Consumer<VoiceFollower.Answer> screen) {
         microphone.startRecording();
         while (listening) {
             float[] piece = new float[VoiceFollower.PIECE];
@@ -156,7 +178,7 @@ public class VoiceService extends Service {
                 return;
             }
             boolean late = SystemClock.elapsedRealtime() - start < WAITING_MILLIS;
-            VoiceFollower.Answer answer = made.add(piece, late);
+            VoiceFollower.Answer answer = made.add(writer, piece, late);
             if (answer != null) {
                 main.post(() -> screen.accept(answer));
             }

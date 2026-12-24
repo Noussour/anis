@@ -4,7 +4,7 @@
 
 - **A plan that forgives.** Choose a week, a month, a year, or the nights of Ramadan. Miss one, and the rest is recalculated from where you really stopped.
 - **Tarawih mode.** Large Warsh text, a dark quiet screen, and the exact place to stop in each rak'a.
-- **Hands free, in time.** The text follows your voice and shows the verse you recite. If it loses you, it waits. It never corrects you.
+- **Hands free, in time.** During prayer or simple reading, the text follows your voice and shows the verse you recite. If it loses you, it waits. It never corrects you.
 - **Read together.** Finish one khatma as a family, with one person leading.
 - **Private by design.** No internet, no ads, no recording. An account is optional and stays on your phone.
 

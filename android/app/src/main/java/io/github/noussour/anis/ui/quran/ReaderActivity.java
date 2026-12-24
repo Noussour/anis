@@ -15,9 +15,11 @@ import io.github.noussour.anis.ui.Screen;
 public class ReaderActivity extends Screen {
     private static final String VERSE = "verse";
     private static final String OPENED = "opened";
+    private static final String LISTENS = "listens";
 
     private ReaderPane reader;
     private View verses;
+    private boolean listened;
 
     /** {@code verse} is 0 to continue where the reader stopped. */
     public static void open(Context from, int verse) {
@@ -34,6 +36,9 @@ public class ReaderActivity extends Screen {
         verses = views.verses;
         reader = new ReaderPane(this, views);
         boolean opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
+        if (savedInstanceState != null && savedInstanceState.getBoolean(LISTENS)) {
+            reader.listen();
+        }
         reader.open(opened ? 0 : getIntent().getIntExtra(VERSE, 0));
     }
 
@@ -52,12 +57,21 @@ public class ReaderActivity extends Screen {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putBoolean(OPENED, reader.isOpen());
+        state.putBoolean(LISTENS, listened && isChangingConfigurations());
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         reader.savePlace();
+        listened = reader.isListening();
+    }
+
+    /** Nobody is heard while another app is shown. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        reader.stopListening();
     }
 
     /** AC-040-1. */

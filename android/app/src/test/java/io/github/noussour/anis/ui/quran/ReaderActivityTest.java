@@ -6,14 +6,18 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.database.sqlite.SQLiteDatabase;
+import android.os.Binder;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.AbsListView;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
@@ -27,11 +31,16 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
+import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.voice.VoiceFollower;
+import io.github.noussour.anis.ui.voice.VoiceService;
 import java.io.File;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Consumer;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -114,6 +123,151 @@ public class ReaderActivityTest {
         }
         assertEquals(Settings.READING_SIZE_MAX, app.settings().readingSize());
         assertEquals(300, app.settings().readingVerse(Settings.GUEST));
+    }
+
+    /** FR-043: the verse being recited has a band, and the text goes on with the voice. */
+    @Test
+    public void followsAPersonWhoReadsAloud() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        FakeEar ear = new FakeEar();
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, VoiceService.class), ear);
+        try (ActivityScenario<Activity> screen = open(300)) {
+            screen.onActivity(ReaderActivityTest::touchTheMicrophone);
+            settle();
+            screen.onActivity(activity -> {
+                assertEquals(View.VISIBLE, hint(activity).getVisibility());
+                assertEquals(ear.passage.startOf(299), ear.from);
+                assertTrue(ear.until > ear.passage.endOf(300));
+            });
+
+            ear.says(ear.passage.startOf(300), true); // The second verse on the screen.
+            settle();
+            screen.onActivity(activity -> {
+                assertEquals(View.GONE, hint(activity).getVisibility());
+                assertEquals(List.of(1), recited(activity));
+            });
+
+            for (int verse = 301; verse < 320; verse++) {
+                ear.says(ear.passage.endOf(verse) - 1, true);
+                settle();
+                settle(); // A row that was not on the screen is measured when it comes.
+                ear.says(ear.passage.endOf(verse) - 1, true);
+                settle();
+                screen.onActivity(activity -> assertEquals(1, recited(activity).size()));
+            }
+
+            // Far from the voice, the person starts again anywhere on the screen.
+            screen.onActivity(activity -> {
+                ListView list = activity.findViewById(R.id.verses);
+                AbsListView.OnScrollListener listener = shadowOf(list).getOnScrollListener();
+                listener.onScrollStateChanged(
+                        list, AbsListView.OnScrollListener.SCROLL_STATE_TOUCH_SCROLL);
+                list.setSelection(1000);
+            });
+            settle();
+            screen.onActivity(activity -> {
+                ListView list = activity.findViewById(R.id.verses);
+                shadowOf(list)
+                        .getOnScrollListener()
+                        .onScrollStateChanged(list, AbsListView.OnScrollListener.SCROLL_STATE_IDLE);
+                assertEquals(List.of(), recited(activity));
+                assertTrue(ear.from > ear.passage.startOf(900));
+            });
+
+            ear.says(ear.passage.startOf(320), true); // Heard before the hand moved.
+            settle();
+            screen.onActivity(activity -> assertEquals(List.of(), recited(activity)));
+            ear.says(-1, false);
+            ear.says(ear.from, true);
+            settle();
+            screen.onActivity(activity -> {
+                assertEquals(1, recited(activity).size());
+                touchTheMicrophone(activity);
+                assertEquals(View.GONE, hint(activity).getVisibility());
+            });
+            ear.says(ear.passage.startOf(1), true); // Too late: nobody listens any more.
+            settle();
+            screen.onActivity(activity -> assertEquals(List.of(), recited(activity)));
+        }
+    }
+
+    /** FR-043: without a microphone, the person is told, and the text stays as it is. */
+    @Test
+    public void saysThatThereIsNoMicrophone() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        FakeEar ear = new FakeEar();
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, VoiceService.class), ear);
+        try (ActivityScenario<Activity> screen = open(300)) {
+            screen.onActivity(ReaderActivityTest::touchTheMicrophone);
+            settle();
+            ear.screen.accept(null);
+            settle();
+            screen.onActivity(activity -> {
+                assertEquals(View.GONE, hint(activity).getVisibility());
+                assertTrue(ShadowDialog.getLatestDialog().isShowing());
+            });
+            ShadowDialog.getLatestDialog().dismiss();
+        }
+    }
+
+    /** Answers in place of the model, which only runs on a phone. */
+    private static final class FakeEar extends Binder implements VoiceService.Ear {
+        Passage passage;
+        Consumer<VoiceFollower.Answer> screen;
+        int from;
+        int until;
+
+        @Override
+        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
+            this.passage = passage;
+            this.screen = screen;
+        }
+
+        @Override
+        public void move(int place) {}
+
+        @Override
+        public void look(int from, int until) {
+            this.from = from;
+            this.until = until;
+        }
+
+        void says(int place, boolean found) {
+            screen.accept(new VoiceFollower.Answer(place, found));
+        }
+    }
+
+    private static void touchTheMicrophone(Activity activity) {
+        activity.<MaterialToolbar>findViewById(R.id.toolbar)
+                .getMenu()
+                .performIdentifierAction(R.id.voice, 0);
+    }
+
+    private static View hint(Activity activity) {
+        return activity.findViewById(R.id.voice_hint);
+    }
+
+    /** The rows with a band, counted from the top of the screen. */
+    private static List<Integer> recited(Activity activity) {
+        ListView list = activity.findViewById(R.id.verses);
+        List<Integer> rows = new ArrayList<>();
+        for (int i = 0; i < list.getChildCount(); i++) {
+            if (list.getChildAt(i).isActivated()) {
+                rows.add(i);
+            }
+        }
+        return rows;
+    }
+
+    private void settle() throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        app.background().execute(done::countDown);
+        done.await();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
     }
 
     /** AC-040-1. */

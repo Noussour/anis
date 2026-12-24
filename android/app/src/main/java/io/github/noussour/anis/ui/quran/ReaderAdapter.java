@@ -25,6 +25,9 @@ final class ReaderAdapter extends BaseAdapter {
     private final Typeface font;
     private int size;
 
+    /** The verse being recited, or 0. */
+    private int recited;
+
     ReaderAdapter(List<Verse> verses, MushafIndex index, Typeface font, int size) {
         this.verses = verses;
         this.index = index;
@@ -35,6 +38,20 @@ final class ReaderAdapter extends BaseAdapter {
     void setSize(int newSize) {
         size = newSize;
         notifyDataSetChanged();
+    }
+
+    /** The list must update the rows it already shows. */
+    void setRecited(int verse) {
+        recited = verse;
+    }
+
+    boolean isRecited(int position) {
+        return recited > 0 && position == rowOf(recited);
+    }
+
+    /** The row of the verse itself, also when a title is before it. */
+    int rowOf(int verse) {
+        return verse - 1 + index.surahOf(verse).number();
     }
 
     /** The title of the surah for its first verse, otherwise the verse itself. */
@@ -123,6 +140,7 @@ final class ReaderAdapter extends BaseAdapter {
         }
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         text.setVerse(getItem(position).drawable());
+        text.setActivated(isRecited(position));
         return text;
     }
 }

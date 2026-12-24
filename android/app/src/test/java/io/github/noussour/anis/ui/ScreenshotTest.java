@@ -1,15 +1,22 @@
 package io.github.noussour.anis.ui;
 
+import static org.robolectric.Shadows.shadowOf;
+
+import android.Manifest;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.os.Binder;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.google.android.material.appbar.MaterialToolbar;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.EditProfileActivity;
@@ -31,9 +38,12 @@ import io.github.noussour.anis.ui.settings.SettingsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 import io.github.noussour.anis.ui.tarawih.TarawihActivity;
+import io.github.noussour.anis.ui.voice.VoiceFollower;
+import io.github.noussour.anis.ui.voice.VoiceService;
 import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.Consumer;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
@@ -228,6 +238,43 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void reader() throws Exception {
         draw("reader", new Intent(app, ReaderActivity.class).putExtra("verse", 8));
+    }
+
+    /** FR-043: a band behind the verse being recited. */
+    @Test
+    public void readerWithTheVoice() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        shadowOf(app)
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, VoiceService.class), new EarAtTheThirdVerse());
+        draw(
+                "reader_voice",
+                new Intent(app, ReaderActivity.class).putExtra("verse", 8),
+                screen ->
+                        screen.<MaterialToolbar>findViewById(R.id.toolbar)
+                                .getMenu()
+                                .performIdentifierAction(R.id.voice, 0));
+    }
+
+    /** Hears the third verse on the screen. The model itself only runs on a phone. */
+    private static final class EarAtTheThirdVerse extends Binder implements VoiceService.Ear {
+        private Passage passage;
+        private Consumer<VoiceFollower.Answer> screen;
+
+        @Override
+        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
+            this.passage = passage;
+            this.screen = screen;
+        }
+
+        @Override
+        public void move(int place) {}
+
+        @Override
+        public void look(int from, int until) {
+            int verse = passage.verseAt(from) + 2;
+            screen.accept(new VoiceFollower.Answer(passage.startOf(verse), true));
+        }
     }
 
     @Test

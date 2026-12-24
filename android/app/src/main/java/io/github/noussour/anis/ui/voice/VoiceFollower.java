@@ -1,4 +1,4 @@
-package io.github.noussour.anis.ui.tarawih;
+package io.github.noussour.anis.ui.voice;
 
 import io.github.noussour.anis.domain.Follower;
 import io.github.noussour.anis.domain.Letters;
@@ -7,9 +7,9 @@ import io.github.noussour.anis.domain.Pause;
 
 /**
  * Follows a voice in a known passage. It keeps the last 7 seconds of sound in memory and forgets
- * the rest. One thread uses it, except {@link #move}.
+ * the rest. One thread uses it, except {@link #move} and {@link #look}.
  */
-final class VoiceFollower {
+public final class VoiceFollower {
     /** Samples per second of the sound it expects, in one channel. */
     static final int RATE = 16_000;
 
@@ -25,22 +25,19 @@ final class VoiceFollower {
     }
 
     /**
-     * @param place the letter being recited
+     * @param place the letter being recited, or -1 while the person is looked for
      * @param found false in silence and for words that are not in the passage
      */
-    record Answer(int place, boolean found) {}
+    public record Answer(int place, boolean found) {}
 
-    private final Recognizer recognizer;
     private final Follower follower;
     private final Pause pause = new Pause();
     private float[] sound = new float[0];
     private int pieces;
     private int waiting;
 
-    VoiceFollower(Recognizer recognizer, Passage passage, int place) {
-        this.recognizer = recognizer;
+    VoiceFollower(Passage passage) {
         follower = new Follower(passage);
-        follower.move(place);
     }
 
     /** The person moved the text by hand. */
@@ -48,11 +45,16 @@ final class VoiceFollower {
         follower.move(place);
     }
 
+    /** The person starts anywhere between these letters. */
+    synchronized void look(int from, int until) {
+        follower.look(from, until);
+    }
+
     /**
      * Adds one piece of sound. There is an answer after each half second and null in between. When
      * the piece is late, no answer is made: a slow phone never falls behind the voice.
      */
-    Answer add(float[] piece, boolean late) {
+    Answer add(Recognizer recognizer, float[] piece, boolean late) {
         int kept = Math.min(sound.length, WINDOW - piece.length);
         float[] next = new float[kept + piece.length];
         System.arraycopy(sound, sound.length - kept, next, 0, kept);
@@ -69,7 +71,7 @@ final class VoiceFollower {
         synchronized (this) {
             double now = pieces * Pause.PIECE_MILLIS / 1000.0;
             boolean found = follower.hear(heard, pause.isPause(), now);
-            return new Answer(follower.place(), found);
+            return new Answer(follower.isLooking() ? -1 : follower.place(), found);
         }
     }
 }

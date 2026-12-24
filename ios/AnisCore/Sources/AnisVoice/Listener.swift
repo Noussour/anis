@@ -61,22 +61,24 @@ public final class Listener {
 
     /// What is known after an answer.
     public struct Answer: Equatable, Sendable {
-        /// The letter being recited.
-        public let place: Int
+        /// The letter being recited. Nil while the person is looked for.
+        public let place: Int?
         /// False in silence and for words that are not in the passage.
         public let isFound: Bool
     }
 
     /// Nil when the model cannot be read.
-    public init?(model: URL, tokens: URL, passage: Passage, at place: Int) {
+    public init?(model: URL, tokens: URL, passage: Passage) {
         guard let recognizer = Recognizer(model: model, tokens: tokens) else { return nil }
         self.recognizer = recognizer
         follower = Follower(passage)
-        follower.move(to: place)
     }
 
     /// The person moved the text by hand.
     public func move(to place: Int) { follower.move(to: place) }
+
+    /// The person starts anywhere between these letters.
+    public func look(in letters: Range<Int>) { follower.look(in: letters) }
 
     /// Adds one piece of sound. There is an answer after each half second, except when `isLate`: a slow phone then
     /// skips an answer, and never falls behind the voice.
@@ -89,6 +91,6 @@ public final class Listener {
         waiting = 0
         let isFound = follower.hear(
             recognizer.letters(in: sound), isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
-        return Answer(place: follower.place, isFound: isFound)
+        return Answer(place: follower.isLooking ? nil : follower.place, isFound: isFound)
     }
 }

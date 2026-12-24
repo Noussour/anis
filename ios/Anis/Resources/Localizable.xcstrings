@@ -2811,6 +2811,57 @@
         }
       }
     },
+    "reader.voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة صوتي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow my voice"
+          }
+        }
+      }
+    },
+    "reader.voiceHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ من أي آية في هذه الصفحة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recite from any verse of this page"
+          }
+        }
+      }
+    },
+    "reader.voiceRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكروفون غير متاح. يمكنك السماح به من إعدادات الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is not available. You can allow it in the settings of the device."
+          }
+        }
+      }
+    },
     "reading.progress": {
       "extractionState": "manual",
       "localizations": {

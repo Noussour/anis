@@ -33,6 +33,7 @@ io.github.noussour.anis
     ├── TwoPanes, Column, ReadableList   two parts side by side, widest line of a form or a list
     ├── StepperView, TileView, EvenGrid   small views shared by several screens
     ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code
+    ├── voice/              the microphone and the model, for the reader and tarawih mode
     └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
 ```
 

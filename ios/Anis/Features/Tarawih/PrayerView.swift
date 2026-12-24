@@ -121,7 +121,7 @@ struct PrayerView: View {
         }
         let row = min((app.draft ?? draft).row, content.text.rows.count - 1)
         let verse = content.text.rows[..<row].count { !$0.isMark }
-        voice.start(content.passage, at: content.passage.start(of: min(verse, content.passage.verses - 1)))
+        voice.start(content.passage, from: .at(content.passage.start(of: min(verse, content.passage.verses - 1))))
     }
 
     /// Closing the app loses at most the current rak'a (QR-007).

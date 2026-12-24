@@ -36,6 +36,8 @@ import io.github.noussour.anis.ui.Insets;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.quran.QuranFont;
+import io.github.noussour.anis.ui.voice.VoiceFollower;
+import io.github.noussour.anis.ui.voice.VoiceService;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -189,7 +191,8 @@ public class TarawihActivity extends Screen {
     /** Starts when both the text and the service are ready. */
     private void listen() {
         if (ear != null && passage != null && views.text.isReady()) {
-            ear.listen(passage, views.text.firstLetter(), this::onHeard);
+            ear.listen(passage, this::onHeard);
+            ear.move(views.text.firstLetter());
         } else if (ear != null && passage != null) {
             views.text.post(this::listen);
         }

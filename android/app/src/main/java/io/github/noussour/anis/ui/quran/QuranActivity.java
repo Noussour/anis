@@ -37,6 +37,7 @@ public class QuranActivity extends Screen {
     private static final String OPENED = "opened";
     private static final String SHOWN = "shown";
     private static final String PLACE = "place";
+    private static final String LISTENS = "listens";
 
     /** Enough to scroll through. A longer query finds fewer verses. */
     private static final int VERSES_SHOWN = 200;
@@ -57,6 +58,8 @@ public class QuranActivity extends Screen {
 
     /** Where the phone is folded like a book, null when it is flat. */
     private Rect spine;
+
+    private boolean listened;
 
     /** Something was opened beside the list. */
     private boolean opened;
@@ -90,6 +93,9 @@ public class QuranActivity extends Screen {
         if (Room.hasListAndDetail(this, spine)) {
             part = Room.putBeside(views.list, views.detail, spine);
             readBeside();
+            if (savedInstanceState != null && savedInstanceState.getBoolean(LISTENS)) {
+                beside.listen();
+            }
         } else if (opened) { // The window became narrow. What was being read stays.
             ReaderActivity.open(this, 0);
             opened = false;
@@ -125,6 +131,9 @@ public class QuranActivity extends Screen {
 
     /** Opens the text beside the list, at the last place read. */
     private void readBeside() {
+        if (beside != null) {
+            beside.stopListening();
+        }
         views.detail.removeAllViews();
         ActivityReaderBinding reader =
                 ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
@@ -144,14 +153,25 @@ public class QuranActivity extends Screen {
         super.onPause();
         if (beside != null) {
             beside.savePlace();
+            listened = beside.isListening();
         }
         left = reading == null ? null : reading(reading.userId());
+    }
+
+    /** Nobody is heard while another app is shown. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (beside != null) {
+            beside.stopListening();
+        }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putBoolean(OPENED, opened);
+        state.putBoolean(LISTENS, listened && isChangingConfigurations());
         state.putString(SHOWN, shown);
         state.putParcelable(PLACE, place == null ? views.results.onSaveInstanceState() : place);
     }

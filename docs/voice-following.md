@@ -20,7 +20,18 @@ Rules, in [`follower.py`](../shared/reference/follower.py):
 5. No correction, sound or vibration, ever.
 6. The rak'a count is an estimate. The person confirms it after the prayer.
 
-The microphone icon is gold while words are found, so the person sees that it works before starting to pray.
+In tarawih mode, the microphone icon is gold while words are found, so the person sees that it works before starting to pray.
+
+### In the reader
+
+Nobody knows where the person starts, so the first words are looked for in the verses on the screen, never in the whole Quran.
+
+1. A place needs 16 letters that fit, and no other place on the page that fits almost as well.
+2. Three answers in a row must agree. Until then nothing is highlighted.
+3. When the person turns the page or scrolls away, the search starts again there.
+4. After 8 seconds without a known word, the search starts again on the page, and the last band stays until another place is found.
+
+Measured on 280 starts anywhere on a page, from 14 recordings, in a studio and in a simulated room: no wrong place, and every place found. Half of them were found in 4 seconds and 9 out of 10 in 8.6. These are professional reciters, so expect longer times from other people.
 
 ## Technology
 
@@ -39,7 +50,7 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 - `shared/reference/follower.py` holds the rules. `shared/fixtures/follower.json` proves that Java and Swift do the same.
 - `Follower`, `Passage`, `Letters` and `Pause` know nothing about sound or screens.
 - `Listener` in `AnisVoice` (iPhone) and `VoiceFollower` (Android) join the model and the rules. `VoiceListener` and `VoiceService` own the microphone.
-- Nothing is written to disk. Listening stops when the screen closes.
+- Nothing is written to disk. Listening stops when the screen closes, or when another app comes in front.
 - `make voice` downloads the model and the Android library, and checks their digests. They are never committed.
 
 ## Test without a phone

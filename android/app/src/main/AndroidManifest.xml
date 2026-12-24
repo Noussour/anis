@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Tarawih mode measures how loud the voice is. No sound is stored or sent. -->
+    <!-- Follows the person who recites, in the reader and during prayer. No sound is stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature
@@ -146,9 +146,9 @@
             android:exported="false"
             android:label="@string/summary_title" />
 
-        <!-- Bound by the tarawih screen only, so it stops with it. -->
+        <!-- Bound only by a screen that follows the voice, so it stops with it. -->
         <service
-            android:name=".ui.tarawih.VoiceService"
+            android:name=".ui.voice.VoiceService"
             android:exported="false" />
 
         <!-- Not exported: only the system and Anis itself reach it. -->

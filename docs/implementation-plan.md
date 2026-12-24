@@ -43,6 +43,7 @@ Read [voice-following.md](voice-following.md) first.
 
 - [x] **V1** Measure on published recordings, from files
 - [x] **V2** FR-054 and FR-055 in both apps
+- [x] **V6** FR-043 in both apps. Tried with recordings in the iPhone Simulator, not yet with a voice on a phone
 - [ ] **V3** Record our own test set at 1 and 2 metres, with consent, and measure again
 - [ ] **V4** One hour on a real iPhone and a real Android phone
 - [ ] **V5** Go or no-go on 17 January 2027

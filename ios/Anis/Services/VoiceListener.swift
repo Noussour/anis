@@ -3,41 +3,58 @@ import AnisCore
 import AnisVoice
 import Observation
 
-/// Follows the voice while the text is open (FR-054). The sound stays in memory for 7 seconds. Nothing is written or
+/// Follows the voice while the text is open (FR-043 and FR-054). The sound stays in memory for 7 seconds. Nothing is written or
 /// sent.
 @Observable
 final class VoiceListener {
-    /// The letter being recited. Nil when the microphone is refused, missing or taken by a call.
+    /// The letter being recited. Nil before it is known, and when the microphone is refused, missing or taken by a call.
     private(set) var place: Int?
     /// Whether the last words were found in the text.
     private(set) var isFollowing = false
+    private(set) var isListening = false
+    /// An answer about the last place can still come after the person left it.
+    @ObservationIgnored private var leaves = false
 
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var events: AsyncStream<Event>.Continuation?
 
     fileprivate enum Event: Sendable {
         case sound([Float], ContinuousClock.Instant)
-        case move(Int)
+        case start(Start)
+    }
+
+    /// What is known before the person recites.
+    enum Start: Sendable {
+        case at(Int)
+        /// Anywhere between these letters.
+        case somewhere(Range<Int>)
     }
 
     static var isAllowed: Bool { AVAudioApplication.shared.recordPermission == .granted }
 
     static func ask() async -> Bool { await AVAudioApplication.requestRecordPermission() }
 
-    func start(_ passage: Passage, at place: Int) {
+    func start(_ passage: Passage, from start: Start) {
         guard Self.isAllowed || Microphone.isFile, work == nil,
             let model = Bundle.main.url(forResource: "voice", withExtension: "onnx"),
             let tokens = Bundle.main.url(forResource: "voice-tokens", withExtension: "txt")
         else { return }
         let (stream, events) = AsyncStream.makeStream(of: Event.self)
         self.events = events
+        isListening = true
+        leaves = false
+        events.yield(.start(start))
         // Away from the main actor: an answer takes longer than a frame of the screen.
         work = Task.detached(priority: .userInitiated) { [weak self] in
-            guard let listener = Listener(model: model, tokens: tokens, passage: passage, at: place) else { return }
+            guard let listener = Listener(model: model, tokens: tokens, passage: passage) else {
+                await self?.end()
+                return
+            }
             Microphone.start(into: events)
             for await event in stream {
                 switch event {
-                case .move(let place): listener.move(to: place)
+                case .start(.at(let place)): listener.move(to: place)
+                case .start(.somewhere(let letters)): listener.look(in: letters)
                 case .sound(let samples, let time):
                     let isLate = ContinuousClock.now - time > .milliseconds(300)
                     if let answer = listener.add(samples, isLate: isLate) { await self?.show(answer) }
@@ -53,19 +70,31 @@ final class VoiceListener {
         work?.cancel()
     }
 
-    /// The person turned the page.
-    func move(to place: Int) { events?.yield(.move(place)) }
+    /// The person moved the text.
+    func move(to place: Int) { events?.yield(.start(.at(place))) }
+
+    /// The person can be anywhere between these letters now. The last place stays until another one is found,
+    /// unless the person left it.
+    func look(in letters: Range<Int>, leaving: Bool) {
+        if leaving {
+            place = nil
+            leaves = true
+        }
+        events?.yield(.start(.somewhere(letters)))
+    }
 
     private func show(_ answer: Listener.Answer) {
         // An answer that was on its way when the listening stopped.
         guard events != nil else { return }
-        place = answer.place
+        if answer.place == nil { leaves = false }
+        if !leaves { place = answer.place ?? place }
         isFollowing = answer.isFound
     }
 
     private func end() {
         place = nil
         isFollowing = false
+        isListening = false
         events = nil
         work = nil
     }

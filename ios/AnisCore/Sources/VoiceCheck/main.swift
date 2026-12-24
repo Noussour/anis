@@ -21,8 +21,7 @@ let quran = try QuranDatabase(
 let passage = Passage(verses: try quran.verses(from: first - 1, to: last).map { Letters.of($0.text) })
 guard
     let listener = Listener(
-        model: build.appending(path: "voice.onnx"), tokens: build.appending(path: "voice-tokens.txt"), passage: passage,
-        at: 0)
+        model: build.appending(path: "voice.onnx"), tokens: build.appending(path: "voice-tokens.txt"), passage: passage)
 else { fatalError("The speech model cannot be read. Run `make voice`.") }
 
 var time = 0.0
@@ -31,8 +30,8 @@ print("seconds,verse,found")
 while let data = try FileHandle.standardInput.read(upToCount: Listener.piece * 4), data.count == Listener.piece * 4 {
     let samples = data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
     time += Pause.pieceLength
-    if let answer = listener.add(samples) {
-        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: answer.place)),\(answer.isFound)")
+    if let answer = listener.add(samples), let place = answer.place {
+        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: place)),\(answer.isFound)")
     }
 }
 let work = started.duration(to: .now) / .seconds(1)
