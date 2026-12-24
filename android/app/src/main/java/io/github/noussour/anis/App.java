@@ -51,6 +51,7 @@ public class App extends Application {
         settings = new Settings(this);
         quran = new QuranDatabase(this);
         prayers = new PrayerSpec(this);
+        background.execute(prayers::prepare);
         accounts = new AccountRepository(users);
         groups = new GroupRepository(users);
         khatmas = new KhatmaRepository(users);

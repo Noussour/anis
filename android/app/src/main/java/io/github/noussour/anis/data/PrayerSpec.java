@@ -5,23 +5,39 @@ import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.PrayerTimes;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** The cities and the prayer time parameters of shared/spec. */
+/** The cities and the prayer time parameters of shared/spec. Read once, then kept. */
 public final class PrayerSpec {
     /** Algiers, until the person chooses. */
     public static final String DEFAULT_CITY = "16";
 
     private final Context context;
+    private List<City> cities;
+    private PrayerTimes.Method method;
 
     public PrayerSpec(Context context) {
         this.context = context.getApplicationContext();
     }
 
-    public List<City> cities() {
+    /** Reads the files. Called in the background, so that the first screen finds them ready. */
+    public void prepare() {
+        cities();
+        method();
+    }
+
+    public synchronized List<City> cities() {
+        if (cities == null) {
+            cities = readCities();
+        }
+        return cities;
+    }
+
+    private List<City> readCities() {
         try {
             JSONArray array = new JSONArray(Assets.text(context, "cities.json"));
             List<City> cities = new ArrayList<>(array.length());
@@ -36,7 +52,7 @@ public final class PrayerSpec {
                                 city.getDouble("longitude"),
                                 city.getDouble("declination")));
             }
-            return cities;
+            return Collections.unmodifiableList(cities);
         } catch (IOException | JSONException e) {
             throw new IllegalStateException("cities.json is part of the app", e);
         }
@@ -52,7 +68,14 @@ public final class PrayerSpec {
         return code.equals(DEFAULT_CITY) ? cities.get(0) : city(DEFAULT_CITY);
     }
 
-    public PrayerTimes.Method method() {
+    public synchronized PrayerTimes.Method method() {
+        if (method == null) {
+            method = readMethod();
+        }
+        return method;
+    }
+
+    private PrayerTimes.Method readMethod() {
         try {
             JSONObject spec = new JSONObject(Assets.text(context, "prayer.json"));
             return new PrayerTimes.Method(
