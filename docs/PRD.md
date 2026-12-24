@@ -159,14 +159,16 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
 - AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
 
-**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number and the stop mark. The number of the rak'a is not shown for a daily reading.
+**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number, a bar with the progress of the rak'a, and the stop mark. A daily reading has no rak'a, so the bar shows the progress of the whole reading.
+- AC-051-1: The bar is empty at the first word of the rak'a, never goes back while the recitation goes on, and is full at the mark.
 
-**FR-052 (Must, iPhone; Should, Android) Pages.** The app shall show the pages of the mushaf one at a time. A new rak'a starts a new page. A page that does not fit at the chosen size is cut between two lines into parts, and each part is turned like a page. A tap on the lower half, or a swipe to the right, shows the next page. A tap on the upper half, or a swipe to the left, shows the previous one. The first words of the next page are visible at the bottom, except where a rak'a ends.
+**FR-052 (Must, iPhone; Should, Android) Pages.** The app shall show the pages of the mushaf one at a time. A new rak'a starts a new page. A page that does not fit at the chosen size scrolls until its end, and only then the next page comes. A tap on the lower half goes on by a screen, a tap on the upper half goes back by one, and a swipe to the side turns a whole page. The first words of the next page are visible at the end of a page, except where a rak'a ends.
 - AC-052-1: Every word of the portion is shown once, whole and in order, at every text size.
+- AC-052-2: A movement by the app rests between two lines, and a tap never skips a line.
 
-**FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, turn the pages, and stop at the end of each rak'a until a tap.
+**FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, scroll and turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, and turn the page when its last word is recited. It turns alone only forward. All of it runs on the phone.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward. All of it runs on the phone.
 
 **FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 

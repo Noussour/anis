@@ -10,7 +10,7 @@ struct PrayerView: View {
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
     @State private var content: Content?
-    @State private var page: PrayerText.Page?
+    @State private var move: PrayerMove?
     @State private var voice = VoiceListener()
 
     private struct Content {
@@ -32,10 +32,14 @@ struct PrayerView: View {
                 .hoverEffect()
                 .accessibilityLabel("tarawih.finish")
                 Spacer()
-                if let page { place(page) }
+                if let move { place(move.page) }
             }
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)
+            ProgressLine(value: move?.progress ?? 0)
+                .accessibilityLabel(draft.kind == .tarawih ? "rakaa.progress" : "reading.progress")
+                .padding(.horizontal, Space.x5)
+                .padding(.bottom, Space.x4)
             if let content {
                 PrayerTextView(
                     text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
@@ -121,10 +125,38 @@ struct PrayerView: View {
     }
 
     /// Closing the app loses at most the current rak'a (QR-007).
-    private func remember(row: Int, page: PrayerText.Page, finished: Int) {
-        self.page = page
+    private func remember(_ move: PrayerMove) {
+        self.move = move
         var moved = app.draft ?? draft
-        moved.move(toRow: row, rakaat: finished, at: .now)
+        moved.move(toRow: move.row, rakaat: move.finished, at: .now)
         app.save(moved)
+    }
+}
+
+/// How far the rak'a is, or the reading of the day. It fills from the right, like a line of the text and like the pages.
+private struct ProgressLine: View {
+    let value: Double
+
+    var body: some View {
+        GeometryReader { line in
+            Capsule()
+                .fill(Color(.anisPrayerHere))
+                .overlay(alignment: .leading) {
+                    Capsule().fill(Color(.anisPrayerDim)).frame(width: room(line) * value)
+                }
+                .clipShape(.capsule)
+                .frame(width: room(line))
+        }
+        .frame(height: Space.x2)
+        .environment(\.layoutDirection, .rightToLeft)
+        .animation(.easeInOut(duration: Motion.calm.seconds), value: value)
+        .accessibilityElement()
+        .accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
+    }
+
+    /// On a phone folded like a book, the text is only on the right half.
+    private func room(_ line: GeometryProxy) -> CGFloat {
+        guard let fold = line.fold, fold.minX > 0, fold.maxX < line.size.width else { return line.size.width }
+        return line.size.width - fold.maxX
     }
 }

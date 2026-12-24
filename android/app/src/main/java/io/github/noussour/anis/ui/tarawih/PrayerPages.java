@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Makes the pages of a prayer for one size of the letters and of the screen. A page of the mushaf
- * that is longer than the screen has parts, and each of them is turned like a page.
+ * that is longer than the screen scrolls, and a tap goes on by one of its parts.
  */
 final class PrayerPages {
     /** A verse on a line, from 0 in the passage, and where it is from the left edge. */
@@ -44,13 +44,9 @@ final class PrayerPages {
      * @param start letters of the prayer before this page
      */
     record Page(PrayerText.Page page, List<Line> lines, List<PageParts.Part> parts, int start) {
-        int startOf(int part) {
-            int first = parts.get(part).start();
-            return first == 0 ? start : lines.get(first - 1).end();
-        }
-
-        int endOf(int part) {
-            return lines.isEmpty() ? start : lines.get(parts.get(part).end() - 1).end();
+        /** Letters of the prayer before this line. */
+        int startOf(int line) {
+            return line == 0 ? start : lines.get(line - 1).end();
         }
 
         /** Letters of the prayer before the end of this page. */
@@ -58,32 +54,19 @@ final class PrayerPages {
             return lines.isEmpty() ? start : lines.get(lines.size() - 1).end();
         }
 
-        /** The part that shows this letter. */
-        int partAt(int place) {
-            int part = 0;
-            while (part + 1 < parts.size() && startOf(part + 1) <= place) {
-                part++;
-            }
-            return part;
-        }
-
-        List<Line> linesOf(int part) {
-            return lines.subList(parts.get(part).start(), parts.get(part).end());
-        }
-
-        /** The first verse of the part, or -1. */
-        int firstVerse(int part) {
-            for (Line line : linesOf(part)) {
-                if (!line.verses().isEmpty()) {
-                    return line.verses().get(0).verse();
+        /** The line with this letter. */
+        int lineAt(int place) {
+            for (int line = 0; line < lines.size(); line++) {
+                if (lines.get(line).end() > place) {
+                    return line;
                 }
             }
-            return -1;
+            return Math.max(lines.size() - 1, 0);
         }
     }
 
     /** The measures of the screen, in pixels. */
-    record Room(int width, int height, int side, int top, int mark, float density) {}
+    record Room(int width, int height, int side, int mark, float density) {}
 
     private static final float NEXT_WIDTH = 0.42f;
 
@@ -95,7 +78,10 @@ final class PrayerPages {
     private final TextPaint next;
     private final int width;
     private final int lineHeight;
+
+    /** Lines on the screen, above the first words of the next page. */
     private final int capacity;
+
     private final int marks;
     private final Room room;
 
@@ -127,7 +113,7 @@ final class PrayerPages {
         // The last letter of a line can be drawn beyond its end.
         int tail = Math.max(0, (int) Math.ceil(letters * QuranTextView.TAIL) - room.side());
         width = Math.max(1, room.width() - 2 * room.side() - tail);
-        capacity = Math.max(1, (room.height() - room.top() - height(next)) / lineHeight);
+        capacity = Math.max(1, (room.height() - height(next)) / lineHeight);
         // An ordinary reading has one part, so nothing stops inside it.
         marks = text.rakaat() > 1 ? (room.mark() + lineHeight - 1) / lineHeight : 0;
         versesBefore = new int[text.rows().size() + 1];
@@ -160,6 +146,10 @@ final class PrayerPages {
         return lineHeight;
     }
 
+    int capacity() {
+        return capacity;
+    }
+
     /** From the top of a line to the foot of its letters. */
     int ascent() {
         return (int) Math.ceil(-paint.getFontMetrics().ascent);
@@ -175,6 +165,14 @@ final class PrayerPages {
 
     TextPaint nextPaint() {
         return next;
+    }
+
+    /** How much of this rak'a is before a letter, from 0 to 1. */
+    float progress(int rakaa, int place) {
+        int first = text.endAfter(0);
+        int start = passage.startOf(text.endAfter(rakaa - 1) - first);
+        int end = passage.startOf(text.endAfter(rakaa) - first);
+        return Math.max(0, Math.min((place - start) / (float) Math.max(end - start, 1), 1));
     }
 
     /** The verse of a row, from 0. For a mark, the one after it. */
@@ -242,10 +240,10 @@ final class PrayerPages {
      * word.
      */
     @Nullable
-    Layout reminder(Page page, int part) {
-        int end = page.endOf(part);
+    Layout reminder(Page page) {
+        int end = page.end();
         int verse = passage.verseAt(end);
-        if (page.page().endsRakaa() && end == page.end() || verse >= verses.size()) {
+        if (page.page().endsRakaa() || verse >= verses.size()) {
             return null;
         }
         int seen = passage.startOf(verse);

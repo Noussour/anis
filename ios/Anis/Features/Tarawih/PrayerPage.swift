@@ -2,8 +2,8 @@ import AnisCore
 import CoreText
 import UIKit
 
-/// The lines of one page of the mushaf, at the size of the prayer. A page that is longer than the screen has parts, and
-/// each of them is turned like a page.
+/// The lines of one page of the mushaf, at the size of the prayer. A page that is longer than the screen scrolls, and a
+/// tap goes on by one of its parts.
 struct PrayerPage {
     struct Line {
         enum Content {
@@ -26,29 +26,27 @@ struct PrayerPage {
     /// Letters of the prayer before this page.
     let start: Int
 
-    func start(of part: Int) -> Int {
-        let first = parts[part].lowerBound
-        return first == 0 ? start : lines[first - 1].end
-    }
+    /// Letters of the prayer before this line.
+    func start(ofLine line: Int) -> Int { line == 0 ? start : lines[line - 1].end }
 
     /// Letters of the prayer before the end of this page.
     var end: Int { lines.last?.end ?? start }
 
-    /// The part that shows this letter.
-    func part(at place: Int) -> Int { parts.indices.last { start(of: $0) <= place } ?? 0 }
+    /// The line with this letter.
+    func line(at place: Int) -> Int { lines.firstIndex { $0.end > place } ?? max(lines.count - 1, 0) }
 
-    func hasMark(_ part: Int) -> Bool {
-        if case .mark = lines[parts[part].upperBound - 1].content { true } else { false }
+    /// Where the mark of the rak'a is.
+    var mark: Int? {
+        lines.firstIndex { if case .mark = $0.content { true } else { false } }
     }
 
-    /// Verses in the part, from 0.
-    func verses(in part: Int) -> [Int] { Set(lines[parts[part]].flatMap { $0.verses.map(\.verse) }).sorted() }
+    /// Verses of the page, from 0.
+    var verses: [Int] { Set(lines.flatMap { $0.verses.map(\.verse) }).sorted() }
 }
 
 /// Makes the pages for one size of the letters and of the screen.
 struct PrayerPages {
     static let side = Space.x4
-    static let top = Space.x2
 
     let text: PrayerText
     let pages: [PrayerText.Page]
@@ -65,7 +63,8 @@ struct PrayerPages {
     private let font: UIFont
     private let width: CGFloat
     private let marks: Int
-    private let capacity: Int
+    /// Lines on the screen, above the first words of the next page.
+    let capacity: Int
     /// Letters of the prayer before each page.
     private let starts: [Int]
     /// Verses of the passage before each row: the marks have no letters.
@@ -90,7 +89,7 @@ struct PrayerPages {
         footerDescent = -next.descender
         // The last letter of a line can be drawn beyond its end, by a fifth of the size.
         width = size.width - 2 * Self.side - max(0, letters * 0.2 - Self.side)
-        capacity = max(1, Int((size.height - Self.top - next.lineHeight) / lineHeight))
+        capacity = max(1, Int((size.height - next.lineHeight) / lineHeight))
         let versesBefore = text.rows.reduce(into: [0]) { $0.append($0[$0.count - 1] + ($1.isMark ? 0 : 1)) }
         self.versesBefore = versesBefore
         starts = pages.map { passage.start(of: versesBefore[$0.rows.lowerBound]) }
@@ -100,6 +99,12 @@ struct PrayerPages {
 
     /// The first words of the next page are smaller, because they are only a reminder.
     private static func next(_ letters: Double) -> UIFont { .quran(size: (letters / 2).clamped(to: 24...64)) }
+
+    /// The letters of this rak'a.
+    func letters(ofRakaa rakaa: Int) -> Range<Int> {
+        let verses = [rakaa - 1, rakaa].map { text.end(after: $0) - text.night.start }
+        return passage.start(of: verses[0])..<passage.start(of: verses[1])
+    }
 
     /// The verse of a row, from 0. For a mark, the one after it.
     func verse(ofRow row: Int) -> Int { min(versesBefore[row], max(passage.verses - 1, 0)) }
@@ -138,9 +143,9 @@ struct PrayerPages {
     }
 
     /// The first words of the page after this one, as in old manuscripts. Never a part of a word.
-    func reminder(after page: PrayerPage, part: Int) -> CTLine? {
-        let end = page.lines[page.parts[part].upperBound - 1].end
-        guard !page.page.endsRakaa || end < page.end else { return nil }
+    func reminder(after page: PrayerPage) -> CTLine? {
+        guard !page.page.endsRakaa else { return nil }
+        let end = page.end
         let verse = passage.verse(at: end)
         guard verse < verses.count, surahs[verses[verse].id] == nil || end > passage.start(of: verse) else {
             return nil
@@ -233,27 +238,41 @@ struct PrayerPages {
     }
 }
 
-/// One part of a page. The band behind the verse is a layer of its own, so the letters are never drawn again for it.
-final class PrayerPageView: UIView {
-    private let page: PrayerPage
-    private let part: Int
+/// One page, which scrolls when it is longer than the screen. Only the lines near the screen exist: at the largest size, a
+/// page is more than a hundred screens of points high. The band behind the verse is a layer of its own, so the letters are
+/// never drawn again for it.
+final class PrayerPageView: UIScrollView {
+    let page: PrayerPage
     private let pages: PrayerPages
     private let band = CAShapeLayer()
+    private var lines: [Int: UIView] = [:]
+    /// Where the page rests, or will rest after the movement of now.
+    private var rest: CGFloat = 0
 
-    init(page: PrayerPage, part: Int, pages: PrayerPages) {
+    init(page: PrayerPage, pages: PrayerPages) {
         self.page = page
-        self.part = part
         self.pages = pages
         super.init(frame: CGRect(origin: .zero, size: pages.size))
-        isOpaque = false
+        clipsToBounds = false
+        showsVerticalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
+        scrollsToTop = false
+        contentSize = CGSize(width: pages.size.width, height: end + pages.size.height)
         band.fillColor = UIColor(resource: .anisPrayerHere).cgColor
         band.opacity = 0
         layer.addSublayer(band)
-        let letters = LettersView(frame: bounds) { [unowned self] in draw($0) }
-        addSubview(letters)
-        if page.hasMark(part) { addMark() }
-        for (index, line) in page.lines[page.parts[part]].enumerated() {
-            if case .surah(let name) = line.content { addSurah(name, at: index) }
+        if let mark = page.mark {
+            let view = StopMark.view(page.page.rakaa)
+            view.frame = CGRect(x: 0, y: offset(ofLine: mark), width: bounds.width, height: StopMark.height)
+            addSubview(view)
+        }
+        if let reminder = pages.reminder(after: page) {
+            let height = pages.lineHeight
+            // At the left, where the text goes on.
+            let foot = CGPoint(x: PrayerPages.side + Space.x2, y: height - pages.footerDescent)
+            let place = CGRect(
+                x: 0, y: offset(ofLine: lastFirstLine) + bounds.height - height, width: bounds.width, height: height)
+            addSubview(LettersView(frame: place) { Self.draw(reminder, in: $0, at: foot) })
         }
         isAccessibilityElement = true
     }
@@ -261,14 +280,76 @@ final class PrayerPageView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("Not used") }
 
+    // MARK: Places
+
+    /// The first line of the screen once it shows the end of the page.
+    private var lastFirstLine: Int { max(0, page.lines.count - pages.capacity) }
+
+    /// The furthest place, for taps: the lines that were not on the screen before are at the top.
+    private var end: CGFloat { offset(ofLine: page.parts.last?.lowerBound ?? 0) }
+
+    var isAtEnd: Bool { rest >= end - 1 }
+
+    /// The first whole line on the screen.
+    var firstLine: Int {
+        min(max(Int((rest / pages.lineHeight - 0.05).rounded(.up)), 0), max(page.lines.count - 1, 0))
+    }
+
+    func shows(line: Int) -> Bool { line >= firstLine && line < firstLine + pages.capacity }
+
+    /// Where a line starts. No sign of the font is higher than its line.
+    private func offset(ofLine line: Int) -> CGFloat { CGFloat(line) * pages.lineHeight }
+
+    // MARK: Movement
+
+    func show(line: Int, animated: Bool) {
+        rest = min(offset(ofLine: line), end)
+        setContentOffset(CGPoint(x: 0, y: rest), animated: animated && !UIAccessibility.isReduceMotionEnabled)
+    }
+
+    /// Goes on by almost a screen, so that no line is skipped. False at the end of the page.
+    func forward() -> Bool {
+        guard let next = page.parts.map(\.lowerBound).last(where: { $0 <= firstLine + pages.capacity }),
+            offset(ofLine: next) > rest + 1
+        else { return false }
+        show(line: next, animated: true)
+        return true
+    }
+
+    func back() -> Bool {
+        guard rest > 1 else { return false }
+        let line = page.parts.map(\.lowerBound).first { $0 >= firstLine - pages.capacity } ?? 0
+        show(line: min(line, firstLine), animated: true)
+        return true
+    }
+
+    /// Keeps the line being recited in the upper third, so that the next ones are always visible. The text rests between
+    /// two lines, and goes back only when the line is not on the screen.
+    func follow(line: Int, animated: Bool) {
+        guard !isTracking, !isDecelerating else { return }
+        let first = min(max(0, line - pages.capacity / 3), lastFirstLine)
+        guard offset(ofLine: line) < rest - 1 || offset(ofLine: first) > rest + 1
+        else { return }
+        show(line: first, animated: animated)
+    }
+
+    /// The nearest place where the first line is whole.
+    func whole(near y: CGFloat) -> CGFloat { min((y / pages.lineHeight).rounded() * pages.lineHeight, end) }
+
+    /// A finger moved the page.
+    func rests() { rest = contentOffset.y }
+
+    // MARK: Drawing
+
     /// Shows which verse is recited. Nil hides the band.
     func highlight(_ verse: Int?) {
         let path = UIBezierPath()
-        for (index, line) in page.lines[page.parts[part]].enumerated() {
+        for (index, line) in page.lines.enumerated() {
             for (number, place) in line.verses where number == verse {
                 let left = right(of: line) + place.lowerBound
                 let rect = CGRect(
-                    x: left, y: top(index), width: place.upperBound - place.lowerBound, height: pages.lineHeight)
+                    x: left, y: offset(ofLine: index), width: place.upperBound - place.lowerBound,
+                    height: pages.lineHeight)
                 // Two lines of the same verse are close, but do not touch.
                 path.append(UIBezierPath(roundedRect: rect.insetBy(dx: -Space.x2, dy: 2), cornerRadius: Radius.control))
             }
@@ -280,26 +361,46 @@ final class PrayerPageView: UIView {
         CATransaction.commit()
     }
 
-    private func top(_ line: Int) -> CGFloat { PrayerPages.top + CGFloat(line) * pages.lineHeight }
+    /// Called for every movement.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let height = pages.lineHeight
+        let first = max(0, Int(contentOffset.y / height) - 2)
+        let last = min(page.lines.count, first + pages.capacity + 6)
+        for (index, line) in lines where index < first || index >= last {
+            line.removeFromSuperview()
+            lines[index] = nil
+        }
+        for index in first..<max(first, last) where lines[index] == nil {
+            guard let line = view(ofLine: index) else { continue }
+            lines[index] = line
+            addSubview(line)
+        }
+    }
+
+    private func view(ofLine index: Int) -> UIView? {
+        let line = page.lines[index]
+        let place = CGRect(x: 0, y: offset(ofLine: index), width: bounds.width, height: pages.lineHeight)
+        switch line.content {
+        case .surah(let name):
+            let title = SurahTitle.view(name, size: pages.lineHeight * 0.22)
+            title.frame = place
+            return title
+        case .text(let letters, _):
+            // Signs can be higher or lower than their line.
+            let spare = (pages.lineHeight / 3).rounded(.up)
+            // The same distance between all lines, also when one has a smaller word or a sign of another font.
+            let foot = CGPoint(x: right(of: line), y: spare + pages.ascent)
+            return LettersView(frame: place.insetBy(dx: 0, dy: -spare)) { Self.draw(letters, in: $0, at: foot) }
+        case .mark:
+            return nil
+        }
+    }
 
     /// Lines start at the right edge. This is where the left end of the line is.
     private func right(of line: PrayerPage.Line) -> CGFloat {
         guard case .text(_, let width) = line.content else { return 0 }
         return bounds.width - PrayerPages.side - width
-    }
-
-    private func draw(_ context: CGContext) {
-        for (index, line) in page.lines[page.parts[part]].enumerated() {
-            guard case .text(let letters, _) = line.content else { continue }
-            // The same distance between all lines, also when one has a smaller word or a sign of another font.
-            Self.draw(letters, in: context, at: CGPoint(x: right(of: line), y: top(index) + pages.ascent))
-        }
-        if let reminder = pages.reminder(after: page, part: part) {
-            // At the left, where the text goes on.
-            Self.draw(
-                reminder, in: context,
-                at: CGPoint(x: PrayerPages.side + Space.x2, y: bounds.height - pages.footerDescent))
-        }
     }
 
     /// CoreText counts upwards. The whole space is turned for it: with only the text matrix turned, it draws some lines of
@@ -312,20 +413,6 @@ final class PrayerPageView: UIView {
         context.textPosition = .zero
         CTLineDraw(line, context)
         context.restoreGState()
-    }
-
-    private func addMark() {
-        let first = page.parts[part].firstIndex { if case .mark = page.lines[$0].content { true } else { false } } ?? 0
-        let mark = StopMark.view(page.page.rakaa)
-        mark.frame = CGRect(
-            x: 0, y: top(first - page.parts[part].lowerBound), width: bounds.width, height: StopMark.height)
-        addSubview(mark)
-    }
-
-    private func addSurah(_ name: String, at line: Int) {
-        let title = SurahTitle.view(name, size: pages.lineHeight * 0.22)
-        title.frame = CGRect(x: 0, y: top(line), width: bounds.width, height: pages.lineHeight)
-        addSubview(title)
     }
 }
 

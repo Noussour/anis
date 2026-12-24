@@ -2,6 +2,7 @@ package io.github.noussour.anis.ui.tarawih;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -14,9 +15,11 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
@@ -123,14 +126,16 @@ public class TarawihActivityTest {
                 PrayerTextView text = activity.findViewById(R.id.text);
                 assertEquals(0, app.drafts().read(7).rakaat());
                 int taps = 0;
+                int first = -1;
                 int end = -1;
-                while (text.endLetter() != end) {
+                while (text.firstLetter() != first || text.endLetter() != end) {
+                    first = text.firstLetter();
                     end = text.endLetter();
                     tap(activity, 0.9f);
                     taps++;
                     assertEquals("one page at a time", 1, text.getChildCount());
-                    boolean last = text.endLetter() == end;
-                    assertTrue("tap " + taps + " skipped", last || text.firstLetter() == end);
+                    assertTrue("tap " + taps + " skipped", text.firstLetter() <= end);
+                    assertTrue("tap " + taps + " went back", text.firstLetter() >= first);
                 }
                 assertTrue(taps > 10);
                 activity.getOnBackPressedDispatcher().onBackPressed();
@@ -139,23 +144,45 @@ public class TarawihActivityTest {
         }
     }
 
-    /** The upper half goes back, and so does the finger that goes to the left. */
+    /** A tap moves by a screen, and a swipe by a whole page of the mushaf. */
     @Test
-    public void turnsThePagesBothWays() {
+    public void movesBothWays() {
         app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
                 PrayerTextView text = activity.findViewById(R.id.text);
+                String page = pageOf(activity);
                 int first = text.firstLetter();
                 tap(activity, 0.9f);
                 int second = text.firstLetter();
                 assertTrue(second > first);
+                assertEquals("still the same page", page, pageOf(activity));
                 tap(activity, 0.1f);
                 assertEquals(first, text.firstLetter());
                 swipe(activity, 0.1f, 0.9f);
-                assertEquals(second, text.firstLetter());
+                assertTrue(text.firstLetter() > second);
+                assertNotEquals("the next page", page, pageOf(activity));
                 swipe(activity, 0.9f, 0.1f);
                 assertEquals(first, text.firstLetter());
+                assertEquals(page, pageOf(activity));
+            });
+        }
+    }
+
+    /** A finger scrolls inside the page, and the text rests between two lines. */
+    @Test
+    public void aFingerScrollsThePage() {
+        app.settings().setAdvance(Advance.TAP);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                String page = pageOf(activity);
+                drag(activity, 0.5f, 0.8f, 0.5f, 0.3f);
+                assertTrue(text.firstLetter() > 0);
+                assertEquals(page, pageOf(activity));
+                PrayerPageView shown = (PrayerPageView) text.getChildAt(0);
+                assertEquals(shown.page().startOf(shown.firstLine()), text.firstLetter());
+                assertTrue(shown.getScrollY() > 0);
             });
         }
     }
@@ -199,15 +226,48 @@ public class TarawihActivityTest {
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
                 PrayerTextView text = activity.findViewById(R.id.text);
-                int next = text.endLetter();
-                text.follow(next - 1);
-                assertEquals(0, text.firstLetter());
-                text.follow(next);
-                assertEquals(next, text.firstLetter());
-                text.follow(next - 1);
-                assertEquals("never back alone", next, text.firstLetter());
+                PrayerPages.Page page = ((PrayerPageView) text.getChildAt(0)).page();
+                int before = 0;
+                boolean scrolled = false;
+                for (int letter = 0; letter < page.end(); letter += 3) {
+                    text.follow(letter);
+                    pass(1);
+                    PrayerPageView shown = (PrayerPageView) text.getChildAt(0);
+                    assertEquals("the same page until its end", page.page(), shown.page().page());
+                    assertTrue(shown.shows(shown.page().lineAt(letter)));
+                    assertTrue("never back", shown.getScrollY() >= before);
+                    scrolled |= shown.getScrollY() > before;
+                    before = shown.getScrollY();
+                }
+                assertTrue(scrolled);
+                text.follow(page.end());
+                pass(1);
+                assertEquals("the next page", page.end(), text.firstLetter());
+                text.follow(page.end() - 1);
+                assertEquals("never back alone", page.end(), text.firstLetter());
                 text.follow(-1);
-                assertEquals("without a microphone", next, text.firstLetter());
+                assertEquals("without a microphone", page.end(), text.firstLetter());
+            });
+        }
+    }
+
+    /** The bar fills with the rak'a, is full at its mark, and starts again. */
+    @Test
+    public void showsHowFarTheRakaaIs() {
+        app.settings().setAdvance(Advance.TAP);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                LinearProgressIndicator bar = activity.findViewById(R.id.progress);
+                int before = 0;
+                for (int letter = 1; app.drafts().read(7).rakaat() == 0; letter++) {
+                    text.follow(letter);
+                    assertTrue(bar.getProgress() >= before);
+                    before = bar.getProgress();
+                }
+                assertEquals(bar.getMax(), before);
+                swipe(activity, 0.1f, 0.9f);
+                assertTrue(bar.getProgress() < bar.getMax() / 10);
             });
         }
     }
@@ -302,16 +362,29 @@ public class TarawihActivityTest {
     }
 
     private static void swipe(TarawihActivity activity, float from, float to) {
+        drag(activity, from, 0.5f, to, 0.5f);
+    }
+
+    /** Places are parts of the screen. */
+    private static void drag(
+            TarawihActivity activity, float fromX, float fromY, float toX, float toY) {
         View root = activity.findViewById(R.id.root);
-        float y = root.getHeight() / 2f;
         long now = SystemClock.uptimeMillis();
-        send(activity, now, 0, MotionEvent.ACTION_DOWN, root.getWidth() * from, y);
-        for (int i = 1; i <= 5; i++) {
-            float x = root.getWidth() * (from + (to - from) * i / 5);
-            send(activity, now, 10 * i, MotionEvent.ACTION_MOVE, x, y);
+        for (int i = 0; i <= 6; i++) {
+            float part = Math.min(i, 5) / 5f;
+            float x = root.getWidth() * (fromX + (toX - fromX) * part);
+            float y = root.getHeight() * (fromY + (toY - fromY) * part);
+            int action =
+                    i == 0
+                            ? MotionEvent.ACTION_DOWN
+                            : i == 6 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+            send(activity, now, 10 * i, action, x, y);
         }
-        send(activity, now, 60, MotionEvent.ACTION_UP, root.getWidth() * to, y);
         pass(1);
+    }
+
+    private static String pageOf(TarawihActivity activity) {
+        return activity.<TextView>findViewById(R.id.page).getText().toString();
     }
 
     private static void send(

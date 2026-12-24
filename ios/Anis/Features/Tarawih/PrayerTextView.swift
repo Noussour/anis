@@ -2,7 +2,7 @@ import AnisCore
 import SwiftUI
 import UIKit
 
-/// The text of one prayer, page by page like the mushaf. UIKit, because the exact place of each verse on its lines is
+/// The text of one prayer, page by page like the mushaf. A long page scrolls until its end, then the next one comes. UIKit, because the exact place of each verse on its lines is
 /// needed for the band behind it.
 struct PrayerTextView: UIViewControllerRepresentable {
     let text: PrayerText
@@ -19,8 +19,8 @@ struct PrayerTextView: UIViewControllerRepresentable {
     let isActive: Bool
     /// The letter that the microphone follows.
     let heard: Int?
-    let onMove: (_ row: Int, _ page: PrayerText.Page, _ finished: Int) -> Void
-    /// The person turned the page: the letter where it starts.
+    let onMove: (PrayerMove) -> Void
+    /// The person moved the text by hand: the letter where the recitation goes on.
     let onTurn: (Int) -> Void
 
     func makeUIViewController(context: Context) -> PrayerTextController { PrayerTextController(self) }
@@ -31,18 +31,29 @@ struct PrayerTextView: UIViewControllerRepresentable {
     }
 }
 
-final class PrayerTextController: UIViewController {
+/// Where the prayer is.
+struct PrayerMove {
+    let row: Int
+    let page: PrayerText.Page
+    /// Rak'at probably finished.
+    let finished: Int
+    /// How much of the rak'a is recited, from 0 to 1.
+    let progress: Double
+}
+
+final class PrayerTextController: UIViewController, UIScrollViewDelegate {
     private let content: PrayerTextView
     private let container = UIView()
     private var pages: PrayerPages?
-    private var shown: (page: Int, part: Int) = (0, 0)
-    private var layout: PrayerPage?
+    private var shown = 0
     private var pageView: PrayerPageView?
+    private var layout: PrayerPage? { pageView?.page }
     /// The letter being recited, with the pace or the voice. By taps, nobody knows it, so nothing is highlighted.
     private var place: Double?
     /// Before the first touch or move, the estimate of the last time stays.
     private var isTouched = false
     private var clock: Task<Void, Never>?
+    private var swipes: [UISwipeGestureRecognizer] = []
 
     init(_ content: PrayerTextView) {
         self.content = content
@@ -54,16 +65,18 @@ final class PrayerTextController: UIViewController {
 
     override func loadView() {
         view = UIView()
+        view.clipsToBounds = true
         view.addSubview(container)
         // Also around the text: on a folded phone, the half without text is a large button.
         view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
         // The next page is on the left, so it comes with the finger that goes to the right.
         for (direction, action) in [
-            (UISwipeGestureRecognizer.Direction.right, #selector(forwardKey)), (.left, #selector(backKey)),
+            (UISwipeGestureRecognizer.Direction.right, #selector(nextPage)), (.left, #selector(previousPage)),
         ] {
             let swipe = UISwipeGestureRecognizer(target: self, action: action)
             swipe.direction = direction
             view.addGestureRecognizer(swipe)
+            swipes.append(swipe)
         }
     }
 
@@ -74,7 +87,9 @@ final class PrayerTextController: UIViewController {
             top: 0, left: view.safeAreaInsets.left, bottom: view.safeAreaInsets.bottom, right: view.safeAreaInsets.right
         )
         var room = view.bounds.inset(by: sides)
+        container.clipsToBounds = false
         if #available(iOS 27.1, *), let fold = view.reservedRegions(kind: .division).first?.frame {
+            container.clipsToBounds = true
             if fold.width > fold.height {
                 room.size.height = fold.minY - room.minY
             } else {
@@ -89,8 +104,8 @@ final class PrayerTextController: UIViewController {
         let room = room
         container.frame = room
         guard room.size != pages?.size, room.width > 0, room.height > 0 else { return }
-        // The window changed, so the lines and the parts change. The first letter of the screen stays on it.
-        let first = pages == nil ? nil : layout?.start(of: shown.part)
+        // The window changed, so the lines change. The verse being recited, or the first letter, stays on the screen.
+        let first = pages == nil ? nil : place.map { Int($0) } ?? firstLetter
         let made = PrayerPages(
             text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
             surahs: content.surahs, letters: content.size, size: room.size)
@@ -137,45 +152,82 @@ final class PrayerTextController: UIViewController {
         gesture.location(in: screen).y > screen.bounds.height / 2 ? forward() : back()
     }
 
-    /// Turns the page. With a steady pace, the first tap starts it.
+    @objc private func nextPage() { byHand { turn(1, atEnd: false) } }
+    @objc private func previousPage() { byHand { turn(-1, atEnd: false) } }
+
+    /// Goes on by a screen, then to the next page. With a steady pace, the first tap starts it.
     private func forward() {
         let isFirst = !isTouched
-        isTouched = true
         if content.advance == .scroll, clock == nil {
             // The first tap only starts, and the ones after the end of a rak'a start the next one.
-            if !isFirst, isAtStop { turn(1) }
+            if !isFirst, isAtStop { byHand { turn(1, atEnd: false) } }
+            isTouched = true
             play()
+            report()
         } else {
-            turn(1)
+            byHand { if pageView?.forward() != true { turn(1, atEnd: false) } }
         }
-        report()
     }
 
-    /// Stops the pace. When the text is still, goes back by one page.
+    /// Stops the pace. When the text is still, goes back by a screen.
     private func back() {
-        isTouched = true
         if clock != nil {
             pause()
         } else {
-            turn(-1)
+            byHand { if pageView?.back() != true { turn(-1, atEnd: true) } }
         }
+    }
+
+    /// After a movement by the person, the recitation goes on from the first line of the screen.
+    private func byHand(_ movement: () -> Void) {
+        guard pageView != nil else { return }
+        isTouched = true
+        movement()
+        goOnFromTheScreen()
+    }
+
+    private func goOnFromTheScreen() {
+        let letter = firstLetter
+        if place != nil { move(to: Double(letter)) }
+        content.onTurn(letter)
         report()
     }
 
-    private func turn(_ step: Int) {
-        guard let pages, let layout else { return }
-        var (page, part) = shown
-        part += step
-        if !layout.parts.indices.contains(part) {
-            page += step
-            guard pages.pages.indices.contains(page) else { return }
-            part = step > 0 ? 0 : pages.page(page).parts.count - 1
-        }
-        show(page: page, part: part, from: step > 0 ? .fromLeft : .fromRight)
-        guard let start = self.layout?.start(of: part) else { return }
-        if place != nil { move(to: Double(start)) }
-        content.onTurn(start)
+    /// The first letter on the screen.
+    private var firstLetter: Int {
+        guard let pageView else { return 0 }
+        return pageView.page.start(ofLine: pageView.firstLine)
     }
+
+    private func turn(_ step: Int, atEnd: Bool) {
+        guard let pages, pages.pages.indices.contains(shown + step) else { return }
+        show(page: shown + step, from: step > 0 ? .fromLeft : .fromRight)
+        if atEnd, let last = layout?.parts.last?.lowerBound { pageView?.show(line: last, animated: false) }
+    }
+
+    // MARK: A finger on the text
+
+    /// The text rests between two lines.
+    func scrollViewWillEndDragging(
+        _ scroll: UIScrollView, withVelocity _: CGPoint, targetContentOffset target: UnsafeMutablePointer<CGPoint>
+    ) {
+        if let pageView { target.pointee.y = pageView.whole(near: target.pointee.y) }
+    }
+
+    func scrollViewDidEndDragging(_ scroll: UIScrollView, willDecelerate: Bool) {
+        if !willDecelerate { scrollViewDidEndDecelerating(scroll) }
+    }
+
+    /// The person can look around: the recitation moves only when its line has left the screen.
+    func scrollViewDidEndDecelerating(_: UIScrollView) {
+        guard let pageView else { return }
+        pageView.rests()
+        isTouched = true
+        if let place, pageView.shows(line: pageView.page.line(at: Int(place))) { return }
+        goOnFromTheScreen()
+    }
+
+    // MARK: The recitation
 
     /// The microphone found the person. The text turns forward alone, and never back. Without a microphone nothing is
     /// highlighted.
@@ -187,15 +239,21 @@ final class PrayerTextController: UIViewController {
             return
         }
         isTouched = true
-        move(to: Double(letter))
-        if letter >= end { show(letter: letter, from: .fromLeft) }
-        report()
+        recite(at: Double(letter))
     }
 
-    /// Letters of the prayer before the end of the screen.
-    private var end: Int {
-        guard let layout else { return 0 }
-        return layout.lines.isEmpty ? layout.start : layout.lines[layout.parts[shown.part].upperBound - 1].end
+    /// Scrolls inside the page, and turns it after its last letter.
+    private func recite(at place: Double) {
+        move(to: place)
+        guard let pageView else { return }
+        let page = pageView.page
+        if Int(place) >= page.end {
+            show(letter: Int(place), from: .fromLeft)
+        } else {
+            // After the last letter of a rak'a, its mark shows.
+            pageView.follow(line: isAtStop ? page.lines.count : page.line(at: Int(place)), animated: true)
+        }
+        report()
     }
 
     private func move(to place: Double) {
@@ -231,25 +289,33 @@ final class PrayerTextController: UIViewController {
         }
         // Where a rak'a stops, the last verse stays highlighted.
         let limit = layout.page.endsRakaa ? Double(layout.end - 1) : Double(content.passage.count - 1)
-        move(to: min(place + letters, limit))
-        if Int(self.place ?? 0) >= end { show(letter: Int(self.place ?? 0), from: .fromLeft) }
-        report()
+        recite(at: min(place + letters, limit))
     }
 
     // MARK: What is on the screen
 
     private func show(letter: Int, from edge: CATransitionSubtype?) {
         guard let pages else { return }
-        let page = pages.page(at: min(letter, max(content.passage.count - 1, 0)))
-        show(page: page, part: pages.page(page).part(at: letter), from: edge)
+        show(page: pages.page(at: min(letter, max(content.passage.count - 1, 0))), from: edge)
+        guard let pageView else { return }
+        let line = pageView.page.line(at: letter)
+        // With taps, the line where the person stopped is the first one.
+        if place == nil {
+            pageView.show(line: line, animated: false)
+        } else {
+            pageView.follow(line: line, animated: false)
+        }
+        report()
     }
 
     /// Pages come from the left, like in the mushaf.
-    private func show(page: Int, part: Int, from edge: CATransitionSubtype?) {
+    private func show(page: Int, from edge: CATransitionSubtype?) {
         guard let pages else { return }
-        let layout = pages.page(page)
-        let made = PrayerPageView(page: layout, part: part, pages: pages)
-        made.accessibilityLabel = layout.verses(in: part).map { content.verses[$0].drawable }.joined(separator: " ")
+        let made = PrayerPageView(page: pages.page(page), pages: pages)
+        made.delegate = self
+        // A movement to the side is a page, never a scroll.
+        for swipe in swipes { made.panGestureRecognizer.require(toFail: swipe) }
+        made.accessibilityLabel = made.page.verses.map { content.verses[$0].drawable }.joined(separator: " ")
         made.accessibilityLanguage = "ar"
         made.accessibilityCustomActions = [
             UIAccessibilityCustomAction(name: String(localized: "zone.forward")) { [weak self] _ in
@@ -260,8 +326,7 @@ final class PrayerTextController: UIViewController {
         pageView?.removeFromSuperview()
         container.addSubview(made)
         pageView = made
-        self.layout = layout
-        shown = (page, part)
+        shown = page
         if let place { made.highlight(content.passage.verse(at: Int(place))) }
         if let edge, !UIAccessibility.isReduceMotionEnabled {
             let turn = CATransition()
@@ -271,19 +336,24 @@ final class PrayerTextController: UIViewController {
             turn.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             container.layer.add(turn, forKey: kCATransition)
         }
-        report()
     }
 
     private func report() {
-        guard let pages, let layout else { return }
-        let verse = place.map { content.passage.verse(at: Int($0)) } ?? layout.verses(in: shown.part).first
-        let row = verse.map(pages.row) ?? layout.page.rows.lowerBound
-        let isLast = layout.page.endsRakaa && shown.part == layout.parts.count - 1
-        // By taps, the page that shows the end counts, because the person leaves from there.
-        let isFinished = place == nil ? isLast : isAtStop
-        let finished = isTouched ? layout.page.rakaa - (isFinished ? 0 : 1) : content.startRakaat
+        guard let pages, let pageView else { return }
+        let page = pageView.page.page
+        let letter = place.map { Int($0) } ?? firstLetter
+        let row =
+            page.rows.isEmpty
+            ? page.rows.lowerBound
+            : pages.row(ofVerse: min(content.passage.verse(at: letter), content.passage.verses - 1))
+        // By taps, the screen that shows the end counts, because the person leaves from there.
+        let isFinished = place == nil ? page.endsRakaa && pageView.isAtEnd : isAtStop
+        let finished = isTouched ? page.rakaa - (isFinished ? 0 : 1) : content.startRakaat
+        let rakaa = pages.letters(ofRakaa: page.rakaa)
+        let progress = isAtStop ? 1 : Double(letter - rakaa.lowerBound) / Double(max(rakaa.count, 1))
+        let move = PrayerMove(row: row, page: page, finished: finished, progress: progress.clamped(to: 0...1))
         // Not during a layout pass of SwiftUI.
-        Task { content.onMove(row, layout.page, finished) }
+        Task { content.onMove(move) }
     }
 }
 

@@ -269,6 +269,8 @@
     <string name="tarawih_start">Start</string>
 
     <!-- Tarawih: during -->
+    <string name="prayer_progress">How much of the rak’a is recited</string>
+    <string name="reading_progress">How much of the reading is done</string>
     <string name="prayer_rakaa">Rak’a %1$d of %2$d</string>
     <string name="prayer_stop">End of rak’a %1$d</string>
 

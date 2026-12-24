@@ -6,7 +6,7 @@ The text follows the recitation, on the phone, without a network. Everything els
 
 | State | Heard | Screen |
 |---|---|---|
-| Reciting | The expected passage | A band behind the verse being recited. The page turns when its last word is recited |
+| Reciting | The expected passage | A band behind the verse being recited. A long page scrolls with it, and turns when its last word is recited |
 | Al-Fatiha, another text | Speech that does not match | Still |
 | Silent | Nothing: ruku', sujud, pause | Still. No time limit |
 | Lost, or no microphone | | Still. A tap turns the page |

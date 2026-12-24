@@ -64,8 +64,9 @@ public class TarawihActivity extends Screen {
     private final PrayerTextView.Listener movement =
             new PrayerTextView.Listener() {
                 @Override
-                public void onMoved(int row, PrayerText.Page page, int finished) {
+                public void onMoved(int row, PrayerText.Page page, int finished, float progress) {
                     showPlace(page);
+                    showProgress(progress);
                     // Before the first touch, the estimate of the last time stays.
                     int rakaat = views.text.isStarted() ? finished : draft.rakaat();
                     if (row != draft.row() || rakaat != draft.rakaat()) {
@@ -109,7 +110,7 @@ public class TarawihActivity extends Screen {
         setContentView(views.getRoot());
         Insets.pad(views.getRoot());
         // The text itself keeps its place when it gets another size.
-        Fold.keepInOneHalf(views.text, this::fold);
+        Fold.keepInOneHalf(views.reading, this::fold);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
         getOnBackPressedDispatcher()
@@ -130,6 +131,8 @@ public class TarawihActivity extends Screen {
         // An ordinary reading has no rak'at.
         boolean isPrayer = draft.kind() == KhatmaKind.TARAWIH;
         views.rakaa.setVisibility(isPrayer ? View.VISIBLE : View.GONE);
+        views.progress.setContentDescription(
+                getString(isPrayer ? R.string.prayer_progress : R.string.reading_progress));
         load(
                 () ->
                         new Text(
@@ -179,6 +182,10 @@ public class TarawihActivity extends Screen {
         views.rakaa.setContentDescription(getString(R.string.prayer_rakaa, page.rakaa(), total));
     }
 
+    private void showProgress(float progress) {
+        views.progress.setProgressCompat(Math.round(progress * views.progress.getMax()), true);
+    }
+
     /** Starts when both the text and the service are ready. */
     private void listen() {
         if (ear != null && passage != null && views.text.isReady()) {
@@ -200,7 +207,7 @@ public class TarawihActivity extends Screen {
     @Override
     protected void onFold(@Nullable Rect fold) {
         if (views != null) {
-            views.text.requestLayout();
+            views.reading.requestLayout();
         }
     }
 
@@ -229,11 +236,7 @@ public class TarawihActivity extends Screen {
             if (Math.abs(right) <= Math.abs(down)) {
                 return false;
             }
-            if (right > 0) {
-                views.text.forward();
-            } else {
-                views.text.back();
-            }
+            views.text.turn(right > 0 ? 1 : -1);
             return true;
         }
     }

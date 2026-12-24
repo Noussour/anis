@@ -19,8 +19,9 @@ import io.github.noussour.anis.domain.PrayerText;
 import java.util.List;
 
 /**
- * The text of one prayer, page by page like the mushaf. A band shows the verse being recited, when
- * the pace or the voice says which one it is.
+ * The text of one prayer, page by page like the mushaf. A long page scrolls until its end, then the
+ * next one comes. A band shows the verse being recited, when the pace or the voice says which one
+ * it is.
  */
 public final class PrayerTextView extends FrameLayout {
     private static final int CALM_MILLIS = 320;
@@ -31,10 +32,11 @@ public final class PrayerTextView extends FrameLayout {
         /**
          * @param row the verse being recited, or the first one on the screen
          * @param finished rak'at probably finished
+         * @param progress how much of the rak'a is recited, from 0 to 1
          */
-        void onMoved(int row, PrayerText.Page page, int finished);
+        void onMoved(int row, PrayerText.Page page, int finished, float progress);
 
-        /** The person turned the page. {@code place} is its first letter. */
+        /** The person moved the text. The recitation goes on from this letter. */
         void onTurned(int place);
     }
 
@@ -54,10 +56,8 @@ public final class PrayerTextView extends FrameLayout {
     private Content content;
     private Listener listener;
     @Nullable private PrayerPages pages;
-    private PrayerPages.Page page;
     private PrayerPageView view;
     private int number;
-    private int part;
 
     /** The first letter to show when the screen gets its size. */
     private int wanted;
@@ -71,7 +71,6 @@ public final class PrayerTextView extends FrameLayout {
 
     public PrayerTextView(Context context, AttributeSet attributes) {
         super(context, attributes);
-        setClipChildren(false);
     }
 
     /** Shows the page of this row. {@code started}: the person already moved the text before. */
@@ -102,15 +101,18 @@ public final class PrayerTextView extends FrameLayout {
 
     /** The first letter on the screen. */
     int firstLetter() {
-        return page.startOf(part);
+        return view.page().startOf(view.firstLine());
     }
 
-    /** The first letter after the screen. */
+    /** The first letter after the last whole line of the screen. */
     int endLetter() {
-        return page.endOf(part);
+        PrayerPages.Page page = view.page();
+        return page.startOf(Math.min(view.firstLine() + pages.capacity(), page.lines().size()));
     }
 
-    /** The window changed, so the lines and the parts change. The first letter stays. */
+    /**
+     * The window changed, so the lines change. The verse being recited or the first letter stays.
+     */
     @Override
     protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
         super.onSizeChanged(width, height, oldWidth, oldHeight);
@@ -127,7 +129,7 @@ public final class PrayerTextView extends FrameLayout {
             return;
         }
         if (view != null) {
-            wanted = firstLetter();
+            wanted = place < 0 ? firstLetter() : (int) place;
         }
         float density = getResources().getDisplayMetrics().density;
         PrayerPages.Room room =
@@ -135,7 +137,6 @@ public final class PrayerTextView extends FrameLayout {
                         getWidth(),
                         getHeight(),
                         getResources().getDimensionPixelSize(R.dimen.space_4),
-                        getResources().getDimensionPixelSize(R.dimen.space_2),
                         getResources().getDimensionPixelSize(R.dimen.prayer_mark),
                         density);
         // The size is for a distance, so the text size of the phone does not change it.
@@ -154,39 +155,50 @@ public final class PrayerTextView extends FrameLayout {
 
     // Movement
 
-    /** Turns the page. With a steady pace, the first time starts it. */
+    /** Goes on by a screen, then to the next page. With a steady pace, the first time starts it. */
     void forward() {
         if (!isReady()) {
             return;
         }
-        boolean first = !started;
-        started = true;
         if (content.advance() == Advance.SCROLL && !running) {
             // After the end of a rak'a, this starts the next one.
-            if (!first && isAtStop()) {
+            if (started && isAtStop()) {
                 turn(1);
             }
+            started = true;
             running = true;
             lastStep = SystemClock.uptimeMillis();
             postDelayed(step, STEP_MILLIS);
+            report();
+        } else if (view.forward()) {
+            goOnFromTheScreen();
         } else {
             turn(1);
         }
-        report();
     }
 
-    /** Stops the pace. When the text is still, goes back by one page. */
+    /** Stops the pace. When the text is still, goes back by a screen. */
     void back() {
         if (!isReady()) {
             return;
         }
-        started = true;
         if (running) {
             pause();
-        } else {
-            turn(-1);
+        } else if (view.back()) {
+            goOnFromTheScreen();
+        } else if (number > 0) {
+            show(number - 1, -1);
+            view.show(Integer.MAX_VALUE / pages.lineHeight(), false);
+            goOnFromTheScreen();
         }
-        report();
+    }
+
+    /** Turns the page like a swipe: 1 for the next one, -1 for the one before. */
+    void turn(int direction) {
+        if (isReady() && number + direction >= 0 && number + direction < pages.count()) {
+            show(number + direction, direction);
+        }
+        goOnFromTheScreen();
     }
 
     void pause() {
@@ -194,21 +206,26 @@ public final class PrayerTextView extends FrameLayout {
         removeCallbacks(step);
     }
 
-    private void turn(int direction) {
-        int newNumber = number;
-        int newPart = part + direction;
-        if (newPart < 0 || newPart >= page.parts().size()) {
-            newNumber += direction;
-            if (newNumber < 0 || newNumber >= pages.count()) {
-                return;
-            }
-            newPart = direction > 0 ? 0 : pages.page(newNumber).parts().size() - 1;
+    /** After a movement by the person, the recitation goes on from the first line of the screen. */
+    private void goOnFromTheScreen() {
+        if (!isReady()) {
+            return;
         }
-        show(newNumber, newPart, direction);
+        started = true;
+        int letter = firstLetter();
         if (place >= 0) {
-            moveTo(firstLetter());
+            moveTo(letter);
         }
-        listener.onTurned(firstLetter());
+        listener.onTurned(letter);
+        report();
+    }
+
+    /** The person can look around: the recitation moves only when its line has left the screen. */
+    private void onHand() {
+        started = true;
+        if (place < 0 || !view.shows(view.page().lineAt((int) place))) {
+            goOnFromTheScreen();
+        }
     }
 
     /**
@@ -225,9 +242,18 @@ public final class PrayerTextView extends FrameLayout {
             return;
         }
         started = true;
+        recite(letter);
+    }
+
+    /** Scrolls inside the page, and turns it after its last letter. */
+    private void recite(double letter) {
         moveTo(letter);
-        if (letter >= endLetter()) {
-            showLetter(letter, 1);
+        PrayerPages.Page page = view.page();
+        if ((int) letter >= page.end()) {
+            showLetter((int) letter, 1);
+        } else {
+            // After the last letter of a rak'a, its mark shows.
+            view.follow(isAtStop() ? page.lines().size() : page.lineAt((int) letter), true);
         }
         report();
     }
@@ -239,6 +265,7 @@ public final class PrayerTextView extends FrameLayout {
 
     /** The last letter before the mark is recited. */
     private boolean isAtStop() {
+        PrayerPages.Page page = view.page();
         return place >= 0 && page.page().endsRakaa() && (int) place >= page.end() - 1;
     }
 
@@ -252,11 +279,8 @@ public final class PrayerTextView extends FrameLayout {
             return;
         }
         // Where a rak'a stops, its last verse stays highlighted.
-        moveTo(Math.min(place + letters, page.page().endsRakaa() ? page.end() - 1 : end));
-        if ((int) place >= page.endOf(part)) {
-            showLetter((int) place, 1);
-        }
-        report();
+        PrayerPages.Page page = view.page();
+        recite(Math.min(place + letters, page.page().endsRakaa() ? page.end() - 1 : end));
         postDelayed(step, STEP_MILLIS);
     }
 
@@ -264,17 +288,21 @@ public final class PrayerTextView extends FrameLayout {
 
     private void showLetter(int letter, int direction) {
         int last = Math.max(content.passage().length() - 1, 0);
-        int index = pages.pageAt(Math.min(letter, last));
-        show(index, pages.page(index).partAt(letter), direction);
+        show(pages.pageAt(Math.min(letter, last)), direction);
+        int line = view.page().lineAt(letter);
+        if (place < 0) {
+            view.show(line, false); // With taps, the person goes on from the first line.
+        } else {
+            view.follow(line, false);
+        }
+        report();
     }
 
     /** The next page comes from the left, like in the mushaf. */
-    private void show(int newNumber, int newPart, int direction) {
+    private void show(int newNumber, int direction) {
         PrayerPageView old = view;
         number = newNumber;
-        part = newPart;
-        page = pages.page(newNumber);
-        view = new PrayerPageView(getContext(), pages, page, newPart);
+        view = new PrayerPageView(getContext(), pages, pages.page(newNumber), this::onHand);
         view.setContentDescription(words());
         addAction(R.string.prayer_forward, this::forward);
         addAction(R.string.prayer_back, this::back);
@@ -295,7 +323,6 @@ public final class PrayerTextView extends FrameLayout {
         } else if (old != null) {
             removeView(old);
         }
-        report();
     }
 
     private static ViewPropertyAnimator slide(PrayerPageView page, float from, float to) {
@@ -321,7 +348,7 @@ public final class PrayerTextView extends FrameLayout {
     private String words() {
         StringBuilder words = new StringBuilder();
         int last = -1;
-        for (PrayerPages.Line line : page.linesOf(part)) {
+        for (PrayerPages.Line line : view.page().lines()) {
             for (PrayerPages.Place verse : line.verses()) {
                 if (verse.verse() != last) {
                     last = verse.verse();
@@ -333,14 +360,13 @@ public final class PrayerTextView extends FrameLayout {
     }
 
     private void report() {
-        int verse = place >= 0 ? content.passage().verseAt((int) place) : page.firstVerse(part);
-        int row =
-                verse < 0
-                        ? page.page().start()
-                        : pages.rowOf(Math.min(verse, content.passage().verses() - 1));
-        // With taps, the page that shows the end counts, because the person leaves from there.
-        boolean last = page.page().endsRakaa() && part == page.parts().size() - 1;
-        boolean finished = place < 0 ? last : isAtStop();
-        listener.onMoved(row, page.page(), page.page().rakaa() - (finished ? 0 : 1));
+        PrayerText.Page page = view.page().page();
+        int letter = place < 0 ? firstLetter() : (int) place;
+        int verse = Math.min(content.passage().verseAt(letter), content.passage().verses() - 1);
+        int row = page.start() == page.end() ? page.start() : pages.rowOf(verse);
+        // With taps, the screen that shows the end counts, because the person leaves from there.
+        boolean finished = place < 0 ? page.endsRakaa() && view.isAtEnd() : isAtStop();
+        float progress = isAtStop() ? 1 : pages.progress(page.rakaa(), letter);
+        listener.onMoved(row, page, page.rakaa() - (finished ? 0 : 1), progress);
     }
 }
