@@ -38,6 +38,9 @@ public struct Follower: Sendable {
     private static let agree = -6...30
     private static let nearly = 2
     private static let wait = 3.5
+    private static let lookLetters = 16
+    private static let confirmLook = 3
+    private static let clear = 0.1
 
     public let passage: Passage
     /// Letters recited since the start of the passage.
@@ -47,6 +50,7 @@ public struct Follower: Sendable {
     private var last = 0
     private var agreed = 0
     private var since: Double?
+    private var span: Range<Int>?
 
     public init(_ passage: Passage) { self.passage = passage }
 
@@ -57,7 +61,16 @@ public struct Follower: Sendable {
         last = position
         agreed = 0
         since = nil
+        span = nil
     }
+
+    /// The person starts anywhere between these letters. Nothing is known until the place is found.
+    public mutating func look(in letters: Range<Int>) {
+        move(to: letters.lowerBound)
+        span = letters.lowerBound..<min(letters.upperBound + Self.ahead, passage.count)
+    }
+
+    public var isLooking: Bool { span != nil }
 
     /// The letter to show: never in the next verse before the current one is surely finished.
     public var place: Int {
@@ -92,8 +105,9 @@ public struct Follower: Sendable {
             agreed = 0
             return false
         }
-        let first = max(0, position - Self.back)
-        let near = Array(passage.letters[first..<min(passage.count, position + Self.ahead)])
+        let searched = span ?? max(0, position - Self.back)..<min(passage.count, position + Self.ahead)
+        let first = searched.lowerBound
+        let near = Array(passage.letters[searched])
         // Fewest changes between what was heard and any part of the passage that ends at each letter.
         var costs = [Int](repeating: 0, count: near.count + 1)
         for (row, letter) in heard.enumerated() {
@@ -105,6 +119,7 @@ public struct Follower: Sendable {
                 diagonal = above
             }
         }
+        if span != nil { return look(first, costs, heard.count) }
         let count = Double(heard.count)
         let scores = costs.enumerated().map { index, cost in
             Double(cost) / count + Self.distanceCost * Double(abs(first + index - position))
@@ -116,13 +131,34 @@ public struct Follower: Sendable {
             return false
         }
         let end = first + best
-        agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
-        last = end
+        agree(on: end)
         let isFar = end > position + Self.far || end < position - Self.behind
         if agreed >= (isFar ? Self.confirmFar : Self.confirm), !isFar || heard.count >= Self.farLetters {
             position = end
         }
         return true
+    }
+
+    private mutating func look(_ first: Int, _ costs: [Int], _ count: Int) -> Bool {
+        guard let least = costs.min(), let best = costs.firstIndex(of: least) else { return false }
+        let other = costs.indices.lazy.filter { abs($0 - best) > Self.agree.upperBound }.map { costs[$0] }.min()
+        // A verse that is twice on the page says nothing alone.
+        guard Double(least) / Double(count) <= Self.mostErrors,
+            Double((other ?? count) - least) / Double(count) >= Self.clear
+        else {
+            agreed = 0
+            return false
+        }
+        agree(on: first + best)
+        guard agreed >= Self.confirmLook, count >= Self.lookLetters else { return false }
+        position = last
+        span = nil
+        return true
+    }
+
+    private mutating func agree(on end: Int) {
+        agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
+        last = end
     }
 }
 

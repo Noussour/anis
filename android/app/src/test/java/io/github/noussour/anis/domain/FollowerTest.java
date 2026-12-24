@@ -35,11 +35,16 @@ public class FollowerTest {
             if (step.has("move")) {
                 follower.move(step.getInt("move"));
             }
+            if (step.has("look")) {
+                JSONArray look = step.getJSONArray("look");
+                follower.look(look.getInt(0), look.getInt(1));
+            }
             boolean found = follower.hear(step.getString("heard"), step.getBoolean("pause"), now);
             assertEquals("at " + now, step.getBoolean("found"), found);
             assertEquals("at " + now, step.getInt("position"), follower.position());
             assertEquals("at " + now, step.getInt("verse"), follower.verse());
             assertEquals("at " + now, step.getInt("place"), follower.place());
+            assertEquals("at " + now, step.getBoolean("looking"), follower.isLooking());
         }
     }
 

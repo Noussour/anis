@@ -20,6 +20,9 @@ public final class Follower {
     private static final int AGREE_AHEAD = 30;
     private static final int NEARLY = 2;
     private static final double WAIT = 3.5;
+    private static final int LOOK_LETTERS = 16;
+    private static final int CONFIRM_LOOK = 3;
+    private static final double CLEAR = 0.1;
 
     private final Passage passage;
     private int position;
@@ -27,6 +30,9 @@ public final class Follower {
     private int last;
     private int agreed;
     private double since = -1;
+
+    /** Where the search ends while the place of the person is not known, or 0. */
+    private int lookUntil;
 
     public Follower(Passage passage) {
         this.passage = passage;
@@ -49,6 +55,19 @@ public final class Follower {
         last = place;
         agreed = 0;
         since = -1;
+        lookUntil = 0;
+    }
+
+    /**
+     * The person starts anywhere between these letters. Nothing is known until the place is found.
+     */
+    public void look(int from, int until) {
+        move(from);
+        lookUntil = Math.min(until + AHEAD, passage.length());
+    }
+
+    public boolean isLooking() {
+        return lookUntil > 0;
     }
 
     /** The letter to show: never in the next verse before the current one is surely finished. */
@@ -89,10 +108,12 @@ public final class Follower {
             agreed = 0;
             return false;
         }
-        int first = Math.max(0, position - BACK);
-        String near =
-                passage.letters.substring(first, Math.min(passage.length(), position + AHEAD));
-        int[] costs = costs(heard, near);
+        int first = isLooking() ? position : Math.max(0, position - BACK);
+        int until = isLooking() ? lookUntil : Math.min(passage.length(), position + AHEAD);
+        int[] costs = costs(heard, passage.letters.substring(first, until));
+        if (isLooking()) {
+            return look(first, costs, heard.length());
+        }
         int best = 0;
         double bestScore = Double.MAX_VALUE;
         for (int i = 0; i < costs.length; i++) {
@@ -109,14 +130,42 @@ public final class Follower {
             return false;
         }
         int end = first + best;
-        boolean agrees = agreed > 0 && end - last >= -AGREE_BACK && end - last <= AGREE_AHEAD;
-        agreed = agrees ? agreed + 1 : 1;
-        last = end;
+        agree(end);
         boolean far = end > position + FAR || end < position - BEHIND;
         if (agreed >= (far ? CONFIRM_FAR : CONFIRM) && (!far || heard.length() >= FAR_LETTERS)) {
             position = end;
         }
         return true;
+    }
+
+    private boolean look(int first, int[] costs, int count) {
+        int best = 0;
+        for (int i = 1; i < costs.length; i++) {
+            best = costs[i] < costs[best] ? i : best;
+        }
+        int other = count;
+        for (int i = 0; i < costs.length; i++) {
+            other = Math.abs(i - best) > AGREE_AHEAD ? Math.min(other, costs[i]) : other;
+        }
+        // A verse that is twice on the page says nothing alone.
+        if (costs[best] / (double) count > MOST_ERRORS
+                || (other - costs[best]) / (double) count < CLEAR) {
+            agreed = 0;
+            return false;
+        }
+        agree(first + best);
+        if (agreed < CONFIRM_LOOK || count < LOOK_LETTERS) {
+            return false;
+        }
+        position = last;
+        lookUntil = 0;
+        return true;
+    }
+
+    private void agree(int end) {
+        boolean agrees = agreed > 0 && end - last >= -AGREE_BACK && end - last <= AGREE_AHEAD;
+        agreed = agrees ? agreed + 1 : 1;
+        last = end;
     }
 
     /**

@@ -75,6 +75,10 @@ def follower():
     for verse in (7, 8, 9, 10, 11):
         say(verses[verse], 2)
     say("", 10)
+    looks = len(said)
+    # The person starts in the middle, with the end of a verse that is there twice.
+    for verse in (6, 7, 8):
+        say(verses[verse], 2)
 
     steps = []
     for step in range(1, len(said) // 2):
@@ -85,8 +89,12 @@ def follower():
         if step in (40, 150):
             case["move"] = passage.start(1 if step == 40 else 8)
             passage.move(case["move"])
+        if until - 2 == looks + looks % 2:
+            case["look"] = [passage.start(1), passage.start(8)]
+            passage.look(*case["look"])
         case["found"] = passage.hear(heard, case["pause"], case["now"])
-        case |= {"position": passage.position, "verse": passage.verse, "place": passage.place}
+        case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
+                 "looking": passage.is_looking}
         steps.append(case)
 
     pause, levels = Pause(), []

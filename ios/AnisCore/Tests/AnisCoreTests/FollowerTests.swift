@@ -10,8 +10,10 @@ struct FollowerTests {
             let pause: Bool
             let now: Double
             let move: Int?
+            let look: [Int]?
             let found: Bool
             let position, verse, place: Int
+            let looking: Bool
         }
         struct Level: Decodable {
             let decibels: Double
@@ -40,11 +42,13 @@ struct FollowerTests {
         var follower = Follower(Passage(verses: fixture.verses.map(Letters.of)))
         for step in fixture.steps {
             if let place = step.move { follower.move(to: place) }
+            if let look = step.look { follower.look(in: look[0]..<look[1]) }
             let found = follower.hear(Array(step.heard.unicodeScalars), isPause: step.pause, now: step.now)
             #expect(found == step.found, "at \(step.now)")
             #expect(follower.position == step.position, "at \(step.now)")
             #expect(follower.verse == step.verse, "at \(step.now)")
             #expect(follower.place == step.place, "at \(step.now)")
+            #expect(follower.isLooking == step.looking, "at \(step.now)")
         }
     }
 

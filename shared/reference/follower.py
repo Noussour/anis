@@ -19,6 +19,8 @@ CONFIRM, CONFIRM_FAR = 2, 4  # answers in a row that must agree
 AGREE_BACK, AGREE_AHEAD = 6, 30
 NEARLY = 2  # the last letters of a verse are often not heard
 WAIT = 3.5  # seconds at the end of a verse without a pause and without the next verse
+LOOK_LETTERS, CONFIRM_LOOK = 16, 3  # to find where a person starts on a page
+CLEAR = 0.1  # part of the letters by which every other place on the page must be worse
 
 PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
 
@@ -62,6 +64,16 @@ class Follower:
         self.position = position
         self.verse = self._finished(position)
         self.last, self.agreed, self.since = position, 0, None
+        self.span = None
+
+    def look(self, first, last):
+        """The person starts anywhere between these letters. Nothing is known until the place is found."""
+        self.move(first)
+        self.span = first, min(last + AHEAD, len(self.passage))
+
+    @property
+    def is_looking(self):
+        return self.span is not None
 
     @property
     def place(self):
@@ -94,23 +106,41 @@ class Follower:
         if len(heard) < SHORTEST:
             self.agreed = 0
             return False
-        first = max(0, self.position - BACK)
-        near = self.passage[first:self.position + AHEAD]
+        first, last = self.span or (max(0, self.position - BACK), self.position + AHEAD)
+        near = self.passage[first:last]
         # Fewest changes between what was heard and any part of the passage that ends at each letter.
         costs = [0] * (len(near) + 1)
         for i, letter in enumerate(heard, start=1):
             previous, costs = costs, [i]
             for j, expected in enumerate(near):
                 costs.append(min(previous[j] + (letter != expected), previous[j + 1] + 1, costs[j] + 1))
+        if self.span:
+            return self._look(first, costs, len(heard))
         best = min(range(len(costs)), key=lambda j: (
             costs[j] / len(heard) + DISTANCE_COST * abs(first + j - self.position), j))
         if costs[best] / len(heard) > MOST_ERRORS:
             self.agreed = 0
             return False
         end = first + best
-        agrees = self.agreed and -AGREE_BACK <= end - self.last <= AGREE_AHEAD
-        self.agreed, self.last = self.agreed + 1 if agrees else 1, end
+        self._agree(end)
         is_far = end > self.position + FAR or end < self.position - BEHIND
         if self.agreed >= (CONFIRM_FAR if is_far else CONFIRM) and (not is_far or len(heard) >= FAR_LETTERS):
             self.position = end
         return True
+
+    def _look(self, first, costs, count):
+        best = min(range(len(costs)), key=lambda j: (costs[j], j))
+        others = [cost for j, cost in enumerate(costs) if abs(j - best) > AGREE_AHEAD]
+        # A verse that is twice on the page says nothing alone.
+        if costs[best] / count > MOST_ERRORS or (min(others, default=count) - costs[best]) / count < CLEAR:
+            self.agreed = 0
+            return False
+        self._agree(first + best)
+        if self.agreed < CONFIRM_LOOK or count < LOOK_LETTERS:
+            return False
+        self.position, self.span = self.last, None
+        return True
+
+    def _agree(self, end):
+        agrees = self.agreed and -AGREE_BACK <= end - self.last <= AGREE_AHEAD
+        self.agreed, self.last = self.agreed + 1 if agrees else 1, end
