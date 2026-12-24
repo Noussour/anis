@@ -8,43 +8,60 @@ import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.os.Binder;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import io.github.noussour.anis.domain.VoiceActivity;
+import com.k2fsa.sherpa.onnx.OfflineRecognizer;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OfflineStream;
+import io.github.noussour.anis.domain.Passage;
+import java.util.function.Consumer;
 
 /**
- * Listens while the tarawih screen is bound to it, and only answers "is a voice heard". Each piece
- * of sound is measured and forgotten: nothing is written or sent. The work runs on its own thread,
- * because a service runs on the main one.
+ * Follows the voice while the tarawih screen is bound to it (FR-054). The model runs on the phone,
+ * and the sound stays in memory for 7 seconds: nothing is written or sent. The work runs on its own
+ * thread, because a service runs on the main one.
  */
 public class VoiceService extends Service {
-    private static final int RATE = 16_000;
-    private static final int FRAME = RATE * VoiceActivity.FRAME_MILLIS / 1000;
+    /** Two seconds of sound wait here while the model works. */
+    private static final int BYTES_KEPT = 2 * VoiceFollower.RATE * Float.BYTES;
 
+    /** A piece that comes faster was already waiting, so the model is late. */
+    private static final int WAITING_MILLIS = 10;
+
+    private final Handler main = new Handler(Looper.getMainLooper());
     private final Ear ear = new Ear();
     private volatile boolean listening;
-    private volatile boolean works;
-    private volatile boolean voice;
+    @Nullable private volatile VoiceFollower follower;
 
     /** What the screen sees of the service. */
     public final class Ear extends Binder {
-        /** False when the microphone is refused, missing or taken by a call. */
-        boolean works() {
-            return works;
+        /**
+         * Starts at this letter. {@code screen} gets an answer each half second on the main thread,
+         * and null when the microphone is refused, missing or taken by a call.
+         */
+        void listen(Passage passage, int place, Consumer<VoiceFollower.Answer> screen) {
+            if (!listening) {
+                listening = true;
+                new Thread(() -> work(passage, place, screen), "voice").start();
+            }
         }
 
-        boolean hearsVoice() {
-            return voice;
+        /** The person turned the page. */
+        void move(int place) {
+            VoiceFollower current = follower;
+            if (current != null) {
+                current.move(place);
+            }
         }
     }
 
     @Override
     public IBinder onBind(Intent intent) {
-        if (!listening) {
-            listening = true;
-            new Thread(this::listen, "voice").start();
-        }
         return ear;
     }
 
@@ -60,47 +77,89 @@ public class VoiceService extends Service {
         super.onDestroy();
     }
 
-    private void listen() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
-            return;
-        }
-        int smallest =
-                AudioRecord.getMinBufferSize(
-                        RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        if (smallest <= 0) {
-            return;
-        }
-        AudioRecord microphone =
-                new AudioRecord(
-                        // Without the automatic volume, which would make a quiet room loud.
-                        MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                        RATE,
-                        AudioFormat.CHANNEL_IN_MONO,
-                        AudioFormat.ENCODING_PCM_16BIT,
-                        Math.max(smallest, FRAME * 4));
+    private void work(Passage passage, int place, Consumer<VoiceFollower.Answer> screen) {
+        AudioRecord microphone = microphone();
+        OfflineRecognizer model = null;
         try {
-            measure(microphone);
-        } catch (IllegalStateException e) {
-            Log.w("VoiceService", "the microphone did not start");
+            if (microphone != null) {
+                model = new OfflineRecognizer(getAssets(), config());
+                VoiceFollower made = new VoiceFollower(writer(model), passage, place);
+                follower = made;
+                listen(microphone, made, screen);
+            }
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            Log.w("VoiceService", "the voice cannot be followed");
         } finally {
-            works = false;
-            voice = false;
-            microphone.release();
+            follower = null;
+            if (microphone != null) {
+                microphone.release();
+            }
+            if (model != null) {
+                model.release();
+            }
+            main.post(() -> screen.accept(null));
         }
     }
 
-    private void measure(AudioRecord microphone) {
+    private static OfflineRecognizerConfig config() {
+        OfflineRecognizerConfig config = new OfflineRecognizerConfig();
+        config.getModelConfig().getZipformerCtc().setModel("voice.onnx");
+        config.getModelConfig().setTokens("voice-tokens.txt");
+        config.getModelConfig().setNumThreads(2);
+        return config;
+    }
+
+    private static VoiceFollower.Recognizer writer(OfflineRecognizer model) {
+        return sound -> {
+            OfflineStream stream = model.createStream();
+            try {
+                stream.acceptWaveform(sound, VoiceFollower.RATE);
+                model.decode(stream);
+                return model.getResult(stream).getText();
+            } finally {
+                stream.release();
+            }
+        };
+    }
+
+    @Nullable
+    private AudioRecord microphone() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            return null;
+        }
+        int smallest =
+                AudioRecord.getMinBufferSize(
+                        VoiceFollower.RATE,
+                        AudioFormat.CHANNEL_IN_MONO,
+                        AudioFormat.ENCODING_PCM_FLOAT);
+        if (smallest <= 0) {
+            return null;
+        }
+        return new AudioRecord(
+                // Without the automatic volume, which would make a quiet room loud.
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                VoiceFollower.RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_FLOAT,
+                Math.max(smallest, BYTES_KEPT));
+    }
+
+    private void listen(
+            AudioRecord microphone, VoiceFollower made, Consumer<VoiceFollower.Answer> screen) {
         microphone.startRecording();
-        VoiceActivity activity = new VoiceActivity();
-        short[] samples = new short[FRAME];
         while (listening) {
-            int count = microphone.read(samples, 0, FRAME);
-            if (count <= 0) {
+            float[] piece = new float[VoiceFollower.PIECE];
+            long start = SystemClock.elapsedRealtime();
+            int count = microphone.read(piece, 0, piece.length, AudioRecord.READ_BLOCKING);
+            if (count < piece.length) {
                 return;
             }
-            works = true;
-            voice = activity.add(VoiceActivity.decibels(samples, count));
+            boolean late = SystemClock.elapsedRealtime() - start < WAITING_MILLIS;
+            VoiceFollower.Answer answer = made.add(piece, late);
+            if (answer != null) {
+                main.post(() -> screen.accept(answer));
+            }
         }
         microphone.stop();
     }

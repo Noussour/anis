@@ -10,7 +10,6 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ListView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.window.layout.FoldingFeature;
@@ -97,8 +96,9 @@ public class FoldTest extends ScreenDrawing {
             for (FoldingFeature fold : new FoldingFeature[] {lying(), null}) {
                 fold(fold);
                 scenario.onActivity(activity -> {
-                    ListView text = activity.findViewById(R.id.text);
-                    assertEquals(15, text.getFirstVisiblePosition());
+                    View text = activity.findViewById(R.id.text);
+                    assertTrue("the page is drawn", text.getHeight() > 0);
+                    assertEquals(15, app.drafts().read(me()).row());
                 });
             }
         }

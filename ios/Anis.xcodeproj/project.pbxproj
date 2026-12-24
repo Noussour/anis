@@ -11,6 +11,9 @@
 		A91500000000000000000033 /* quran.db in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000013 /* quran.db */; };
 		A91500000000000000000034 /* warsh.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000014 /* warsh.ttf */; };
 		A91500000000000000000035 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000015 /* manifest.json */; };
+		A91500000000000000000036 /* AnisVoice in Frameworks */ = {isa = PBXBuildFile; productRef = A91500000000000000000043 /* AnisVoice */; };
+		A91500000000000000000037 /* voice.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000017 /* voice.onnx */; };
+		A91500000000000000000038 /* voice-tokens.txt in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000018 /* voice-tokens.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +23,8 @@
 		A91500000000000000000014 /* warsh.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = warsh.ttf; path = ../shared/build/warsh.ttf; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000015 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../shared/quran/manifest.json; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000016 /* Anis.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Anis.xcconfig; path = Config/Anis.xcconfig; sourceTree = "<group>"; };
+		A91500000000000000000017 /* voice.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = voice.onnx; path = ../shared/build/voice.onnx; sourceTree = SOURCE_ROOT; };
+		A91500000000000000000018 /* voice-tokens.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "voice-tokens.txt"; path = "../shared/build/voice-tokens.txt"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -36,6 +41,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A91500000000000000000031 /* AnisCore in Frameworks */,
+				A91500000000000000000036 /* AnisVoice in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +65,8 @@
 				A91500000000000000000013 /* quran.db */,
 				A91500000000000000000014 /* warsh.ttf */,
 				A91500000000000000000015 /* manifest.json */,
+				A91500000000000000000017 /* voice.onnx */,
+				A91500000000000000000018 /* voice-tokens.txt */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -92,6 +100,7 @@
 			name = Anis;
 			packageProductDependencies = (
 				A91500000000000000000041 /* AnisCore */,
+				A91500000000000000000043 /* AnisVoice */,
 			);
 			productName = Anis;
 			productReference = A91500000000000000000011 /* Anis.app */;
@@ -138,6 +147,8 @@
 				A91500000000000000000033 /* quran.db in Resources */,
 				A91500000000000000000034 /* warsh.ttf in Resources */,
 				A91500000000000000000035 /* manifest.json in Resources */,
+				A91500000000000000000037 /* voice.onnx in Resources */,
+				A91500000000000000000038 /* voice-tokens.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,6 +285,10 @@
 		A91500000000000000000041 /* AnisCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AnisCore;
+		};
+		A91500000000000000000043 /* AnisVoice */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AnisVoice;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

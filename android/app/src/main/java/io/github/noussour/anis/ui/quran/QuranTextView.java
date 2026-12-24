@@ -21,7 +21,7 @@ public final class QuranTextView extends AppCompatTextView {
      * How far the last letter of a line can be drawn beyond the end of it, as a part of the size.
      * Measured on this font: 0.18.
      */
-    private static final float TAIL = 0.2f;
+    public static final float TAIL = 0.2f;
 
     private final int left;
     private final int right;
@@ -68,7 +68,7 @@ public final class QuranTextView extends AppCompatTextView {
         if (room > 0 && (room != fittedRoom || getTextSize() != fittedSize)) {
             fittedRoom = room;
             fittedSize = getTextSize();
-            CharSequence fitted = fit(room);
+            CharSequence fitted = fit(verse, getPaint(), room);
             if (fitted != shown) { // Setting the same text again would lay it out twice.
                 shown = fitted;
                 fitting = true;
@@ -101,20 +101,21 @@ public final class QuranTextView extends AppCompatTextView {
         }
     }
 
-    private CharSequence fit(int room) {
+    /** The verse, with each word that is wider than {@code room} drawn smaller. */
+    public static CharSequence fit(CharSequence verse, TextPaint paint, int room) {
         SpannableString text = null;
         for (int start = 0; start < verse.length(); ) {
             int end = start;
             while (end < verse.length() && !Character.isWhitespace(verse.charAt(end))) {
                 end++;
             }
-            float width = getPaint().measureText(verse, start, end);
+            float width = paint.measureText(verse, start, end);
             if (width > room) {
                 if (text == null) {
                     text = new SpannableString(verse);
                 }
                 text.setSpan(
-                        new RelativeSizeSpan(scale(start, end, room, width)),
+                        new RelativeSizeSpan(scale(verse, paint, start, end, room, width)),
                         start,
                         end,
                         Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -125,13 +126,14 @@ public final class QuranTextView extends AppCompatTextView {
     }
 
     /** Each size rounds the width of its letters its own way, so the result is measured again. */
-    private float scale(int start, int end, int room, float width) {
-        TextPaint paint = new TextPaint(getPaint());
+    private static float scale(
+            CharSequence verse, TextPaint normal, int start, int end, int room, float width) {
+        TextPaint paint = new TextPaint(normal);
         float scale = (room - 1) / width;
-        paint.setTextSize(getTextSize() * scale);
+        paint.setTextSize(normal.getTextSize() * scale);
         while (paint.measureText(verse, start, end) > room - 1) {
             scale *= 0.99f;
-            paint.setTextSize(getTextSize() * scale);
+            paint.setTextSize(normal.getTextSize() * scale);
         }
         return scale;
     }

@@ -82,6 +82,7 @@ class Tokens:
                     test(theme, colors, front, back, minimum)
         for front in ("prayer-text", "prayer-dim"):
             test("prayer", self.always, front, "prayer-background", 7.0)
+        test("prayer", self.always, "prayer-text", "prayer-here", 7.0)
         for front in ("on-sky", "on-sky-muted", "sky-accent"):
             test("sky", self.always, front, "sky", 7.0)
         test("sky", self.always, "on-sky-accent", "sky-accent", 7.0)

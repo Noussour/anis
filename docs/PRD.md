@@ -40,7 +40,7 @@ Anis has no analytics, so every measure is a test or an observation.
 | SC-003 | Every requirement of the course statement can be shown in the demo | [course-map.md](course-map.md), each line ticked |
 | SC-004 | Every Must journey works in airplane mode | Manual run before each release |
 | SC-005 | 3 people each complete 8 rak'at from the screen without losing their line | Moderated test at home before Ramadan |
-| SC-006 | Voice following moves the text wrongly 0 times over at least 100 blocks | Recorded test set, see [voice-following.md](voice-following.md) |
+| SC-006 | Voice following turns the page too early 0 times over at least 100 pages | Recorded test set, see [voice-following.md](voice-following.md) |
 
 ## 5. Scope by release
 
@@ -48,9 +48,9 @@ Anis has no analytics, so every measure is a test or an observation.
 |---|---|---|
 | R1 Android | Every Must for Android: accounts, khatma, groups, search, filter, sort, reader, prayer times, qibla | Course deadline, Open |
 | R2 iPhone | Reader, khatma plan, tarawih mode without voice following, prayer times, qibla, accounts, groups | Before Ramadan, expected 8 February 2027, first tarawih on the evening of 7 February |
-| R3 Voice | Voice following in tarawih mode, only if it passes SC-006 | Go or no-go on 17 January 2027 |
+| R3 Voice | Voice following in tarawih mode, only if it passes SC-006 on real phones | Built on 24 December 2026. Go or no-go on 17 January 2027 |
 
-If R3 is not ready, R2 still works: a tap or slow scrolling moves the text.
+R2 works without R3: a tap or a steady pace turns the pages.
 
 ## 6. Non-goals
 
@@ -159,15 +159,16 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
 - AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
 
-**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the rak'a number and the stop mark.
+**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number and the stop mark. The number of the rak'a is not shown for a daily reading.
 
-**FR-052 (Must, iPhone; Should, Android) Advance by tap.** When the person taps anywhere on the lower half, the app shall move forward by one block. The next lines are always visible before the current block ends. A tap on the upper half goes back by one block, or stops the slow scrolling. A tap on the lower half always moves on, even when the slow scrolling waits for a voice.
+**FR-052 (Must, iPhone; Should, Android) Pages.** The app shall show the pages of the mushaf one at a time. A new rak'a starts a new page. A page that does not fit at the chosen size is cut between two lines into parts, and each part is turned like a page. A tap on the lower half, or a swipe to the right, shows the next page. A tap on the upper half, or a swipe to the left, shows the previous one. The first words of the next page are visible at the bottom, except where a rak'a ends.
+- AC-052-1: Every word of the portion is shown once, whole and in order, at every text size.
 
-**FR-053 (Should, both) Slow scrolling.** Where the person chose it before the prayer, the app shall scroll at a fixed speed while a voice is heard and stop in silence.
+**FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Later, R3) Follow the voice.** Where voice following is on, the app shall move the text only forward and only while it is sure of the position.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, and turn the page when its last word is recited. It turns alone only forward. All of it runs on the phone.
 
-**FR-055 (Later, R3) Lost.** If the position is lost, the app shall leave the text still, show the next lines, and accept a tap.
+**FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 
 **FR-056 (Must, both) Silence.** While tarawih mode is open, the app shall produce no sound, vibration, notification or correction.
 
@@ -218,8 +219,8 @@ A wrong letter of Quran is worse than any bug. [religious-content.md](religious-
 | Risk | Answer |
 |---|---|
 | The Complex does not confirm the licence | Text and font stay out of git, the app stays private |
-| Voice following fails at 1 to 2 metres | Tap and slow scrolling are built first and stay the default |
-| The Warsh voice model is AGPL-3.0 | Decide the licence before sharing any build that contains it, see [decision 0004](decisions/0004-voice-behind-a-fallback.md) |
+| Voice following fails at 1 to 2 metres | A tap always works and is the default |
+| The best known Warsh model is AGPL-3.0 | Another one, under MIT, is used. See [decision 0004](decisions/0004-voice-behind-a-fallback.md) |
 | Prayer times are wrong by some minutes | Marked unverified until compared with the official table |
 | The Android team cannot test in time | Screens are drawn and tested in Docker, a teammate checks on a phone each week |
 
@@ -229,7 +230,7 @@ A wrong letter of Quran is worse than any bug. [religious-content.md](religious-
 |---|---|---|---|
 | Q1 | Course deadline, and whether open-source libraries and an AGPL model are accepted | Teacher | R1 feature freeze |
 | Q2 | May we ship the Complex's text and font? | King Fahd Complex | Any public build |
-| Q3 | Is silent scrolling that follows the voice acceptable in voluntary prayer? Is our notice correct? | A qualified scholar | R3, and any public build |
+| Q3 | Is a text that follows the voice in silence acceptable in voluntary prayer? Is our notice correct? | A qualified scholar | R3, and any public build |
 | Q4 | Does publishing need an authorisation under Algerian decree 17-08? | Ministry of Religious Affairs | Any public build |
 | Q5 | Official prayer time table for 2027, mainly Maghrib | Ministry of Religious Affairs | Removing "unverified" |
 | Q6 | iOS version of the real iPhone. The app supports iOS 18 and later, and we tested 27.2 | Adel | First install |

@@ -7,13 +7,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقيس أنيس قوّة صوتك ليحرّك النصّ أثناء القراءة. لا يسجّل شيئًا."
+            "value": "يستمع أنيس إلى تلاوتك ليُظهر الآية ويقلب الصفحة. يبقى الصوت في الجهاز ولا يُسجَّل شيء."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anis measures how loud your voice is, to move the text while you recite. It records nothing."
+            "value": "Anis listens to your recitation to show the verse and turn the page. The sound stays on this device and nothing is recorded."
           }
         }
       }

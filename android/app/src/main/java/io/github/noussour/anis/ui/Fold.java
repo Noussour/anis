@@ -57,9 +57,9 @@ public final class Fold {
 
     /**
      * Keeps a Quran text in one half of a folded screen: the upper one, or the right one, where its
-     * lines start. {@code moved} runs before the text is laid out in its new place.
+     * lines start.
      */
-    public static void keepInOneHalf(View text, Supplier<Rect> fold, Runnable moved) {
+    public static void keepInOneHalf(View text, Supplier<Rect> fold) {
         ViewGroup.MarginLayoutParams start = (ViewGroup.MarginLayoutParams) text.getLayoutParams();
         int left = start.leftMargin;
         int bottom = start.bottomMargin;
@@ -78,7 +78,6 @@ public final class Fold {
                     now.leftMargin = fromLeft;
                     now.bottomMargin = fromBottom;
                     text.setLayoutParams(now);
-                    moved.run();
                 });
             }
         });

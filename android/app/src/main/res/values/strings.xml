@@ -261,10 +261,10 @@
     <string name="tarawih_mode">التلاوة</string>
     <string name="tarawih_size">حجم النصّ</string>
     <string name="advance_tap">باللمس</string>
-    <string name="advance_scroll">تمرير بطيء</string>
+    <string name="advance_scroll">بوتيرة ثابتة</string>
     <string name="advance_speed">السرعة</string>
     <string name="microphone_refused_title">الميكروفون غير متاح</string>
-    <string name="microphone_refused_body">اخترنا التمرير البطيء. يمكنك السماح به من إعدادات الجهاز.</string>
+    <string name="microphone_refused_body">اخترنا التقدّم باللمس. يمكنك السماح به من إعدادات الجهاز.</string>
     <string name="tarawih_silence">اضبط الجهاز على الصامت</string>
     <string name="tarawih_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة. هذا الوضع لصلاة النافلة كالتراويح. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
     <string name="tarawih_start">ابدأ</string>

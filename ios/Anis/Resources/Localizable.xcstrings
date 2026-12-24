@@ -449,13 +449,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمرير بطيء"
+            "value": "بوتيرة ثابتة"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slow scroll"
+            "value": "Steady pace"
           }
         }
       }
@@ -1851,13 +1851,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الميكروفون غير متاح. اخترنا التمرير البطيء."
+            "value": "الميكروفون غير متاح. اخترنا التقدّم باللمس."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The microphone is not available. We chose slow scrolling."
+            "value": "The microphone is not available. We chose tap."
           }
         }
       }

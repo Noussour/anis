@@ -132,8 +132,11 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 ## Tarawih screen
 
 - `prayer-background`, `prayer-text`, nothing else bright. Contrast above 7:1.
-- Text in the middle, stop mark, a small cross and the rak'a number in the corners. No bar, no clock.
-- Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
+- Text in the middle, stop mark, a small cross, the page and the rak'a number in the corners. No bar, no clock.
+- **Pages, not scrolling.** The pages are those of the mushaf, so a verse has the same place as in the printed book. Readers understand a text on pages better than one that scrolls ([Sanchez and Wiley, 2009](https://quartz-digitalbrain.pages.dev/To-scroll-or-not-to-scroll.pdf), [a Norwegian study, 2022](https://link.springer.com/article/10.1007/s11145-022-10328-9)). The next page comes from the left, in 320 ms, and without movement when the phone asks for less motion.
+- **The next words** are small and quiet at the bottom left, so the voice never waits for a page. Manuscripts do the same with a [catchword](https://www.nlm.nih.gov/hmd/arabic/glossary.html). There is none where a rak'a ends, because the person stops there.
+- **The verse being recited** has a band of `prayer-here` behind it, never a colour on its letters. Marking the sentence being read helps readers to feel focused, without a measured effect on understanding ([Visible Language](https://journals.uc.edu/index.php/vl/article/download/8818/7090/13184)). With taps, nobody knows the verse, so there is no band.
+- Lower half of the screen moves on, upper half goes back or stops the pace. A swipe turns the page too. A hint about it belongs to the screen before the prayer, never to this one.
 - It works in both orientations. Long lines help: about 13 characters or more on a line ([Atilgan and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720185)).
 
 ## Every screen size

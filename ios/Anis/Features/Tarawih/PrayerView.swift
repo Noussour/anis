@@ -9,9 +9,17 @@ struct PrayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
-    @State private var verses: [Verse]?
-    @State private var rakaa = 1
+    @State private var content: Content?
+    @State private var page: PrayerText.Page?
     @State private var voice = VoiceListener()
+
+    private struct Content {
+        let verses: [Verse]
+        let passage: Passage
+        let text: PrayerText
+        let pages: [PrayerText.Page]
+        let surahs: [Int: String]
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,24 +32,16 @@ struct PrayerView: View {
                 .hoverEffect()
                 .accessibilityLabel("tarawih.finish")
                 Spacer()
-                Label {
-                    Text("part.of \(rakaa) \(draft.night.rakaaEnds.count)")
-                } icon: {
-                    Image(.iconArch)
-                }
-                .anisText(.label)
-                .accessibilityElement()
-                .accessibilityLabel(Text("rakaa.of \(rakaa) \(draft.night.rakaaEnds.count)"))
+                if let page { place(page) }
             }
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)
-            if let verses {
+            if let content {
                 PrayerTextView(
-                    text: PrayerText(night: draft.night), verses: verses, size: preferences.tarawihSize,
-                    advance: preferences.advance, speed: preferences.speed, startRow: draft.row,
-                    startRakaat: draft.rakaat, isActive: scenePhase == .active,
-                    // Without a working microphone, the scrolling is constant.
-                    mayScroll: { voice.hearsVoice ?? true }, onMove: remember
+                    text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
+                    surahs: content.surahs, size: preferences.tarawihSize, advance: preferences.advance,
+                    speed: preferences.speed, startRow: draft.row, startRakaat: draft.rakaat,
+                    isActive: scenePhase == .active, heard: voice.place, onMove: remember, onTurn: voice.move
                 )
                 // A tap beside the notch counts too.
                 .ignoresSafeArea(edges: [.horizontal, .bottom])
@@ -53,15 +53,10 @@ struct PrayerView: View {
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .task {
-            verses = try? await app.read { [night = draft.night] in
-                try $0.quran.verses(from: night.start, to: night.end)
-            }
-        }
+        .task { await load() }
         .onChange(of: scenePhase, initial: true) {
-            let isActive = scenePhase == .active
-            UIApplication.shared.isIdleTimerDisabled = isActive
-            if preferences.advance == .voice { isActive ? voice.start() : voice.stop() }
+            UIApplication.shared.isIdleTimerDisabled = scenePhase == .active
+            listen()
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -69,9 +64,65 @@ struct PrayerView: View {
         }
     }
 
+    /// The page of the mushaf, and the rak'a of a prayer. An ordinary reading has none.
+    private func place(_ page: PrayerText.Page) -> some View {
+        HStack(spacing: Space.x4) {
+            if preferences.advance == .voice {
+                // Bright while the words are found, so that the person knows it before starting.
+                Image(.iconVoice)
+                    .foregroundStyle(Color(voice.isFollowing ? .anisSkyAccent : .anisPrayerDim))
+                    .accessibilityHidden(true)
+            }
+            Label {
+                Text(page.number, format: .number)
+            } icon: {
+                Image(.iconQuran)
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text("quran.page \(page.number)"))
+            if draft.kind == .tarawih {
+                Label {
+                    Text("part.of \(page.rakaa) \(draft.night.rakaaEnds.count)")
+                } icon: {
+                    Image(.iconArch)
+                }
+                .accessibilityElement()
+                .accessibilityLabel(Text("rakaa.of \(page.rakaa) \(draft.night.rakaaEnds.count)"))
+            }
+        }
+        .anisText(.label)
+    }
+
+    private func load() async {
+        let night = draft.night
+        guard let verses = try? await app.read({ try $0.quran.verses(from: night.start, to: night.end) }) else {
+            return
+        }
+        let text = PrayerText(night: night)
+        let surahs = verses.reduce(into: [Int: String]()) { names, verse in
+            let surah = app.index.surah(ofVerse: verse.id)
+            if surah.firstVerse == verse.id { names[verse.id] = surah.nameArabic }
+        }
+        let passage = Passage(verses: verses.map { Letters.of($0.text) })
+        content = Content(
+            verses: verses, passage: passage, text: text, pages: text.pages(in: app.index), surahs: surahs)
+        listen()
+    }
+
+    /// Without a working microphone, only the taps turn the pages.
+    private func listen() {
+        guard preferences.advance == .voice, let content, scenePhase == .active else {
+            voice.stop()
+            return
+        }
+        let row = min((app.draft ?? draft).row, content.text.rows.count - 1)
+        let verse = content.text.rows[..<row].count { !$0.isMark }
+        voice.start(content.passage, at: content.passage.start(of: min(verse, content.passage.verses - 1)))
+    }
+
     /// Closing the app loses at most the current rak'a (QR-007).
-    private func remember(row: Int, rakaa: Int, finished: Int) {
-        self.rakaa = rakaa
+    private func remember(row: Int, page: PrayerText.Page, finished: Int) {
+        self.page = page
         var moved = app.draft ?? draft
         moved.move(toRow: row, rakaat: finished, at: .now)
         app.save(moved)

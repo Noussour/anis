@@ -18,6 +18,7 @@
     <color name="anis_prayer_background">#0C0816</color>
     <color name="anis_prayer_text">#F8F3E8</color>
     <color name="anis_prayer_dim">#C6BCDB</color>
+    <color name="anis_prayer_here">#463868</color>
     <color name="anis_sky">#2B1D5E</color>
     <color name="anis_sky_shape">#3A2A78</color>
     <color name="anis_sky_line">#574796</color>

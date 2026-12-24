@@ -53,7 +53,7 @@ final class Preferences {
         readingSize = defaults.double(forKey: "readingSize").clamped(to: Self.readingSizes)
         tarawihSize = defaults.double(forKey: "tarawihSize").clamped(to: Self.tarawihSizes)
         advance = defaults.string(forKey: "advance").flatMap(Advance.init) ?? .tap
-        speed = defaults.integer(forKey: "speed").clamped(to: SlowScroll.speeds)
+        speed = defaults.integer(forKey: "speed").clamped(to: Pace.speeds)
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
         reminds = defaults.bool(forKey: "reminder")
         reminderLead = defaults.integer(forKey: "reminderLead")

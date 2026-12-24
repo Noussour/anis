@@ -35,8 +35,7 @@ public struct PrayerDraft: Codable, Equatable, Sendable {
     }
 }
 
-/// The rows of the tarawih screen: the verses of each rak'a, then the mark where it stops. The next rak'a follows its
-/// mark, so its first lines are visible before the current one ends.
+/// The text of one prayer: the verses of each rak'a, then the mark where it stops, on the pages of the mushaf.
 public struct PrayerText: Equatable, Sendable {
     public enum Row: Hashable, Sendable {
         case verse(id: Int, rakaa: Int)
@@ -70,10 +69,37 @@ public struct PrayerText: Equatable, Sendable {
 
     public var rakaat: Int { night.rakaaEnds.count }
 
-    /// How many rak'at were probably finished. `top` is the first visible row and `mark` the first visible mark. It is
-    /// an estimate, so the person confirms it.
-    public func finished(top: Int, mark: Int?) -> Int {
-        mark.map { rows[$0].rakaa } ?? rows[top].rakaa - 1
+    /// A page of the mushaf, or the part of it that belongs to one rak'a.
+    public struct Page: Equatable, Sendable {
+        /// Its number in the mushaf.
+        public let number: Int
+        public let rakaa: Int
+        /// Its verses. Empty for a rak'a without any.
+        public let rows: Range<Int>
+        /// The rak'a stops at the end of this page.
+        public let endsRakaa: Bool
+    }
+
+    /// A verse belongs to the page where it starts, as in the reader. A new rak'a also starts a new page.
+    public func pages(in mushaf: MushafIndex) -> [Page] {
+        var pages: [Page] = []
+        var start = 0
+        for (row, content) in rows.enumerated() {
+            switch content {
+            case .verse(let id, let rakaa):
+                let number = mushaf.firstPage(ofVerse: id)
+                if case .verse(let next, _) = rows[row + 1], mushaf.firstPage(ofVerse: next) == number { continue }
+                pages.append(Page(number: number, rakaa: rakaa, rows: start..<row + 1, endsRakaa: rows[row + 1].isMark))
+                start = row + 1
+            case .mark(let rakaa):
+                if row == start, row == 0 || rows[row - 1].isMark {
+                    let number = mushaf.firstPage(ofVerse: max(end(after: rakaa), 1))
+                    pages.append(Page(number: number, rakaa: rakaa, rows: row..<row, endsRakaa: true))
+                }
+                start = row + 1
+            }
+        }
+        return pages
     }
 
     /// The last verse of this many rak'at.
@@ -88,97 +114,39 @@ public struct PrayerText: Equatable, Sendable {
     }
 }
 
-/// How far the text moves for one tap (FR-052). Distances are in points from the top edge.
-public enum Blocks {
-    /// Lines that stay visible, so that the eye finds its place again.
-    private static let kept = 2
-
-    public struct Line: Equatable, Sendable {
-        public let top, bottom: Double
-
-        public init(top: Double, bottom: Double) {
-            self.top = top
-            self.bottom = bottom
+/// Cuts a page that is longer than the screen. No part is much shorter than the others, so that a single line is never
+/// left alone.
+public enum PageParts {
+    /// `staysWithNext` says, for each line, that it cannot be the last one of a part: the name of a surah, or the line
+    /// before the end of a rak'a.
+    public static func split(staysWithNext: [Bool], capacity: Int) -> [Range<Int>] {
+        let capacity = max(capacity, 1)
+        var parts: [Range<Int>] = []
+        var start = 0
+        while start < staysWithNext.count {
+            let left = staysWithNext.count - start
+            let partsLeft = (left + capacity - 1) / capacity
+            let full = start + (left + partsLeft - 1) / partsLeft
+            var end = full
+            while end > start, end < staysWithNext.count, staysWithNext[end - 1] { end -= 1 }
+            if end == start { end = full }  // Nothing can stay together on such a small screen.
+            parts.append(start..<end)
+            start = end
         }
-    }
-
-    /// The second last full line comes to the top. The text always moves, even with huge letters.
-    public static func forward(_ lines: [Line], height: Double) -> Double {
-        let full = full(lines, height: height)
-        let distance = full.count > kept ? full[full.count - kept].top : 0
-        return distance > 0 ? distance : height / 2
-    }
-
-    /// The second full line goes to the bottom.
-    public static func back(_ lines: [Line], height: Double) -> Double {
-        let full = full(lines, height: height)
-        let distance = full.count > kept ? height - full[kept - 1].bottom : 0
-        return distance > 0 ? distance : height / 2
-    }
-
-    private static func full(_ lines: [Line], height: Double) -> [Line] {
-        lines.filter { $0.top >= 0 && $0.bottom <= height }
+        return parts
     }
 }
 
-/// Distance of the slow scrolling (FR-053). `speed` is from 1 to 10: 10 to 46 lines per minute.
-public struct SlowScroll: Sendable {
+/// How fast the text goes on without the microphone (FR-053). `speed` is from 1 to 10: 110 to 380 letters per minute.
+/// 67 reciters of Warsh take 114 to 300, see docs/voice-following.md.
+public struct Pace: Sendable {
     public static let speeds = 1...10
     /// After a pause of the screen, the text must not jump to catch up.
-    private static let longestFrame = 0.1
+    private static let longestStep = 0.5
 
-    private let pointsPerSecond: Double
+    private let lettersPerSecond: Double
 
-    public init(speed: Int, lineHeight: Double) {
-        pointsPerSecond = Double(6 + 4 * speed) * lineHeight / 60
-    }
+    public init(speed: Int) { lettersPerSecond = Double(80 + 30 * speed) / 60 }
 
-    public func distance(in seconds: Double) -> Double {
-        min(max(seconds, 0), Self.longestFrame) * pointsPerSecond
-    }
-}
-
-/// Says whether someone is speaking, from the loudness of short pieces of sound. It learns the noise of the room, such
-/// as a fan, and never looks at words. The numbers are starting points, to adjust on real phones.
-public struct VoiceActivity: Sendable {
-    /// Seconds of sound in one piece.
-    public static let pieceLength = 0.1
-    /// A voice is at least this much louder than the room, in decibels.
-    private static let margin = 8.0
-    /// A cough or a door is shorter than this.
-    private static let piecesToStart = 3
-    /// A breath between two verses is shorter than this.
-    private static let piecesToStop = 15
-    /// The room is learned quickly when it gets quieter and slowly when it gets louder.
-    private static let risePerPiece = 0.02
-
-    private var room: Double?
-    private var loud = 0
-    private var quiet = 0
-    public private(set) var isSpeaking = false
-
-    public init() {}
-
-    public mutating func add(decibels: Double) {
-        room = room.map { decibels < $0 ? decibels : $0 + Self.risePerPiece } ?? decibels
-        if decibels > (room ?? decibels) + Self.margin {
-            loud += 1
-            quiet = 0
-        } else {
-            quiet += 1
-            loud = 0
-        }
-        if loud >= Self.piecesToStart {
-            isSpeaking = true
-        } else if quiet >= Self.piecesToStop {
-            isSpeaking = false
-        }
-    }
-
-    /// Loudness of samples between -1 and 1. 0 is the loudest, and complete silence is -90.
-    public static func decibels(_ samples: some Collection<Float>) -> Double {
-        guard !samples.isEmpty else { return -90 }
-        let energy = samples.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(samples.count)
-        return max(10 * log10(max(energy, 1e-18)), -90)
-    }
+    public func letters(in seconds: Double) -> Double { min(max(seconds, 0), Self.longestStep) * lettersPerSecond }
 }

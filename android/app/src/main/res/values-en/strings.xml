@@ -260,10 +260,10 @@
     <string name="tarawih_mode">Recitation</string>
     <string name="tarawih_size">Text size</string>
     <string name="advance_tap">Tap</string>
-    <string name="advance_scroll">Slow scroll</string>
+    <string name="advance_scroll">Steady pace</string>
     <string name="advance_speed">Speed</string>
     <string name="microphone_refused_title">The microphone is not available</string>
-    <string name="microphone_refused_body">We chose slow scrolling. You can allow it in the settings of the device.</string>
+    <string name="microphone_refused_body">We chose tap. You can allow it in the settings of the device.</string>
     <string name="tarawih_silence">Silence the device</string>
     <string name="tarawih_notice">Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
     <string name="tarawih_start">Start</string>

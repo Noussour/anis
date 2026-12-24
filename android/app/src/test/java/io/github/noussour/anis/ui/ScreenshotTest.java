@@ -9,6 +9,8 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
+import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.EditProfileActivity;
 import io.github.noussour.anis.ui.account.LoginActivity;
@@ -255,10 +257,14 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("tarawih", new Intent(app, TarawihActivity.class).putExtra("userId", me()));
     }
 
-    /** The end of the first rak'a, with the first lines of the next one. */
+    /** The steady pace: a band behind the verse to recite, and the mark where the rak'a stops. */
     @Test
     public void tarawihAtAMark() throws Exception {
-        startPrayer(demoKhatma(), 15, 0);
+        long khatma = demoKhatma();
+        Night night = new Night(6208, 6214, List.of(6209, 6214));
+        app.drafts()
+                .save(new PrayerDraft(me(), khatma, 29, night, 0, 0, app.instant(), app.instant()));
+        app.settings().setAdvance(Settings.Advance.SCROLL);
         draw("tarawih_mark", new Intent(app, TarawihActivity.class).putExtra("userId", me()));
     }
 

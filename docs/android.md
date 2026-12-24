@@ -92,8 +92,8 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 
 ## Known traps
 
-- A `ListView` cancels a movement that starts before it has seen the finger leave. Call `super.dispatchTouchEvent` first.
-- `scrollListBy` moves at most by the height of the list without its padding. `TarawihActivity.jump` goes in parts.
+- `VoiceService` needs a real phone: the speech library has no version for the computer that runs the tests. `VoiceFollower` takes the recognizer as an interface, so the rest can be tested.
+- `VoiceService` calls the library through Java objects that C++ reads by name. `proguard-rules.pro` keeps them.
 - A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
 - `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.
 - With a keyboard, `setSelection` does nothing in a list without a row to select. `ReadableList` answers that it is in touch mode when it holds a text.

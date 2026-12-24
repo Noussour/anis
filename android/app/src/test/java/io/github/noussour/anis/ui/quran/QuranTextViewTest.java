@@ -3,19 +3,13 @@ package io.github.noussour.anis.ui.quran;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Color;
 import android.text.Layout;
 import android.text.Spanned;
 import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
@@ -24,7 +18,6 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Verse;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
@@ -84,60 +77,6 @@ public class QuranTextViewTest {
                 }
             }
         }
-    }
-
-    /** The row of the tarawih screen, with its margins, draws all that the text engine draws. */
-    @Test
-    public void cutsNoPartOfALetter() throws Exception {
-        App app = ApplicationProvider.getApplicationContext();
-        Context theme = new ContextThemeWrapper(app, R.style.Theme_Anis_Prayer);
-        FrameLayout list = new FrameLayout(theme);
-        int margin = app.getResources().getDimensionPixelSize(R.dimen.space_5);
-        list.setPadding(margin, 0, margin, 0);
-        list.setClipToPadding(false);
-        list.setClipChildren(false);
-        LayoutInflater.from(theme).inflate(R.layout.item_prayer_verse, list, true);
-        QuranTextView view = list.findViewById(R.id.verse);
-        view.setTypeface(QuranFont.get(app));
-        List<Verse> verses = app.quran().between(0, app.quran().index().verses());
-        for (int size :
-                new int[] {Settings.TARAWIH_SIZE_PER_METRE, 130, Settings.TARAWIH_SIZE_MAX}) {
-            view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
-            for (int i = 0; i < verses.size(); i += 12 * STEP) {
-                view.setVerse(verses.get(i).drawable());
-                list.measure(
-                        View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                list.layout(0, 0, 720, list.getMeasuredHeight());
-                long shown = ink(list.getHeight(), 0, list::draw);
-                long whole =
-                        ink(
-                                list.getHeight(),
-                                margin + view.getTotalPaddingLeft(),
-                                view.getLayout()::draw);
-                assertTrue("verse " + verses.get(i).id() + " is drawn", whole > 0);
-                assertEquals("verse " + verses.get(i).id() + " at " + size, whole, shown);
-            }
-        }
-    }
-
-    /** How much is drawn, on a canvas with room at both sides of the screen. */
-    private static long ink(int height, int left, Consumer<Canvas> drawing) {
-        int side = 200;
-        Bitmap bitmap =
-                Bitmap.createBitmap((720 + 2 * side) / 4, height / 4 + 1, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        canvas.scale(0.25f, 0.25f);
-        canvas.translate(side + left, 0);
-        drawing.accept(canvas);
-        int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
-        bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
-        bitmap.recycle();
-        long ink = 0;
-        for (int pixel : pixels) {
-            ink += Color.alpha(pixel);
-        }
-        return ink;
     }
 
     /** A row is used again for another verse and another size. Nothing of the last one stays. */

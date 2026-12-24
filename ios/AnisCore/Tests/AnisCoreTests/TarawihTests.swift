@@ -16,10 +16,7 @@ struct TarawihTests {
     }
 
     // FR-057
-    @Test func estimatesTheRakaatThatAreFinished() {
-        #expect(text.finished(top: 0, mark: nil) == 0)
-        #expect(text.finished(top: 0, mark: 2) == 1)
-        #expect(text.finished(top: 5, mark: nil) == 2)
+    @Test func knowsWhereTheRakaatStop() {
         #expect(text.end(after: 0) == 10)
         #expect(text.confirmedEnds(rakaat: 3, end: 14) == [12, 12, 14])
         #expect(text.confirmedEnds(rakaat: 2, end: 11) == [11, 11])
@@ -27,38 +24,38 @@ struct TarawihTests {
     }
 
     // FR-052
-    @Test func movesByABlockAndKeepsTwoLines() {
-        let lines = (0..<6).map { Blocks.Line(top: Double($0) * 100 - 50, bottom: Double($0) * 100 + 50) }
-        #expect(Blocks.forward(lines, height: 460) == 250)
-        #expect(Blocks.back(lines, height: 460) == 210)
-        #expect(Blocks.forward([Blocks.Line(top: 0, bottom: 900)], height: 460) == 230)
+    @Test func followsThePagesOfTheMushaf() {
+        // Verses 1 to 11 are on page 1, 12 to 13 on page 2, 14 and 15 on page 3.
+        let pages = [Int](repeating: 1, count: 11) + [2, 2, 3, 3]
+        let mushaf = MushafIndex(surahs: [], pageFirst: pages, pageLast: pages)
+        #expect(
+            text.pages(in: mushaf) == [
+                .init(number: 1, rakaa: 1, rows: 0..<1, endsRakaa: false),
+                .init(number: 2, rakaa: 1, rows: 1..<2, endsRakaa: true),
+                .init(number: 2, rakaa: 2, rows: 3..<3, endsRakaa: true),
+                .init(number: 2, rakaa: 3, rows: 4..<5, endsRakaa: false),
+                .init(number: 3, rakaa: 3, rows: 5..<7, endsRakaa: true),
+            ])
+    }
+
+    // FR-052
+    @Test func cutsALongPageIntoEvenParts() {
+        func split(_ lines: Int, _ capacity: Int, together: Set<Int> = []) -> [Range<Int>] {
+            PageParts.split(staysWithNext: (0..<lines).map(together.contains), capacity: capacity)
+        }
+        #expect(split(6, 6) == [0..<6])
+        #expect(split(13, 6) == [0..<5, 5..<9, 9..<13])
+        #expect(split(7, 4, together: [3]) == [0..<3, 3..<7], "the name of a surah goes with its first line")
+        #expect(split(2, 1, together: [0]) == [0..<1, 1..<2])
+        #expect(split(0, 6) == [])
     }
 
     // FR-053
-    @Test func scrollsAtAFixedSpeedWithoutCatchingUp() {
-        let scroll = SlowScroll(speed: 6, lineHeight: 60)
-        #expect(scroll.distance(in: 0.05) == 1.5)
-        #expect(scroll.distance(in: 30) == scroll.distance(in: 0.1))
-        #expect(scroll.distance(in: -1) == 0)
-    }
-
-    @Test func hearsAVoiceOverAFan() {
-        var activity = VoiceActivity()
-        func add(_ decibels: Double, times: Int) {
-            for _ in 0..<times { activity.add(decibels: decibels) }
-        }
-        add(-50, times: 10)
-        #expect(!activity.isSpeaking)
-        add(-30, times: 2)
-        #expect(!activity.isSpeaking, "a cough")
-        add(-30, times: 1)
-        #expect(activity.isSpeaking)
-        add(-50, times: 14)
-        #expect(activity.isSpeaking, "a breath")
-        add(-50, times: 1)
-        #expect(!activity.isSpeaking)
-        #expect(VoiceActivity.decibels([Float](repeating: 0, count: 10)) == -90)
-        #expect(abs(VoiceActivity.decibels([Float](repeating: 0.1, count: 10)) + 20) < 0.001)
+    @Test func goesOnAtAFixedPaceWithoutCatchingUp() {
+        let pace = Pace(speed: 4)
+        #expect(abs(pace.letters(in: 0.3) - 1) < 1e-9)
+        #expect(pace.letters(in: 30) == pace.letters(in: 0.5))
+        #expect(pace.letters(in: -1) == 0)
     }
 
     @Test func aDraftSurvivesARestart() throws {

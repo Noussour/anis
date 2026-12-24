@@ -30,7 +30,7 @@ public class ReaderActivity extends Screen {
         ActivityReaderBinding views = ActivityReaderBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
         // The text scrolls through a fold from side to side, but no line may cross an upright one.
-        Fold.keepInOneHalf(views.verses, () -> Fold.upright(fold()), () -> {});
+        Fold.keepInOneHalf(views.verses, () -> Fold.upright(fold()));
         verses = views.verses;
         reader = new ReaderPane(this, views);
         boolean opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);

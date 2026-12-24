@@ -29,9 +29,9 @@ struct PrepareView: View {
                     choice(.scroll, "advance.scroll", .iconScroll)
                     choice(.voice, "advance.voice", .iconVoice)
                 }
-                if preferences.advance != .tap { speed }
+                if preferences.advance == .scroll { speed }
                 HStack(spacing: Space.x6) {
-                    TouchZones(moves: preferences.advance != .tap)
+                    TouchZones(moves: preferences.advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
                         if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
                         IconLabel("tarawih.finishHint", .iconClose)
@@ -120,7 +120,7 @@ struct PrepareView: View {
                 } set: {
                     preferences.speed = Int($0)
                 },
-                in: Double(SlowScroll.speeds.lowerBound)...Double(SlowScroll.speeds.upperBound), step: 1
+                in: Double(Pace.speeds.lowerBound)...Double(Pace.speeds.upperBound), step: 1
             ) {
                 Text("advance.speed")
             }
@@ -154,7 +154,7 @@ struct PrepareView: View {
 
     private func choose(_ advance: Preferences.Advance) async {
         if advance == .voice, !(await VoiceListener.ask()) {
-            preferences.advance = .scroll
+            preferences.advance = .tap
             isRefused = true
         } else {
             preferences.advance = advance
@@ -163,7 +163,7 @@ struct PrepareView: View {
 
     private func load() async {
         // The permission may have been taken back in the settings of the phone.
-        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .scroll }
+        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .tap }
         guard let night = plan.schedule.next?.verses else { return }
         firstVerse = try? await app.read { try $0.quran.verses(from: night.start, to: night.start + 1).first }
     }

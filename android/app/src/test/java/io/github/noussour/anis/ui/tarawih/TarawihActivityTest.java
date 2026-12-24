@@ -2,7 +2,6 @@ package io.github.noussour.anis.ui.tarawih;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -15,7 +14,6 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ListView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -105,7 +103,7 @@ public class TarawihActivityTest {
         assertFalse(app.isPraying());
     }
 
-    /** FR-052: taps show every verse, in order, up to the last mark. */
+    /** FR-052: taps show every letter, in order, up to the last mark. */
     @Test
     public void tapsReachTheEndWithoutSkipping() {
         tapToTheEnd();
@@ -122,66 +120,71 @@ public class TarawihActivityTest {
         app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                int last = text.getAdapter().getCount() - 1;
-                int taps = 0;
+                PrayerTextView text = activity.findViewById(R.id.text);
                 assertEquals(0, app.drafts().read(7).rakaat());
-                while (lastFullyVisible(text) < last && taps < 200) {
-                    int seen = lastFullyVisible(text);
+                int taps = 0;
+                int end = -1;
+                while (text.endLetter() != end) {
+                    end = text.endLetter();
                     tap(activity, 0.9f);
                     taps++;
-                    assertTrue(
-                            "tap " + taps + " skipped a row",
-                            text.getFirstVisiblePosition() <= seen + 1);
+                    assertEquals("one page at a time", 1, text.getChildCount());
+                    boolean last = text.endLetter() == end;
+                    assertTrue("tap " + taps + " skipped", last || text.firstLetter() == end);
                 }
-                assertTrue("the end was not reached", taps < 200);
+                assertTrue(taps > 10);
                 activity.getOnBackPressedDispatcher().onBackPressed();
                 assertEquals(3, app.drafts().read(7).rakaat());
             });
         }
     }
 
+    /** The upper half goes back, and so does the finger that goes to the left. */
     @Test
-    public void theUpperHalfGoesBack() {
+    public void turnsThePagesBothWays() {
         app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
+                PrayerTextView text = activity.findViewById(R.id.text);
+                int first = text.firstLetter();
                 tap(activity, 0.9f);
-                tap(activity, 0.9f);
-                int before = place(text);
+                int second = text.firstLetter();
+                assertTrue(second > first);
                 tap(activity, 0.1f);
-                assertTrue(place(text) < before);
+                assertEquals(first, text.firstLetter());
+                swipe(activity, 0.1f, 0.9f);
+                assertEquals(second, text.firstLetter());
+                swipe(activity, 0.9f, 0.1f);
+                assertEquals(first, text.firstLetter());
             });
         }
     }
 
     /** FR-053: still before the first tap, then moving, then still at the end of the rak'a. */
     @Test
-    public void slowScrollingStopsAtTheMark() {
+    public void theSteadyPaceStopsAtTheMark() {
         app.settings().setAdvance(Advance.SCROLL);
         app.settings().setSpeed(10);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                int start = place(text);
+                PrayerTextView text = activity.findViewById(R.id.text);
                 pass(5);
-                assertEquals(start, place(text));
+                assertEquals(0, text.firstLetter());
+                assertEquals(0, app.drafts().read(7).row());
                 tap(activity, 0.9f);
-                pass(20);
-                int later = place(text);
-                assertTrue(later > start);
+                assertEquals("the first tap only starts", 0, text.firstLetter());
+                pass(60);
+                int row = app.drafts().read(7).row();
+                assertTrue(row > 0);
                 tap(activity, 0.1f);
-                pass(5);
-                assertEquals("the upper half stops it", later, place(text), 5);
+                pass(60);
+                assertEquals("the upper half stops it", row, app.drafts().read(7).row());
                 tap(activity, 0.9f);
-                pass(420);
-                int mark = 20 - text.getFirstVisiblePosition();
-                assertNotNull("the mark is on the screen", text.getChildAt(mark));
-                int end = place(text);
-                pass(10);
-                assertEquals("the text waits for the next rak'a", end, place(text));
+                pass(600);
+                assertEquals("the last verse before the mark", 19, app.drafts().read(7).row());
+                assertEquals(1, app.drafts().read(7).rakaat());
                 tap(activity, 0.9f);
+                assertEquals("the next rak'a", 21, app.drafts().read(7).row());
                 assertEquals(
                         activity.getString(R.string.prayer_rakaa, 2, 3),
                         activity.findViewById(R.id.rakaa).getContentDescription());
@@ -189,26 +192,27 @@ public class TarawihActivityTest {
         }
     }
 
-    /**
-     * FR-053: when no voice is heard, for example with the microphone turned off, a tap moves on.
-     */
+    /** FR-054: the text turns with the voice, and a voice that is not found moves nothing. */
     @Test
-    public void aTapMovesOnWhileTheTextWaits() {
-        app.settings().setAdvance(Advance.SCROLL);
-        app.settings().setSpeed(1);
+    public void followsTheVoice() {
+        app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                tap(activity, 0.9f);
-                int before = place(text);
-                tap(activity, 0.9f);
-                int block = text.getHeight() / 3;
-                assertTrue(place(text) - before > block);
+                PrayerTextView text = activity.findViewById(R.id.text);
+                int next = text.endLetter();
+                text.follow(next - 1);
+                assertEquals(0, text.firstLetter());
+                text.follow(next);
+                assertEquals(next, text.firstLetter());
+                text.follow(next - 1);
+                assertEquals("never back alone", next, text.firstLetter());
+                text.follow(-1);
+                assertEquals("without a microphone", next, text.firstLetter());
             });
         }
     }
 
-    /** Turning the phone keeps the same part of the verse on the screen. */
+    /** Turning the phone keeps the first letter on the screen. */
     @Test
     public void turningThePhoneKeepsThePlace() {
         app.settings().setAdvance(Advance.TAP);
@@ -219,36 +223,28 @@ public class TarawihActivityTest {
                         .setup();
         waitForText();
         TarawihActivity activity = controller.get();
-        ListView text = activity.findViewById(R.id.text);
-        for (int i = 0; i < 14; i++) {
+        PrayerTextView text = activity.findViewById(R.id.text);
+        for (int i = 0; i < 5; i++) {
             tap(activity, 0.9f);
         }
-        int row = text.getFirstVisiblePosition();
-        float part = part(text);
-        assertTrue("inside a long verse", part > 0.2f);
+        int letter = text.firstLetter();
         RuntimeEnvironment.setQualifiers("+land");
         controller.configurationChange();
         pass(1);
         assertSame("the same screen", activity, controller.get());
-        assertEquals(row, text.getFirstVisiblePosition());
-        assertEquals(part, part(text), 0.1f);
+        assertTrue(text.firstLetter() <= letter && letter < text.endLetter());
     }
 
-    private static float part(ListView text) {
-        View first = text.getChildAt(0);
-        return -first.getTop() / (float) first.getHeight();
-    }
-
-    /** QR-007: opening the text writes nothing before the place is on the screen. */
+    /** QR-007: opening the text changes nothing. */
     @Test
     public void openingKeepsTheSavedPlace() {
+        app.settings().setAdvance(Advance.SCROLL);
         PrayerDraft draft = app.drafts().read(7);
         app.drafts().save(draft.at(25, 1, START));
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
                 assertEquals(25, app.drafts().read(7).row());
-                assertEquals(
-                        25, activity.<ListView>findViewById(R.id.text).getFirstVisiblePosition());
+                assertEquals(1, app.drafts().read(7).rakaat());
             });
         }
     }
@@ -260,17 +256,17 @@ public class TarawihActivityTest {
         try (ActivityScenario<TarawihActivity> screen = open()) {
             int[] row = new int[1];
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                for (int i = 0; i < 120 && text.getFirstVisiblePosition() < 21; i++) {
+                for (int i = 0; i < 120 && app.drafts().read(7).rakaat() < 1; i++) {
                     tap(activity, 0.9f);
                 }
-                row[0] = text.getFirstVisiblePosition();
+                tap(activity, 0.9f);
+                row[0] = app.drafts().read(7).row();
+                assertEquals(21, row[0]);
             });
             screen.recreate();
             waitForText();
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                assertEquals(row[0], text.getFirstVisiblePosition());
+                assertEquals(row[0], app.drafts().read(7).row());
                 assertEquals(1, app.drafts().read(7).rakaat());
             });
         }
@@ -297,34 +293,35 @@ public class TarawihActivityTest {
 
     private static void tap(TarawihActivity activity, float height) {
         View root = activity.findViewById(R.id.root);
+        float x = root.getWidth() / 2f;
+        float y = root.getHeight() * height;
         long now = SystemClock.uptimeMillis();
-        for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            MotionEvent event =
-                    MotionEvent.obtain(
-                            now,
-                            now + 20,
-                            action,
-                            root.getWidth() / 2f,
-                            root.getHeight() * height,
-                            0);
-            activity.dispatchTouchEvent(event);
-            event.recycle();
-        }
+        send(activity, now, 0, MotionEvent.ACTION_DOWN, x, y);
+        send(activity, now, 20, MotionEvent.ACTION_UP, x, y);
         pass(1);
+    }
+
+    private static void swipe(TarawihActivity activity, float from, float to) {
+        View root = activity.findViewById(R.id.root);
+        float y = root.getHeight() / 2f;
+        long now = SystemClock.uptimeMillis();
+        send(activity, now, 0, MotionEvent.ACTION_DOWN, root.getWidth() * from, y);
+        for (int i = 1; i <= 5; i++) {
+            float x = root.getWidth() * (from + (to - from) * i / 5);
+            send(activity, now, 10 * i, MotionEvent.ACTION_MOVE, x, y);
+        }
+        send(activity, now, 60, MotionEvent.ACTION_UP, root.getWidth() * to, y);
+        pass(1);
+    }
+
+    private static void send(
+            TarawihActivity activity, long start, int after, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(start, start + after, action, x, y, 0);
+        activity.dispatchTouchEvent(event);
+        event.recycle();
     }
 
     private static void pass(int seconds) {
         shadowOf(Looper.getMainLooper()).idleFor(seconds, TimeUnit.SECONDS);
-    }
-
-    /** Grows when the text moves forward. */
-    private static int place(ListView text) {
-        return text.getFirstVisiblePosition() * 10_000 - text.getChildAt(0).getTop();
-    }
-
-    private static int lastFullyVisible(ListView text) {
-        int last = text.getLastVisiblePosition();
-        View child = text.getChildAt(text.getChildCount() - 1);
-        return child.getBottom() <= text.getHeight() ? last : last - 1;
     }
 }

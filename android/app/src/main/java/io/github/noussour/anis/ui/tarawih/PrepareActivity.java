@@ -54,7 +54,7 @@ public class PrepareActivity extends Screen {
                         new ActivityResultContracts.RequestPermission(),
                         granted -> {
                             if (!granted) {
-                                choose(Advance.SCROLL);
+                                choose(Advance.TAP);
                                 explainRefusal();
                             }
                         });
@@ -157,7 +157,7 @@ public class PrepareActivity extends Screen {
         Advance advance = app.settings().advance();
         // The permission may have been taken back in the settings of the phone.
         boolean refused = advance == Advance.SCROLL_WITH_VOICE && !mayListen();
-        choose(refused ? Advance.SCROLL : advance);
+        choose(refused ? Advance.TAP : advance);
         views.advanceTap.setOnClickListener(view -> choose(Advance.TAP));
         views.advanceScroll.setOnClickListener(view -> choose(Advance.SCROLL));
         views.advanceVoice.setOnClickListener(view -> {
@@ -173,7 +173,7 @@ public class PrepareActivity extends Screen {
         views.advanceTap.setSelected(advance == Advance.TAP);
         views.advanceScroll.setSelected(advance == Advance.SCROLL);
         views.advanceVoice.setSelected(advance == Advance.SCROLL_WITH_VOICE);
-        boolean scrolls = advance != Advance.TAP;
+        boolean scrolls = advance == Advance.SCROLL;
         views.speedRow.setVisibility(scrolls ? View.VISIBLE : View.GONE);
         views.zoneUpper.setText(scrolls ? R.string.zone_stop : R.string.prayer_back);
         views.zoneUpper.setCompoundDrawablesRelativeWithIntrinsicBounds(
