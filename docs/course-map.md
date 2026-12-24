@@ -37,6 +37,7 @@ The Android app is graded against "Projet : développement d'une application mob
 | `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarm). A dynamic one in `PrayersActivity` (each minute) |
 | `ContentProvider` (ch. 3) | `FileProvider` for the exported plan |
 | Explicit intent with extras, `Bundle`, `ACTION_SEND` (ch. 4) | Open a khatma, `onSaveInstanceState` in the forms, `PlanFile` |
+| Stack of activities, intent flags | `Sections`: one instance of each section, brought to the front |
 | One app for phones and tablets: `layout-w600dp`, `values-h480dp`, size in dp | `screen_sections.xml`, `Room`, `TwoPanes`, `Fold` |
 | Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, filters of the khatmas, prayer times, tarawih screen, khatma row, qibla |
 | `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters |

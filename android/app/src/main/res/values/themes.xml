@@ -30,6 +30,7 @@
         <item name="colorOnError">@color/anis_on_danger</item>
         <item name="colorControlNormal">@color/anis_text_muted</item>
         <item name="android:windowBackground">@color/anis_background</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Anis.Screen</item>
         <item name="android:textDirection">@integer/text_direction</item>
         <item name="android:textAlignment">viewStart</item>
         <!-- Material components take their text from here. -->
@@ -55,6 +56,24 @@
         <item name="android:windowBackground">@color/anis_prayer_background</item>
         <item name="android:soundEffectsEnabled">false</item>
         <item name="android:hapticFeedbackEnabled">false</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Anis.Prayer</item>
+    </style>
+
+    <!-- From a list to its detail and back. The system plays these, so it also removes them for a
+         person who turned animations off. Sections.java has the change between two sections. -->
+    <style name="Animation.Anis.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+    </style>
+
+    <!-- Tarawih mode appears at once. It only stays still under the screen that comes after it. -->
+    <style name="Animation.Anis.Prayer" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
     </style>
 
     <!-- Bars -->
