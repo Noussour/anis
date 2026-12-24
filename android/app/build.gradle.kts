@@ -17,13 +17,15 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        // The speech library. No phone with Android 8 needs plain x86.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -31,6 +33,9 @@ android {
     bundle { language { enableSplit = false } }
 
     buildFeatures { viewBinding = true }
+
+    // The speech model is read directly from the APK.
+    androidResources { noCompress += "onnx" }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -73,11 +78,14 @@ abstract class SharedAssets : Sync() {
 }
 
 val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
-    val quran = shared.resolve("build/quran.db")
-    doFirst { check(quran.exists()) { "shared/build/quran.db is missing. Run `make quran` in the repository root." } }
+    val needed = listOf("quran.db", "warsh.ttf", "voice.onnx", "voice-tokens.txt")
+    val files = needed.map { shared.resolve("build/$it") }
+    doFirst {
+        files.forEach { check(it.exists()) { "$it is missing. Run `make quran voice` in the repository root." } }
+    }
     output = layout.buildDirectory.dir("sharedAssets")
     into(output)
-    from(shared.resolve("build")) { include("quran.db", "warsh.ttf") }
+    from(shared.resolve("build")) { include(needed) }
     from(shared.resolve("quran/manifest.json"))
     from(shared.resolve("spec")) { include("prayer.json", "cities.json") }
     from(shared.resolve("db/user")) { into("user") }
@@ -92,6 +100,7 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.core)
     implementation(libs.material)
+    implementation(files(shared.resolve("build/sherpa-onnx.aar"))) // Runs the speech model. See scripts/fetch_voice.py.
     implementation(libs.window) // Where a folding phone is folded.
 
     testImplementation(libs.junit)

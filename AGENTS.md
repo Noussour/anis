@@ -30,6 +30,7 @@ Run from the repository root.
 | iPhone: Simulator, tests | `make ios`, `make test-ios` |
 | One Swift test | `swift test --package-path ios/AnisCore --filter PlannerTests` |
 | Format, then check | `make format`, `make lint` |
+| Replay a recording through the voice following | `make voice-check`, see `docs/voice-following.md` |
 | After changing `shared/design` | `make design` |
 | After changing `shared/reference` | `make fixtures` |
 | After changing how the Quran is drawn, its text or its font | `make drawing` |

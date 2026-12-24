@@ -4,11 +4,13 @@ import datetime
 import hashlib
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
+from follower import LETTERS, Follower, Pause, letters  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
@@ -47,6 +49,53 @@ def planner():
     changes = [{"start": 0, "target": LAST, "nights": 29, "position": tenth, "nightsLeft": left,
                 "percent": load_change_percent(m, 0, LAST, 29, tenth, left)} for left in (19, 18, 16)]
     return {"cases": cases, "loadChanges": changes}
+
+
+def follower():
+    """Made-up letters, never the Quran: a person recites, repeats a verse, stops, says something else and goes on."""
+    dice = random.Random(604)
+    alphabet = sorted(LETTERS)
+
+    def word(length):
+        return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
+
+    verses = [word(n) for n in (22, 9, 41, 30, 64, 18, 35, 120, 27, 50, 33, 45)]
+    verses[6] = verses[3][:24] + word(11)  # Two verses that begin alike
+    passage = Follower(verses)
+    # What is said, letter by letter: (letter or None for silence, whether it is a pause)
+    said = []
+
+    def say(text, silence):
+        said.extend([(c, False) for c in text] + [(None, True)] * silence)
+
+    for verse in (0, 1, 2, 3, 3, 4, 5, 6):
+        say(verses[verse], 3 if verse % 3 else 0)
+    say("", 60)
+    say(word(90), 30)  # Another text
+    for verse in (7, 8, 9, 10, 11):
+        say(verses[verse], 2)
+    say("", 10)
+
+    steps = []
+    for step in range(1, len(said) // 2):
+        until = 2 * step  # Four letters a second, one answer each half second
+        window = [c for c, _ in said[max(0, until - 28):until] if c]
+        heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
+        case = {"heard": heard, "pause": said[until - 1][1], "now": step / 2}
+        if step in (40, 150):
+            case["move"] = passage.start(1 if step == 40 else 8)
+            passage.move(case["move"])
+        case["found"] = passage.hear(heard, case["pause"], case["now"])
+        case |= {"position": passage.position, "verse": passage.verse, "place": passage.place}
+        steps.append(case)
+
+    pause, levels = Pause(), []
+    for i in range(140):
+        level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
+        pause.add(level)
+        levels.append([level, pause.is_pause])
+    spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
+    return {"verses": verses, "steps": steps, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
 
 
 def schedules():
@@ -170,9 +219,10 @@ def by_step(told):
 def main():
     stale = []
     for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(),
-                        "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
+                        "moon": moon(), "search": search(), "qibla": qibla(), "password": password(),
+                        "follower": follower()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
-        compact = name in ("planner", "schedule")
+        compact = name in ("planner", "schedule", "follower")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
                              indent=None if compact else 2) + "\n"
         if name == "stories":

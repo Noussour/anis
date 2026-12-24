@@ -1,68 +1,84 @@
 # Voice following
 
-Release R3. Everything else must work without it.
+The text follows the recitation, on the phone, without a network. Everything else works without it: a tap always turns the page.
 
 ## Behaviour
 
-The text moves forward with the recitation. The person never touches the phone.
-
-| State | Heard | Text |
+| State | Heard | Screen |
 |---|---|---|
-| Reciting | The expected passage | Moves forward when a block is finished |
-| Al-Fatiha | Al-Fatiha | Still. Next lines ready |
+| Reciting | The expected passage | A band behind the verse being recited. The page turns when its last word is recited |
+| Al-Fatiha, another text | Speech that does not match | Still |
 | Silent | Nothing: ruku', sujud, pause | Still. No time limit |
-| Lost | Speech that does not match | Still, next lines visible, one tap moves on |
+| Lost, or no microphone | | Still. A tap turns the page |
 
-Rules:
+Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Only "Reciting" moves the text, and only forward.
-2. Search near the last position only: about 15 words back, up to the end of the next block. Never search the whole Quran, because similar verses would jump far away.
-3. Two updates in a row must agree before a move.
-4. The first lines of the next block are visible before the current one ends. A late move costs nothing, a wrong move costs the prayer.
+1. Search near the last position only: 120 letters back, 250 ahead. Never the whole Quran, because similar verses would jump far away.
+2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters.
+3. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
+4. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
 5. No correction, sound or vibration, ever.
 6. The rak'a count is an estimate. The person confirms it after the prayer.
 
-The numbers in rules 2 and 3 are starting points to tune on recordings.
-
-## Build order
-
-1. **Tap** to move forward. Always available.
-2. **Slow scrolling** gated by voice activity. It works in every riwaya and needs no Quran model.
-3. **Following**, only if it passes the test below.
+The microphone icon is gold while words are found, so the person sees that it works before starting to pray.
 
 ## Technology
 
 | Part | Choice | Facts |
 |---|---|---|
-| Runtime | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 | Apache-2.0, streaming, Java and Swift |
-| Model | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | 26 MB, **AGPL-3.0**, published 15 December 2026, accuracy measured by its author only |
-| Backup model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT, not described as streaming, some Warsh in training |
-| Voice activity | [Silero VAD](https://github.com/snakers4/silero-vad) | MIT |
+| Runtime | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 with ONNX Runtime | Apache-2.0 and MIT |
+| Model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT. Trained partly on Warsh |
+| Not used | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0, which would decide the licence of the whole app. Not compared, because it writes sounds instead of letters |
 
-Rejected: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
+The model hears the last 7 seconds again every half second. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more.
 
-The model is one week old at the time of writing. Treat it as promising, not proven. Its licence affects the whole app: see [decision 0004](decisions/0004-voice-behind-a-fallback.md).
+Rejected earlier: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
 
-## Design in code
+## In code
 
-- `AudioSource`: microphone or WAV file, same interface. The Simulator's microphone is not reliable, so tests always use files.
-- `Follower`: receives sounds, returns a state and a position. It knows nothing about the screen.
-- The screen alone decides to move, from the state.
-- No audio is written to disk. Listening stops when the screen closes.
-- iPhone: compare the `measurement` audio mode with the default one, because noise reduction can cut long vowels. Watch `thermalState` and fall back to slow scrolling when it becomes serious.
+- `shared/reference/follower.py` holds the rules. `shared/fixtures/follower.json` proves that Java and Swift do the same.
+- `Follower`, `Passage`, `Letters` and `Pause` know nothing about sound or screens.
+- `Listener` in `AnisVoice` (iPhone) and `VoiceFollower` (Android) join the model and the rules. `VoiceListener` and `VoiceService` own the microphone.
+- Nothing is written to disk. Listening stops when the screen closes.
+- `make voice` downloads the model and the Android library, and checks their digests. They are never committed.
 
-## Go or no-go test, before 17 January 2027
+## Test without a phone
 
-1. **Record** 5 to 8 people, with written consent, two full rak'at each. Include women, a low voice, 1 and 2 metres, a fan or a television, and one repeated verse. Delete the recordings after the project.
-2. **Mark** by hand the time each block ends.
-3. **Replay** the files through the real `Follower`.
-4. **Run one hour** on the real iPhone and note battery and heat.
+```
+make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
+```
+
+It plays a file through the code of the iPhone app and prints the verse shown at each half second. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+
+## Results, 24 December 2026
+
+Seven reciters of Warsh, surahs 36 and 67, from [recordings published for research](https://huggingface.co/datasets/TalqinApp/warsh-recitations). One of them was probably in the training of the model. The true times come from an automatic alignment and are right to about one second. The two noisy rooms are simulated.
+
+| | Studio | Room: 12 dB of noise, 0.5 s of echo | Hard room: 5 dB, 0.8 s |
+|---|---|---|---|
+| Verses | 791 | 217 | 217 |
+| Time with the right verse shown | 96.5% | 92.1% | 75% |
+| Band late, half of the verses | 0.5 s | 1.1 s | |
+| Band late, 90% of the verses | 1.9 s | 2.7 s | 5.5 s |
+| Under 3 seconds late | 99.7% | 93.1% | 69% |
+| Moved more than 0.5 s early | 22, mostly in the last long sound of a verse | 12, 4 of them over 3 s | |
+
+- Reciting another surah for a whole recording: no move in 14 recordings.
+- Silence, another recitation, silence, as in ruku', sujud and Al-Fatiha: no wrong move in 56 cases, and the place found again in 0.7 to 5.2 seconds.
+- The iPhone code gives the same results as the reference on surah 67, in the studio and in the room.
+- One answer takes about 50 ms on a Mac.
+
+## Still to prove, on real phones
 
 | Measure | Pass |
 |---|---|
-| Wrong forward moves | 0 over at least 100 blocks |
-| Delay after the end of a block | 90% under 3 seconds |
+| Page turned too early | 0 over at least 100 pages |
+| Delay after the end of a page | 90% under 3 seconds |
 | Position found again after sujud | Under 10 seconds |
-| Processing | Faster than real time for one hour |
+| Battery and heat | One hour on a real iPhone and a real Android phone |
 
-These limits are ours. Zero errors in 100 blocks still leaves a real rate that may reach 3%, so tapping always remains available.
+1. **Record** 5 to 8 people, with written consent, two full rak'at each. Include women, children, a low voice, 1 and 2 metres, a fan or a television, and one repeated verse. Delete the recordings after the project.
+2. **Mark** by hand the time each verse ends.
+3. **Replay** them with `make voice-check`.
+
+These limits are ours. The reciters above are professionals close to a microphone, so expect less from a person two metres away. Zero errors in 100 still leaves a real rate that may reach 3%, so tapping always remains available.

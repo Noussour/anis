@@ -6,38 +6,38 @@ GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
-        test test-shared test-ios test-android check format lint lint-android lint-ios quran design fixtures drawing png clean reset
+        test test-shared test-ios test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 ##@ Start
-setup: doctor quran ## Prepare this computer: check tools, fetch the Quran source
+setup: doctor quran voice ## Prepare this computer: check tools, fetch the Quran source and the speech model
 	@docker compose pull --quiet android
 	@echo "Ready. Next: make dev"
 
 doctor: ## Check the installed tools
 	@scripts/doctor.sh
 
-dev: quran design fixtures ## Build both apps and open the iPhone app in the Simulator
+dev: quran voice design fixtures ## Build both apps and open the iPhone app in the Simulator
 	@$(MAKE) -j2 ios android
 
 ##@ iPhone
-ios: quran ## Build and open the app in the iOS Simulator
+ios: quran voice ## Build and open the app in the iOS Simulator
 	@scripts/ios.sh simulator
 
-iphone: quran ## Build and install the app on a connected iPhone
+iphone: quran voice ## Build and install the app on a connected iPhone
 	@scripts/ios.sh device
 
-xcode: quran ## Open the project in Xcode
+xcode: quran voice ## Open the project in Xcode
 	@open ios/Anis.xcodeproj
 
 ##@ Android, in Docker
-android: quran ## Build the debug APK
+android: quran voice ## Build the debug APK
 	@$(GRADLE) :app:assembleDebug
 	@echo "APK: android/app/build/outputs/apk/debug/app-debug.apk"
 
-android-screens: quran ## Draw every screen to android/app/src/test/screenshots
+android-screens: quran voice ## Draw every screen to android/app/src/test/screenshots
 	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest' --tests '*FoldTest'
 
 android-shell: ## Open a shell in the Android container
@@ -53,7 +53,7 @@ test-shared: ## SQL and planner reference tests
 test-ios: quran ## Swift tests, on the Mac
 	@swift test --quiet --package-path ios/AnisCore
 
-test-android: quran ## Java tests, in Docker
+test-android: quran voice ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest
 
 check: ## Fail when a generated file is stale
@@ -75,6 +75,13 @@ format: ## Format Java and Swift
 ##@ Shared files
 quran: ## Download, verify and build the Quran database
 	@python3 scripts/build_quran.py
+
+voice: ## Download and verify the speech model and library
+	@python3 scripts/fetch_voice.py
+
+voice-check: quran voice ## Follow a recording: make voice-check SOUND=file FIRST=3701 LAST=3783
+	@ffmpeg -v error -i "$(SOUND)" -ac 1 -ar 16000 -f f32le - | \
+		swift run --quiet -c release --package-path ios/AnisCore voice-check shared $(FIRST) $(LAST)
 
 design: ## Turn tokens and SVG files into app resources
 	@python3 scripts/build_design.py
