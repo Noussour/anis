@@ -78,7 +78,7 @@ abstract class SharedAssets : Sync() {
 }
 
 val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
-    val needed = listOf("quran.db", "warsh.ttf", "voice.onnx", "voice-tokens.txt")
+    val needed = listOf("quran.db", "warsh.ttf", "qaloon.ttf", "voice.onnx", "voice-tokens.txt")
     val files = needed.map { shared.resolve("build/$it") }
     doFirst {
         files.forEach { check(it.exists()) { "$it is missing. Run `make quran voice` in the repository root." } }

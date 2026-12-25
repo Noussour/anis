@@ -5,6 +5,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.text.Layout;
+import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
@@ -15,6 +16,7 @@ import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.PageParts;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerText;
+import io.github.noussour.anis.ui.quran.QuranFont;
 import io.github.noussour.anis.ui.quran.QuranTextView;
 import java.util.ArrayList;
 import java.util.List;
@@ -260,7 +262,7 @@ final class PrayerPages {
             seen += letters;
         }
         for (int last = Math.min(first + 3, words.length); last > first; last--) {
-            String some = String.join(" ", List.of(words).subList(first, last));
+            Spannable some = QuranFont.write(String.join(" ", List.of(words).subList(first, last)));
             float wide = Layout.getDesiredWidth(some, next);
             if (wide < room.width() * NEXT_WIDTH) {
                 return layout(some, next, (int) Math.ceil(wide) + 1);
@@ -283,7 +285,9 @@ final class PrayerPages {
             from[i] = whole.length();
             whole.append(
                     QuranTextView.fit(
-                            verses.get(paragraph.get(i)).drawable().strip(), paint, width));
+                            QuranFont.write(verses.get(paragraph.get(i)).drawable().strip()),
+                            paint,
+                            width));
             to[i] = whole.length();
         }
         Layout breaks = layout(whole, paint, width);

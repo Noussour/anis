@@ -32,7 +32,7 @@ struct SettingsView: View {
             .rowStyle()
             Section {
                 if let sample {
-                    Text(verbatim: sample.drawable)
+                    Text(quran: sample.drawable, size: preferences.readingSize)
                         .quranText(size: preferences.readingSize)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)

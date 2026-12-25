@@ -11,7 +11,8 @@ extension View {
             .lineSpacing(max(0, style.line - style.size * 1.25))
     }
 
-    /// Quran text, only in the font of the Complex. The person sets the size inside the app.
+    /// Quran text, only in the fonts of the Complex. The person sets the size inside the app. The text comes from
+    /// `Text(quran:size:)`.
     func quranText(size: Double) -> some View {
         font(Font(UIFont.quran(size: size)))
             .multilineTextAlignment(.leading)
@@ -25,31 +26,54 @@ extension View {
     }
 }
 
-extension UIFont {
-    private static let quranDescriptor: CTFontDescriptor = {
-        // Without its font the app must not show Quran text at all.
-        guard let file = Bundle.main.url(forResource: "warsh", withExtension: "ttf"),
-            let descriptor = try? QuranFont.descriptor(of: file)
-        else { fatalError("The Quran font is missing from the app") }
-        return descriptor
-    }()
+extension Text {
+    /// The `drawable` text of a verse, with the usual dots.
+    init(quran text: String, size: Double) {
+        self.init(AttributedString(.quran(text, size: size)))
+    }
+}
 
-    static func quran(size: Double) -> UIFont { CTFontCreateWithFontDescriptor(quranDescriptor, size, nil) as UIFont }
+extension UIFont {
+    private static let warsh = descriptor("warsh")
+    private static let qaloon = descriptor("qaloon")
+
+    private static func descriptor(_ name: String) -> CTFontDescriptor {
+        // Without its fonts the app must not show Quran text at all.
+        guard let file = Bundle.main.url(forResource: name, withExtension: "ttf"),
+            let descriptor = try? QuranFont.descriptor(of: file)
+        else { fatalError("A Quran font is missing from the app") }
+        return descriptor
+    }
+
+    /// `usualDots` is for the words that `Verse.usualDots` finds.
+    static func quran(size: Double, usualDots: Bool = false) -> UIFont {
+        CTFontCreateWithFontDescriptor(usualDots ? qaloon : warsh, size, nil) as UIFont
+    }
 }
 
 extension NSAttributedString {
-    /// A text of the Quran for lines of this width. A word that is wider than the line is drawn smaller: cutting it
+    /// A `drawable` text of the Quran, with the usual dots.
+    static func quran(_ text: String, size: Double) -> NSMutableAttributedString {
+        let result = NSMutableAttributedString(string: text, attributes: [.font: UIFont.quran(size: size)])
+        let usual = UIFont.quran(size: size, usualDots: true)
+        for word in Verse.usualDots(in: text) { result.addAttribute(.font, value: usual, range: word) }
+        return result
+    }
+
+    /// The same for lines of this width. A word that is wider than the line is drawn smaller: cutting it
     /// between two lines would change how it is read. See docs/religious-content.md.
     static func quran(_ text: String, size: Double, width: Double) -> NSMutableAttributedString {
-        let result = NSMutableAttributedString(string: text, attributes: [.font: UIFont.quran(size: size)])
+        let result = quran(text, size: size)
         guard width > 1 else { return result }
+        let usual = Set(Verse.usualDots(in: text))
         for word in text.split(separator: " ") {
             let range = NSRange(word.startIndex..<word.endIndex, in: text)
             var fitted = size
             while case let measured = result.attributedSubstring(from: range).size().width, measured > width - 1 {
                 // Measured again after each step, because each size rounds its letters its own way.
                 fitted *= min((width - 1) / measured, 0.99)
-                result.addAttribute(.font, value: UIFont.quran(size: fitted), range: range)
+                result.addAttribute(
+                    .font, value: UIFont.quran(size: fitted, usualDots: usual.contains(range)), range: range)
             }
         }
         return result

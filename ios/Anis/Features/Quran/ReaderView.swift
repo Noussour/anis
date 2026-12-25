@@ -329,7 +329,8 @@ private struct MushafPage: View {
     private func text(_ part: [Verse]) -> Text {
         part.reduce(Text(verbatim: "")) { whole, verse in
             // Some verses have a space at an end in the source. Between two verses there is only one.
-            let letters = Text(verbatim: verse.drawable.trimmingCharacters(in: [" "]))
+            let letters = Text(
+                quran: verse.drawable.trimmingCharacters(in: [" "]), size: preferences.readingSize)
             return whole + letters.customAttribute(VerseID(id: verse.id)) + Text(verbatim: " ")
         }
     }

@@ -10,6 +10,7 @@
 		A91500000000000000000031 /* AnisCore in Frameworks */ = {isa = PBXBuildFile; productRef = A91500000000000000000041 /* AnisCore */; };
 		A91500000000000000000033 /* quran.db in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000013 /* quran.db */; };
 		A91500000000000000000034 /* warsh.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000014 /* warsh.ttf */; };
+		A91500000000000000000092 /* qaloon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000091 /* qaloon.ttf */; };
 		A91500000000000000000035 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000015 /* manifest.json */; };
 		A91500000000000000000036 /* AnisVoice in Frameworks */ = {isa = PBXBuildFile; productRef = A91500000000000000000043 /* AnisVoice */; };
 		A91500000000000000000037 /* voice.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000017 /* voice.onnx */; };
@@ -21,6 +22,7 @@
 		A91500000000000000000012 /* AnisCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = AnisCore; path = AnisCore; sourceTree = "<group>"; };
 		A91500000000000000000013 /* quran.db */ = {isa = PBXFileReference; lastKnownFileType = file; name = quran.db; path = ../shared/build/quran.db; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000014 /* warsh.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = warsh.ttf; path = ../shared/build/warsh.ttf; sourceTree = SOURCE_ROOT; };
+		A91500000000000000000091 /* qaloon.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = qaloon.ttf; path = ../shared/build/qaloon.ttf; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000015 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../shared/quran/manifest.json; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000016 /* Anis.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Anis.xcconfig; path = Config/Anis.xcconfig; sourceTree = "<group>"; };
 		A91500000000000000000017 /* voice.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = voice.onnx; path = ../shared/build/voice.onnx; sourceTree = SOURCE_ROOT; };
@@ -64,6 +66,7 @@
 			children = (
 				A91500000000000000000013 /* quran.db */,
 				A91500000000000000000014 /* warsh.ttf */,
+				A91500000000000000000091 /* qaloon.ttf */,
 				A91500000000000000000015 /* manifest.json */,
 				A91500000000000000000017 /* voice.onnx */,
 				A91500000000000000000018 /* voice-tokens.txt */,
@@ -146,6 +149,7 @@
 			files = (
 				A91500000000000000000033 /* quran.db in Resources */,
 				A91500000000000000000034 /* warsh.ttf in Resources */,
+				A91500000000000000000092 /* qaloon.ttf in Resources */,
 				A91500000000000000000035 /* manifest.json in Resources */,
 				A91500000000000000000037 /* voice.onnx in Resources */,
 				A91500000000000000000038 /* voice-tokens.txt in Resources */,

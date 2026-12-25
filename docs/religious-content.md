@@ -6,7 +6,7 @@ This document overrides every other one. Its goal is simple: never show a wrong 
 
 1. **Never write Quran text by hand or from memory.** Not in code, tests, screenshots, mockups, documents or commit messages. This applies to people and to AI agents.
 2. **Never change the text.** No correction, no Unicode normalisation, no removed sign, no colour applied inside a word. A normalised copy exists for search only and is never displayed.
-3. **Never show the text in another font.** The text and the font come from the same Complex and are made for each other. If the font fails to load, show an explanation instead of the text.
+3. **Never show the text in another font** than the two of the Complex described below, chosen word by word by one tested rule. If a font fails to load, show an explanation instead of the text.
 4. **Never show unverified text.** The digest is checked at build time and on the phone.
 5. **Never use Hafs verse numbers with Warsh.** They differ in 50 surahs.
 6. **Never quote a hadith or a ruling** without its source, its grading, and the approval of a reviewer.
@@ -22,14 +22,28 @@ A correct text can still be drawn wrong. We found three such mistakes and fixed 
 
 **The mark is U+061C.** Do not replace it without running the tests on both phones. We tried two others with a first, shorter rule: with U+034F, 169 verses stay wrong on Android, and with U+200F, 1,104 become wrong, because Android 12 and later cut a word there ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-15.0.0_r1/libs/minikin/LayoutUtils.cpp)). Android 8.0 is the only exception. It would take U+061C from another font ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-8.0.0_r1/libs/minikin/FontCollection.cpp)), so it gets U+200F, which it does not cut. This comes from reading its code: no test runs that version.
 
-**How it is checked.** `make drawing` lays out the 6,214 verses with HarfBuzz, once without any sorting or merging, which is what the font expects, and once as a phone does, with the mark. Every glyph must have the same place. It writes the result as digests in `shared/fixtures/drawing.json`. `QuranDrawingTest` on Android and `QuranFontTests` on iPhone then lay out every verse with the engine of the phone and must get the same glyphs.
+**How it is checked.** `make drawing` lays out the 6,214 verses with HarfBuzz and both fonts, once without any sorting or merging, which is what the font expects, and once as a phone does, with the mark. Every glyph must have the same place. It writes the result as digests in `shared/fixtures/drawing.json`. `QuranDrawingTest` on Android and `QuranFontTests` on iPhone then lay out every verse with the engine of the phone and must get the same glyphs.
 
-**The printed page to compare with** is the Warsh mushaf of the Complex, which has the same 604 pages ([scan](https://archive.org/details/mushaf-warsh-604)). We compared at least one word of most kinds of correction with it. Other Warsh editions use other dots and other verse numbers.
+**The printed page to compare with** is the Warsh mushaf of the Complex, which has the same 604 pages ([scan](https://archive.org/details/mushaf-warsh-604)). We compared at least one word of most kinds of correction with it. Its dots of fa, qaf and last nun differ from ours on purpose, see below. Other Warsh editions use other dots and other verse numbers.
+
+## The dots of fa, qaf and nun
+
+The Warsh print of the Complex uses the dots of the Maghreb: fa has one dot below, qaf one dot above, and fa, qaf and nun have none at the end of a word ([explanation of the print](http://alamralateeq.blogspot.com/2016/11/blog-post_29.html)). Readers used to the dots of the Mashriq stumble on them. Both ways are old and documented: one dot above fa and two above qaf in the Mashriq, one below fa and one above qaf in the Maghreb ([al-Awfi](https://shamela.ws/book/5465/5)). A Warsh mushaf printed in Algeria has the usual dots on fa and qaf ([description](https://mtafsir.net/threads/12025/)). We found no scholar who comments on showing a Warsh text with the usual dots on a phone, so this is a question for the Warsh specialist.
+
+**So the app shows the usual dots, and the text does not change.** The stored letters are the same in both ways of writing. Only the drawing differs:
+
+- The font of the **Warsh print** draws the text.
+- The font of the **Qaloon print**, by the same Complex, draws the words with a fa, a qaf or a nun as the last letter: 27,685 words. Qaloon and Warsh both transmit from Nafi', and the two prints share their signs. The licence forbids editing a font, so we do not add dots ourselves.
+
+`Verse.usualDots` holds the rule, once in each app. Do not use the Qaloon font for the whole text: we compared the 22,929 different words, and in others it changes signs of Warsh. For example, in verse 2267 of the file the small ya is lost, and in verse 4214 an eased hamza becomes a full one. For the words that it does draw, we compared every shape and every group of signs by eye, and only the dots differ.
+
+One nun keeps no dot: the letter alone that opens surah 68. In the Qaloon font its signs touch each other.
+
+Fonts of other readings (ad-Duri, as-Susi, al-Bazzi, Qunbul, Shu'ba, Hafs) were tried too. Their stop signs and their damma are those of another print.
 
 **These are not mistakes.** The print of the Complex has them too:
 
-- Fa has one dot below, and qaf one dot above.
-- Ya, nun, fa and qaf have no dots at the end of a word ([explanation of the print](http://alamralateeq.blogspot.com/2016/11/blog-post_29.html)).
+- Ya has no dots at the end of a word. The Hafs print of the Complex does the same.
 - The hamza of some words stands beside the alef, and a small alef may cross the lam.
 
 This does not replace a specialist looking at real phones.
@@ -39,6 +53,7 @@ This does not replace a specialist looking at real phones.
 | | |
 |---|---|
 | Edition | King Fahd Glorious Quran Printing Complex, Warsh from Nafi', data version 10 |
+| Fonts | Warsh and Qaloon, version 10, by the same Complex |
 | Fetched from | The commit pinned in [`shared/quran/manifest.json`](../shared/quran/manifest.json), a public copy of the Complex's developer files |
 | Protection | SHA-256 of each file, then a digest of the 6,214 verses |
 | Expected | 114 surahs, 604 pages, 434 division signs, 11 prostration signs |
@@ -97,7 +112,7 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 
 | Content | Reviewer | State |
 |---|---|---|
-| Quran text, signs and rendering | Warsh specialist | To do |
+| Quran text, signs and rendering, with the usual dots | Warsh specialist | To do |
 | Notices before tarawih mode and before chosen verses, planner wording | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |

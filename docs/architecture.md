@@ -59,7 +59,7 @@ Domain code imports no `android.*`, UIKit or SwiftUI. That is what lets the same
 
 | Source | Android | iPhone |
 |---|---|---|
-| `shared/build/quran.db`, `warsh.ttf`, `quran/manifest.json` | Copied to assets by the `SharedAssets` Gradle task | Resources of the Xcode project |
+| `shared/build/quran.db`, `warsh.ttf`, `qaloon.ttf`, `quran/manifest.json` | Copied to assets by the `SharedAssets` Gradle task | Resources of the Xcode project |
 | `shared/db/user/*.sql` | Same task | Symbolic link in `AnisCore` |
 | `shared/spec/prayer.json`, cities | Same task | Symbolic links in `AnisCore` |
 | Tokens, icons, illustrations | Generated XML in `res/` | Generated Swift and asset catalog |

@@ -2,10 +2,11 @@ package io.github.noussour.anis.ui.quran;
 
 import static org.junit.Assert.assertEquals;
 
-import android.graphics.Paint;
 import android.graphics.fonts.Font;
 import android.graphics.text.PositionedGlyphs;
 import android.graphics.text.TextRunShaper;
+import android.text.Spannable;
+import android.text.TextPaint;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
@@ -38,14 +39,19 @@ public class QuranDrawingTest {
     private static final int INVISIBLE = 1;
 
     @Test
-    public void drawsEveryVerseAsTheFontExpects() throws Exception {
-        App app = ApplicationProvider.getApplicationContext();
-        Paint paint = new Paint();
-        paint.setTypeface(QuranFont.get(app));
-        paint.setTextSize(100);
+    public void drawsEveryVerseAsTheFontsExpect() throws Exception {
+        App app = app();
+        TextPaint paint = new TextPaint();
+        TextPaint usualDots = new TextPaint();
+        for (TextPaint font : List.of(paint, usualDots)) {
+            font.setTypeface(QuranFont.get(app));
+            font.setTextSize(100);
+        }
+        new QuranFont.UsualDots().updateDrawState(usualDots);
         JSONObject expected = new JSONObject(SharedFiles.text("fixtures/drawing.json"));
 
         int marks = 0;
+        int words = 0;
         List<String> texts = new ArrayList<>();
         List<String> glyphs = new ArrayList<>();
         for (Verse verse : app.quran().between(0, app.quran().index().verses())) {
@@ -53,25 +59,43 @@ public class QuranDrawingTest {
             assertEquals(verse.text(), text.replace(MARK, ""));
             marks += text.length() - verse.text().length();
             texts.add(text);
-            glyphs.add(glyphs(text, paint));
+            Spannable written = QuranFont.write(text);
+            List<String> drawn = new ArrayList<>();
+            for (int start = 0, end; start < text.length(); start = end) {
+                end = written.nextSpanTransition(start, text.length(), QuranFont.UsualDots.class);
+                boolean isUsual =
+                        written.getSpans(start, end, QuranFont.UsualDots.class).length > 0;
+                words += isUsual ? 1 : 0;
+                drawn.addAll(glyphs(text, start, end, isUsual ? usualDots : paint));
+            }
+            glyphs.add(drawn.stream().sorted().collect(Collectors.joining(" ")));
         }
         assertEquals(expected.getInt("marks"), marks);
+        assertEquals(expected.getInt("usualDots"), words);
         assertEquals(expected.getString("textSha256"), sha256(texts));
         assertEquals(expected.getString("glyphsSha256"), sha256(glyphs));
     }
 
-    private static String glyphs(String text, Paint paint) {
-        PositionedGlyphs run =
-                TextRunShaper.shapeTextRun(
-                        text, 0, text.length(), 0, text.length(), 0, 0, true, paint);
-        Font font = run.getFont(run.glyphCount() - 1); // The first letter of a verse.
+    /** The glyphs of a part of the text, each after the first letter of the name of its font. */
+    private static List<String> glyphs(String text, int start, int end, TextPaint paint) {
+        // The context is the whole text, as when a line is drawn.
+        PositionedGlyphs run = shape(text, start, end, paint);
+        // The fonts have no unbreakable space, so Android takes it from another one.
+        Font font = shape("\u0644", 0, 1, paint).getFont(0);
+        String name = paint.getTypeface() == QuranFont.get(app()) ? "w" : "q";
         return IntStream.range(0, run.glyphCount())
-                // The font has no unbreakable space, so Android takes it from another one.
                 .filter(i -> run.getFont(i).equals(font) && run.getGlyphId(i) != INVISIBLE)
-                .map(run::getGlyphId)
-                .sorted()
-                .mapToObj(String::valueOf)
-                .collect(Collectors.joining(" "));
+                .mapToObj(i -> name + run.getGlyphId(i))
+                .collect(Collectors.toList());
+    }
+
+    private static PositionedGlyphs shape(String text, int start, int end, TextPaint paint) {
+        return TextRunShaper.shapeTextRun(
+                text, start, end - start, 0, text.length(), 0, 0, true, paint);
+    }
+
+    private static App app() {
+        return ApplicationProvider.getApplicationContext();
     }
 
     private static String sha256(List<String> lines) throws Exception {

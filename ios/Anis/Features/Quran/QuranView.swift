@@ -127,7 +127,7 @@ struct QuranView: View {
         ForEach(found) { verse in
             NavigationLink(value: Place.verse(verse.id)) {
                 VStack(alignment: .leading, spacing: Space.x1) {
-                    Text(verbatim: verse.drawable).quranText(size: 24).foregroundStyle(Color(.anisText))
+                    Text(quran: verse.drawable, size: 24).quranText(size: 24).foregroundStyle(Color(.anisText))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: app.index.name(ofVerse: verse.id, in: locale))
                         .anisText(.caption)

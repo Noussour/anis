@@ -85,7 +85,7 @@ struct PrayerPages {
         font = .quran(size: letters)
         lineHeight = font.lineHeight.rounded(.up)
         ascent = font.ascender
-        let next = Self.next(letters)
+        let next = UIFont.quran(size: Self.nextSize(letters))
         footerDescent = -next.descender
         // The last letter of a line can be drawn beyond its end, by a fifth of the size.
         width = size.width - 2 * Self.side - max(0, letters * 0.2 - Self.side)
@@ -98,7 +98,7 @@ struct PrayerPages {
     }
 
     /// The first words of the next page are smaller, because they are only a reminder.
-    private static func next(_ letters: Double) -> UIFont { .quran(size: (letters / 2).clamped(to: 24...64)) }
+    private static func nextSize(_ letters: Double) -> Double { (letters / 2).clamped(to: 24...64) }
 
     /// The letters of this rak'a.
     func letters(ofRakaa rakaa: Int) -> Range<Int> {
@@ -158,23 +158,24 @@ struct PrayerPages {
             seen += count
             return true
         }
-        let font = Self.next(letters)
         for count in [3, 2, 1] {
             let line = CTLineCreateWithAttributedString(
-                styled(words.prefix(count).joined(separator: " "), font, .anisPrayerDim))
+                reminder(words.prefix(count).joined(separator: " ")))
             if CTLineGetTypographicBounds(line, nil, nil, nil) < size.width * 0.42 { return line }
         }
         return nil
     }
 
-    private func styled(_ text: String, _ font: UIFont, _ color: ColorResource) -> NSAttributedString {
-        NSAttributedString(string: text, attributes: Self.attributes(font, color))
+    private func reminder(_ words: String) -> NSAttributedString {
+        let text = NSMutableAttributedString.quran(words, size: Self.nextSize(letters))
+        text.addAttributes(Self.attributes(.anisPrayerDim), range: NSRange(location: 0, length: text.length))
+        return text
     }
 
-    private static func attributes(_ font: UIFont, _ color: ColorResource) -> [NSAttributedString.Key: Any] {
+    private static func attributes(_ color: ColorResource) -> [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
         style.baseWritingDirection = .rightToLeft
-        return [.font: font, .paragraphStyle: style, .foregroundColor: UIColor(resource: color)]
+        return [.paragraphStyle: style, .foregroundColor: UIColor(resource: color)]
     }
 
     private func lines(of paragraph: [Int]) -> [PrayerPage.Line] {
@@ -189,9 +190,7 @@ struct PrayerPages {
             ranges.append((verse, NSRange(location: whole.length, length: text.length)))
             whole.append(text)
         }
-        var attributes = Self.attributes(font, .anisPrayerText)
-        attributes[.font] = nil
-        whole.addAttributes(attributes, range: NSRange(location: 0, length: whole.length))
+        whole.addAttributes(Self.attributes(.anisPrayerText), range: NSRange(location: 0, length: whole.length))
 
         let typesetter = CTTypesetterCreateWithAttributedString(whole)
         let string = whole.string as NSString

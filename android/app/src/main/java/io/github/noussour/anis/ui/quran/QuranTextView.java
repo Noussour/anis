@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.os.Build;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.RelativeSizeSpan;
 import android.util.AttributeSet;
@@ -26,7 +27,7 @@ public final class QuranTextView extends AppCompatTextView {
     private final int left;
     private final int right;
 
-    private CharSequence verse = "";
+    private Spanned verse = new SpannableString("");
 
     /** What the view holds: the verse, or the verse with its widest words made smaller. */
     private CharSequence shown = "";
@@ -47,8 +48,8 @@ public final class QuranTextView extends AppCompatTextView {
     }
 
     /** Set the font before. */
-    public void setVerse(CharSequence verse) {
-        this.verse = verse;
+    public void setVerse(CharSequence drawable) {
+        verse = QuranFont.write(drawable);
         shown = verse;
         fittedRoom = 0;
         setText(verse);
@@ -102,20 +103,24 @@ public final class QuranTextView extends AppCompatTextView {
     }
 
     /** The verse, with each word that is wider than {@code room} drawn smaller. */
-    public static CharSequence fit(CharSequence verse, TextPaint paint, int room) {
+    public static CharSequence fit(Spanned verse, TextPaint paint, int room) {
         SpannableString text = null;
+        TextPaint usualDots = new TextPaint(paint);
+        new QuranFont.UsualDots().updateMeasureState(usualDots);
         for (int start = 0; start < verse.length(); ) {
             int end = start;
             while (end < verse.length() && !Character.isWhitespace(verse.charAt(end))) {
                 end++;
             }
-            float width = paint.measureText(verse, start, end);
+            boolean isUsual = verse.getSpans(start, end, QuranFont.UsualDots.class).length > 0;
+            TextPaint font = isUsual ? usualDots : paint;
+            float width = font.measureText(verse, start, end);
             if (width > room) {
                 if (text == null) {
                     text = new SpannableString(verse);
                 }
                 text.setSpan(
-                        new RelativeSizeSpan(scale(verse, paint, start, end, room, width)),
+                        new RelativeSizeSpan(scale(verse, font, start, end, room, width)),
                         start,
                         end,
                         Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
