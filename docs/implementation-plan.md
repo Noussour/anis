@@ -27,6 +27,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A12 Everyday prayer.** FR-058 again: the prayer of the hour, two surahs, Al-Fatiha, what is known by heart ([everyday-prayer.md](everyday-prayer.md)). Drawn in Docker, not yet seen on a phone
 - [x] **A13 Home starts with the prayer.** FR-081: the prayer of the hour first, the khatma second, tarawih first in its night ([problem.md](problem.md)). Drawn in Docker, not yet seen on a phone
 - [x] **A14 One ribbon.** FR-041: the place where reading stopped, and home continues from it. Drawn in Docker, not yet seen on a phone
+- [x] **A15 One scene on its side.** The night fills the window, with a panel for lists, forms and details, on phones, tablets and foldables. Drawn in Docker, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)

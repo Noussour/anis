@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="size_row">60dp</dimen>
-    <dimen name="moon_large">48dp</dimen>
+    <dimen name="moon_large">80dp</dimen>
+    <!-- Beside a list or a form -->
+    <dimen name="picture">116dp</dimen>
+    <!-- The path of the sun over the times of a day -->
+    <dimen name="day_arc">96dp</dimen>
+    <!-- Rows of two lines, and of one -->
+    <dimen name="size_row_high">52dp</dimen>
+    <dimen name="size_row_time">46dp</dimen>
+    <!-- Over the button of a form. The fields already keep room for their error -->
+    <dimen name="space_submit">0dp</dimen>
+    <!-- Above and under the tiles of home -->
+    <dimen name="space_tiles">12dp</dimen>
     <!-- The piece of text shown before the prayer -->
     <dimen name="preview">210dp</dimen>
     <!-- The sign at the end of a rak'a -->

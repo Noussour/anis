@@ -14,67 +14,88 @@
         android:layout_height="wrap_content"
         app:title="@string/groups_title" />
 
-    <FrameLayout
+    <io.github.noussour.anis.ui.SceneList
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <io.github.noussour.anis.ui.ReadableList
-            android:id="@+id/groups"
-            style="@style/Widget.Anis.List"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:visibility="gone"
-            tools:listitem="@layout/item_person"
-            tools:visibility="visible" />
-
-        <ScrollView
-            android:id="@+id/empty"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:visibility="gone"
-            tools:ignore="UseCompoundDrawables">
-
-            <io.github.noussour.anis.ui.Column
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal"
-                android:maxWidth="@dimen/width_form"
-                android:padding="@dimen/space_6">
-
-                <ImageView
-                    android:layout_width="240dp"
-                    android:layout_height="200dp"
-                    android:importantForAccessibility="no"
-                    app:srcCompat="@drawable/art_group_khatma" />
-
-                <TextView
-                    style="@style/Widget.Anis.Text.Heading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/groups_empty_title"
-                    android:textAlignment="center" />
-            </io.github.noussour.anis.ui.Column>
-        </ScrollView>
-    </FrameLayout>
-
-    <io.github.noussour.anis.ui.Column
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:maxWidth="@dimen/width_form">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/create"
-            style="@style/Widget.Anis.Button.Accent"
+        <io.github.noussour.anis.ui.sky.NightScene
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_5"
-            android:layout_marginVertical="@dimen/space_2"
-            android:text="@string/groups_new"
-            app:icon="@drawable/ic_plus" />
-    </io.github.noussour.anis.ui.Column>
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_6"
+            android:paddingVertical="@dimen/space_2">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/picture"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/art_group_khatma" />
+        </io.github.noussour.anis.ui.sky.NightScene>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <io.github.noussour.anis.ui.ReadableList
+                android:id="@+id/groups"
+                style="@style/Widget.Anis.List"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                tools:listitem="@layout/item_person"
+                tools:visibility="visible" />
+
+            <ScrollView
+                android:id="@+id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone"
+                tools:ignore="UseCompoundDrawables">
+
+                <io.github.noussour.anis.ui.Column
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:layout_gravity="center_horizontal"
+                    android:maxWidth="@dimen/width_form"
+                    android:padding="@dimen/space_6">
+
+                    <ImageView
+                        android:id="@id/upright_picture"
+                        android:layout_width="240dp"
+                        android:layout_height="200dp"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/art_group_khatma" />
+
+                    <TextView
+                        style="@style/Widget.Anis.Text.Heading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/groups_empty_title"
+                        android:textAlignment="center" />
+                </io.github.noussour.anis.ui.Column>
+            </ScrollView>
+        </FrameLayout>
+
+        <io.github.noussour.anis.ui.Column
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_form">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/create"
+                style="@style/Widget.Anis.Button.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_5"
+                android:layout_marginVertical="@dimen/space_2"
+                android:text="@string/groups_new"
+                app:icon="@drawable/ic_plus" />
+        </io.github.noussour.anis.ui.Column>
+    </io.github.noussour.anis.ui.SceneList>
 </LinearLayout>

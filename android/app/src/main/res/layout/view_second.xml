@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
-        android:minHeight="64dp"
+        android:minHeight="@dimen/size_row_high"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_5"
         android:paddingVertical="@dimen/space_2">

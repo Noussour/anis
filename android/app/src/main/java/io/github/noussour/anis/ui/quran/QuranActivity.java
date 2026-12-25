@@ -73,7 +73,8 @@ public class QuranActivity extends Screen {
 
     private Reading left;
 
-    private record Found(List<Object> rows, Typeface font, Reading reading) {}
+    private record Found(
+            List<Object> rows, Typeface font, Reading reading, @Nullable String stopped) {}
 
     /** What the reader depends on, and other screens can change. */
     private record Reading(long userId, int verse, int size) {}
@@ -106,6 +107,7 @@ public class QuranActivity extends Screen {
             opened = false;
         }
         views.results.setOnItemClickListener(this::open);
+        views.goOn.setOnClickListener(view -> read(0));
         views.search.addTextChangedListener(
                 new TextWatcher() {
                     @Override
@@ -191,7 +193,13 @@ public class QuranActivity extends Screen {
                 () -> {
                     Account account = app.accounts().current();
                     Reading now = reading(account == null ? 0 : account.id());
-                    return new Found(find(query, now.verse()), QuranFont.get(this), now);
+                    MushafIndex index = app.quran().index();
+                    String stopped =
+                            now.verse() > 0 && now.verse() <= index.verses()
+                                    ? new Words(this).place(index, now.verse())
+                                    : null;
+                    return new Found(
+                            find(query, now.verse(), stopped), QuranFont.get(this), now, stopped);
                 },
                 found -> show(found, query));
     }
@@ -201,15 +209,12 @@ public class QuranActivity extends Screen {
                 userId, app.settings().readingVerse(userId), app.settings().readingSize());
     }
 
-    private List<Object> find(String query, int last) throws Exception {
+    private List<Object> find(String query, int last, @Nullable String stopped) throws Exception {
         MushafIndex index = app.quran().index();
-        Words words = new Words(this);
         List<Object> rows = new ArrayList<>();
         if (query.isEmpty()) {
-            if (last > 0 && last <= index.verses()) {
-                rows.add(
-                        new QuranAdapter.Place(
-                                last, words.place(index, last), R.drawable.ic_bookmark_on));
+            if (stopped != null && !views.list.isBeside()) {
+                rows.add(new QuranAdapter.Place(last, stopped, R.drawable.ic_bookmark_on));
             }
             rows.addAll(index.surahs());
             return rows;
@@ -247,6 +252,9 @@ public class QuranActivity extends Screen {
             views.results.onRestoreInstanceState(place);
             place = null;
         }
+        views.stopped.setText(found.stopped());
+        views.stopped.setVisibility(found.stopped() == null ? View.GONE : View.VISIBLE);
+        views.goOn.setText(found.stopped() == null ? R.string.home_read : R.string.home_continue);
         views.results.setVisibility(found.rows().isEmpty() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(found.rows().isEmpty() ? View.VISIBLE : View.GONE);
         reading = found.reading();

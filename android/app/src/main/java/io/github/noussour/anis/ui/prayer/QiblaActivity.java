@@ -12,6 +12,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityQiblaBinding;
 import io.github.noussour.anis.domain.City;
@@ -20,6 +21,7 @@ import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.sky.WideScene;
 
 /**
  * Direction of the Kaaba from the chosen city. The compass gives the magnetic north, and the
@@ -65,7 +67,10 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         ConstraintSet places = new ConstraintSet();
         places.clone(wordsBelow);
         Rect fold = fold();
-        if (fold == null ? Room.isWide(this) : Fold.upright(fold) != null) {
+        boolean beside = fold == null ? Room.isWide(this) : Fold.upright(fold) != null;
+        views.getRoot().setBackground(new WideScene(this, beside));
+        ViewCompat.requestApplyInsets(views.getRoot()); // Tells the scene where its ground is.
+        if (beside) {
             putWordsBeside(places);
         } else if (fold != null) {
             places.create(R.id.fold, ConstraintSet.HORIZONTAL_GUIDELINE);

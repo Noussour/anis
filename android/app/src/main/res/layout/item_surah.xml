@@ -6,7 +6,7 @@
     android:paddingHorizontal="@dimen/space_2"
     android:baselineAligned="false"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/size_row_high"
     android:orientation="horizontal"
     tools:ignore="UnusedNamespace">
 

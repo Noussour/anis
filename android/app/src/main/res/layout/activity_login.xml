@@ -14,84 +14,105 @@
         android:layout_height="wrap_content"
         app:title="@string/login_title" />
 
-    <ScrollView
+    <io.github.noussour.anis.ui.SceneList
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
-        <io.github.noussour.anis.ui.Column
+        <io.github.noussour.anis.ui.sky.NightScene
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:maxWidth="@dimen/width_form"
-            android:paddingHorizontal="@dimen/space_5"
-            android:paddingBottom="@dimen/space_6">
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_6"
+            android:paddingVertical="@dimen/space_2">
 
             <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginVertical="@dimen/space_4"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/picture"
                 android:importantForAccessibility="no"
                 app:srcCompat="@drawable/art_mark" />
+        </io.github.noussour.anis.ui.sky.NightScene>
 
-            <TextView
-                android:id="@+id/refused"
-                style="@style/Widget.Anis.Text.Problem"
-                android:layout_marginBottom="@dimen/space_2"
-                android:text="@string/login_wrong"
-                tools:visibility="visible" />
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/email_layout"
-                style="@style/Widget.Anis.Field"
+            <io.github.noussour.anis.ui.Column
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/field_email"
-                app:startIconDrawable="@drawable/ic_mail">
+                android:layout_gravity="center_horizontal"
+                android:maxWidth="@dimen/width_form"
+                android:paddingHorizontal="@dimen/space_5"
+                android:paddingBottom="@dimen/space_6">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/email"
+                <ImageView
+                    android:id="@id/upright_picture"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginVertical="@dimen/space_4"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/art_mark" />
+
+                <TextView
+                    android:id="@+id/refused"
+                    style="@style/Widget.Anis.Text.Problem"
+                    android:layout_marginBottom="@dimen/space_2"
+                    android:text="@string/login_wrong"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/email_layout"
+                    style="@style/Widget.Anis.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:autofillHints="emailAddress"
-                    android:inputType="textEmailAddress" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:hint="@string/field_email"
+                    app:startIconDrawable="@drawable/ic_mail">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/password_layout"
-                style="@style/Widget.Anis.Field"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/field_password"
-                app:startIconDrawable="@drawable/ic_key"
-                app:endIconMode="password_toggle">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/email"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="emailAddress"
+                        android:inputType="textEmailAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/password"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/password_layout"
+                    style="@style/Widget.Anis.Field"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:autofillHints="password"
-                    android:inputType="textPassword" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:hint="@string/field_password"
+                    app:startIconDrawable="@drawable/ic_key"
+                    app:endIconMode="password_toggle">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/submit"
-                style="@style/Widget.Anis.Button.Accent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
-                android:text="@string/login_action" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="password"
+                        android:inputType="textPassword" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sign_up"
-                style="@style/Widget.Anis.Button.Text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:text="@string/login_no_account" />
-        </io.github.noussour.anis.ui.Column>
-    </ScrollView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/submit"
+                    style="@style/Widget.Anis.Button.Accent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_submit"
+                    android:text="@string/login_action" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sign_up"
+                    style="@style/Widget.Anis.Button.Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/login_no_account" />
+            </io.github.noussour.anis.ui.Column>
+        </ScrollView>
+    </io.github.noussour.anis.ui.SceneList>
 </LinearLayout>

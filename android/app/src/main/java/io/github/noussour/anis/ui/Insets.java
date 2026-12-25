@@ -6,6 +6,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.navigationrail.NavigationRailView;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.ui.sky.WideScene;
 
 /** Android draws apps behind the system bars. This keeps the content between them. */
 public final class Insets {
@@ -22,6 +23,7 @@ public final class Insets {
                 (view, insets) -> {
                     androidx.core.graphics.Insets bars = insets.getInsets(BARS | KEYBOARD);
                     pad(view, bars.left, bars.top, bars.right, bars.bottom);
+                    putGround(view, insets.getInsets(BARS).bottom);
                     return WindowInsetsCompat.CONSUMED;
                 });
     }
@@ -54,6 +56,7 @@ public final class Insets {
                                 bars.top,
                                 right ? 0 : bars.right,
                                 Math.max(keyboard, bars.bottom));
+                        putGround(content, bars.bottom);
                     } else {
                         sections.setPadding(bars.left, 0, bars.right, bars.bottom);
                         sections.setVisibility(typing ? View.GONE : View.VISIBLE);
@@ -61,6 +64,12 @@ public final class Insets {
                     }
                     return WindowInsetsCompat.CONSUMED;
                 });
+    }
+
+    private static void putGround(View view, int height) {
+        if (view.getBackground() instanceof WideScene scene) {
+            scene.setGround(height);
+        }
     }
 
     /** Two panes take care of their own edges, because each has its own colour. */

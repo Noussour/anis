@@ -3,4 +3,6 @@
     <item name="first_pane" type="id" />
     <item name="fold" type="id" />
     <item name="second_pane" type="id" />
+    <!-- The picture of a screen that is not wide. SceneList has its own one beside the list. -->
+    <item name="upright_picture" type="id" />
 </resources>

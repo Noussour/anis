@@ -8,7 +8,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:drawablePadding="26dp"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/size_row_high"
     android:paddingStart="18dp"
     android:paddingEnd="@dimen/space_4"
     android:textAppearance="@style/TextAppearance.Anis.Heading"

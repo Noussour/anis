@@ -11,18 +11,18 @@
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         style="@style/Widget.Anis.Toolbar.Sky"
+        android:background="@null"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:title="@string/qibla_title" />
 
-    <io.github.noussour.anis.ui.sky.NightScene
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:padding="@dimen/space_5"
-        app:stars="false"
-        app:town="false">
+        android:orientation="vertical"
+        android:padding="@dimen/space_5">
 
         <!-- The dial takes the biggest square above the text. -->
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -92,5 +92,5 @@
                 android:text="@string/qibla_calibrate"
                 android:textAppearance="@style/TextAppearance.Anis.Heading" />
         </LinearLayout>
-    </io.github.noussour.anis.ui.sky.NightScene>
+    </LinearLayout>
 </LinearLayout>

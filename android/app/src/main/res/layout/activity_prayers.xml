@@ -53,7 +53,7 @@
         <io.github.noussour.anis.ui.sky.DayArc
             android:id="@+id/arc"
             android:layout_width="match_parent"
-            android:layout_height="170dp"
+            android:layout_height="@dimen/day_arc"
             android:layout_marginTop="@dimen/space_3" />
     </io.github.noussour.anis.ui.sky.NightScene>
 

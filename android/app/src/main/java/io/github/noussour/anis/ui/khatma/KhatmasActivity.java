@@ -103,6 +103,7 @@ public class KhatmasActivity extends MemberScreen {
             }
         });
         views.create.setOnClickListener(view -> create());
+        views.createBeside.setOnClickListener(view -> create());
         views.example.setOnClickListener(view -> KhatmaActivity.open(this, 0));
         views.clear.setOnClickListener(view -> clearFilters());
         setUpFilters();
@@ -323,7 +324,8 @@ public class KhatmasActivity extends MemberScreen {
         views.create.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
         views.emptyTitle.setText(filtered ? R.string.search_nothing : R.string.khatmas_first);
         int first = filtered ? View.GONE : View.VISIBLE;
-        views.emptyArt.setVisibility(first);
+        views.createBeside.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
+        views.emptyArt.setVisibility(views.list.isBeside() ? View.GONE : first);
         views.emptyCreate.setVisibility(first);
         views.emptyCreate.setText(R.string.khatmas_new);
         views.emptyCreate.setOnClickListener(view -> create());
@@ -343,6 +345,8 @@ public class KhatmasActivity extends MemberScreen {
         views.tools.setVisibility(View.GONE);
         views.clear.setVisibility(View.GONE);
         Room.showBeside(views.list, views.detail, spine, false);
+        views.createBeside.setVisibility(View.GONE);
+        views.emptyArt.setVisibility(views.list.isBeside() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(View.VISIBLE);
         views.example.setVisibility(View.VISIBLE);
         views.emptyCreate.setText(R.string.sign_up_action);

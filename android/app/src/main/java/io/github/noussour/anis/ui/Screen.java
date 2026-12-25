@@ -1,6 +1,7 @@
 package io.github.noussour.anis.ui;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.util.Log;
@@ -19,6 +20,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.databinding.ScreenSectionsBinding;
+import io.github.noussour.anis.ui.sky.WideScene;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -89,11 +91,20 @@ public abstract class Screen extends AppCompatActivity {
         if (panes != null) {
             panes.setFold(fold);
         }
+        SceneList list = SceneList.in(getWindow().getDecorView());
+        if (list != null) {
+            list.requestLayout();
+        }
     }
 
     /** Shows the layout of a screen that has a Back arrow. */
     protected final void show(View root, MaterialToolbar toolbar) {
         setContentView(root);
+        if (showScene(root)) {
+            toolbar.setBackgroundColor(Color.TRANSPARENT);
+            toolbar.setTitleTextColor(getColor(R.color.anis_on_sky));
+            toolbar.setNavigationIconTint(getColor(R.color.anis_on_sky));
+        }
         Insets.pad(root);
         toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
     }
@@ -104,11 +115,23 @@ public abstract class Screen extends AppCompatActivity {
                 .setAppearanceLightStatusBars(false);
     }
 
+    /** Puts the night behind a list or a form that has a picture beside it. */
+    private boolean showScene(View content) {
+        SceneList list = SceneList.in(content);
+        if (list == null || !list.isBeside()) {
+            return false;
+        }
+        content.setBackground(new WideScene(this, true));
+        darkenStatusBar();
+        return true;
+    }
+
     /** Shows the layout of one of the five main screens. */
     protected final void showSection(View content, int section) {
         ScreenSectionsBinding views = ScreenSectionsBinding.inflate(getLayoutInflater());
         views.sectionContent.addView(content);
         setContentView(views.getRoot());
+        showScene(content);
         Insets.pad(views.getRoot(), content, views.sections);
         Sections.attach(this, views.sections, section);
     }

@@ -43,6 +43,7 @@
             android:layout_gravity="center"
             android:maxWidth="@dimen/width_form"
             android:paddingHorizontal="@dimen/space_6"
+            android:paddingTop="@dimen/space_5"
             android:paddingBottom="@dimen/space_3">
 
             <com.google.android.material.button.MaterialButton

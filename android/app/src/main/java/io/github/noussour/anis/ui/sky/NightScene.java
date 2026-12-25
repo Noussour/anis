@@ -3,25 +3,24 @@ package io.github.noussour.anis.ui.sky;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import androidx.annotation.ColorRes;
-import androidx.annotation.DrawableRes;
-import androidx.appcompat.content.res.AppCompatResources;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.ui.Room;
 
 /**
  * The night sky behind its children: flat layers, no gradient. The town at the bottom has the
- * colour of the screen, so the scene flows into it.
+ * colour of the screen, so the scene flows into it. In a wide window, the children stand in the sky
+ * of the {@link WideScene} behind them instead.
  */
 public final class NightScene extends LinearLayout {
+    /** Part of the height of the town. */
+    static final float HILLS_RISE = 0.18f;
+
     /** The art grows with the window up to these heights in dp, then repeats beside itself. */
     private static final int TOWN_LOWEST = 112;
 
@@ -29,135 +28,114 @@ public final class NightScene extends LinearLayout {
     private static final int STARS_LOWEST = 200;
     private static final int STARS_HIGHEST = 240;
 
-    /** Part of the height of the town. */
-    private static final float HILLS_RISE = 0.18f;
+    private final Scenery stars;
+    private final Scenery hills;
+    private final Scenery town;
+    private final Scenery lights;
+    private final boolean low;
+    private final Rect space =
+            new Rect(getPaddingLeft(), getPaddingTop(), getPaddingRight(), getPaddingBottom());
+    // Reused by each drawing.
+    private final Rect room = new Rect();
+    private final Rect place = new Rect();
+    private boolean isWide;
 
-    private final Drawable stars;
-    private final Drawable hills;
-    private final Drawable town;
-    private final Drawable lights;
-    private final Paint soil = new Paint();
-    private final int space = getPaddingBottom();
-    private int ground;
+    /** Height that a wide town and the bars of the system take from the children. */
+    private int taken;
 
     public NightScene(Context context, AttributeSet attributes) {
         super(context, attributes);
-        // A phone on its side is too low for the town, and has no empty sky for the stars.
-        boolean low = Room.isLow(context);
+        // A phone on its side is too low for a town between two parts.
+        low = Room.isLow(context);
         TypedArray values = context.obtainStyledAttributes(attributes, R.styleable.NightScene);
-        boolean hasStars = values.getBoolean(R.styleable.NightScene_stars, true) && !low;
+        boolean hasStars = values.getBoolean(R.styleable.NightScene_stars, true);
         boolean hasTown = values.getBoolean(R.styleable.NightScene_town, true) && !low;
         values.recycle();
-        stars = hasStars ? layer(R.drawable.art_stars, 0) : null;
-        hills = hasTown ? layer(R.drawable.art_hills, R.color.anis_sky_shape) : null;
-        town = hasTown ? layer(R.drawable.art_town, R.color.anis_background) : null;
-        lights = hasTown ? layer(R.drawable.art_town_lights, 0) : null;
+        stars = hasStars ? new Scenery(context, R.drawable.art_stars, 0) : null;
+        hills = hasTown ? new Scenery(context, R.drawable.art_hills, R.color.anis_sky_shape) : null;
+        town = hasTown ? new Scenery(context, R.drawable.art_town, R.color.anis_background) : null;
+        lights = hasTown ? new Scenery(context, R.drawable.art_town_lights, 0) : null;
         setOrientation(VERTICAL);
+        setWillNotDraw(false); // Also without a background.
         setBackgroundColor(context.getColor(R.color.anis_sky));
-        soil.setColor(context.getColor(R.color.anis_background));
     }
 
-    /** Height under the town that the bars of the system cover. */
-    public void setGround(int height) {
-        ground = height;
+    /** The children stand in the sky of the whole window, above its town and the bars. */
+    public void joinWindow(boolean hasTown, int bars) {
+        isWide = true;
+        taken = bars + (hasTown ? WideScene.townHeight(getContext()) : 0);
+        setBackground(null);
         requestLayout();
-        invalidate();
+    }
+
+    public void leaveWindow() {
+        isWide = false;
+        taken = 0;
+        setBackgroundColor(getContext().getColor(R.color.anis_sky));
+        requestLayout();
     }
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        int bottom = space + ground;
-        if (town != null) {
+        int edge = getResources().getDimensionPixelSize(R.dimen.space_2);
+        int top = isWide ? Math.min(space.top, edge) : space.top;
+        int bottom = isWide ? Math.min(space.bottom, edge) + taken : space.bottom;
+        if (town != null && !isWide) {
             bottom += height(town, MeasureSpec.getSize(widthSpec), TOWN_LOWEST, TOWN_HIGHEST);
         }
-        if (bottom != getPaddingBottom()) {
-            setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), bottom);
+        if (top != getPaddingTop() || bottom != getPaddingBottom()) {
+            setPadding(space.left, top, space.right, bottom);
         }
         super.onMeasure(widthSpec, heightSpec);
     }
 
-    private Drawable layer(@DrawableRes int art, @ColorRes int colour) {
-        Drawable layer = AppCompatResources.getDrawable(getContext(), art).mutate();
-        if (colour != 0) {
-            layer.setTint(getContext().getColor(colour));
-        }
-        return layer;
-    }
-
     @Override
     protected void onDraw(Canvas canvas) {
-        if (stars != null) {
-            int height = height(stars, getWidth(), STARS_LOWEST, STARS_HIGHEST);
+        room.set(0, 0, getWidth(), getHeight());
+        if (stars != null && (isWide || !low)) {
             canvas.save();
-            canvas.clipRect(0, 0, getWidth(), Math.min(height, endOfMoon()));
-            repeat(stars, height, 0, canvas);
+            canvas.clipRect(0, 0, getWidth(), endOfPicture());
+            stars.draw(canvas, room, 0, height(stars, getWidth(), STARS_LOWEST, STARS_HIGHEST));
             canvas.restore();
         }
-        if (town != null) {
+        if (town != null && !isWide) {
             int height = height(town, getWidth(), TOWN_LOWEST, TOWN_HIGHEST);
-            int foot = getHeight() - ground;
-            repeat(hills, height, foot - height - Math.round(height * HILLS_RISE), canvas);
-            repeat(town, height, foot - height, canvas);
-            repeat(lights, height, foot - height, canvas);
-            canvas.drawRect(0, foot, getWidth(), getHeight(), soil);
+            int top = getHeight() - height;
+            hills.draw(canvas, room, top - Math.round(height * HILLS_RISE), height);
+            town.draw(canvas, room, top, height);
+            lights.draw(canvas, room, top, height);
         }
     }
 
-    /** The words are under the moon, so no star is lower than it. */
-    private int endOfMoon() {
-        MoonView moon = findMoon(this);
-        if (moon == null) {
-            return getHeight();
+    /** The words are under the moon or the drawing, so no star is lower than it. */
+    private int endOfPicture() {
+        View picture = findPicture(this);
+        if (picture == null) {
+            return 0;
         }
-        Rect place = new Rect(0, 0, moon.getWidth(), moon.getHeight());
-        offsetDescendantRectToMyCoords(moon, place);
+        place.set(0, 0, picture.getWidth(), picture.getHeight());
+        offsetDescendantRectToMyCoords(picture, place);
         return place.bottom;
     }
 
-    private static MoonView findMoon(ViewGroup group) {
+    private static View findPicture(ViewGroup group) {
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            MoonView moon =
-                    child instanceof MoonView itself
-                            ? itself
-                            : child instanceof ViewGroup inside ? findMoon(inside) : null;
-            if (moon != null) {
-                return moon;
+            View picture =
+                    child instanceof MoonView || child instanceof ImageView
+                            ? child
+                            : child instanceof ViewGroup inside ? findPicture(inside) : null;
+            if (picture != null) {
+                return picture;
             }
         }
         return null;
     }
 
     /** Height at which the art covers this width, between two limits in dp. */
-    private int height(Drawable art, int width, int lowest, int highest) {
-        int covering = Math.round(width / ratio(art));
-        return Math.max(pixels(lowest), Math.min(covering, pixels(highest)));
-    }
-
-    private static float ratio(Drawable art) {
-        return (float) art.getIntrinsicWidth() / art.getIntrinsicHeight();
-    }
-
-    /** Draws the art in the middle, then mirrored on both sides until the width is covered. */
-    private void repeat(Drawable art, int height, int top, Canvas canvas) {
-        int width = Math.round(height * ratio(art));
-        int middle = (getWidth() - width) / 2;
-        int copies = Math.max(0, (middle + width - 1) / width);
-        for (int i = -copies; i <= copies; i++) {
-            int left = middle + i * width;
-            canvas.save();
-            if (i % 2 != 0) {
-                canvas.scale(-1, 1, left + width / 2f, 0);
-            }
-            art.setBounds(left, top, left + width, top + height);
-            art.draw(canvas);
-            canvas.restore();
-        }
-    }
-
-    private int pixels(int dp) {
-        return Math.round(
-                TypedValue.applyDimension(
-                        TypedValue.COMPLEX_UNIT_DIP, dp, getResources().getDisplayMetrics()));
+    private int height(Scenery art, int width, int lowest, int highest) {
+        return Math.max(
+                Scenery.pixels(getContext(), lowest),
+                Math.min(art.covering(width), Scenery.pixels(getContext(), highest)));
     }
 }
