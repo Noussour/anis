@@ -40,7 +40,7 @@ struct KhatmaView: View {
 
     private func content(_ plan: KhatmaPlan) -> some View {
         let night = night(of: plan)
-        return TwoPanes {
+        return TwoPanes(scene: .sky) {
             VStack(spacing: Space.x4) {
                 // Two percent more is less than half a page, so it is not worth saying.
                 if plan.khatma.status != .active || abs(plan.schedule.loadChange) >= 3 { status(plan) }
@@ -224,25 +224,38 @@ private struct NightDetails: View {
                 .foregroundStyle(Color(.anisTextMuted))
                 Text(title).anisText(.title).foregroundStyle(Color(.anisText))
             }
-            if let night = entry.verses, !night.isEmpty {
-                HStack(spacing: Space.x5) {
-                    NightFacts(night: night, rakaat: ends.count)
-                    if let minutes = plan.log(ofNight: number)?.minutes {
-                        Label {
-                            Countdown(seconds: Double(minutes * 60))
-                        } icon: {
-                            Image(.iconClock)
-                        }
-                        .anisText(.label)
-                        .foregroundStyle(Color(.anisTextMuted))
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    facts
+                    Spacer()
+                    actions
+                }
+                VStack(alignment: .leading, spacing: Space.x4) {
+                    facts
+                    actions
                 }
             }
-            actions
             if let night = entry.verses, !ends.isEmpty { ArchRow(start: night.start, ends: ends) }
         }
         .task(id: [number, app.changes]) { await loadConfirmed() }
         .sheet(isPresented: $logs) { NightLogSheet(plan: plan, night: number) }
+    }
+
+    @ViewBuilder private var facts: some View {
+        if let night = entry.verses, !night.isEmpty {
+            HStack(spacing: Space.x5) {
+                NightFacts(night: night, rakaat: ends.count)
+                if let minutes = plan.log(ofNight: number)?.minutes {
+                    Label {
+                        Countdown(seconds: Double(minutes * 60))
+                    } icon: {
+                        Image(.iconClock)
+                    }
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisTextMuted))
+                }
+            }
+        }
     }
 
     private var ends: [Int] {

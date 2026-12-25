@@ -13,6 +13,7 @@ struct ReaderView: View {
     @Environment(Preferences.self) private var preferences
     @Environment(\.locale) private var locale
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
     @State private var page: Int?
     @State private var changesSize = false
     @State private var voice = VoiceListener()
@@ -72,7 +73,7 @@ struct ReaderView: View {
         .background(Color(.anisBackground))
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(width == .compact ? .hidden : .automatic, for: .tabBar)
+        .toolbarVisibility(width == .compact || height == .compact ? .hidden : .automatic, for: .tabBar)
         .toolbar {
             ToolbarItem {
                 Button {

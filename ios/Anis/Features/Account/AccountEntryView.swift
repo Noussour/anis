@@ -29,76 +29,78 @@ struct AccountEntryView: View {
 
     var body: some View {
         NavigationStack {
-            AnisForm {
-                Section {
-                    if mode == .signUp {
-                        FormField("account.name", .iconProfile, text: $name, problem: problems[.name])
-                            .textContentType(.name)
-                    }
-                    FormField("account.email", .iconMail, text: $email, problem: problems[.email])
-                        .textContentType(.username)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    FormField(
-                        "account.password", .iconKey, text: $password, problem: problems[.password], isSecret: true
-                    )
-                    .textContentType(mode == .signUp ? .newPassword : .password)
-                    if mode == .signUp {
+            SceneList { isBeside in
+                AnisForm {
+                    Section {
+                        if mode == .signUp {
+                            FormField("account.name", .iconProfile, text: $name, problem: problems[.name])
+                                .textContentType(.name)
+                        }
+                        FormField("account.email", .iconMail, text: $email, problem: problems[.email])
+                            .textContentType(.username)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                         FormField(
-                            "account.passwordAgain", .iconKey, text: $confirmation, problem: problems[.confirmation],
-                            isSecret: true
+                            "account.password", .iconKey, text: $password, problem: problems[.password], isSecret: true
                         )
-                        .textContentType(.newPassword)
-                    }
-                    if isWrong {
-                        Label {
-                            Text("account.wrong")
-                        } icon: {
-                            Image(.iconWarning)
+                        .textContentType(mode == .signUp ? .newPassword : .password)
+                        if mode == .signUp {
+                            FormField(
+                                "account.passwordAgain", .iconKey, text: $confirmation,
+                                problem: problems[.confirmation],
+                                isSecret: true
+                            )
+                            .textContentType(.newPassword)
                         }
-                        .anisText(.caption)
-                        .foregroundStyle(Color(.anisDanger))
-                    }
-                } header: {
-                    InitialBadge(name: name)
-                        .scaleEffect(1.6)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, Space.x6)
-                } footer: {
-                    if mode == .signUp {
-                        Label {
-                            Text("account.onThisPhone")
-                        } icon: {
-                            Image(.iconLock)
-                        }.anisText(.caption)
-                    }
-                }
-                Section {
-                    Button {
-                        submit()
-                    } label: {
-                        if isWorking {
-                            ProgressView()
-                        } else {
-                            Text(mode == .signUp ? "account.signUp" : "account.logIn")
+                        if isWrong {
+                            Label {
+                                Text("account.wrong")
+                            } icon: {
+                                Image(.iconWarning)
+                            }
+                            .anisText(.caption)
+                            .foregroundStyle(Color(.anisDanger))
+                        }
+                    } header: {
+                        if !isBeside { badge.padding(.vertical, Space.x6) }
+                    } footer: {
+                        if mode == .signUp {
+                            Label {
+                                Text("account.onThisPhone")
+                            } icon: {
+                                Image(.iconLock)
+                            }.anisText(.caption)
                         }
                     }
-                    .buttonStyle(.accent)
-                    .disabled(isWorking)
-                    Button(mode == .signUp ? "account.haveOne" : "account.signUp") {
-                        mode = mode == .signUp ? .logIn : .signUp
-                        problems = [:]
-                        isWrong = false
+                    Section {
+                        Button {
+                            submit()
+                        } label: {
+                            if isWorking {
+                                ProgressView()
+                            } else {
+                                Text(mode == .signUp ? "account.signUp" : "account.logIn")
+                            }
+                        }
+                        .buttonStyle(.accent)
+                        .disabled(isWorking)
+                        Button(mode == .signUp ? "account.haveOne" : "account.signUp") {
+                            mode = mode == .signUp ? .logIn : .signUp
+                            problems = [:]
+                            isWrong = false
+                        }
+                        .anisText(.label)
+                        .foregroundStyle(Color(.anisText))
+                        .frame(maxWidth: .infinity, minHeight: Size.touch)
+                        .buttonStyle(.plain)
                     }
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisText))
-                    .frame(maxWidth: .infinity, minHeight: Size.touch)
-                    .buttonStyle(.plain)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
+            } picture: {
+                badge.padding(Space.x4).starry(150)
             }
             .submitLabel(.done)
             .onSubmit(submit)
@@ -116,6 +118,8 @@ struct AccountEntryView: View {
         }
         .failureAlert($failed)
     }
+
+    private var badge: some View { InitialBadge(name: name).scaleEffect(1.6).frame(maxWidth: .infinity) }
 
     private func submit() {
         isWrong = false

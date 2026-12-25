@@ -236,7 +236,9 @@ private struct Preview: View {
     @Environment(\.pane) private var pane
 
     private var height: CGFloat? {
-        pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
+        pane.isBeside
+            ? pane.height.map { max(0, $0 - 2 * Space.x3) }
+            : pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
     }
 
     var body: some View {
@@ -254,7 +256,8 @@ private struct Preview: View {
                         .environment(\.layoutDirection, .rightToLeft)
                 }
             }
-            .clipped()
+            .clipShape(.rect(cornerRadius: pane.isBeside ? Radius.card : 0))
+            .padding(pane.isBeside ? Space.x3 : 0)
             .accessibilityElement(children: .combine)
     }
 }

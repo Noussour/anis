@@ -294,18 +294,42 @@ struct EmptyScreen<Actions: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let actions: Actions
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        GeometryReader { geometry in
+            if Room.isBeside(geometry, typeSize) {
+                TwoPanes(scene: .town) {
+                    picture.starry(200).onSky()
+                } second: {
+                    words
+                }
+                .skyBar()
+            } else {
+                VStack(spacing: 0) {
+                    picture
+                    words
+                }
+                .scrollsWhenShort()
+                .background(Color(.anisBackground))
+            }
+        }
+    }
+
+    private var picture: some View {
+        Image(art).resizable().scaledToFit().frame(maxWidth: 220, maxHeight: 200).accessibilityHidden(true)
+    }
+
+    private var words: some View {
         VStack(spacing: Space.x5) {
-            Image(art).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
             Text(title)
                 .anisText(.heading)
                 .foregroundStyle(Color(.anisText))
                 .multilineTextAlignment(.center)
             actions
         }
+        .frame(maxWidth: .infinity)
         .padding(Space.x6)
-        .scrollsWhenShort()
-        .background(Color(.anisBackground))
     }
 }
 
@@ -356,12 +380,52 @@ extension View {
     }
 
     /// Rows of a list that lies directly on the background. The line runs under the whole row.
-    func plainRowStyle(isSelected: Bool = false) -> some View {
-        listRowSeparator(.hidden)
+    func plainRowStyle(isSelected: Bool = false) -> some View { modifier(PlainRow(isSelected: isSelected)) }
+}
+
+private struct PlainRow: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.pane) private var pane
+
+    func body(content: Content) -> some View {
+        content
+            .listRowSeparator(.hidden)
+            .listRowInsets(
+                EdgeInsets(
+                    top: pane.isShort ? Space.x1 : Space.x3, leading: Space.x5,
+                    bottom: pane.isShort ? Space.x1 : Space.x3,
+                    trailing: Space.x5)
+            )
             .listRowBackground(
                 ZStack(alignment: .bottom) {
                     isSelected ? Color(.anisSurfaceTint) : .clear
                     Line().padding(.horizontal, Space.x5)
                 })
+    }
+}
+
+/// Finds something in the list under it, where the bar at the top has no room for a search.
+struct SearchField: View {
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: Space.x3) {
+            Image(.iconSearch).foregroundStyle(Color(.anisTextMuted)).accessibilityHidden(true)
+            TextField(prompt, text: $text).anisText(.body).autocorrectionDisabled().submitLabel(.search)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    IconLabel("action.cancel", .iconClose).labelStyle(.iconOnly)
+                }
+            }
+        }
+        .foregroundStyle(Color(.anisText))
+        .padding(.horizontal, Space.x4)
+        .frame(minHeight: Size.touch)
+        .background(Color(.anisSurfaceTint), in: .capsule)
+        .padding(.horizontal, Space.x3)
+        .padding(.top, Space.x3)
     }
 }

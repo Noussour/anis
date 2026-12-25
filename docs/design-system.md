@@ -104,8 +104,8 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 | Kind | Files | Rule |
 |---|---|---|
 | Icons | `design/icons` | 24 × 24, stroke 1.75, round ends. Coloured by the app |
-| Night scene | `illustrations/stars`, `hills`, `town`, `town-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen |
-| Illustrations | `illustrations/empty-khatma`, `group-khatma` | One per empty screen. No people, no Quran text |
+| Night scene | `illustrations/stars`, `hills`, `town`, `town-lights`, `town-wide`, `town-wide-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen. The wide town is for a scene behind a whole window |
+| Illustrations | `illustrations/empty-khatma`, `group-khatma`, `mushaf` | One per empty screen, and beside a list or a form in a wide window. No people, no Quran text |
 | Moon, arch, day arc, qibla dial | Drawn in code | They show data. The arch is one rak'a |
 | Star badge | Drawn in code | Eight points. Only around surah numbers |
 
@@ -156,14 +156,14 @@ A layout follows the room of its window, never the name of the device or how it 
 |---|---|---|
 | Width under 600 | One column. Sections at the bottom | Compact width, a phone held upright |
 | Width 600 or more | Android: the sections move to the side, where the text starts. iPad: the system tab bar | Android asks for [no bottom bar on large screens](https://developer.android.com/develop/ui/views/layout/build-responsive-navigation). Apple prefers a [tab bar on iPad](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
-| Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
-| Height under 480 | The same from a width of 520. No town, no stars, a small moon. The filters take two lines | Almost every phone on its side is that low. A picture never takes the place of a control |
+| Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. One night fills the window from edge to edge: the first part is in its sky, and the second one is a panel in front of it. A list, a form or an empty screen gets the panel, with its picture in the sky. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
+| Height under 480 | The same from a width of 520. Lower rows, a smaller moon, a town of a fifth of the height, no title on home, and no list beside its detail. The filters take two lines | [Almost every phone on its side is that low](https://developer.android.com/develop/ui/views/layout/use-window-size-classes), and a screen that does not scroll upright [should not scroll on its side](https://developer.android.com/design/ui/mobile/guides/layout-and-content/postures-and-orientation) |
 | Width 840 or more, on Android. The regular size on iPad | A list keeps what was opened beside it: khatmas, surahs | [List and detail](https://developer.apple.com/design/human-interface-guidelines/split-views): show one more level when there is room |
 | Height 1000 or more, or a wide tablet | Home shows the six times of the day, not only the next one | Room is used for content, not for larger pictures |
 | Largest text sizes | The two parts are always one under the other | A half column would cut the words |
 
 - **Widest line** 672, the readable width of iPadOS. Lists, forms and the reader stop there and stay in the middle. **Widest button** 480. [Android asks for the same](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality): no button or field as wide as a tablet.
-- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched.
+- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched. Behind a whole window it is `town-wide`, with the colour `sky-ground` in both themes, so that a light panel does not melt into it. The moons of a khatma fill their side, so there the sky has no town.
 - **The mushaf** shows two facing pages on iPad when each has at least 400 and 14 letters of its size. The odd page is on the right, as in the printed book. The Android reader is one continuous list, so it keeps one column.
 - **iPhone Duo.** Half folded, each part of a screen stays on its own side of the fold, and the prayer text stays in one half ([Apple, designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)). Closing the phone keeps what was open.
 - **Android foldables** follow the same rule, with the position of the hinge from `androidx.window`. Folded like a book, the two parts of a screen, or a list and its detail from a width of 600, have one side each. Folded like a laptop, the first part is above the hinge and the controls below it. The prayer text stays in the upper half, or in the right one, where its lines start. Android asks to [keep controls and text off the fold](https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/learn-about-foldables). Forms and lists that scroll through a lying hinge stay as they are, and so do forms in the middle of a book.

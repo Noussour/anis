@@ -18,6 +18,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var height
     @SwiftUI.State private var state = State.loading
     @SwiftUI.State private var createsKhatma = false
     @SwiftUI.State private var reads = false
@@ -25,7 +26,7 @@ struct HomeView: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             let prayer = app.clock(preferences).current(at: context.date)
-            TwoPanes {
+            TwoPanes(scene: .town) {
                 Sky(state: state, prayer: prayer).onSky()
             } second: {
                 VStack(spacing: 0) {
@@ -36,7 +37,7 @@ struct HomeView: View {
                         HomePrayers()
                     }
                     .padding(.horizontal, Space.x5)
-                    tools.padding(.horizontal, Space.x3).padding(.vertical, Space.x5)
+                    Tools { tiles }
                 }
                 .ground()
             }
@@ -44,6 +45,8 @@ struct HomeView: View {
         // The bar stays empty: it only keeps the clock and the battery readable on the sky.
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) } }
         .skyScreen()
+        // On its side, a phone shows no clock there either.
+        .toolbarVisibility(height == .compact ? .hidden : .automatic, for: .navigationBar)
         .navigationTitle("tab.home")
         .task(id: app.changes) { await load() }
         .onChange(of: scenePhase) {
@@ -65,14 +68,6 @@ struct HomeView: View {
                 Line()
             }
         }
-    }
-
-    private var tools: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) { tiles }
-            LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) { tiles }
-        }
-        .buttonStyle(.plain)
     }
 
     private var tiles: some View {
@@ -147,14 +142,10 @@ private struct Sky: View {
         case .failed:
             Text("failure.action").anisText(.body).foregroundStyle(Color(.anisOnSky))
         case .ready(let today):
-            VStack(spacing: Space.x3) {
+            VStack(spacing: pane.isShort ? Space.x2 : Space.x3) {
                 TonightMoon(phase: Moon(evening: .today).phase)
-                    .frame(width: pane.isShort ? 48 : 116)
-                    .frame(maxWidth: .infinity)
-                    .background(alignment: .bottom) {
-                        // A low screen has no empty sky for them.
-                        if !pane.isShort { Stars(height: 260) }
-                    }
+                    .frame(width: pane.isShort ? 80 : 116)
+                    .starry(pane.isShort ? 130 : 260)
                 if let draft = app.waitingDraft {
                     waiting(draft)
                 } else if let plan = today.plan, plan.comesFirst(at: prayer), let next = plan.schedule.next,
@@ -197,7 +188,7 @@ private struct PrayerCard: View {
                 IconLabel("verses.pray", .iconArch)
             }
             .buttonStyle(.accent)
-            .padding(.top, Space.x3)
+            .padding(.top, Space.x2)
         }
     }
 }
@@ -223,8 +214,23 @@ private struct TarawihCard: View {
                 IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
             }
             .buttonStyle(.accent)
-            .padding(.top, Space.x3)
+            .padding(.top, Space.x2)
         }
+    }
+}
+
+private struct Tools<Tiles: View>: View {
+    @ViewBuilder let tiles: Tiles
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 0) { tiles }
+            LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) { tiles }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Space.x3)
+        .padding(.vertical, pane.isShort ? Space.x3 : Space.x5)
     }
 }
 
@@ -235,6 +241,7 @@ private struct SecondRow: View {
     var caption: Text?
     let action: LocalizedStringKey
     let run: () -> Void
+    @Environment(\.pane) private var pane
 
     var body: some View {
         Button(action: run) {
@@ -249,8 +256,8 @@ private struct SecondRow: View {
             }
             .foregroundStyle(Color(.anisText))
             .multilineTextAlignment(.leading)
-            .padding(.vertical, Space.x2)
-            .frame(minHeight: 64)
+            .padding(.vertical, pane.isShort ? Space.x1 : Space.x2)
+            .frame(minHeight: pane.rowHeight)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -382,6 +389,7 @@ private struct HomePrayers: View {
 }
 
 private struct NextPrayerRow: View {
+    @Environment(\.pane) private var pane
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
 
@@ -414,7 +422,7 @@ private struct NextPrayerRow: View {
                 }
             }
             .foregroundStyle(Color(.anisText))
-            .frame(minHeight: 64)
+            .frame(minHeight: pane.rowHeight)
             .accessibilityElement(children: .combine)
         }
     }

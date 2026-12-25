@@ -6,13 +6,13 @@ struct WelcomeView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            // A low screen has the buttons beside the title, and no town.
+            // A low screen has the buttons beside the title.
             let isShort = geometry.size.height < Room.short
             ScrollView {
                 Group {
                     if isShort {
                         HStack(spacing: Space.x6) {
-                            title(moon: 88).frame(maxWidth: .infinity)
+                            title(moon: 96).frame(maxWidth: .infinity)
                             buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
                         }
                     } else {
@@ -35,14 +35,16 @@ struct WelcomeView: View {
                     }
                 }
             }
-            .background { NightScene(hasTown: false, hasStars: !isShort).ignoresSafeArea() }
+            .background { if isShort { WideScene() } else { Color(.anisSky).ignoresSafeArea() } }
         }
         .sheet(isPresented: $logsIn) { AccountEntryView(mode: .logIn, onDone: start) }
     }
 
     private func title(moon: CGFloat) -> some View {
         VStack(spacing: Space.x5) {
-            TonightMoon(phase: 45).frame(width: moon)
+            TonightMoon(phase: 45)
+                .frame(width: moon)
+                .starry(moon * 1.6)
             Text("welcome.title")
                 .anisText(.display)
                 .foregroundStyle(Color(.anisOnSky))

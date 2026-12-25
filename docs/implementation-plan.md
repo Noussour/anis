@@ -43,6 +43,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I9 Everyday prayer.** FR-058 again. Tried in the Simulator with the voice of a computer
 - [x] **I10 Home starts with the prayer.** FR-081. Tried in the Simulator
 - [x] **I11 One ribbon.** FR-041. Tried in the Simulator
+- [x] **I12 One scene on its side.** The night fills the window, with a panel for lists, forms and details. Tried in the Simulator on a large iPhone, not on an iPad
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

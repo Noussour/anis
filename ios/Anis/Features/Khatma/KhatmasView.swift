@@ -10,6 +10,10 @@ struct KhatmasView: View {
     @State private var signsUp = false
     @State private var selection: Int64?
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
+
+    /// The khatma is beside the list.
+    private var isSplit: Bool { width == .regular && height != .compact }
 
     var body: some View {
         Group {
@@ -68,29 +72,33 @@ struct KhatmasView: View {
                 Color(.anisBackground).ignoresSafeArea()
             }
         }
-        .onChange(of: [width == .regular, selection == nil], initial: true) {
+        .onChange(of: [isSplit, selection == nil], initial: true) {
             // Next to the list, an empty place would say nothing.
-            if width == .regular, selection == nil { selection = khatmas.first?.id }
+            if isSplit, selection == nil { selection = khatmas.first?.id }
         }
     }
 
     private func list(_ khatmas: [Khatma]) -> some View {
-        List(khatmas, selection: $selection) { khatma in
-            NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
-                .plainRowStyle(isSelected: width == .regular && khatma.id == selection)
-        }
-        .listStyle(.plain)
-        .anisBackground()
-        .overlay {
-            if khatmas.isEmpty {
-                ContentUnavailableView {
-                    IconLabel("search.nothing", .iconSearch)
-                } actions: {
-                    Button("filter.clear") { filter = KhatmaFilter() }.buttonStyle(.quiet)
+        SceneList { isBeside in
+            if isBeside {
+                VStack(spacing: 0) {
+                    SearchField(prompt: "khatmas.search", text: $filter.text)
+                    rows(khatmas)
                 }
+            } else {
+                rows(khatmas).searchable(text: $filter.text, prompt: "khatmas.search")
+            }
+        } picture: {
+            VStack(spacing: Space.x4) {
+                Image(.artEmptyKhatma).resizable().scaledToFit().frame(height: 160).starry(170)
+                Button {
+                    creates = true
+                } label: {
+                    IconLabel("khatmas.new", .iconPlus)
+                }
+                .buttonStyle(.accent)
             }
         }
-        .searchable(text: $filter.text, prompt: "khatmas.search")
         .toolbar {
             ToolbarItem {
                 Button {
@@ -107,6 +115,24 @@ struct KhatmasView: View {
                     creates = true
                 } label: {
                     IconLabel("khatmas.new", .iconPlus)
+                }
+            }
+        }
+    }
+
+    private func rows(_ khatmas: [Khatma]) -> some View {
+        List(khatmas, selection: $selection) { khatma in
+            NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                .plainRowStyle(isSelected: isSplit && khatma.id == selection)
+        }
+        .listStyle(.plain)
+        .anisBackground()
+        .overlay {
+            if khatmas.isEmpty {
+                ContentUnavailableView {
+                    IconLabel("search.nothing", .iconSearch)
+                } actions: {
+                    Button("filter.clear") { filter = KhatmaFilter() }.buttonStyle(.quiet)
                 }
             }
         }

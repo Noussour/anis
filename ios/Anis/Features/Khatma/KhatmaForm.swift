@@ -27,41 +27,45 @@ struct KhatmaForm: View {
 
     var body: some View {
         NavigationStack {
-            AnisForm {
-                // What was recited belongs to its kind.
-                if logs.isEmpty { kinds }
-                Section {
-                    TextField("khatma.name", text: $draft.name)
-                    problem(.name)
-                    if khatma == nil, !groups.isEmpty { groupPicker }
-                }
-                Section {
-                    DatePicker(selection: firstEvening, displayedComponents: .date) {
-                        IconLabel("khatma.firstEvening", .iconCalendar)
+            SceneList { _ in
+                AnisForm {
+                    // What was recited belongs to its kind.
+                    if logs.isEmpty { kinds }
+                    Section {
+                        TextField("khatma.name", text: $draft.name)
+                        problem(.name)
+                        if khatma == nil, !groups.isEmpty { groupPicker }
                     }
-                    .environment(\.timeZone, .gmt)
-                    if draft.kind == .daily {
-                        lengths
-                        stepper("khatma.days", .iconSun, $draft.nights, draft.kind.nightRange, step: 1)
-                        problem(.nights)
-                    } else {
-                        stepper("khatma.nights", .iconMoon, $draft.nights, draft.kind.nightRange, step: 1)
-                        problem(.nights)
-                        stepper("khatma.rakaat", .iconArch, $draft.rakaat, draft.kind.rakaatRange, step: 2)
+                    Section {
+                        DatePicker(selection: firstEvening, displayedComponents: .date) {
+                            IconLabel("khatma.firstEvening", .iconCalendar)
+                        }
+                        .environment(\.timeZone, .gmt)
+                        if draft.kind == .daily {
+                            lengths
+                            stepper("khatma.days", .iconSun, $draft.nights, draft.kind.nightRange, step: 1)
+                            problem(.nights)
+                        } else {
+                            stepper("khatma.nights", .iconMoon, $draft.nights, draft.kind.nightRange, step: 1)
+                            problem(.nights)
+                            stepper("khatma.rakaat", .iconArch, $draft.rakaat, draft.kind.rakaatRange, step: 2)
+                        }
+                    }
+                    Section {
+                        if logs.isEmpty { surahPicker("khatma.from", $fromSurah) }
+                        surahPicker("khatma.to", $toSurah)
+                        problem(.range)
+                    } footer: {
+                        if let pages { Text(draft.kind.pagesEach(pages)).anisText(.caption) }
+                    }
+                    Section {
+                        TextField(
+                            "khatma.note", text: $draft.note,
+                            prompt: Text("khatma.note").foregroundStyle(Color(.anisTextMuted)), axis: .vertical)
                     }
                 }
-                Section {
-                    if logs.isEmpty { surahPicker("khatma.from", $fromSurah) }
-                    surahPicker("khatma.to", $toSurah)
-                    problem(.range)
-                } footer: {
-                    if let pages { Text(draft.kind.pagesEach(pages)).anisText(.caption) }
-                }
-                Section {
-                    TextField(
-                        "khatma.note", text: $draft.note,
-                        prompt: Text("khatma.note").foregroundStyle(Color(.anisTextMuted)), axis: .vertical)
-                }
+            } picture: {
+                Image(.artEmptyKhatma).resizable().scaledToFit().frame(height: 200).starry(210)
             }
             .navigationTitle(khatma == nil ? "khatmas.new" : "action.edit")
             .navigationBarTitleDisplayMode(.inline)

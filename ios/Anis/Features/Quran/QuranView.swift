@@ -11,6 +11,10 @@ struct QuranView: View {
     @State private var found: [Verse] = []
     @State private var selection: Place?
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.verticalSizeClass) private var height
+
+    /// The text is beside the list.
+    private var isSplit: Bool { width == .regular && height != .compact }
 
     private enum Place: Hashable {
         /// Where the person stopped reading.
@@ -26,7 +30,7 @@ struct QuranView: View {
             list
         } detail: {
             // Next to the list, the last place read is always open.
-            if let place = selection ?? (width == .regular ? .bookmark : nil) {
+            if let place = selection ?? (isSplit ? .bookmark : nil) {
                 reader(place).id(place)
             } else {
                 Color(.anisBackground).ignoresSafeArea()
@@ -44,9 +48,38 @@ struct QuranView: View {
     }
 
     private var list: some View {
+        SceneList { isBeside in
+            if isBeside {
+                VStack(spacing: 0) {
+                    SearchField(prompt: "quran.search", text: $text)
+                    surahs(isBeside)
+                }
+            } else {
+                surahs(isBeside).searchable(
+                    text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "quran.search")
+            }
+        } picture: {
+            VStack(spacing: Space.x3) {
+                Image(.artMushaf).resizable().scaledToFit().frame(height: 140).starry(150)
+                if app.readingVerse > 0 {
+                    Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)).skyTitle()
+                }
+                Button {
+                    selection = .bookmark
+                } label: {
+                    IconLabel(app.readingVerse > 0 ? "home.continue" : "home.read", .iconBookmark)
+                }
+                .buttonStyle(.accent)
+            }
+        }
+        .navigationTitle("tab.quran")
+        .task(id: text) { await search() }
+    }
+
+    private func surahs(_ isBeside: Bool) -> some View {
         List(selection: $selection) {
             if text.isEmpty {
-                if app.readingVerse > 0 { bookmark }
+                if app.readingVerse > 0, !isBeside { bookmark }
                 ForEach(app.index.surahs, content: row)
             } else {
                 results
@@ -54,9 +87,6 @@ struct QuranView: View {
         }
         .listStyle(.plain)
         .anisBackground()
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "quran.search")
-        .navigationTitle("tab.quran")
-        .task(id: text) { await search() }
         .overlay {
             if !text.isEmpty, found.isEmpty, app.index.surahs(matching: text).isEmpty, app.index.verse(at: text) == nil,
                 page == nil
@@ -101,7 +131,7 @@ struct QuranView: View {
         .plainRowStyle(isSelected: isShown(.surah(surah.number)))
     }
 
-    private func isShown(_ place: Place) -> Bool { width == .regular && place == selection }
+    private func isShown(_ place: Place) -> Bool { isSplit && place == selection }
 
     private var page: Int? { text.wholeNumber.flatMap { (1...app.index.pages).contains($0) ? $0 : nil } }
 

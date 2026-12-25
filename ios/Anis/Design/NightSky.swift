@@ -2,41 +2,78 @@ import AnisCore
 import SwiftUI
 
 /// The sky of the app: flat layers, no gradient.
-struct NightScene: View {
-    var hasTown = true
-    var hasStars = true
+private struct NightScene: View {
+    let hasTown: Bool
 
     var body: some View {
         ZStack(alignment: .bottom) {
             Color(.anisSky).ignoresSafeArea(edges: .horizontal)
-            if hasStars { Stars(height: 200).frame(maxHeight: .infinity, alignment: .top) }
             if hasTown { NightTown() }
         }
         .accessibilityHidden(true)
     }
 }
 
-/// Puts the sky behind the content and the town under it. A low screen has no room for the town. Beside another part,
-/// the sky fills the whole height.
+/// The night behind a whole window: the sky, and one town from side to side. The town stands on the ground that lies
+/// behind the bars at the bottom.
+struct WideScene: View {
+    @Environment(\.layoutDirection) private var direction
+
+    /// Low enough to leave the sky to the content. Bars that come and go do not change it.
+    static func townHeight(in window: GeometryProxy) -> CGFloat {
+        let insets = window.safeAreaInsets
+        return ((window.size.height + insets.top + insets.bottom) * 0.2).clamped(to: 64...176)
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let town = Self.townHeight(in: geometry)
+            VStack(spacing: 0) {
+                Color(.anisSky)
+                ZStack(alignment: .bottom) {
+                    Scenery(image: .artHills, height: town, ratio: 4)
+                        .foregroundStyle(Color(.anisSkyShape))
+                        .padding(.bottom, town * 0.18)
+                    Scenery(image: .artTownWide, height: town, ratio: 8).foregroundStyle(Color(.anisSkyGround))
+                    Scenery(image: .artTownWideLights, height: town, ratio: 8, isColoured: true)
+                }
+                .background(Color(.anisSky))
+                // The mosque is on the side of the first part, where nothing hides it.
+                .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+                Color(.anisSkyGround).frame(height: geometry.safeAreaInsets.bottom)
+            }
+            .ignoresSafeArea()
+        }
+        .ignoresSafeArea(.keyboard)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Puts the sky behind the content and the town under it. A low screen has no room for the town.
 private struct Sky: ViewModifier {
     let hasTown: Bool
     @Environment(\.pane) private var pane
     @State private var width: CGFloat = 0
 
     func body(content: Content) -> some View {
-        let hasTown = hasTown && !pane.isShort
-        content
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
-            .frame(minHeight: pane.isBeside ? pane.height : nil)
-            .background { NightScene(hasTown: hasTown, hasStars: false) }
-            // Also behind the bars under it.
-            .background { if pane.isBeside, !hasTown { Color(.anisSky).padding([.bottom, .leading], -Room.short) } }
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
-            } action: {
-                width = $0
-            }
+        if pane.isBeside {
+            // The scene is behind the whole window. The content stands above its town when there is room.
+            content
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Space.x2)
+                .frame(minHeight: max(0, (pane.height ?? 0) - pane.town))
+        } else {
+            let hasTown = hasTown && !pane.isShort
+            content
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, hasTown ? NightTown.height(for: width) + Space.x3 : Space.x5)
+                .background { NightScene(hasTown: hasTown) }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    width = $0
+                }
+        }
     }
 }
 
@@ -52,9 +89,14 @@ extension View {
             }
             .ignoresSafeArea()
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Color(.anisSky), for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .skyBar()
+    }
+
+    /// The bar at the top of a sky.
+    func skyBar() -> some View {
+        navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color(.anisSky), for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
     /// The part of a sky screen that lies on the ground.
@@ -67,8 +109,16 @@ private struct Ground: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: Room.readable, alignment: .leading)
-            .frame(maxWidth: .infinity, minHeight: pane.isBeside ? pane.height : nil, alignment: .top)
-            .background { Color(.anisBackground).ignoresSafeArea(edges: [.horizontal, .bottom]) }
+            .frame(maxWidth: .infinity, alignment: .top)
+            .background { if !pane.isBeside { Color(.anisBackground).ignoresSafeArea(edges: [.horizontal, .bottom]) } }
+    }
+}
+
+extension View {
+    /// Stars around a picture, as wide as its part of the scene.
+    func starry(_ height: CGFloat) -> some View {
+        frame(maxWidth: .infinity)
+            .background(alignment: .bottom) { Stars(height: height).padding(.horizontal, Space.x4).clipped() }
     }
 }
 

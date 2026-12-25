@@ -159,6 +159,18 @@ struct KnownSurahs: View {
     @State private var failed = false
 
     var body: some View {
+        SceneList { _ in
+            list
+        } picture: {
+            Image(.artMushaf).resizable().scaledToFit().frame(height: 170).starry(180)
+        }
+        .navigationTitle("pray.known")
+        .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.selection, trigger: memory)
+        .failureAlert($failed)
+    }
+
+    private var list: some View {
         List {
             Text("pray.known.why")
                 .anisText(.caption)
@@ -188,10 +200,6 @@ struct KnownSurahs: View {
         }
         .listStyle(.plain)
         .anisBackground()
-        .navigationTitle("pray.known")
-        .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: memory)
-        .failureAlert($failed)
     }
 
     private func set(_ surah: Int, isKnown: Bool) async {

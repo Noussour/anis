@@ -11,7 +11,7 @@ struct PrayersView: View {
 
     var body: some View {
         let clock = app.clock(preferences)
-        TwoPanes {
+        TwoPanes(scene: .town) {
             NextPrayer().onSky(hasTown: false)
         } second: {
             VStack(spacing: 0) {
@@ -124,6 +124,7 @@ private struct NextPrayer: View {
 
 /// The times of today, in words.
 struct PrayerRows: View {
+    @Environment(\.pane) private var pane
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
 
@@ -143,7 +144,7 @@ struct PrayerRows: View {
                         Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
                     }
                     .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
-                    .frame(minHeight: 56)
+                    .frame(minHeight: pane.lineHeight)
                     .accessibilityElement(children: .combine)
                     Line()
                 }
