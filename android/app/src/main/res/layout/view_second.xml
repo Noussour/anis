@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What can be recited too, as one quiet line of home. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="72dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_5"
+        android:paddingVertical="@dimen/space_2">
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            app:tint="@color/anis_accent_text"
+            tools:src="@drawable/ic_quran" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_4"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/place" />
+
+            <TextView
+                android:id="@+id/caption"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/day_of" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/action"
+            style="@style/Widget.Anis.Text.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/anis_primary"
+            tools:text="@string/home_read" />
+    </LinearLayout>
+
+    <View
+        style="@style/Widget.Anis.Line"
+        android:layout_marginHorizontal="@dimen/space_5" />
+</LinearLayout>

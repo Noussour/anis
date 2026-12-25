@@ -25,7 +25,7 @@ public class KnownSurahsActivity extends Screen {
 
     private record State(long userId, List<Surah> surahs, Map<Integer, Recall> memory) {}
 
-    static void open(Context from) {
+    public static void open(Context from) {
         from.startActivity(new Intent(from, KnownSurahsActivity.class));
     }
 

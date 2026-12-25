@@ -25,6 +25,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A10 Every size.** Phones on their side, tablets, foldables, keyboard. Drawn in Docker, not yet seen on a real tablet
 - [x] **A11 Pray with any verses.** FR-058. Drawn in Docker, not yet seen on a phone
 - [x] **A12 Everyday prayer.** FR-058 again: the prayer of the hour, two surahs, Al-Fatiha, what is known by heart ([everyday-prayer.md](everyday-prayer.md)). Drawn in Docker, not yet seen on a phone
+- [x] **A13 Home starts with the prayer.** FR-081: the prayer of the hour first, the khatma second, tarawih first in its night ([problem.md](problem.md)). Drawn in Docker, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
@@ -39,6 +40,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I7 Every size.** iPad and iPhone Duo, closed, half open and open. Looked at in the Simulator
 - [x] **I8 Pray with any verses.** FR-058
 - [x] **I9 Everyday prayer.** FR-058 again. Tried in the Simulator with the voice of a computer
+- [x] **I10 Home starts with the prayer.** FR-081. Tried in the Simulator
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

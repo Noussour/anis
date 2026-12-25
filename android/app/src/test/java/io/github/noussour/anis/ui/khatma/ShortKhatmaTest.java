@@ -65,8 +65,9 @@ public class ShortKhatmaTest {
             screen.onActivity(activity -> {
                 assertEquals(
                         activity.getString(R.string.night_nothing),
-                        activity.<TextView>findViewById(R.id.tonight_range).getText().toString());
-                assertEquals(View.GONE, activity.findViewById(R.id.pray).getVisibility());
+                        activity.<TextView>findViewById(R.id.title).getText().toString());
+                // The everyday prayer needs no plan (AC-081-1).
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.pray).getVisibility());
             });
         }
     }

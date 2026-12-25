@@ -43,13 +43,22 @@ public struct KhatmaPlan: Equatable, Sendable {
     public let khatma: Khatma
     public let logs: [NightLog]
     public let schedule: Schedule
+    /// The number of today. It may be below 1, or above the last night of the plan.
+    let today: Int
 
     init(khatma: Khatma, logs: [NightLog], planner: Planner, at instant: Date, secondsFromUTC: Int) throws {
         self.khatma = khatma
         self.logs = logs
-        let today = Schedule.night(
+        today = Schedule.night(
             at: instant, of: khatma.draft.kind, firstEvening: khatma.draft.firstEvening, secondsFromUTC: secondsFromUTC)
         schedule = try Schedule(planner: planner, khatma: khatma, logs: logs, today: today)
+    }
+
+    /// Whether this khatma is what the person came for (FR-081): a tarawih of tonight, not recited yet, at the hour of
+    /// `prayer`. At any other hour, the everyday prayer comes first.
+    public func comesFirst(at prayer: Prayer?) -> Bool {
+        guard khatma.draft.kind == .tarawih, prayer == .isha, let next = schedule.next else { return false }
+        return next.night == today && next.verses?.isEmpty == false
     }
 
     public func log(ofNight night: Int) -> NightLog? { logs.first { $0.night == night } }

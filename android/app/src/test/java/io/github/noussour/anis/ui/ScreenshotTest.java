@@ -43,7 +43,10 @@ import io.github.noussour.anis.ui.tarawih.TarawihActivity;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
 import io.github.noussour.anis.ui.welcome.WelcomeActivity;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.function.Consumer;
 import org.junit.Test;
@@ -118,6 +121,15 @@ public class ScreenshotTest extends ScreenDrawing {
     public void homeForAMember() throws Exception {
         demoKhatma();
         draw("home", new Intent(app, HomeActivity.class));
+    }
+
+    /** AC-081-2: after Isha, tarawih comes first. */
+    @Test
+    public void homeInANightOfTarawih() throws Exception {
+        demoKhatma();
+        app.setClock(
+                Clock.fixed(Instant.parse("2027-02-11T20:30:00Z"), ZoneId.of("Africa/Algiers")));
+        draw("home_tarawih", new Intent(app, HomeActivity.class));
     }
 
     @Test

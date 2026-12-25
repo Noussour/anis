@@ -4041,13 +4041,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختم القرآن على قدر وقتك"
+            "value": "السورة أمامك وأنت تصلّي"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish the Quran at your pace"
+            "value": "The surah in front of you while you pray"
           }
         }
       }
@@ -4116,6 +4116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
+          }
+        }
+      }
+    },
+    "home.known": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By heart"
           }
         }
       }

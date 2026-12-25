@@ -52,7 +52,7 @@
     <string name="problem_wrong_password">This password is not right</string>
 
     <!-- Start -->
-    <string name="welcome_title">Finish the Quran at your pace</string>
+    <string name="welcome_title">The surah in front of you while you pray</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_login">I have an account</string>
 
@@ -292,6 +292,7 @@
     <string name="rakaat_count">Rak’at: %1$d</string>
     <string name="home_read">Read</string>
     <string name="home_month">My plan</string>
+    <string name="home_known">By heart</string>
     <string name="home_waiting">A prayer is not saved yet</string>
     <string name="home_waiting_daily">A reading is not saved yet</string>
     <string name="home_confirm">Confirm</string>

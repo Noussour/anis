@@ -22,7 +22,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 
 | Rule in Anis | Why |
 |---|---|
-| Home answers one question: where do I stand today? One action | Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
+| Home answers one question: what do I recite in this prayer? One gold button. The khatma is a quiet line below, and takes the first place only in a night of tarawih | Most people here pray daily and few read a portion daily ([problem.md](problem.md)). [Apple on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons): the prominent style is for the most likely action. Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
 | Show, then name. No sentence that repeats a picture or a title | People read about 20% of the words of a page ([NN/g](https://www.nngroup.com/articles/how-little-do-users-read/)) |
 | An icon has a word next to it, except for the few that everyone knows | [NN/g on icons](https://www.nngroup.com/articles/icon-usability/), [Apple on tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
 | Details wait behind one tap, never two | [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |

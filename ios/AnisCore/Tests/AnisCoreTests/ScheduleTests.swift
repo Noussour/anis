@@ -112,4 +112,27 @@ struct ScheduleTests {
             #expect(example.schedule.next?.night == 1, "\(now)")
         }
     }
+
+    /// AC-081-2: tarawih comes first only from Isha, on its own evening, until it is logged.
+    @Test(.enabled(if: Shared.hasQuran, "Run `make quran` first"))
+    func tarawihComesFirstOnItsNight() throws {
+        let quran = try QuranDatabase(database: Shared.quran, manifest: Shared.manifest)
+        let planner = Planner(mushaf: try quran.mushaf())
+        let first = try #require(Day(iso: "2027-02-07"))
+        func plan(_ kind: KhatmaKind, _ now: String, logs: [NightLog] = []) throws -> KhatmaPlan {
+            try KhatmaPlan(
+                khatma: .example(kind, firstEvening: first, lastVerse: 6214), logs: logs, planner: planner,
+                at: Date(now, strategy: .iso8601), secondsFromUTC: 3600)
+        }
+        let evening = "2027-02-07T20:30:00Z"
+        let tarawih = try plan(.tarawih, evening)
+        #expect(tarawih.comesFirst(at: .isha))
+        #expect(try plan(.tarawih, "2027-02-08T01:15:00Z").comesFirst(at: .isha), "after midnight")
+        #expect(!tarawih.comesFirst(at: .maghrib))
+        #expect(!tarawih.comesFirst(at: nil))
+        #expect(!(try plan(.tarawih, "2027-02-05T20:30:00Z").comesFirst(at: .isha)), "before Ramadan")
+        #expect(!(try plan(.daily, evening).comesFirst(at: .isha)))
+        let log = NightLog(night: 1, start: 0, end: 200, minutes: nil)
+        #expect(!(try plan(.tarawih, evening, logs: [log]).comesFirst(at: .isha)), "already recited")
+    }
 }

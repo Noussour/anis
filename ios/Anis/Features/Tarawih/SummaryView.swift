@@ -201,7 +201,7 @@ struct SummaryView: View {
         guard !recited.isEmpty else { return close() }
         let (user, answers) = (app.account?.id, byHeart)
         do {
-            try await app.read { try $0.recalls.rate(recited, byHeart: answers, of: user, at: .now) }
+            try await app.write { try $0.recalls.rate(recited, byHeart: answers, of: user, at: .now) }
             close()
         } catch {
             failed = true

@@ -1,14 +1,15 @@
 <img src="docs/assets/banner.png" alt="Anis. Recite. It follows.">
 
-**Anis** (أنيس, "companion") helps you finish the Quran: a little every day of the year, or in tarawih at home, even if you have not memorised it.
+**Anis** (أنيس, "companion") puts the surah in front of you while you pray, follows your voice, and helps you learn it. It also helps you finish the Quran, a little every day or in tarawih at home, even if you have not memorised it.
 
+- **Pray now.** It knows which prayer it is and proposes two surahs, one to learn and one to review, so you do not always recite the same ones.
 - **A plan that forgives.** Choose a week, a month, a year, or the nights of Ramadan. Miss one, and the rest is recalculated from where you really stopped.
 - **Tarawih mode.** Large Warsh text, a dark quiet screen, and the exact place to stop in each rak'a.
 - **Hands free, in time.** During prayer or simple reading, the text follows your voice and shows the verse you recite. If it loses you, it waits. It never corrects you.
 - **Read together.** Finish one khatma as a family, with one person leading.
 - **Private by design.** No internet, no ads, no recording. An account is optional and stays on your phone.
 
-<img src="docs/assets/screens.png" alt="Home, tarawih mode, khatma details and prayer times in Arabic, dark theme">
+<img src="docs/assets/screens.png" alt="Home, an everyday prayer, khatma details and prayer times in Arabic, dark theme">
 
 ## Status
 

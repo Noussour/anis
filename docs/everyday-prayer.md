@@ -1,6 +1,6 @@
 # Everyday prayer
 
-"Pray now" helps someone who does not know much of the Quran by heart: it knows which prayer it is, proposes two surahs, follows the voice, and brings each surah back until it is known. It never says what must be recited. The rulings below come from others and are for the team, not for the app: read [religious-content.md](religious-content.md) first.
+"Pray now" is the main action of home, and [problem.md](problem.md) says why. It helps someone who does not know much of the Quran by heart: it knows which prayer it is, proposes two surahs, follows the voice, and brings each surah back until it is known. It never says what must be recited. The rulings below come from others and are for the team, not for the app: read [religious-content.md](religious-content.md) first.
 
 ## What happens in the prayer, and what the app does with it
 

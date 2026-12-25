@@ -9,11 +9,13 @@
 
 ## 1. Summary
 
-Anis (أنيس, "companion") helps a person finish the Quran: during Ramadan, praying tarawih at home without having memorised it, or at any time of the year, a little every day. It shows large mushaf text in the Warsh riwaya, plans each day, or each night and each rak'a, and recalculates the plan from what was really recited. Later it follows the voice, so nobody touches the phone while praying. It works fully offline. An account is optional and stays on the phone.
+Anis (أنيس, "companion") helps a person pray with more of the Quran than they know by heart. Every day, it names the prayer of the hour, puts two surahs in front of the person in large Warsh text, follows the voice, and brings the surahs back until they are known. For someone who wants to finish the Quran, during Ramadan in tarawih or a little every day of the year, it also plans each part and recalculates the plan from what was really recited. It works fully offline. An account is optional and stays on the phone.
 
 ## 2. Problem and evidence
 
-People who pray at home and have not memorised the Quran hold a mushaf, turn pages, and lose count of where the night should stop. Missing one night makes a fixed plan wrong for the rest of the month.
+**Every day.** Most people pray with the few surahs they know, repeat them, get tired of them and forget others. Some already write the words on paper, or stick them on a wall, to read them in prayer. The study, with its sources and its limits, is in [problem.md](problem.md).
+
+**To finish the Quran.** People who pray at home and have not memorised it hold a mushaf, turn pages, and lose count of where the night should stop. Missing one night makes a fixed plan wrong for the rest of the month.
 
 - **The arithmetic is real work.** The Madinah Warsh mushaf has 604 pages. In 29 nights that is 20.8 pages a night, or 2.6 pages per rak'a with 8 rak'at. If the first 10 nights go as planned and the 11th is missed, the load rises to 22.0 pages.
 - **Existing apps cover parts of it.** Several already have a prayer mode or follow the voice: [Utlu](https://getutlu.app/features), [Quran Prompter](https://play.google.com/store/apps/details?id=app.alketab.prompter), [Tilawa](https://tilawa.ai/en/app/prayer-companion/), [Mushaf Al-Tilawa](https://play.google.com/store/apps/details?id=app.mushaf). In our review of December 2026 we found none that combines Warsh voice following, a prayer mode at home, rak'a tracking, and a plan recalculated from the real recitation.
@@ -23,6 +25,8 @@ People who pray at home and have not memorised the Quran hold a mushaf, turn pag
 
 | Situation | What the person needs |
 |---|---|
+| Prays five times a day with the same few surahs | Another surah in front of the eyes at once, and a way to learn it |
+| Has no khatma, and it is not Ramadan | An app that is just as useful, and never asks for a plan |
 | Prays tarawih alone at home, reads from the text | Large text, the exact stop for each rak'a, hands free |
 | Misses two nights | A new plan that still finishes, with the extra load stated |
 | Family finishes one khatma together | One shared plan, one person in charge, everyone's progress |
@@ -55,7 +59,7 @@ R2 works without R3: a tap or a steady pace turns the pages.
 ## 6. Non-goals
 
 - No correction, sound, vibration or message during prayer.
-- No use for obligatory prayers or for leading people in a mosque.
+- No use for leading people in a mosque. An everyday prayer may be an obligatory one, and Anis never says that reading from a screen in it is allowed ([religious-content.md](religious-content.md)).
 - No tafsir, translation, hadith, adhkar, or fatwa.
 - No internet, server, cloud account, ads, analytics or stored audio.
 - No other riwaya in R1 to R3. The database keeps a `riwaya` field so Hafs can be added later.
@@ -63,7 +67,7 @@ R2 works without R3: a tap or a steady pace turns the pages.
 
 ## 7. Main journeys
 
-1. **Start (Must).** Open, tap Start, see the plan. No account.
+1. **Pray every day (Must).** Open, tap "Pray now", tap Start. No account, no plan, no question.
 2. **Plan (Must).** Create a khatma for every day or for tarawih, with a start date and a length. See each day's or night's stop.
 3. **Pray (Must on iPhone, Should on Android).** Open tonight, check the settings, put the phone down, pray, then confirm what was recited.
 4. **Recover (Must).** Miss a night, open the app, accept the new plan.
@@ -204,6 +208,13 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 ### Navigation
 
 **FR-080 (Must, both) Screens.** The app shall offer a start screen, home, login, sign up, lists, details, forms and profile, with Back returning to the previous screen.
+
+**FR-081 (Must, both) Home.** When the app opens, home shall name the prayer of this hour, show the two surahs proposed for it, and offer "Pray now" as its only prominent action. The reasons are in [problem.md](problem.md).
+- AC-081-1: This needs no account, no khatma and no plan. Home never asks to create one.
+- AC-081-2: In a khatma of tarawih, from Isha until the night is logged, that night comes first and the everyday prayer is the line below.
+- AC-081-3: A khatma in progress is one line under the prayer, with its next verses. Without one, the line is not there. The example plan of a guest is in the list of khatmas only, except after Isha in Sha'ban and Ramadan, when it is a tarawih.
+- AC-081-4: A prayer of a khatma that waits for a confirmation comes before everything, because nothing else can start.
+- AC-081-5: "Pray now" opens with the same two surahs that home shows.
 
 ## 9. Quality requirements
 

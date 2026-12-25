@@ -53,7 +53,7 @@
     <string name="problem_wrong_password">كلمة السرّ غير صحيحة</string>
 
     <!-- Start -->
-    <string name="welcome_title">اختم القرآن على قدر وقتك</string>
+    <string name="welcome_title">السورة أمامك وأنت تصلّي</string>
     <string name="welcome_start">ابدأ</string>
     <string name="welcome_login">لديّ حساب</string>
 
@@ -293,6 +293,7 @@
     <string name="rakaat_count">الركعات: %1$d</string>
     <string name="home_read">اقرأ</string>
     <string name="home_month">خطتي</string>
+    <string name="home_known">حفظي</string>
     <string name="home_waiting">صلاة لم تُسجَّل بعد</string>
     <string name="home_waiting_daily">قراءة لم تُسجَّل بعد</string>
     <string name="home_confirm">تأكيد</string>

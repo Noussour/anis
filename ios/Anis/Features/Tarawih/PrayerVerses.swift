@@ -197,7 +197,7 @@ struct KnownSurahs: View {
     private func set(_ surah: Int, isKnown: Bool) async {
         let user = app.account?.id
         do {
-            memory = try await app.read { library in
+            memory = try await app.write { library in
                 try library.recalls.set(surah, isKnown: isKnown, of: user)
                 return try library.recalls.all(of: user)
             }

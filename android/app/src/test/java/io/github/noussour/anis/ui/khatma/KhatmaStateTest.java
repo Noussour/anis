@@ -1,10 +1,13 @@
 package io.github.noussour.anis.ui.khatma;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
+import io.github.noussour.anis.domain.Prayer;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -49,5 +52,29 @@ public class KhatmaStateTest {
             assertEquals(now, 1, example.today());
             assertEquals(now, 1, example.schedule().next());
         }
+    }
+
+    /** AC-081-2: tarawih comes first only from Isha, on its own evening. */
+    @Test
+    public void tarawihComesFirstOnItsNight() throws Exception {
+        App app = ApplicationProvider.getApplicationContext();
+        app.setClock(Clock.fixed(Instant.parse("2027-02-07T20:30:00Z"), ZoneOffset.UTC));
+        KhatmaState tonight = KhatmaState.example(app);
+        assertTrue(tonight.comesFirst(Prayer.ISHA));
+        assertFalse(tonight.comesFirst(Prayer.MAGHRIB));
+        assertFalse(tonight.comesFirst(null));
+        // The night is logged, so the next one is tomorrow. Or Ramadan has not started yet.
+        for (int today : new int[] {0, 2}) {
+            KhatmaState later =
+                    new KhatmaState(
+                            tonight.khatma(),
+                            tonight.logs(),
+                            tonight.schedule(),
+                            today,
+                            tonight.index());
+            assertFalse(later.comesFirst(Prayer.ISHA));
+        }
+        app.setClock(Clock.fixed(Instant.parse("2027-06-07T20:30:00Z"), ZoneOffset.UTC));
+        assertFalse("a daily khatma", KhatmaState.example(app).comesFirst(Prayer.ISHA));
     }
 }

@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.khatma;
 
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.domain.Khatma;
@@ -7,6 +8,7 @@ import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Mushaf;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Planner;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Schedule;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -60,6 +62,19 @@ public record KhatmaState(
     /** The plan of a guest belongs to nobody and is not saved. */
     public boolean isExample() {
         return khatma.id() == 0;
+    }
+
+    /**
+     * Whether this khatma is what the person came for (FR-081): a tarawih of tonight, not recited
+     * yet, at the hour of {@code prayer}. At any other hour, the everyday prayer comes first.
+     */
+    public boolean comesFirst(@Nullable Prayer prayer) {
+        Schedule.Entry next = schedule.nextEntry();
+        return khatma.kind() == KhatmaKind.TARAWIH
+                && prayer == Prayer.ISHA
+                && next != null
+                && next.night() == today
+                && !next.verses().isEmpty();
     }
 
     public LocalDate dateOf(int night) {
