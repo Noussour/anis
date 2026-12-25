@@ -69,6 +69,7 @@ With a free Apple ID the app stops opening after **7 days**: run `make iphone` a
 - The Simulator has no reliable microphone and no compass. Test both on the phone.
 - Fixtures are read from the Mac's disk, so `AnisCore` tests do not run on a real iPhone.
 - The fold is known from iOS 27.1 only, and only while the iPhone Duo is half open.
+- `safeAreaInset` with nothing in it takes the height of the whole screen, and the page scrolls out of sight. Put a condition inside a stack, never alone.
 - A `ScrollView` ignores a position that is set after it appeared. The mushaf gives it in `init`.
 - A custom font needs its line in `Config/Info.plist`.
 - iOS keeps an old copy of the launch screen and of its named colours and images. `LaunchScreen.storyboard` is generated with its colour written inside, so it is always dark. After a change of the logo, restart the phone and install again to see it.

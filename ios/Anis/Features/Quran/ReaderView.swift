@@ -38,14 +38,17 @@ struct ReaderView: View {
             .onChange(of: columns, initial: true) { self.columns = columns }
         }
         .safeAreaInset(edge: .bottom) {
-            // Until the first words are found, the person must know that any verse of the page works.
-            if voice.isListening, voice.place == nil {
-                IconLabel("reader.voiceHint", .iconVoice)
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisText))
-                    .padding(Space.x4)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.anisBackground))
+            // The stack stays without its content. Nothing at all would take the height of the whole screen.
+            VStack(spacing: 0) {
+                // Until the first words are found, the person must know that any verse of the page works.
+                if voice.isListening, voice.place == nil {
+                    IconLabel("reader.voiceHint", .iconVoice)
+                        .anisText(.label)
+                        .foregroundStyle(Color(.anisText))
+                        .padding(Space.x4)
+                        .frame(maxWidth: .infinity)
+                        .background(Color(.anisBackground))
+                }
             }
         }
         .background(Color(.anisBackground))

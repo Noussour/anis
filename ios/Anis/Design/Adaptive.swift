@@ -54,25 +54,24 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
             if let fold, fold.width > fold.height {
                 VStack(spacing: fold.height) {
                     pane(first, Pane(height: fold.minY)).frame(height: fold.minY)
-                    pane(second, Pane(height: size.height - fold.maxY))
-                        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                    withFooter(pane(second, Pane(height: size.height - fold.maxY)))
                 }
             } else if fold != nil || isWide(size) {
                 let side = fold?.minX ?? size.width / 2
                 HStack(spacing: fold?.width ?? 0) {
                     pane(first, Pane(height: size.height, isBeside: true)).frame(width: side)
-                    pane(second, Pane(height: size.height, isBeside: true))
-                        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                    withFooter(pane(second, Pane(height: size.height, isBeside: true)))
                 }
             } else {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        first
-                        second
+                withFooter(
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            first
+                            second
+                        }
+                        .environment(\.pane, Pane(height: size.height))
                     }
-                    .environment(\.pane, Pane(height: size.height))
-                }
-                .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+                    .scrollBounceBehavior(.basedOnSize))
             }
         }
     }
@@ -81,6 +80,15 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
     private func isWide(_ size: CGSize) -> Bool {
         let least = size.height < Room.short ? Room.twoPanesWhenShort : Room.twoPanes
         return size.width >= least && size.width > size.height && !typeSize.isAccessibilitySize
+    }
+
+    /// An empty footer would take the height of the whole screen, and the content would scroll out of sight.
+    @ViewBuilder private func withFooter(_ content: some View) -> some View {
+        if Footer.self == EmptyView.self {
+            content
+        } else {
+            content.safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        }
     }
 
     private func pane(_ content: some View, _ pane: Pane) -> some View {

@@ -25,8 +25,8 @@ struct WelcomeView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !isShort {
-                    VStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    if !isShort {
                         NightTown().ignoresSafeArea(edges: .horizontal)
                         buttons(Color(.anisText))
                             .padding(.horizontal, Space.x6)
