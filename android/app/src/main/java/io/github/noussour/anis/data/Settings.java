@@ -111,7 +111,7 @@ public final class Settings {
     }
 
     /**
-     * First verse visible in the reader when it was closed, 0 when it was never opened. A new
+     * The verse with the ribbon, where the person stopped reading, 0 when nothing was read. A new
      * account continues where the guest was.
      */
     public int readingVerse(long userId) {

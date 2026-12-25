@@ -69,13 +69,18 @@ struct QuranView: View {
     private var bookmark: some View {
         NavigationLink(value: Place.bookmark) {
             HStack(spacing: Space.x4) {
-                Image(.iconBookmark).foregroundStyle(Color(.anisAccentText)).frame(width: 44)
-                Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)).anisText(.heading)
+                Image(.iconBookmarkOn).foregroundStyle(Color(.anisAccentText)).frame(width: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)).anisText(.heading)
+                    Text("home.stopped \(app.index.firstPage(ofVerse: app.readingVerse))")
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                }
             }
             .foregroundStyle(Color(.anisText))
             .frame(minHeight: 56)
         }
-        .accessibilityLabel(Text("home.read"))
+        .accessibilityLabel(Text("home.continue"))
         .accessibilityValue(app.index.name(ofVerse: app.readingVerse, in: locale))
         .plainRowStyle(isSelected: isShown(.bookmark))
     }

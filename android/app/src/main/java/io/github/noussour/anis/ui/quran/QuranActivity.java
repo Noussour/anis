@@ -35,6 +35,7 @@ import java.util.Objects;
 public class QuranActivity extends Screen {
     private static final String SEARCH = "search";
     private static final String OPENED = "opened";
+    private static final String READ = "read";
     private static final String SHOWN = "shown";
     private static final String PLACE = "place";
     private static final String LISTENS = "listens";
@@ -64,6 +65,9 @@ public class QuranActivity extends Screen {
     /** Something was opened beside the list. */
     private boolean opened;
 
+    /** The verse to show beside the list, 0 for the one with the ribbon. */
+    private int read;
+
     /** The last answer, and the same when the person left the screen. */
     private Reading reading;
 
@@ -86,6 +90,7 @@ public class QuranActivity extends Screen {
         showSection(views.getRoot(), R.id.section_quran);
         if (savedInstanceState != null) {
             opened = savedInstanceState.getBoolean(OPENED);
+            read = savedInstanceState.getInt(READ);
             shown = savedInstanceState.getString(SHOWN);
             place = BundleCompat.getParcelable(savedInstanceState, PLACE, Parcelable.class);
         }
@@ -97,7 +102,7 @@ public class QuranActivity extends Screen {
                 beside.listen();
             }
         } else if (opened) { // The window became narrow. What was being read stays.
-            ReaderActivity.open(this, 0);
+            ReaderActivity.open(this, read);
             opened = false;
         }
         views.results.setOnItemClickListener(this::open);
@@ -129,7 +134,7 @@ public class QuranActivity extends Screen {
         }
     }
 
-    /** Opens the text beside the list, at the last place read. */
+    /** Opens the text beside the list. */
     private void readBeside() {
         if (beside != null) {
             beside.stopListening();
@@ -139,7 +144,8 @@ public class QuranActivity extends Screen {
                 ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
         reader.toolbar.setNavigationIcon(null);
         beside = new ReaderPane(this, reader);
-        beside.open(0);
+        beside.onRibbon(this::refresh);
+        beside.open(read);
     }
 
     @Override
@@ -152,7 +158,8 @@ public class QuranActivity extends Screen {
     protected void onPause() {
         super.onPause();
         if (beside != null) {
-            beside.savePlace();
+            beside.leave();
+            read = beside.place();
             listened = beside.isListening();
         }
         left = reading == null ? null : reading(reading.userId());
@@ -171,6 +178,7 @@ public class QuranActivity extends Screen {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putBoolean(OPENED, opened);
+        state.putInt(READ, read);
         state.putBoolean(LISTENS, listened && isChangingConfigurations());
         state.putString(SHOWN, shown);
         state.putParcelable(PLACE, place == null ? views.results.onSaveInstanceState() : place);
@@ -201,7 +209,7 @@ public class QuranActivity extends Screen {
             if (last > 0 && last <= index.verses()) {
                 rows.add(
                         new QuranAdapter.Place(
-                                last, words.place(index, last), R.drawable.ic_bookmark));
+                                last, words.place(index, last), R.drawable.ic_bookmark_on));
             }
             rows.addAll(index.surahs());
             return rows;
@@ -243,6 +251,7 @@ public class QuranActivity extends Screen {
         views.empty.setVisibility(found.rows().isEmpty() ? View.VISIBLE : View.GONE);
         reading = found.reading();
         if (beside != null && left != null && !left.equals(reading)) {
+            read = 0;
             readBeside(); // Someone logged in, read further or changed the size elsewhere.
         }
         left = null;

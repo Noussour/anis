@@ -34,6 +34,7 @@ import io.github.noussour.anis.ui.voice.VoiceService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 
 /**
@@ -58,6 +59,8 @@ final class ReaderVoice {
 
     /** The verse being recited, or 0 before it is known. */
     private int recited;
+
+    private final IntConsumer onRecited;
 
     /** The person left the last place, but an answer about it can still come. */
     private boolean leaves;
@@ -95,8 +98,10 @@ final class ReaderVoice {
             ActivityReaderBinding views,
             ReaderAdapter adapter,
             List<Verse> verses,
-            MushafIndex index) {
+            MushafIndex index,
+            IntConsumer onRecited) {
         this.index = index;
+        this.onRecited = onRecited;
         this.screen = screen;
         this.views = views;
         this.list = views.verses;
@@ -216,6 +221,7 @@ final class ReaderVoice {
             int verse = Math.min(passage.verseAt(answer.place()), passage.verses() - 1);
             int start = passage.startOf(verse);
             show(verse + 1);
+            onRecited.accept(verse + 1);
             follow((float) (answer.place() - start) / Math.max(passage.endOf(verse) - start, 1));
         }
     }
@@ -226,9 +232,7 @@ final class ReaderVoice {
         }
         recited = verse;
         adapter.setRecited(verse);
-        for (int i = 0; i < list.getChildCount(); i++) {
-            list.getChildAt(i).setActivated(adapter.isRecited(list.getFirstVisiblePosition() + i));
-        }
+        adapter.showStates(list);
         views.voiceHint.setVisibility(isOn() && recited == 0 ? View.VISIBLE : View.GONE);
     }
 

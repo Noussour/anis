@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ribbon of the mushaf, in the margin beside the verse where the person stopped. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <layer-list>
+            <item
+                android:width="@dimen/space_4"
+                android:height="@dimen/space_4"
+                android:drawable="@drawable/ic_bookmark_on"
+                android:gravity="top|right"
+                android:right="-9dp"
+                android:top="@dimen/space_5" />
+        </layer-list>
+    </item>
+</selector>

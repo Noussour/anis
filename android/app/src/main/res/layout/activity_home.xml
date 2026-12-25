@@ -114,13 +114,18 @@
             android:visibility="gone"
             tools:visibility="visible" />
 
+        <!-- The ribbon of the mushaf. -->
+        <include
+            android:id="@+id/reading"
+            layout="@layout/view_second" />
+
         <LinearLayout
             android:id="@+id/next_prayer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
             android:gravity="center_vertical"
-            android:minHeight="72dp"
+            android:minHeight="64dp"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_5">
 
@@ -183,13 +188,6 @@
             app:columnMinWidth="76sp"
             app:fillRow="true"
             app:rowGap="@dimen/space_5">
-
-            <io.github.noussour.anis.ui.TileView
-                android:id="@+id/reading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/quran_title"
-                app:icon="@drawable/ic_bookmark" />
 
             <io.github.noussour.anis.ui.TileView
                 android:id="@+id/known"

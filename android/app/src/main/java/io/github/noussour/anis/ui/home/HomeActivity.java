@@ -9,9 +9,11 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
+import io.github.noussour.anis.databinding.ViewSecondBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
@@ -50,10 +52,16 @@ public class HomeActivity extends Screen {
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
      * person without an active khatma. {@code waiting} was not confirmed, or is null. {@code
-     * proposed} names the surahs that "Pray now" opens with.
+     * proposed} names the surahs that "Pray now" opens with. {@code ribbon} is the verse where
+     * reading stopped, or 0.
      */
     private record State(
-            Account account, KhatmaState khatma, PrayerDraft waiting, List<Surah> proposed) {}
+            Account account,
+            KhatmaState khatma,
+            PrayerDraft waiting,
+            List<Surah> proposed,
+            MushafIndex index,
+            int ribbon) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +71,6 @@ public class HomeActivity extends Screen {
         darkenStatusBar();
         LargeText.stack(views.nextPrayer);
         views.tonight.setVisibility(View.INVISIBLE);
-        views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
         views.known.setOnClickListener(view -> KnownSurahsActivity.open(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
         views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
@@ -100,16 +107,23 @@ public class HomeActivity extends Screen {
     private State read() throws Exception {
         Account account = app.accounts().current();
         long user = account == null ? Settings.GUEST : account.id();
-        List<Surah> surahs = app.quran().index().surahs();
+        MushafIndex index = app.quran().index();
+        List<Surah> surahs = index.surahs();
+        int ribbon = app.settings().readingVerse(user);
         List<Surah> proposed = new ArrayList<>();
         long now = app.instant().getEpochSecond();
         for (int number : Recalls.suggest(app.recalls().all(user), now, List.of())) {
             proposed.add(surahs.get(number - 1));
         }
         return account == null
-                ? new State(null, KhatmaState.example(app), null, proposed)
+                ? new State(null, KhatmaState.example(app), null, proposed, index, ribbon)
                 : new State(
-                        account, KhatmaState.current(app, user), app.drafts().read(user), proposed);
+                        account,
+                        KhatmaState.current(app, user),
+                        app.drafts().read(user),
+                        proposed,
+                        index,
+                        ribbon);
     }
 
     private void showNextPrayer() {
@@ -133,6 +147,7 @@ public class HomeActivity extends Screen {
         views.facts.setVisibility(View.GONE);
         views.surahs.setVisibility(View.GONE);
         views.second.getRoot().setVisibility(View.GONE);
+        showReading(state.index(), state.ribbon());
         Prayer prayer = Reminder.clock(app).current(app.instant());
         if (state.waiting() != null) {
             views.tonightRange.setText(
@@ -177,6 +192,18 @@ public class HomeActivity extends Screen {
                 R.string.home_pray,
                 R.drawable.ic_arch,
                 view -> PrepareActivity.open(this, khatma.khatma().id()));
+    }
+
+    /** Reading goes on where the ribbon is (FR-041). */
+    private void showReading(MushafIndex index, int ribbon) {
+        boolean started = ribbon > 0;
+        fill(
+                views.reading,
+                started ? R.drawable.ic_bookmark_on : R.drawable.ic_bookmark,
+                started ? new Words(this).place(index, ribbon) : getString(R.string.quran_title),
+                started ? getString(R.string.home_stopped, index.firstPageOf(ribbon)) : null,
+                started ? R.string.home_continue : R.string.home_read,
+                view -> ReaderActivity.open(this, 0));
     }
 
     /** The khatma as one quiet line, under the prayer. */
@@ -242,11 +269,21 @@ public class HomeActivity extends Screen {
             @StringRes int action,
             View.OnClickListener run) {
         views.second.getRoot().setVisibility(View.VISIBLE);
-        views.second.icon.setImageResource(icon);
-        views.second.title.setText(title);
-        views.second.caption.setVisibility(caption == null ? View.GONE : View.VISIBLE);
-        views.second.caption.setText(caption);
-        views.second.action.setText(action);
-        views.second.row.setOnClickListener(run);
+        fill(views.second, icon, title, caption, action, run);
+    }
+
+    private static void fill(
+            ViewSecondBinding line,
+            @DrawableRes int icon,
+            String title,
+            @Nullable String caption,
+            @StringRes int action,
+            View.OnClickListener run) {
+        line.icon.setImageResource(icon);
+        line.title.setText(title);
+        line.caption.setVisibility(caption == null ? View.GONE : View.VISIBLE);
+        line.caption.setText(caption);
+        line.action.setText(action);
+        line.row.setOnClickListener(run);
     }
 }

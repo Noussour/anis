@@ -33,6 +33,7 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerFollower;
+import io.github.noussour.anis.domain.Ribbon;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
@@ -60,20 +61,72 @@ public class ReaderActivityTest {
         app = ApplicationProvider.getApplicationContext();
     }
 
-    /** FR-040 and FR-041: any verse opens, and is the place found again without a verse. */
+    /** FR-040 and FR-041: any verse opens, and the place that was marked is found again. */
     @Test
-    public void opensAtAVerseAndComesBackToIt() throws Exception {
+    public void opensAtAVerseAndComesBackToTheRibbon() throws Exception {
         MushafIndex index = app.quran().index();
         int[] verses = {1, 2, 300, index.surahs().get(17).firstVerse(), 4000};
         for (int verse : verses) {
             try (ActivityScenario<Activity> screen = open(verse)) {
                 screen.onActivity(activity -> assertPlace(activity, index, verse));
             }
+            // Only the first reading of all puts the ribbon without being asked.
+            assertEquals(1, app.settings().readingVerse(Settings.GUEST));
+        }
+        for (int verse : verses) {
+            try (ActivityScenario<Activity> screen = open(verse)) {
+                screen.onActivity(activity -> {
+                    int row =
+                            activity.<ListView>findViewById(R.id.verses).getFirstVisiblePosition();
+                    int touched = index.surahOf(verse).firstVerse() == verse ? row + 1 : row;
+                    ListView list = activity.findViewById(R.id.verses);
+                    list.performItemClick(list.getChildAt(touched - row), touched, 0);
+                    assertEquals(
+                            verse == 1 ? View.GONE : View.VISIBLE,
+                            activity.findViewById(R.id.stopped_here).getVisibility());
+                    activity.findViewById(R.id.stopped_here).performClick();
+                });
+            }
             assertEquals(verse, app.settings().readingVerse(Settings.GUEST));
             try (ActivityScenario<Activity> screen = open(0)) {
                 screen.onActivity(activity -> assertPlace(activity, index, verse));
             }
         }
+    }
+
+    /** FR-041: the ribbon goes with someone who reads on, and not with someone who looks around. */
+    @Test
+    public void theRibbonFollowsReadingOnly() throws Exception {
+        app.settings().setReadingVerse(Settings.GUEST, 300);
+        try (ActivityScenario<Activity> screen = open(0)) {
+            scrollTo(screen, 302, Ribbon.REST_MILLIS - 100);
+            assertEquals(300, app.settings().readingVerse(Settings.GUEST));
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+            assertEquals(302, app.settings().readingVerse(Settings.GUEST));
+            scrollTo(screen, 1000, Ribbon.REST_MILLIS + 100);
+            scrollTo(screen, 1002, Ribbon.REST_MILLIS + 100);
+            assertEquals(302, app.settings().readingVerse(Settings.GUEST));
+            scrollTo(screen, 302, Ribbon.REST_MILLIS + 100);
+            scrollTo(screen, 303, Ribbon.REST_MILLIS + 100);
+            assertEquals(303, app.settings().readingVerse(Settings.GUEST));
+        }
+    }
+
+    private void scrollTo(ActivityScenario<Activity> screen, int verse, int millis)
+            throws Exception {
+        RowOf rows = new RowOf(app.quran().index());
+        screen.onActivity(activity -> {
+            ListView list = activity.findViewById(R.id.verses);
+            list.setSelection(rows.verse(verse));
+        });
+        shadowOf(Looper.getMainLooper()).idle();
+        screen.onActivity(activity -> {
+            ListView list = activity.findViewById(R.id.verses);
+            shadowOf(list)
+                    .getOnScrollListener()
+                    .onScrollStateChanged(list, AbsListView.OnScrollListener.SCROLL_STATE_IDLE);
+        });
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis));
     }
 
     /** The list reports every movement. The title follows the text, and rests in between. */

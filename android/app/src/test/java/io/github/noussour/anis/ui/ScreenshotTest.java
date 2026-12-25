@@ -7,6 +7,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Binder;
+import android.widget.ListView;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -253,6 +254,20 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void reader() throws Exception {
         draw("reader", new Intent(app, ReaderActivity.class).putExtra("verse", 8));
+    }
+
+    /** FR-041: the ribbon at one verse, and another one touched to put it there. */
+    @Test
+    public void readerRibbon() throws Exception {
+        app.settings().setReadingVerse(0, 9);
+        draw(
+                "reader_ribbon",
+                new Intent(app, ReaderActivity.class),
+                screen -> {
+                    ListView list = screen.findViewById(R.id.verses);
+                    int row = list.getFirstVisiblePosition() + 2;
+                    list.performItemClick(list.getChildAt(2), row, 0);
+                });
     }
 
     /** FR-043: a band behind the verse being recited. */

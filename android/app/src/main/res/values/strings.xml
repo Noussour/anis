@@ -226,6 +226,10 @@
     <string name="reader_voice">متابعة صوتي</string>
     <string name="reader_voice_stop">إيقاف متابعة صوتي</string>
     <string name="reader_voice_hint">اقرأ من أي آية في المصحف</string>
+    <string name="reader_ribbon">موضع توقفي</string>
+    <string name="reader_stopped_here">توقفتُ هنا</string>
+    <string name="reader_ribbon_here">العلامة هنا</string>
+    <string name="reader_ribbon_moves">المس آية أخرى لاختيارها</string>
     <string name="reader_voice_refused">يمكنك السماح به من إعدادات الجهاز.</string>
     <string name="reader_surah">سورة %1$s</string>
 
@@ -292,6 +296,8 @@
     <string name="prayer_back">رجوع</string>
     <string name="rakaat_count">الركعات: %1$d</string>
     <string name="home_read">اقرأ</string>
+    <string name="home_continue">تابع</string>
+    <string name="home_stopped">حيث توقفت · الصفحة %1$d</string>
     <string name="home_month">خطتي</string>
     <string name="home_known">حفظي</string>
     <string name="home_waiting">صلاة لم تُسجَّل بعد</string>

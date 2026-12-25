@@ -225,6 +225,10 @@
     <string name="reader_voice">Follow my voice</string>
     <string name="reader_voice_stop">Stop following my voice</string>
     <string name="reader_voice_hint">Recite from any verse of the Quran</string>
+    <string name="reader_ribbon">Where I stopped</string>
+    <string name="reader_stopped_here">I stopped here</string>
+    <string name="reader_ribbon_here">The ribbon is here</string>
+    <string name="reader_ribbon_moves">Touch another verse to choose it</string>
     <string name="reader_voice_refused">You can allow it in the settings of the device.</string>
     <string name="reader_surah">Surah %1$s</string>
 
@@ -291,6 +295,8 @@
     <string name="prayer_back">Go back</string>
     <string name="rakaat_count">Rak’at: %1$d</string>
     <string name="home_read">Read</string>
+    <string name="home_continue">Continue</string>
+    <string name="home_stopped">Where you stopped · page %1$d</string>
     <string name="home_month">My plan</string>
     <string name="home_known">By heart</string>
     <string name="home_waiting">A prayer is not saved yet</string>

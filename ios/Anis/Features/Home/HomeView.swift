@@ -20,6 +20,7 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @SwiftUI.State private var state = State.loading
     @SwiftUI.State private var createsKhatma = false
+    @SwiftUI.State private var reads = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -30,6 +31,8 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
                         if case .ready(let today) = state, app.waitingDraft == nil { second(today, prayer) }
+                        ContinueRow { reads = true }
+                        Line()
                         HomePrayers()
                     }
                     .padding(.horizontal, Space.x5)
@@ -47,6 +50,7 @@ struct HomeView: View {
             // The day may have changed while the app was closed.
             if scenePhase == .active { Task { await load() } }
         }
+        .navigationDestination(isPresented: $reads) { ReaderView() }
         .sheet(isPresented: $createsKhatma) { KhatmaForm(khatma: nil) }
     }
 
@@ -73,11 +77,6 @@ struct HomeView: View {
 
     private var tiles: some View {
         Group {
-            NavigationLink {
-                ReaderView()
-            } label: {
-                TileLabel("tab.quran", .iconBookmark)
-            }
             if case .ready(let today) = state {
                 NavigationLink {
                     KnownSurahs(memory: today.memory) { _ in }
@@ -137,7 +136,7 @@ private struct Sky: View {
     /// Part of the height. A line under the sky leaves less room, and the tools must stay above the tab bar.
     private var share: CGFloat {
         if HomePrayers.showsDay(in: pane) { return 0.38 }
-        if case .ready(let today) = state, today.plan?.khatma.isExample == false { return 0.42 }
+        if case .ready(let today) = state, today.plan?.khatma.isExample == false { return 0.4 }
         return 0.5
     }
 
@@ -251,12 +250,32 @@ private struct SecondRow: View {
             .foregroundStyle(Color(.anisText))
             .multilineTextAlignment(.leading)
             .padding(.vertical, Space.x2)
-            .frame(minHeight: 72)
+            .frame(minHeight: 64)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The ribbon of the mushaf: reading goes on where the person stopped (FR-041).
+private struct ContinueRow: View {
+    let read: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if app.readingVerse > 0 {
+            SecondRow(
+                icon: .iconBookmarkOn, title: Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)),
+                caption: Text("home.stopped \(app.index.firstPage(ofVerse: app.readingVerse))"),
+                action: "home.continue",
+                run: read)
+        } else {
+            SecondRow(icon: .iconBookmark, title: Text("tab.quran"), action: "home.read", run: read)
+        }
     }
 }
 
@@ -395,7 +414,7 @@ private struct NextPrayerRow: View {
                 }
             }
             .foregroundStyle(Color(.anisText))
-            .frame(minHeight: 72)
+            .frame(minHeight: 64)
             .accessibilityElement(children: .combine)
         }
     }

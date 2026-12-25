@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.ListView;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
@@ -28,6 +29,14 @@ final class ReaderAdapter extends BaseAdapter {
     /** The verse being recited, or 0. */
     private int recited;
 
+    /** The verse that was opened, and the one that the person touched, or 0. */
+    private int opened;
+
+    private int chosen;
+
+    /** The verse where the person stopped, or 0. */
+    private int ribbon;
+
     ReaderAdapter(List<Verse> verses, MushafIndex index, Typeface font, int size) {
         this.verses = verses;
         this.index = index;
@@ -40,13 +49,35 @@ final class ReaderAdapter extends BaseAdapter {
         notifyDataSetChanged();
     }
 
-    /** The list must update the rows it already shows. */
+    // After each of these, showStates updates the rows on the screen.
+
     void setRecited(int verse) {
         recited = verse;
     }
 
-    boolean isRecited(int position) {
-        return recited > 0 && position == rowOf(recited);
+    void setOpened(int verse) {
+        opened = verse;
+    }
+
+    void setChosen(int verse) {
+        chosen = verse;
+    }
+
+    void setRibbon(int verse) {
+        ribbon = verse;
+    }
+
+    void showStates(ListView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            showState(list.getChildAt(i), list.getFirstVisiblePosition() + i);
+        }
+    }
+
+    /** One verse has the band: the one touched, or recited, or opened. */
+    private void showState(View row, int position) {
+        int here = chosen > 0 ? chosen : recited > 0 ? recited : opened;
+        row.setActivated(here > 0 && position == rowOf(here));
+        row.setSelected(ribbon > 0 && position == rowOf(ribbon));
     }
 
     /** The row of the verse itself, also when a title is before it. */
@@ -115,7 +146,7 @@ final class ReaderAdapter extends BaseAdapter {
 
     @Override
     public boolean isEnabled(int position) {
-        return false;
+        return !isTitle(position);
     }
 
     @Override
@@ -140,7 +171,7 @@ final class ReaderAdapter extends BaseAdapter {
         }
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
         text.setVerse(getItem(position).drawable());
-        text.setActivated(isRecited(position));
+        showState(text, position);
         return text;
     }
 }

@@ -31,6 +31,8 @@ final class ReaderPane {
     private long userId;
     private ReaderAdapter adapter;
     private ReaderVoice voice;
+    private ReaderRibbon ribbon;
+    private Runnable onRibbon = () -> {};
     private boolean listens;
     private int asked;
 
@@ -48,6 +50,8 @@ final class ReaderPane {
         views.toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.size) {
                 askForSize();
+            } else if (adapter != null && item.getItemId() == R.id.ribbon) {
+                ribbon.toggle();
             } else if (voice != null) {
                 voice.toggle();
             }
@@ -56,7 +60,12 @@ final class ReaderPane {
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
     }
 
-    /** {@code verse} is 0 to continue where the reader stopped. */
+    /** Called each time that the ribbon has another place. */
+    void onRibbon(Runnable moved) {
+        onRibbon = moved;
+    }
+
+    /** {@code verse} is 0 to continue where the ribbon is. */
     void open(int verse) {
         asked = verse;
         if (adapter != null) {
@@ -91,10 +100,6 @@ final class ReaderPane {
         }
     }
 
-    boolean isOpen() {
-        return adapter != null;
-    }
-
     private void show(Text text) {
         index = text.index();
         userId = text.userId();
@@ -102,18 +107,21 @@ final class ReaderPane {
                 new ReaderAdapter(text.verses(), index, text.font(), app.settings().readingSize());
         views.loading.setVisibility(View.GONE);
         views.verses.setAdapter(adapter);
-        voice = new ReaderVoice(screen, views, adapter, text.verses(), index);
-        goTo(asked > 0 ? asked : Math.max(app.settings().readingVerse(userId), 1));
+        ribbon = new ReaderRibbon(views, adapter, index, userId, () -> onRibbon.run());
+        voice = new ReaderVoice(screen, views, adapter, text.verses(), index, ribbon::onRecited);
+        goTo(asked);
         views.verses.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
                     @Override
                     public void onScrollStateChanged(AbsListView list, int state) {
                         voice.onScroll(state);
+                        ribbon.onScroll(state);
                     }
 
                     @Override
                     public void onScroll(AbsListView list, int top, int visible, int total) {
                         showPlace(adapter.verseAt(top));
+                        ribbon.showState();
                     }
                 });
         if (listens) {
@@ -122,8 +130,19 @@ final class ReaderPane {
     }
 
     private void goTo(int verse) {
-        views.verses.setSelection(adapter.positionOf(Math.min(verse, index.verses())));
-        views.verses.post(voice::onMovedByHand);
+        int ribbonVerse = ribbon.verse();
+        int place = Math.min(verse > 0 ? verse : Math.max(ribbonVerse, 1), index.verses());
+        adapter.setOpened(verse > 0 ? 0 : ribbonVerse);
+        views.verses.setSelection(adapter.positionOf(place));
+        views.verses.post(() -> {
+            voice.onMovedByHand();
+            ribbon.open();
+        });
+    }
+
+    /** The first verse on the screen, or the one asked for while the text is not there yet. */
+    int place() {
+        return adapter == null ? asked : adapter.verseAt(views.verses.getFirstVisiblePosition());
     }
 
     /** Called for every movement of the list, so it changes nothing while the place is the same. */
@@ -140,12 +159,10 @@ final class ReaderPane {
         }
     }
 
-    /** The system may close the app at any moment after a pause, so the place is saved there. */
-    void savePlace() {
-        if (adapter != null) {
-            app.settings()
-                    .setReadingVerse(
-                            userId, adapter.verseAt(views.verses.getFirstVisiblePosition()));
+    /** The person left before the new verses were read. */
+    void leave() {
+        if (ribbon != null) {
+            ribbon.stop();
         }
     }
 

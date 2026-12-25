@@ -154,7 +154,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-040 (Must, both) Read.** The app shall show the Warsh text with the Complex's own font, and open any surah, page or verse.
 - AC-040-1: If the text's digest does not match, the app shows an explanation and no Quran text.
 
-**FR-041 (Must, both) Keep the place.** When the reader leaves the screen, the app shall save the first visible verse, and return to it next time.
+**FR-041 (Must, both) Keep the place.** The app shall keep one ribbon, like the one of a paper mushaf, at the verse where the person stopped reading, show it in the margin of the page, and offer on home to continue from it.
+- AC-041-1: The person can touch any verse and put the ribbon there.
+- AC-041-2: The ribbon goes alone with someone who reads on from it: to the next verses, once they stayed on the screen for 5 seconds, or to the verse that the voice is at. It never goes back alone.
+- AC-041-3: Opening a surah, a page or a search result does not move the ribbon. Only the first reading of all puts it without being asked.
+- AC-041-4: "Continue" opens the page of the ribbon, scrolled to its verse, with a band behind it until the page is turned.
 
 **FR-042 (Must, both) Text size.** The app shall let the person change the mushaf text size separately from the interface text size.
 
@@ -216,6 +220,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-3: A khatma in progress is one line under the prayer, with its next verses. Without one, the line is not there. The example plan of a guest is in the list of khatmas only, except after Isha in Sha'ban and Ramadan, when it is a tarawih.
 - AC-081-4: A prayer of a khatma that waits for a confirmation comes before everything, because nothing else can start.
 - AC-081-5: "Pray now" opens with the same two surahs that home shows.
+- AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
 
 ## 9. Quality requirements
 

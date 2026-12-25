@@ -21,6 +21,13 @@ struct ReaderView: View {
     @State private var isRefused = false
     /// Pages side by side.
     @State private var columns = 1
+    /// The verse that was looked for, or where the person stopped. It has a band until the page is turned.
+    @State private var opened: Int?
+    /// The verse that the person touched, to put the ribbon there.
+    @State private var chosen: Int?
+    @State private var isPrepared = false
+    /// Waits until the person really reads the new page.
+    @State private var reading: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -32,16 +39,27 @@ struct ReaderView: View {
                 shown: $page, recited: recited?.page
             ) { page in
                 MushafPage(
-                    page: page, marked: isMarked && voice.place == nil ? verse : nil,
-                    recited: recited.flatMap { $0.page == page ? $0 : nil }, margins: margins(geometry, page, columns))
+                    page: page, marked: chosen ?? (voice.place == nil ? opened : nil),
+                    recited: recited.flatMap { $0.page == page && chosen == nil ? $0 : nil }, ribbon: app.readingVerse,
+                    margins: margins(geometry, page, columns)
+                ) { touched in
+                    withAnimation { chosen = chosen == touched ? nil : touched }
+                }
             }
             .onChange(of: columns, initial: true) { self.columns = columns }
         }
         .safeAreaInset(edge: .bottom) {
             // The stack stays without its content. Nothing at all would take the height of the whole screen.
             VStack(spacing: 0) {
-                // Until the first words are found, the person must know that any verse works.
-                if voice.isListening, voice.place == nil {
+                if let chosen {
+                    RibbonBar(verse: chosen, isHere: chosen == app.readingVerse) {
+                        withAnimation {
+                            app.readingVerse = chosen
+                            self.chosen = nil
+                        }
+                    }
+                } else if voice.isListening, voice.place == nil {
+                    // Until the first words are found, the person must know that any verse works.
                     IconLabel("reader.voiceHint", .iconVoice)
                         .anisText(.label)
                         .foregroundStyle(Color(.anisText))
@@ -56,6 +74,13 @@ struct ReaderView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarVisibility(width == .compact ? .hidden : .automatic, for: .tabBar)
         .toolbar {
+            ToolbarItem {
+                Button {
+                    withAnimation { chosen = chosen == nil ? (hasRibbon ? app.readingVerse : first) : nil }
+                } label: {
+                    IconLabel("reader.ribbon", hasRibbon ? .iconBookmarkOn : .iconBookmark)
+                }
+            }
             ToolbarItem {
                 Toggle(
                     isOn: Binding {
@@ -84,17 +109,59 @@ struct ReaderView: View {
                 }
             }
         }
-        .onChange(of: page) {
-            if let first { app.readingVerse = first }
+        .onAppear {
+            guard !isPrepared else { return }
+            isPrepared = true
+            opened = isMarked ? verse : verse == nil && app.readingVerse > 0 ? app.readingVerse : nil
+        }
+        .onChange(of: page, initial: true) { old, _ in
+            readOn(from: old)
             lookOnAnotherPage()
+        }
+        .onChange(of: recited?.verse) { _, verse in
+            if let verse, let page,
+                let next = Ribbon.next(from: app.readingVerse, shown: verses(from: page), first: verse)
+            {
+                app.readingVerse = next
+            }
         }
         .onChange(of: voice.isListening) { UIApplication.shared.isIdleTimerDisabled = voice.isListening }
         .onChange(of: scenePhase) { if scenePhase == .background { voice.stop() } }
         .onDisappear {
+            reading?.cancel()
             voice.stop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
         .alert("reader.voiceRefused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
+    }
+
+    // MARK: Ribbon
+
+    /// The verses on the screen when its first page is this one.
+    private func verses(from page: Int) -> ClosedRange<Int> {
+        let first = app.index.firstVerse(ofPage: page) ?? 1
+        let end = app.index.verses(startingOnPage: min(page + columns - 1, app.index.pages)).upperBound - 1
+        return first...max(first, end)
+    }
+
+    private var hasRibbon: Bool { page.map { verses(from: $0).contains(app.readingVerse) } ?? false }
+
+    /// The ribbon goes with someone who reads on from it. Looking at another surah does not move it.
+    private func readOn(from old: Int?) {
+        reading?.cancel()
+        guard let page, old != page else { return }
+        let first = verses(from: page).lowerBound
+        if app.readingVerse == 0 { app.readingVerse = verse ?? first }
+        guard let old else { return }
+        withAnimation {
+            opened = nil
+            chosen = nil
+        }
+        guard let next = Ribbon.next(from: app.readingVerse, shown: verses(from: old), first: first) else { return }
+        reading = Task {
+            guard (try? await Task.sleep(for: Ribbon.rest)) != nil else { return }
+            withAnimation { app.readingVerse = next }
+        }
     }
 
     // MARK: Voice
@@ -110,9 +177,9 @@ struct ReaderView: View {
 
     /// The letters on the screen.
     private func letters(in passage: Passage) -> Range<Int>? {
-        guard let page, let first else { return nil }
-        let end = app.index.verses(startingOnPage: min(page + columns - 1, app.index.pages)).upperBound - 1
-        return passage.start(of: first - 1)..<passage.start(of: max(end, first))
+        guard let page else { return nil }
+        let verses = verses(from: page)
+        return passage.start(of: verses.lowerBound - 1)..<passage.start(of: verses.upperBound)
     }
 
     private func listen(_ listens: Bool) async {
@@ -171,6 +238,55 @@ struct ReaderView: View {
     private var first: Int? { page.flatMap(app.index.firstVerse(ofPage:)) }
 
     private var title: String { first.map { app.index.surah(ofVerse: $0).name(in: locale) } ?? "" }
+}
+
+/// What the person can do with the verse they touched.
+private struct RibbonBar: View {
+    let verse: Int
+    /// The ribbon is at this verse already.
+    let isHere: Bool
+    let mark: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x4) {
+                name
+                Spacer(minLength: 0)
+                action.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Space.x3) {
+                name
+                action
+            }
+        }
+        .padding(.horizontal, Space.x5)
+        .padding(.vertical, Space.x3)
+        .readable()
+        .background(Color(.anisSurface))
+    }
+
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: app.index.name(ofVerse: verse, in: locale)).anisText(.heading)
+            Text("reader.ribbonMoves").anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+        }
+        .foregroundStyle(Color(.anisText))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var action: some View {
+        if isHere {
+            IconLabel("reader.ribbonHere", .iconBookmarkOn)
+                .anisText(.label)
+                .foregroundStyle(Color(.anisAccentText))
+                .frame(minHeight: Size.touch + Space.x2)
+        } else {
+            Button(action: mark) { IconLabel("reader.stoppedHere", .iconBookmark) }.buttonStyle(.accent)
+        }
+    }
 }
 
 /// The verse that the voice is at.
@@ -262,7 +378,10 @@ private struct MushafPage: View {
     let page: Int
     let marked: Int?
     let recited: Recited?
+    /// The verse where the person stopped, on this page or on another one.
+    let ribbon: Int
     let margins: EdgeInsets
+    let touch: (Int) -> Void
 
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
@@ -284,6 +403,7 @@ private struct MushafPage: View {
                             .foregroundStyle(Color(.anisText))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .backgroundPreferenceValue(Text.LayoutKey.self) { band(on: $0) }
+                            .overlayPreferenceValue(Text.LayoutKey.self) { ribbon(on: $0) }
                     }
                 }
                 Text(page, format: .number)
@@ -354,13 +474,50 @@ private struct MushafPage: View {
                 }
             }
             .fill(Color(.anisVerseHere))
-            .onChange(of: line(in: lines, geometry), initial: true) { _, line in
-                if let line { follow(line) }
+            // The page may be drawn before its place on the screen is known.
+            .onChange(of: Target(line: line(in: lines, geometry), height: visible.height), initial: true) { _, target in
+                if let line = target.line { follow(line) }
             }
         }
         // The frames are counted from the left.
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
+    }
+
+    /// The ribbon hangs in the margin, beside the line where its verse starts. A touch anywhere on a verse chooses it.
+    private func ribbon(on layouts: Text.LayoutKey.Value) -> some View {
+        GeometryReader { geometry in
+            Color.clear
+                .contentShape(.rect)
+                .onTapGesture { point in
+                    if let verse = verse(at: point, on: layouts, geometry) { touch(verse) }
+                }
+            if let line = lines(of: ribbon, on: layouts, geometry).first {
+                Image(.iconBookmarkOn)
+                    .resizable()
+                    .frame(width: Space.x4, height: Space.x4)
+                    .foregroundStyle(Color(.anisAccentText))
+                    .position(x: geometry.size.width + margins.leading / 2, y: line.midY)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private func verse(at point: CGPoint, on layouts: Text.LayoutKey.Value, _ geometry: GeometryProxy) -> Int? {
+        for text in layouts {
+            let origin = geometry[text.origin]
+            for line in text.layout {
+                let whole = line.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y)
+                guard whole.minY <= point.y, point.y < whole.maxY else { continue }
+                let run = line.first {
+                    let letters = $0.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y)
+                    return $0[VerseID.self] != nil && letters.minX <= point.x && point.x <= letters.maxX
+                }
+                return run?[VerseID.self]?.id
+            }
+        }
+        return nil
     }
 
     /// Where the letters of a verse are on each of its lines.
@@ -379,10 +536,11 @@ private struct MushafPage: View {
         }
     }
 
-    /// The line being recited, on the whole page. Lines are not equally long, so their widths are counted.
+    /// The line being recited, or the first one of the verse looked for, on the whole page. Lines are not equally long,
+    /// so their widths are counted.
     private func line(in lines: [CGRect], _ geometry: GeometryProxy) -> CGRect? {
-        guard let recited, let last = lines.last else { return nil }
-        var left = recited.part * lines.reduce(0) { $0 + $1.width }
+        guard let last = lines.last else { return nil }
+        var left = (recited?.part ?? 0) * lines.reduce(0) { $0 + $1.width }
         let line = lines.first { line in
             left -= line.width
             return left < 0
@@ -408,6 +566,12 @@ private struct MushafPage: View {
             range.isEmpty ? (range.lowerBound - 2, range.lowerBound - 1) : (range.lowerBound - 1, range.upperBound - 1)
         verses = (try? await app.read { try $0.quran.verses(from: start, to: end) }) ?? []
     }
+}
+
+/// The line that must be on the screen, and the height of the screen.
+private struct Target: Equatable {
+    let line: CGRect?
+    let height: CGFloat
 }
 
 /// Says to which verse some letters belong, without changing them.

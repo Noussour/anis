@@ -11,10 +11,10 @@ import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Screen;
 
-/** The whole mushaf, one verse after the other. It opens at the last place read (FR-041). */
+/** The whole mushaf, one verse after the other. It opens where the ribbon is (FR-041). */
 public class ReaderActivity extends Screen {
     private static final String VERSE = "verse";
-    private static final String OPENED = "opened";
+    private static final String PLACE = "place";
     private static final String LISTENS = "listens";
 
     private ReaderPane reader;
@@ -35,11 +35,11 @@ public class ReaderActivity extends Screen {
         Fold.keepInOneHalf(views.verses, () -> Fold.upright(fold()));
         verses = views.verses;
         reader = new ReaderPane(this, views);
-        boolean opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
         if (savedInstanceState != null && savedInstanceState.getBoolean(LISTENS)) {
             reader.listen();
         }
-        reader.open(opened ? 0 : getIntent().getIntExtra(VERSE, 0));
+        int asked = getIntent().getIntExtra(VERSE, 0);
+        reader.open(savedInstanceState == null ? asked : savedInstanceState.getInt(PLACE, asked));
     }
 
     @Override
@@ -52,18 +52,18 @@ public class ReaderActivity extends Screen {
         return reader.turn(event) || super.dispatchKeyEvent(event);
     }
 
-    /** Once the text was shown, the saved place replaces the verse of the intent. */
+    /** What is on the screen replaces the verse of the intent, when the phone was turned. */
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putBoolean(OPENED, reader.isOpen());
+        state.putInt(PLACE, reader.place());
         state.putBoolean(LISTENS, listened && isChangingConfigurations());
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        reader.savePlace();
+        reader.leave();
         listened = reader.isListening();
     }
 
