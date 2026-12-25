@@ -154,9 +154,9 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-042 (Must, both) Text size.** The app shall let the person change the mushaf text size separately from the interface text size.
 
-**FR-043 (Should, both) Follow a person who reads aloud.** Where the person turns on the microphone in the reader, the app shall find the verse being recited among those on the screen, put a band behind it, and scroll and turn the pages with the voice. All of it runs on the phone, and the app never corrects.
-- AC-043-1: The person can start at any verse on the screen. No verse has a band until the place is found.
-- AC-043-2: When the person moves to another page, the band goes away and the place is looked for there.
+**FR-043 (Should, both) Follow a person who reads aloud.** Where the person turns on the microphone in the reader, the app shall find the verse being recited anywhere in the Quran, open its page, put a band behind it, and scroll and turn the pages with the voice. All of it runs on the phone, and the app never corrects.
+- AC-043-1: The person can start at any verse of the Quran, and go on in another surah without a touch. No verse has a band until the place is found.
+- AC-043-2: When the person moves to another page, the band goes away, and the verses of that page are the first ones looked for.
 - AC-043-3: Listening stops when the person leaves the reader or opens another app.
 
 ### Tarawih mode

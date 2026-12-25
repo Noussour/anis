@@ -35,6 +35,7 @@ public final class VoiceFollower {
     private float[] sound = new float[0];
     private int pieces;
     private int waiting;
+    private boolean forgets;
 
     VoiceFollower(Passage passage) {
         follower = new Follower(passage);
@@ -45,8 +46,12 @@ public final class VoiceFollower {
         follower.move(place);
     }
 
-    /** The person starts anywhere between these letters. */
+    /**
+     * The person starts anywhere, probably between these letters. What was said before does not
+     * count.
+     */
     synchronized void look(int from, int until) {
+        forgets = true;
         follower.look(from, until);
     }
 
@@ -55,6 +60,10 @@ public final class VoiceFollower {
      * the piece is late, no answer is made: a slow phone never falls behind the voice.
      */
     Answer add(Recognizer recognizer, float[] piece, boolean late) {
+        synchronized (this) {
+            sound = forgets ? new float[0] : sound;
+            forgets = false;
+        }
         int kept = Math.min(sound.length, WINDOW - piece.length);
         float[] next = new float[kept + piece.length];
         System.arraycopy(sound, sound.length - kept, next, 0, kept);
@@ -69,6 +78,9 @@ public final class VoiceFollower {
         waiting = 0;
         String heard = Letters.of(recognizer.write(sound));
         synchronized (this) {
+            if (forgets) {
+                return null; // The person moved while the model was working.
+            }
             double now = pieces * Pause.PIECE_MILLIS / 1000.0;
             boolean found = follower.hear(heard, pause.isPause(), now);
             return new Answer(follower.isLooking() ? -1 : follower.place(), found);

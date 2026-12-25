@@ -40,7 +40,7 @@ struct ReaderView: View {
         .safeAreaInset(edge: .bottom) {
             // The stack stays without its content. Nothing at all would take the height of the whole screen.
             VStack(spacing: 0) {
-                // Until the first words are found, the person must know that any verse of the page works.
+                // Until the first words are found, the person must know that any verse works.
                 if voice.isListening, voice.place == nil {
                     IconLabel("reader.voiceHint", .iconVoice)
                         .anisText(.label)
@@ -88,7 +88,6 @@ struct ReaderView: View {
             if let first { app.readingVerse = first }
             lookOnAnotherPage()
         }
-        .task(id: voice.isFollowing) { await lookAgain() }
         .onChange(of: voice.isListening) { UIApplication.shared.isIdleTimerDisabled = voice.isListening }
         .onChange(of: scenePhase) { if scenePhase == .background { voice.stop() } }
         .onDisappear {
@@ -127,8 +126,11 @@ struct ReaderView: View {
         }
         if passage == nil {
             let count = app.index.verses
+            let common = app.index.saidBeforeReciting.map { $0 - 1 }
             passage = try? await app.read { quran in
-                Passage(verses: try quran.quran.verses(from: 0, to: count).map { Letters.of($0.text) })
+                Passage(
+                    verses: try quran.quran.verses(from: 0, to: count).map { Letters.of($0.text) },
+                    common: Set(common), isSearched: true)
             }
         }
         if let passage, let letters = letters(in: passage) { voice.start(passage, from: .somewhere(letters)) }
@@ -138,15 +140,7 @@ struct ReaderView: View {
     private func lookOnAnotherPage() {
         guard voice.isListening, let passage, let page, let letters = letters(in: passage) else { return }
         if let recited, (page..<page + columns).contains(recited.page) { return }
-        voice.look(in: letters, leaving: true)
-    }
-
-    /// The person may go on somewhere else on the page.
-    private func lookAgain() async {
-        guard voice.isListening, voice.place != nil, !voice.isFollowing else { return }
-        try? await Task.sleep(for: .seconds(8))
-        guard !Task.isCancelled, let passage, let letters = letters(in: passage) else { return }
-        voice.look(in: letters, leaving: false)
+        voice.look(in: letters)
     }
 
     /// Two pages when each of them keeps enough words on a line. On a folded iPhone Duo, one on each side of the fold.
@@ -230,10 +224,11 @@ private struct Pages<Page: View>: View {
         .environment(\.layoutDirection, .rightToLeft)
         .background { keys }
         .onChange(of: position, initial: true) { shown = position }
-        // The voice turns the page only forward.
+        // The voice turns the page, or opens another one far away.
         .onChange(of: recited) {
-            guard let recited, let position, recited >= position + columns else { return }
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.calm.seconds)) {
+            guard let recited, let position, !(position..<position + columns).contains(recited) else { return }
+            let isNext = abs(recited - position) <= columns
+            withAnimation(isNext && !reduceMotion ? .easeInOut(duration: Motion.calm.seconds) : nil) {
                 self.position = Self.right(recited, columns)
             }
         }

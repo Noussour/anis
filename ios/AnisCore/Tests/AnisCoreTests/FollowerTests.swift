@@ -28,8 +28,13 @@ struct FollowerTests {
         struct Spelling: Decodable {
             let input, output: String
         }
-        let verses: [String]
-        let steps: [Step]
+        struct Case: Decodable {
+            let verses: [String]
+            let common: Set<Int>
+            let searches: Bool
+            let steps: [Step]
+        }
+        let cases: [Case]
         let levels: [Level]
         let letters: Spelling
     }
@@ -38,9 +43,11 @@ struct FollowerTests {
 
     init() throws { fixture = try Shared.fixture("follower") }
 
-    @Test func followsLikeTheReference() {
-        var follower = Follower(Passage(verses: fixture.verses.map(Letters.of)))
-        for step in fixture.steps {
+    @Test(arguments: [0, 1]) func followsLikeTheReference(_ index: Int) {
+        let example = fixture.cases[index]
+        var follower = Follower(
+            Passage(verses: example.verses.map(Letters.of), common: example.common, isSearched: example.searches))
+        for step in example.steps {
             if let place = step.move { follower.move(to: place) }
             if let look = step.look { follower.look(in: look[0]..<look[1]) }
             let found = follower.hear(Array(step.heard.unicodeScalars), isPause: step.pause, now: step.now)

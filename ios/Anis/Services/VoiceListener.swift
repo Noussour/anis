@@ -26,7 +26,7 @@ final class VoiceListener {
     /// What is known before the person recites.
     enum Start: Sendable {
         case at(Int)
-        /// Anywhere between these letters.
+        /// Anywhere, but probably between these letters.
         case somewhere(Range<Int>)
     }
 
@@ -73,13 +73,10 @@ final class VoiceListener {
     /// The person moved the text.
     func move(to place: Int) { events?.yield(.start(.at(place))) }
 
-    /// The person can be anywhere between these letters now. The last place stays until another one is found,
-    /// unless the person left it.
-    func look(in letters: Range<Int>, leaving: Bool) {
-        if leaving {
-            place = nil
-            leaves = true
-        }
+    /// The person left the last place, and is probably between these letters now.
+    func look(in letters: Range<Int>) {
+        place = nil
+        leaves = true
         events?.yield(.start(.somewhere(letters)))
     }
 

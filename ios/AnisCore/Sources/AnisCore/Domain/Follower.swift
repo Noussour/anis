@@ -5,11 +5,18 @@ public struct Passage: Sendable {
     fileprivate let letters: [Unicode.Scalar]
     /// Letters until the end of each verse.
     private let ends: [Int]
+    /// Verses whose words a person also says outside them, like the words before a recitation.
+    private let common: Set<Int>
+    /// Whether a person who is not near the last place is looked for everywhere in it.
+    fileprivate let isSearched: Bool
 
-    /// `verses` are the letters of each verse, from `Letters.of`.
-    public init(verses: [[Unicode.Scalar]]) {
+    /// `verses` are the letters of each verse, from `Letters.of`. Hearing the `common` ones, counted from 0, does not
+    /// say where the person is.
+    public init(verses: [[Unicode.Scalar]], common: Set<Int> = [], isSearched: Bool = false) {
+        self.isSearched = isSearched
         letters = Array(verses.joined())
         ends = verses.reduce(into: []) { $0.append(($0.last ?? 0) + $1.count) }
+        self.common = common
     }
 
     public var count: Int { letters.count }
@@ -20,6 +27,8 @@ public struct Passage: Sendable {
 
     /// The verse of this letter, from 0, or the number of verses after the last letter.
     public func verse(at place: Int) -> Int { ends.count { $0 <= place } }
+
+    fileprivate func isCommon(_ end: Int) -> Bool { common.contains { start(of: $0) < end && end <= self.end(of: $0) } }
 }
 
 /// Finds where a person is in a known passage, from the letters a speech model hears. The same rules as in
@@ -28,6 +37,7 @@ public struct Follower: Sendable {
     private static let back = 120
     private static let ahead = 250
     private static let shortest = 10
+    private static let longest = 64
     private static let mostErrors = 0.3
     private static let distanceCost = 0.001
     private static let far = 25
@@ -38,9 +48,11 @@ public struct Follower: Sendable {
     private static let agree = -6...30
     private static let nearly = 2
     private static let wait = 3.5
-    private static let lookLetters = 16
-    private static let confirmLook = 3
-    private static let clear = 0.1
+    private static let searchLetters = 16
+    private static let confirmSearch = 3
+    private static let clear = 0.15
+    private static let elsewhere = 0.15
+    private static let around = 1500
 
     public let passage: Passage
     /// Letters recited since the start of the passage.
@@ -50,6 +62,8 @@ public struct Follower: Sendable {
     private var last = 0
     private var agreed = 0
     private var since: Double?
+    private var lastFar = 0
+    private var agreedFar = 0
     private var span: Range<Int>?
 
     public init(_ passage: Passage) { self.passage = passage }
@@ -60,14 +74,15 @@ public struct Follower: Sendable {
         verse = passage.verse(at: position)
         last = position
         agreed = 0
+        agreedFar = 0
         since = nil
         span = nil
     }
 
-    /// The person starts anywhere between these letters. Nothing is known until the place is found.
+    /// The person starts anywhere, probably between these letters. Nothing is known until the place is found.
     public mutating func look(in letters: Range<Int>) {
         move(to: letters.lowerBound)
-        span = letters.lowerBound..<min(letters.upperBound + Self.ahead, passage.count)
+        span = letters.lowerBound..<letters.upperBound + Self.ahead
     }
 
     public var isLooking: Bool { span != nil }
@@ -100,65 +115,91 @@ public struct Follower: Sendable {
 
     private mutating func locate(_ all: [Unicode.Scalar]) -> Bool {
         // The window cuts the first letter.
-        let heard = all.count > Self.shortest + 1 ? all.dropFirst() : all[...]
+        let heard = (all.count > Self.shortest + 1 ? all.dropFirst() : all[...]).suffix(Self.longest)
         guard heard.count >= Self.shortest else {
             agreed = 0
+            agreedFar = 0
             return false
         }
-        let searched = span ?? max(0, position - Self.back)..<min(passage.count, position + Self.ahead)
-        let first = searched.lowerBound
-        let near = Array(passage.letters[searched])
-        // Fewest changes between what was heard and any part of the passage that ends at each letter.
-        var costs = [Int](repeating: 0, count: near.count + 1)
-        for (row, letter) in heard.enumerated() {
-            var diagonal = costs[0]
-            costs[0] = row + 1
-            for column in near.indices {
-                let above = costs[column + 1]
-                costs[column + 1] = min(diagonal + (letter == near[column] ? 0 : 1), above + 1, costs[column] + 1)
-                diagonal = above
-            }
+        if span == nil, isNear(heard) {
+            agreedFar = 0
+            return true
         }
-        if span != nil { return look(first, costs, heard.count) }
+        agreed = 0
+        return passage.isSearched && search(heard)
+    }
+
+    private mutating func isNear(_ heard: ArraySlice<Unicode.Scalar>) -> Bool {
         let count = Double(heard.count)
-        let scores = costs.enumerated().map { index, cost in
-            Double(cost) / count + Self.distanceCost * Double(abs(first + index - position))
+        let first = max(0, position - Self.back)
+        let costs = Self.costs(heard, passage.letters[first..<min(passage.count, position + Self.ahead)])
+        var best = (index: 0, score: Double.infinity)
+        for (index, cost) in costs.enumerated() {
+            let score = Double(cost) / count + Self.distanceCost * Double(abs(first + index - position))
+            if score < best.score { best = (index, score) }
         }
-        guard let best = scores.indices.min(by: { scores[$0] < scores[$1] }),
-            Double(costs[best]) / count <= Self.mostErrors
-        else {
-            agreed = 0
+        let end = first + best.index
+        let isFar = end > position + Self.far || end < position - Self.behind
+        guard Double(costs[best.index]) / count <= Self.mostErrors, !(isFar && passage.isCommon(end)) else {
             return false
         }
-        let end = first + best
-        agree(on: end)
-        let isFar = end > position + Self.far || end < position - Self.behind
+        agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
+        last = end
         if agreed >= (isFar ? Self.confirmFar : Self.confirm), !isFar || heard.count >= Self.farLetters {
             position = end
         }
         return true
     }
 
-    private mutating func look(_ first: Int, _ costs: [Int], _ count: Int) -> Bool {
-        guard let least = costs.min(), let best = costs.firstIndex(of: least) else { return false }
-        let other = costs.indices.lazy.filter { abs($0 - best) > Self.agree.upperBound }.map { costs[$0] }.min()
-        // A verse that is twice on the page says nothing alone.
-        guard Double(least) / Double(count) <= Self.mostErrors,
-            Double((other ?? count) - least) / Double(count) >= Self.clear
+    /// Looks in the whole passage. A place must be much better than every other one, and more so when it is far.
+    private mutating func search(_ heard: ArraySlice<Unicode.Scalar>) -> Bool {
+        let count = Double(heard.count)
+        let near = span ?? position - Self.around..<position + Self.around
+        let costs = Self.costs(heard, passage.letters[...])
+        func score(_ index: Int) -> Double {
+            Double(costs[index]) / count + (index >= near.lowerBound && index <= near.upperBound ? 0 : Self.elsewhere)
+        }
+        var end = 0
+        for index in costs.indices where score(index) < score(end) { end = index }
+        var other = 1.0
+        for index in costs.indices where abs(index - end) > Self.agree.upperBound { other = min(other, score(index)) }
+        guard Double(costs[end]) / count <= Self.mostErrors, other - score(end) >= Self.clear, !passage.isCommon(end)
         else {
-            agreed = 0
+            agreedFar = 0
             return false
         }
-        agree(on: first + best)
-        guard agreed >= Self.confirmLook, count >= Self.lookLetters else { return false }
-        position = last
-        span = nil
+        agreedFar = agreedFar > 0 && Self.agree.contains(end - lastFar) ? agreedFar + 1 : 1
+        lastFar = end
+        guard agreedFar >= Self.confirmSearch, heard.count >= Self.searchLetters else { return false }
+        move(to: end)
         return true
     }
 
-    private mutating func agree(on end: Int) {
-        agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
-        last = end
+    /// Fewest changes between what was heard and any part of the text that ends at each letter, from before the first
+    /// one. Each column of the usual table is kept in the bits of two numbers (Myers, 1999,
+    /// doi.org/10.1145/316542.316550), so that the whole Quran takes a few milliseconds.
+    private static func costs(_ heard: ArraySlice<Unicode.Scalar>, _ text: ArraySlice<Unicode.Scalar>) -> [Int] {
+        // The place of each letter in the block of Arabic of Unicode, where all of them are.
+        var places = [UInt64](repeating: 0, count: 256)
+        for (row, letter) in heard.enumerated() { places[Int(letter.value & 255)] |= 1 << UInt64(row) }
+        let high: UInt64 = 1 << UInt64(heard.count - 1)
+        var more = UInt64.max
+        var less: UInt64 = 0
+        var cost = heard.count
+        var costs = [cost]
+        costs.reserveCapacity(text.count + 1)
+        for letter in text {
+            let same = places[Int(letter.value & 255)]
+            let down = same | less
+            let across = (((same & more) &+ more) ^ more) | same
+            let up = less | ~(across | more)
+            let lower = more & across
+            if up & high != 0 { cost += 1 } else if lower & high != 0 { cost -= 1 }
+            costs.append(cost)
+            more = (lower << 1) | ~(down | (up << 1))
+            less = (up << 1) & down
+        }
+        return costs
     }
 }
 

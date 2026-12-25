@@ -7,7 +7,8 @@ import Foundation
 //
 //   swift run -c release voice-check SHARED_FOLDER FIRST_VERSE LAST_VERSE < SOUND
 //
-// SOUND is raw: 32-bit floats, one channel, 16000 samples per second. The verses are numbered from 1 to 6214.
+// SOUND is raw: 32-bit floats, one channel, 16000 samples per second. The verses are numbered from 1 to 6214. With all
+// of them, the person is looked for in the whole Quran, as in the reader.
 
 let arguments = CommandLine.arguments
 guard arguments.count == 4, let first = Int(arguments[2]), let last = Int(arguments[3]), first <= last else {
@@ -18,11 +19,16 @@ let build = URL(filePath: arguments[1]).appending(path: "build")
 let quran = try QuranDatabase(
     database: build.appending(path: "quran.db"),
     manifest: URL(filePath: arguments[1]).appending(path: "quran/manifest.json"))
-let passage = Passage(verses: try quran.verses(from: first - 1, to: last).map { Letters.of($0.text) })
+let index = try quran.index()
+let isWhole = first == 1 && last == index.verses
+let passage = Passage(
+    verses: try quran.verses(from: first - 1, to: last).map { Letters.of($0.text) },
+    common: isWhole ? Set(index.saidBeforeReciting.map { $0 - 1 }) : [], isSearched: isWhole)
 guard
     let listener = Listener(
         model: build.appending(path: "voice.onnx"), tokens: build.appending(path: "voice-tokens.txt"), passage: passage)
 else { fatalError("The speech model cannot be read. Run `make voice`.") }
+if isWhole { listener.look(in: 0..<0) }
 
 var time = 0.0
 let started = ContinuousClock.now

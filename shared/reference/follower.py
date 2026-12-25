@@ -1,8 +1,9 @@
 """Find where a person is in a known passage, from the letters a speech model hears.
 
 The model gives the letters of the last seconds of sound. They are compared with the passage near the last known
-place only, never with the whole Quran, because many verses look like each other. The numbers were chosen on real
-recordings: see docs/voice-following.md. No text is ever corrected or judged here.
+place first, because many verses look like each other. Only when they are not there, and only if the follower may search,
+they are compared with the whole passage, which can be the whole Quran. The numbers were chosen on real recordings: see
+docs/voice-following.md. No text is ever corrected or judged here.
 """
 
 FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ٲ": "ا", "ٳ": "ا", "ى": "ي", "ئ": "ي", "ے": "ي",
@@ -11,6 +12,7 @@ LETTERS = set("ءابتثجحخدذرزسشصضطظعغفقكلمنهوي")
 
 BACK, AHEAD = 120, 250  # letters compared around the last place
 SHORTEST = 10  # fewer letters than this say nothing
+LONGEST = 64  # the last ones are enough, and each of them fits in one bit of a number
 MOST_ERRORS = 0.3  # part of the letters that may differ
 DISTANCE_COST = 0.001  # for each letter between the last place and the new one, so that the nearest verse wins
 FAR, BEHIND = 25, 20  # a move longer than this must be confirmed longer
@@ -19,8 +21,10 @@ CONFIRM, CONFIRM_FAR = 2, 4  # answers in a row that must agree
 AGREE_BACK, AGREE_AHEAD = 6, 30
 NEARLY = 2  # the last letters of a verse are often not heard
 WAIT = 3.5  # seconds at the end of a verse without a pause and without the next verse
-LOOK_LETTERS, CONFIRM_LOOK = 16, 3  # to find where a person starts on a page
-CLEAR = 0.1  # part of the letters by which every other place on the page must be worse
+SEARCH_LETTERS, CONFIRM_SEARCH = 16, 3  # to find a person anywhere
+CLEAR = 0.15  # part of the letters by which every other place must be worse
+ELSEWHERE = 0.15  # added to the places away from the page or from the last place, so that the nearest verse wins
+AROUND = 1500  # letters around the last place that are not elsewhere
 
 PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
 
@@ -28,6 +32,30 @@ PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
 def letters(text):
     """The letters as the model writes them, without marks, spaces and numbers."""
     return "".join(c for c in text.translate(FOLD) if c in LETTERS)
+
+
+def costs(heard, text):
+    """Fewest changes between `heard` and any part of `text` that ends at each letter, from before the first one.
+
+    Each column of the usual table is kept in the bits of two numbers (Myers, 1999, doi.org/10.1145/316542.316550),
+    so that the whole Quran takes a few milliseconds on a phone.
+    """
+    full, high = (1 << len(heard)) - 1, 1 << (len(heard) - 1)
+    places = {}
+    for i, letter in enumerate(heard):
+        places[letter] = places.get(letter, 0) | 1 << i
+    more, less, cost = full, 0, len(heard)
+    result = [cost]
+    for letter in text:
+        same = places.get(letter, 0)
+        down = same | less
+        across = (((same & more) + more) ^ more) | same
+        up, lower = less | ~(across | more), more & across
+        cost += 1 if up & high else -1 if lower & high else 0
+        result.append(cost)
+        up, lower = up << 1, lower << 1
+        more, less = (lower | ~(down | up)) & full, up & down & full
+    return result
 
 
 class Pause:
@@ -47,13 +75,18 @@ class Pause:
 
 class Follower:
     """`position` counts the letters recited since the start of the passage. `verse` is the verse being recited, and
-    the number of verses once everything is finished."""
+    the number of verses once everything is finished.
 
-    def __init__(self, verses):
+    `common` are verses whose words a person also says outside them, like the words before a recitation. Hearing them
+    does not say where the person is.
+    """
+
+    def __init__(self, verses, common=(), searches=False):
         self.passage = "".join(verses)
         self.ends = []
         for verse in verses:
             self.ends.append((self.ends[-1] if self.ends else 0) + len(verse))
+        self.common, self.searches = [(self.start(v), self.ends[v]) for v in common], searches
         self.move(0)
 
     def start(self, verse):
@@ -64,12 +97,13 @@ class Follower:
         self.position = position
         self.verse = self._finished(position)
         self.last, self.agreed, self.since = position, 0, None
+        self.last_far, self.agreed_far = position, 0
         self.span = None
 
     def look(self, first, last):
-        """The person starts anywhere between these letters. Nothing is known until the place is found."""
+        """The person starts anywhere, probably between these letters. Nothing is known until the place is found."""
         self.move(first)
-        self.span = first, min(last + AHEAD, len(self.passage))
+        self.span = first, last + AHEAD
 
     @property
     def is_looking(self):
@@ -103,44 +137,50 @@ class Follower:
     def _locate(self, heard):
         if len(heard) > SHORTEST + 1:
             heard = heard[1:]  # The window cuts the first letter.
+        heard = heard[-LONGEST:]
         if len(heard) < SHORTEST:
-            self.agreed = 0
+            self.agreed = self.agreed_far = 0
             return False
-        first, last = self.span or (max(0, self.position - BACK), self.position + AHEAD)
-        near = self.passage[first:last]
-        # Fewest changes between what was heard and any part of the passage that ends at each letter.
-        costs = [0] * (len(near) + 1)
-        for i, letter in enumerate(heard, start=1):
-            previous, costs = costs, [i]
-            for j, expected in enumerate(near):
-                costs.append(min(previous[j] + (letter != expected), previous[j + 1] + 1, costs[j] + 1))
-        if self.span:
-            return self._look(first, costs, len(heard))
-        best = min(range(len(costs)), key=lambda j: (
-            costs[j] / len(heard) + DISTANCE_COST * abs(first + j - self.position), j))
-        if costs[best] / len(heard) > MOST_ERRORS:
-            self.agreed = 0
-            return False
+        if not self.span and self._is_near(heard):
+            self.agreed_far = 0
+            return True
+        self.agreed = 0
+        return self.searches and self._search(heard)
+
+    def _is_near(self, heard):
+        first = max(0, self.position - BACK)
+        near = costs(heard, self.passage[first:self.position + AHEAD])
+        best = min(range(len(near)), key=lambda j: (
+            near[j] / len(heard) + DISTANCE_COST * abs(first + j - self.position), j))
         end = first + best
-        self._agree(end)
         is_far = end > self.position + FAR or end < self.position - BEHIND
+        if near[best] / len(heard) > MOST_ERRORS or (is_far and self._is_common(end)):
+            return False
+        self.agreed, self.last = self.agreed + 1 if self.agreed and self._agrees(end, self.last) else 1, end
         if self.agreed >= (CONFIRM_FAR if is_far else CONFIRM) and (not is_far or len(heard) >= FAR_LETTERS):
             self.position = end
         return True
 
-    def _look(self, first, costs, count):
-        best = min(range(len(costs)), key=lambda j: (costs[j], j))
-        others = [cost for j, cost in enumerate(costs) if abs(j - best) > AGREE_AHEAD]
-        # A verse that is twice on the page says nothing alone.
-        if costs[best] / count > MOST_ERRORS or (min(others, default=count) - costs[best]) / count < CLEAR:
-            self.agreed = 0
+    def _search(self, heard):
+        """Looks in the whole passage. A place must be much better than every other one, and more so when it is far."""
+        first, last = self.span or (self.position - AROUND, self.position + AROUND)
+        everywhere = costs(heard, self.passage)
+        scores = [cost / len(heard) + (0 if first <= j <= last else ELSEWHERE) for j, cost in enumerate(everywhere)]
+        end = min(range(len(scores)), key=lambda j: (scores[j], j))
+        other = min(scores[:max(0, end - AGREE_AHEAD)] + scores[end + AGREE_AHEAD + 1:], default=1)
+        if everywhere[end] / len(heard) > MOST_ERRORS or other - scores[end] < CLEAR or self._is_common(end):
+            self.agreed_far = 0
             return False
-        self._agree(first + best)
-        if self.agreed < CONFIRM_LOOK or count < LOOK_LETTERS:
+        self.agreed_far = self.agreed_far + 1 if self.agreed_far and self._agrees(end, self.last_far) else 1
+        self.last_far = end
+        if self.agreed_far < CONFIRM_SEARCH or len(heard) < SEARCH_LETTERS:
             return False
-        self.position, self.span = self.last, None
+        self.move(end)
         return True
 
-    def _agree(self, end):
-        agrees = self.agreed and -AGREE_BACK <= end - self.last <= AGREE_AHEAD
-        self.agreed, self.last = self.agreed + 1 if agrees else 1, end
+    def _is_common(self, end):
+        return any(first < end <= last for first, last in self.common)
+
+    @staticmethod
+    def _agrees(end, last):
+        return -AGREE_BACK <= end - last <= AGREE_AHEAD

@@ -225,7 +225,7 @@
     <string name="reader_size">حجم النصّ</string>
     <string name="reader_voice">متابعة صوتي</string>
     <string name="reader_voice_stop">إيقاف متابعة صوتي</string>
-    <string name="reader_voice_hint">اقرأ من أي آية ظاهرة على الشاشة</string>
+    <string name="reader_voice_hint">اقرأ من أي آية في المصحف</string>
     <string name="reader_voice_refused">يمكنك السماح به من إعدادات الجهاز.</string>
     <string name="reader_surah">سورة %1$s</string>
 

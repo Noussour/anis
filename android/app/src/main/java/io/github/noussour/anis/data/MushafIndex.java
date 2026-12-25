@@ -103,6 +103,14 @@ public final class MushafIndex {
         return verse - surahOf(verse).start();
     }
 
+    /**
+     * The verses that hold the words said before a recitation, An-Nahl 98 and An-Naml 30. Hearing
+     * these words does not mean that the person recites these verses.
+     */
+    public List<Integer> saidBeforeReciting() {
+        return List.of(surahs.get(15).endOf(98), surahs.get(26).endOf(30));
+    }
+
     public int firstPageOf(int verse) {
         return pageFirst[verse - 1];
     }

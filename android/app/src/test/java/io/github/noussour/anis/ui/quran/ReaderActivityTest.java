@@ -158,7 +158,17 @@ public class ReaderActivityTest {
                 screen.onActivity(activity -> assertEquals(1, recited(activity).size()));
             }
 
-            // Far from the voice, the person starts again anywhere on the screen.
+            // The person goes on in another surah, further than a list can scroll in a moment.
+            int page = app.quran().index().firstPageOf(4001);
+            ear.says(ear.passage.startOf(4000), true);
+            settle();
+            settle();
+            screen.onActivity(activity -> {
+                assertPage(activity, page);
+                assertEquals(1, recited(activity).size());
+            });
+
+            // Far from the voice, the person starts again anywhere.
             screen.onActivity(activity -> {
                 ListView list = activity.findViewById(R.id.verses);
                 AbsListView.OnScrollListener listener = shadowOf(list).getOnScrollListener();
@@ -305,6 +315,12 @@ public class ReaderActivityTest {
         ListView list = activity.findViewById(R.id.verses);
         assertFalse(list.getChildCount() == 0);
         assertEquals(new RowOf(index).verse(verse), list.getFirstVisiblePosition());
+    }
+
+    private static void assertPage(Activity activity, int page) {
+        assertEquals(
+                activity.getString(R.string.page, page),
+                activity.<MaterialToolbar>findViewById(R.id.toolbar).getSubtitle().toString());
     }
 
     private static View firstRow(Activity activity) {

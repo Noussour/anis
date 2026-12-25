@@ -5,7 +5,9 @@ import static org.junit.Assert.assertEquals;
 import io.github.noussour.anis.SharedFiles;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Before;
@@ -22,13 +24,26 @@ public class FollowerTest {
 
     @Test
     public void followsLikeTheReference() throws Exception {
+        JSONArray cases = fixture.getJSONArray("cases");
+        for (int i = 0; i < cases.length(); i++) {
+            followsLikeTheReference(cases.getJSONObject(i));
+        }
+    }
+
+    private static void followsLikeTheReference(JSONObject example) throws Exception {
         List<String> verses = new ArrayList<>();
-        JSONArray texts = fixture.getJSONArray("verses");
+        JSONArray texts = example.getJSONArray("verses");
         for (int i = 0; i < texts.length(); i++) {
             verses.add(Letters.of(texts.getString(i)));
         }
-        Follower follower = new Follower(new Passage(verses));
-        JSONArray steps = fixture.getJSONArray("steps");
+        Set<Integer> common = new HashSet<>();
+        JSONArray numbers = example.getJSONArray("common");
+        for (int i = 0; i < numbers.length(); i++) {
+            common.add(numbers.getInt(i));
+        }
+        Follower follower =
+                new Follower(new Passage(verses, common, example.getBoolean("searches")));
+        JSONArray steps = example.getJSONArray("steps");
         for (int i = 0; i < steps.length(); i++) {
             JSONObject step = steps.getJSONObject(i);
             double now = step.getDouble("now");

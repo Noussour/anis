@@ -9,6 +9,7 @@ public final class Follower {
     private static final int BACK = 120;
     private static final int AHEAD = 250;
     private static final int SHORTEST = 10;
+    private static final int LONGEST = 64;
     private static final double MOST_ERRORS = 0.3;
     private static final double DISTANCE_COST = 0.001;
     private static final int FAR = 25;
@@ -20,18 +21,22 @@ public final class Follower {
     private static final int AGREE_AHEAD = 30;
     private static final int NEARLY = 2;
     private static final double WAIT = 3.5;
-    private static final int LOOK_LETTERS = 16;
-    private static final int CONFIRM_LOOK = 3;
-    private static final double CLEAR = 0.1;
+    private static final int SEARCH_LETTERS = 16;
+    private static final int CONFIRM_SEARCH = 3;
+    private static final double CLEAR = 0.15;
+    private static final double ELSEWHERE = 0.15;
+    private static final int AROUND = 1500;
 
     private final Passage passage;
     private int position;
     private int verse;
     private int last;
     private int agreed;
+    private int lastFar;
+    private int agreedFar;
     private double since = -1;
 
-    /** Where the search ends while the place of the person is not known, or 0. */
+    /** Where the page ends while the place of the person is not known, or 0. */
     private int lookUntil;
 
     public Follower(Passage passage) {
@@ -54,16 +59,18 @@ public final class Follower {
         verse = passage.verseAt(place);
         last = place;
         agreed = 0;
+        agreedFar = 0;
         since = -1;
         lookUntil = 0;
     }
 
     /**
-     * The person starts anywhere between these letters. Nothing is known until the place is found.
+     * The person starts anywhere, probably between these letters. Nothing is known until the place
+     * is found.
      */
     public void look(int from, int until) {
         move(from);
-        lookUntil = Math.min(until + AHEAD, passage.length());
+        lookUntil = until + AHEAD;
     }
 
     public boolean isLooking() {
@@ -103,85 +110,113 @@ public final class Follower {
 
     private boolean locate(String all) {
         // The window cuts the first letter.
-        String heard = all.length() > SHORTEST + 1 ? all.substring(1) : all;
+        int first = all.length() > SHORTEST + 1 ? 1 : 0;
+        String heard = all.substring(Math.max(first, all.length() - LONGEST));
         if (heard.length() < SHORTEST) {
             agreed = 0;
+            agreedFar = 0;
             return false;
         }
-        int first = isLooking() ? position : Math.max(0, position - BACK);
-        int until = isLooking() ? lookUntil : Math.min(passage.length(), position + AHEAD);
-        int[] costs = costs(heard, passage.letters.substring(first, until));
-        if (isLooking()) {
-            return look(first, costs, heard.length());
+        if (!isLooking() && isNear(heard)) {
+            agreedFar = 0;
+            return true;
         }
+        agreed = 0;
+        return passage.searched && search(heard);
+    }
+
+    private boolean isNear(String heard) {
+        double count = heard.length();
+        int first = Math.max(0, position - BACK);
+        int until = Math.min(passage.length(), position + AHEAD);
+        int[] costs = costs(heard, passage.letters, first, until);
         int best = 0;
         double bestScore = Double.MAX_VALUE;
         for (int i = 0; i < costs.length; i++) {
-            double score =
-                    costs[i] / (double) heard.length()
-                            + DISTANCE_COST * Math.abs(first + i - position);
+            double score = costs[i] / count + DISTANCE_COST * Math.abs(first + i - position);
             if (score < bestScore) {
                 best = i;
                 bestScore = score;
             }
         }
-        if (costs[best] / (double) heard.length() > MOST_ERRORS) {
-            agreed = 0;
+        int end = first + best;
+        boolean far = end > position + FAR || end < position - BEHIND;
+        if (costs[best] / count > MOST_ERRORS || far && passage.isCommon(end)) {
             return false;
         }
-        int end = first + best;
-        agree(end);
-        boolean far = end > position + FAR || end < position - BEHIND;
+        agreed = agreed > 0 && agrees(end, last) ? agreed + 1 : 1;
+        last = end;
         if (agreed >= (far ? CONFIRM_FAR : CONFIRM) && (!far || heard.length() >= FAR_LETTERS)) {
             position = end;
         }
         return true;
     }
 
-    private boolean look(int first, int[] costs, int count) {
-        int best = 0;
-        for (int i = 1; i < costs.length; i++) {
-            best = costs[i] < costs[best] ? i : best;
-        }
-        int other = count;
+    /**
+     * Looks in the whole passage. A place must be much better than every other one, and more so
+     * when it is far.
+     */
+    private boolean search(String heard) {
+        double count = heard.length();
+        int from = isLooking() ? position : position - AROUND;
+        int until = isLooking() ? lookUntil : position + AROUND;
+        int[] costs = costs(heard, passage.letters, 0, passage.length());
+        double[] scores = new double[costs.length];
+        int end = 0;
         for (int i = 0; i < costs.length; i++) {
-            other = Math.abs(i - best) > AGREE_AHEAD ? Math.min(other, costs[i]) : other;
+            scores[i] = costs[i] / count + (i >= from && i <= until ? 0 : ELSEWHERE);
+            end = scores[i] < scores[end] ? i : end;
         }
-        // A verse that is twice on the page says nothing alone.
-        if (costs[best] / (double) count > MOST_ERRORS
-                || (other - costs[best]) / (double) count < CLEAR) {
-            agreed = 0;
+        double other = 1;
+        for (int i = 0; i < scores.length; i++) {
+            other = Math.abs(i - end) > AGREE_AHEAD ? Math.min(other, scores[i]) : other;
+        }
+        if (costs[end] / count > MOST_ERRORS
+                || other - scores[end] < CLEAR
+                || passage.isCommon(end)) {
+            agreedFar = 0;
             return false;
         }
-        agree(first + best);
-        if (agreed < CONFIRM_LOOK || count < LOOK_LETTERS) {
+        agreedFar = agreedFar > 0 && agrees(end, lastFar) ? agreedFar + 1 : 1;
+        lastFar = end;
+        if (agreedFar < CONFIRM_SEARCH || heard.length() < SEARCH_LETTERS) {
             return false;
         }
-        position = last;
-        lookUntil = 0;
+        move(end);
         return true;
     }
 
-    private void agree(int end) {
-        boolean agrees = agreed > 0 && end - last >= -AGREE_BACK && end - last <= AGREE_AHEAD;
-        agreed = agrees ? agreed + 1 : 1;
-        last = end;
+    private static boolean agrees(int end, int last) {
+        return end - last >= -AGREE_BACK && end - last <= AGREE_AHEAD;
     }
 
     /**
-     * Fewest changes between what was heard and any part of the passage that ends at each letter.
+     * Fewest changes between what was heard and any part of the text that ends at each letter, from
+     * before the first one. Each column of the usual table is kept in the bits of two numbers
+     * (Myers, 1999, doi.org/10.1145/316542.316550), so that the whole Quran takes a few
+     * milliseconds.
      */
-    private static int[] costs(String heard, String near) {
-        int[] costs = new int[near.length() + 1];
+    private static int[] costs(String heard, String text, int from, int until) {
+        // The place of each letter in the block of Arabic of Unicode, where all of them are.
+        long[] places = new long[256];
         for (int row = 0; row < heard.length(); row++) {
-            int diagonal = costs[0];
-            costs[0] = row + 1;
-            for (int column = 0; column < near.length(); column++) {
-                int above = costs[column + 1];
-                int same = heard.charAt(row) == near.charAt(column) ? 0 : 1;
-                costs[column + 1] = Math.min(diagonal + same, Math.min(above, costs[column]) + 1);
-                diagonal = above;
-            }
+            places[heard.charAt(row) & 255] |= 1L << row;
+        }
+        long high = 1L << (heard.length() - 1);
+        long more = -1;
+        long less = 0;
+        int[] costs = new int[until - from + 1];
+        costs[0] = heard.length();
+        for (int i = 1; i < costs.length; i++) {
+            long same = places[text.charAt(from + i - 1) & 255];
+            long down = same | less;
+            long across = (((same & more) + more) ^ more) | same;
+            long up = less | ~(across | more);
+            long lower = more & across;
+            int change = (up & high) != 0 ? 1 : (lower & high) != 0 ? -1 : 0;
+            costs[i] = costs[i - 1] + change;
+            more = (lower << 1) | ~(down | (up << 1));
+            less = (up << 1) & down;
         }
         return costs;
     }

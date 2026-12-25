@@ -49,7 +49,7 @@ public class VoiceService extends Service {
         /** The person is at this letter. */
         void move(int place);
 
-        /** The person starts anywhere between these letters. */
+        /** The person starts anywhere, probably between these letters. */
         void look(int from, int until);
     }
 

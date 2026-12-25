@@ -77,8 +77,11 @@ public final class Listener {
     /// The person moved the text by hand.
     public func move(to place: Int) { follower.move(to: place) }
 
-    /// The person starts anywhere between these letters.
-    public func look(in letters: Range<Int>) { follower.look(in: letters) }
+    /// The person starts anywhere, probably between these letters. What was said before does not count.
+    public func look(in letters: Range<Int>) {
+        sound = []
+        follower.look(in: letters)
+    }
 
     /// Adds one piece of sound. There is an answer after each half second, except when `isLate`: a slow phone then
     /// skips an answer, and never falls behind the voice.

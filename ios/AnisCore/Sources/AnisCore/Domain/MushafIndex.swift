@@ -56,6 +56,10 @@ public struct MushafIndex: Sendable {
     public func firstPage(ofVerse verse: Int) -> Int { pageFirst[verse - 1] }
     public func lastPage(ofVerse verse: Int) -> Int { pageLast[verse - 1] }
 
+    /// The verses that hold the words said before a recitation, An-Nahl 98 and An-Naml 30. Hearing these words does not
+    /// mean that the person recites these verses.
+    public var saidBeforeReciting: [Int] { [surahs[15].start + 98, surahs[26].start + 30] }
+
     /// The verses that start on this page. Empty when one long verse fills it.
     public func verses(startingOnPage page: Int) -> Range<Int> {
         let first = pageFirst.firstIndex { $0 >= page } ?? pageFirst.count

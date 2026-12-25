@@ -13,7 +13,7 @@ The text follows the recitation, on the phone, without a network. Everything els
 
 Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Search near the last position only: 120 letters back, 250 ahead. Never the whole Quran, because similar verses would jump far away.
+1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known.
 2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters.
 3. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
 4. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
@@ -22,16 +22,28 @@ Rules, in [`follower.py`](../shared/reference/follower.py):
 
 In tarawih mode, the microphone icon is gold while words are found, so the person sees that it works before starting to pray.
 
-### In the reader
+### Anywhere in the Quran
 
-Nobody knows where the person starts, so the first words are looked for in the verses on the screen, never in the whole Quran.
+Nobody knows where a person starts in the reader. When the heard letters are not near the last place, they are compared with all the 325,000 letters of the Quran.
 
-1. A place needs 16 letters that fit, and no other place on the page that fits almost as well.
-2. Three answers in a row must agree. Until then nothing is highlighted.
-3. When the person turns the page or scrolls away, the search starts again there.
-4. After 8 seconds without a known word, the search starts again on the page, and the last band stays until another place is found.
+1. A place needs 16 letters that fit, with at most 30% of them wrong, and every other place must be clearly worse: by 15% of the letters.
+2. Three answers in a row must agree. Until then nothing moves. A verse that is in the Quran several times is therefore not placed before the words that follow it.
+3. The verses on the screen, or near the last place, get an advantage of 15%. The nearest of two similar verses wins.
+4. The words said before a recitation look like the end of An-Nahl 98 and An-Naml 30. Hearing them never moves the text. The other words of the prayer that were tried look like no verse.
+5. When the person turns the page, what was heard before is forgotten, and the search starts on the new page.
 
-Measured on 280 starts anywhere on a page, from 14 recordings, in a studio and in a simulated room: no wrong place, and every place found. Half of them were found in 4 seconds and 9 out of 10 in 8.6. These are professional reciters, so expect longer times from other people.
+Comparing with the whole Quran is a known problem, approximate string matching. The method is the one of [Myers, 1999](https://doi.org/10.1145/316542.316550), which keeps a column of the table in the bits of one number. No index and no other library is needed.
+
+Measured on 14 recordings, in a studio and in a simulated room:
+
+| The person | Cases | Found | Wrong | Half within | 90% within |
+|---|---|---|---|---|---|
+| starts on the page shown | 280 | 280 | 0 | 4.5 s | 9 s |
+| starts on another page, anywhere | 280 | 261 in 16 s | 0 | 5.5 s | 10 s |
+| goes on in another surah without a pause | 84 | 73 in 18 s | 1, three verses from the right one | 7 s | 11 s |
+| recites on, over 12,900 answers | 28 recordings | | 0 jumps to another surah | | |
+
+The recordings are of surahs 36 and 67 by professional reciters, so expect longer times from other people, and in surahs with many similar verses.
 
 ## Technology
 
@@ -59,7 +71,7 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
 ```
 
-It plays a file through the code of the iPhone app and prints the verse shown at each half second. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+It plays a file through the code of the iPhone app and prints the verse shown at each half second. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
 
 ## Results, 24 December 2026
 

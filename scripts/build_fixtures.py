@@ -52,50 +52,49 @@ def planner():
 
 
 def follower():
-    """Made-up letters, never the Quran: a person recites, repeats a verse, stops, says something else and goes on."""
+    """Made-up letters, never the Quran."""
     dice = random.Random(604)
     alphabet = sorted(LETTERS)
 
     def word(length):
         return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
 
-    verses = [word(n) for n in (22, 9, 41, 30, 64, 18, 35, 120, 27, 50, 33, 45)]
-    verses[6] = verses[3][:24] + word(11)  # Two verses that begin alike
-    passage = Follower(verses)
-    # What is said, letter by letter: (letter or None for silence, whether it is a pause)
-    said = []
+    def follow(verses, said, common=(), searches=False, moves=None, looks=None):
+        """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
+        passage = Follower(verses, common, searches)
+        sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
+        for part in said:
+            starts.append(len(sound) // 2 + 1)
+            sound += [(None, True)] * int(part * 4) if isinstance(part, (int, float)) else [(c, False) for c in part]
+        looks = {starts[part]: span for part, span in (looks or {}).items()}
+        steps = []
+        for step in range(1, len(sound) // 2):
+            until = 2 * step  # Four letters a second, one answer each half second
+            window = [c for c, _ in sound[max(0, until - 28):until] if c]
+            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
+            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / 2}
+            if step in (moves or {}):
+                case["move"] = passage.start(moves[step])
+                passage.move(case["move"])
+            if step in looks:
+                case["look"] = [passage.start(verse) for verse in looks[step]]
+                passage.look(*case["look"])
+            case["found"] = passage.hear(heard, case["pause"], case["now"])
+            case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
+                     "looking": passage.is_looking}
+            steps.append(case)
+        return {"verses": verses, "common": list(common), "searches": searches, "steps": steps}
 
-    def say(text, silence):
-        said.extend([(c, False) for c in text] + [(None, True)] * silence)
-
-    for verse in (0, 1, 2, 3, 3, 4, 5, 6):
-        say(verses[verse], 3 if verse % 3 else 0)
-    say("", 60)
-    say(word(90), 30)  # Another text
-    for verse in (7, 8, 9, 10, 11):
-        say(verses[verse], 2)
-    say("", 10)
-    looks = len(said)
-    # The person starts in the middle, with the end of a verse that is there twice.
-    for verse in (6, 7, 8):
-        say(verses[verse], 2)
-
-    steps = []
-    for step in range(1, len(said) // 2):
-        until = 2 * step  # Four letters a second, one answer each half second
-        window = [c for c, _ in said[max(0, until - 28):until] if c]
-        heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-        case = {"heard": heard, "pause": said[until - 1][1], "now": step / 2}
-        if step in (40, 150):
-            case["move"] = passage.start(1 if step == 40 else 8)
-            passage.move(case["move"])
-        if until - 2 == looks + looks % 2:
-            case["look"] = [passage.start(1), passage.start(8)]
-            passage.look(*case["look"])
-        case["found"] = passage.hear(heard, case["pause"], case["now"])
-        case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
-                 "looking": passage.is_looking}
-        steps.append(case)
+    # A person recites, repeats a verse, stops, says something else and goes on.
+    v = [word(n) for n in (22, 9, 41, 30, 64, 18, 35, 120, 27, 50, 33, 45)]
+    v[6] = v[3][:24] + word(11)  # Two verses that begin alike
+    near = follow(v, [v[0], v[1], 0.75, v[2], 0.75, v[3], v[3], v[4], 0.75, v[5], 0.75, v[6], 15, word(90), 7.5,
+                      v[7], 0.5, v[8], 0.5, v[9], 0.5, v[10], 0.5, v[11], 3], moves={40: 1, 150: 8})
+    # A person starts on the page or not, after words that are also in verse 60, and goes on far away without a pause.
+    w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
+    w[90] = w[12]  # Twice, so the nearest one is the right one
+    far = follow(w, [w[60], 1, w[12], w[13], w[100], w[101], w[102], word(60), 2, w[60], w[3], w[4], 8, w[60][-20:],
+                     w[90], w[91], w[92], 3], common=[60], searches=True, looks={0: (10, 15), 12: (88, 95)})
 
     pause, levels = Pause(), []
     for i in range(140):
@@ -103,7 +102,7 @@ def follower():
         pause.add(level)
         levels.append([level, pause.is_pause])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
-    return {"verses": verses, "steps": steps, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    return {"cases": [near, far], "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
 
 
 def schedules():

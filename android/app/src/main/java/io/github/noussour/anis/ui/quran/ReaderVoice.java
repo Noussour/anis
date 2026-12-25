@@ -21,6 +21,7 @@ import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.Lifecycle;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.domain.Letters;
@@ -31,15 +32,15 @@ import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Follows a person who reads aloud from the reader (FR-043). The person starts at any verse on the
- * screen. The verse being recited has a band behind it, and the list scrolls with it.
+ * Follows a person who reads aloud from the reader (FR-043). The person starts at any verse of the
+ * Quran, first looked for on the screen. The verse being recited has a band behind it, and the list
+ * goes with it.
  */
 final class ReaderVoice {
-    /** Answers without a known word before the person is looked for again: 8 seconds. */
-    private static final int LOST = 16;
-
     /** The line being recited goes to the upper third when it is lower than this. */
     private static final float LOWEST = 0.75f;
 
@@ -48,6 +49,7 @@ final class ReaderVoice {
     private final ListView list;
     private final ReaderAdapter adapter;
     private final List<Verse> verses;
+    private final MushafIndex index;
     private final ActivityResultLauncher<String> permission;
 
     @Nullable private Passage passage;
@@ -55,8 +57,6 @@ final class ReaderVoice {
 
     /** The verse being recited, or 0 before it is known. */
     private int recited;
-
-    private int lost;
 
     /** The person left the last place, but an answer about it can still come. */
     private boolean leaves;
@@ -90,7 +90,12 @@ final class ReaderVoice {
     }
 
     ReaderVoice(
-            Screen screen, ActivityReaderBinding views, ReaderAdapter adapter, List<Verse> verses) {
+            Screen screen,
+            ActivityReaderBinding views,
+            ReaderAdapter adapter,
+            List<Verse> verses,
+            MushafIndex index) {
+        this.index = index;
         this.screen = screen;
         this.views = views;
         this.list = views.verses;
@@ -133,7 +138,11 @@ final class ReaderVoice {
                         for (Verse verse : verses) {
                             letters.add(Letters.of(verse.text()));
                         }
-                        return new Passage(letters);
+                        Set<Integer> common =
+                                index.saidBeforeReciting().stream()
+                                        .map(verse -> verse - 1)
+                                        .collect(Collectors.toSet());
+                        return new Passage(letters, common, true);
                     },
                     made -> {
                         passage = made;
@@ -202,10 +211,6 @@ final class ReaderVoice {
             return;
         }
         leaves = false;
-        lost = answer.found() ? 0 : lost + 1;
-        if (lost == LOST) {
-            look(); // The person may go on somewhere else.
-        }
         if (answer.place() >= 0) {
             int verse = Math.min(passage.verseAt(answer.place()), passage.verses() - 1);
             int start = passage.startOf(verse);
@@ -240,7 +245,10 @@ final class ReaderVoice {
                 && verse.getTop() + down <= height * LOWEST) {
             return;
         }
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        boolean near =
+                row >= list.getFirstVisiblePosition() - 1
+                        && row <= list.getLastVisiblePosition() + 1;
+        if (near && ValueAnimator.areAnimatorsEnabled()) {
             int time = screen.getResources().getInteger(R.integer.motion_calm);
             list.smoothScrollToPositionFromTop(row, height / 3 - down, time);
         } else {
@@ -272,9 +280,8 @@ final class ReaderVoice {
         }
     }
 
-    /** Looks for the person in the verses on the screen. */
+    /** Looks for the person, first in the verses on the screen. */
     private void look() {
-        lost = 0;
         if (session != null && session.ear != null && passage != null) {
             int first = adapter.verseAt(list.getFirstVisiblePosition());
             int last = adapter.verseAt(list.getLastVisiblePosition());

@@ -1,6 +1,7 @@
 package io.github.noussour.anis.domain;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * The letters of some verses, one after the other, as {@link Letters} writes them. A place in it is
@@ -9,8 +10,22 @@ import java.util.List;
 public final class Passage {
     final String letters;
     private final int[] ends;
+    private final Set<Integer> common;
+    final boolean searched;
 
+    /** A known part, where the person is always near the last place. */
     public Passage(List<String> verses) {
+        this(verses, Set.of(), false);
+    }
+
+    /**
+     * @param common verses whose words a person also says outside them, like the words before a
+     *     recitation: hearing them does not say where the person is
+     * @param searched whether a person who is not near the last place is looked for everywhere
+     */
+    public Passage(List<String> verses, Set<Integer> common, boolean searched) {
+        this.searched = searched;
+        this.common = common;
         letters = String.join("", verses);
         ends = new int[verses.size()];
         int end = 0;
@@ -43,5 +58,14 @@ public final class Passage {
             verse++;
         }
         return verse;
+    }
+
+    boolean isCommon(int end) {
+        for (int verse : common) {
+            if (startOf(verse) < end && end <= endOf(verse)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

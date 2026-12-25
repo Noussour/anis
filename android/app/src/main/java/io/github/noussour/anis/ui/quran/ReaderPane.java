@@ -102,7 +102,7 @@ final class ReaderPane {
                 new ReaderAdapter(text.verses(), index, text.font(), app.settings().readingSize());
         views.loading.setVisibility(View.GONE);
         views.verses.setAdapter(adapter);
-        voice = new ReaderVoice(screen, views, adapter, text.verses());
+        voice = new ReaderVoice(screen, views, adapter, text.verses(), index);
         goTo(asked > 0 ? asked : Math.max(app.settings().readingVerse(userId), 1));
         views.verses.setOnScrollListener(
                 new AbsListView.OnScrollListener() {

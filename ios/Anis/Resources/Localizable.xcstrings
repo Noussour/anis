@@ -2834,13 +2834,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اقرأ من أي آية في هذه الصفحة"
+            "value": "اقرأ من أي آية في المصحف"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite from any verse of this page"
+            "value": "Recite from any verse of the Quran"
           }
         }
       }
