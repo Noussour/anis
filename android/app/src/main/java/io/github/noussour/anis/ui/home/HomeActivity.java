@@ -51,6 +51,7 @@ public class HomeActivity extends Screen {
         LargeText.stack(views.nextPrayer);
         views.tonight.setVisibility(View.INVISIBLE);
         views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
+        views.prayNow.setOnClickListener(view -> PrepareActivity.choose(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
         views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
         views.times.setOnClickListener(view -> openSection(R.id.section_prayers));

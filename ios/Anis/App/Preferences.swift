@@ -34,6 +34,10 @@ final class Preferences {
     var tarawihSize: Double { didSet { defaults.set(tarawihSize, forKey: "tarawihSize") } }
     var advance: Advance { didSet { defaults.set(advance.rawValue, forKey: "advance") } }
     var speed: Int { didSet { defaults.set(speed, forKey: "speed") } }
+    /// The verses of each rak'a in the last prayer outside a khatma, because people often recite the same ones.
+    var chosenRakaat: [Range<Int>] {
+        didSet { defaults.set(try? JSONEncoder().encode(chosenRakaat), forKey: "chosenRakaat") }
+    }
     /// City of a guest. A person has one in the account.
     var guestCity: String { didSet { defaults.set(guestCity, forKey: "city") } }
     var reminds: Bool { didSet { defaults.set(reminds, forKey: "reminder") } }
@@ -54,6 +58,8 @@ final class Preferences {
         tarawihSize = defaults.double(forKey: "tarawihSize").clamped(to: Self.tarawihSizes)
         advance = defaults.string(forKey: "advance").flatMap(Advance.init) ?? .tap
         speed = defaults.integer(forKey: "speed").clamped(to: Pace.speeds)
+        let chosen = defaults.data(forKey: "chosenRakaat")
+        chosenRakaat = chosen.flatMap { try? JSONDecoder().decode([Range<Int>].self, from: $0) } ?? []
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
         reminds = defaults.bool(forKey: "reminder")
         reminderLead = defaults.integer(forKey: "reminderLead")

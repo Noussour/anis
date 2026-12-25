@@ -342,4 +342,18 @@
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>
+
+    <!-- A prayer with chosen verses -->
+    <string name="verses_pray">صلِّ الآن</string>
+    <string name="verses_title">آياتك</string>
+    <string name="verses_choose">اختر الآيات</string>
+    <string name="verses_add">أضف ركعة</string>
+    <string name="verses_remove">إزالة الركعة %1$d</string>
+    <string name="verses_none">أو اختر «بالصوت» دون تحديد آيات: يفتح النص حيث تقرأ.</string>
+    <string name="verses_from">من</string>
+    <string name="verses_to">إلى</string>
+    <string name="verses_not_saved">هذه الصلاة خارج الختمة، فلا يُسجَّل منها شيء.</string>
+    <string name="verses_disputed">اختلف العلماء في القراءة من الشاشة في الصلاة</string>
+    <string name="verses_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة، وتختلف أقوالهم بين الفريضة والنافلة. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
+    <string name="prayer_anywhere">اقرأ، وسيفتح النص حيث أنت</string>
 </resources>

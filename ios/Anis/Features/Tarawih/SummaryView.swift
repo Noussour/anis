@@ -32,13 +32,13 @@ struct SummaryView: View {
     var body: some View {
         TwoPanes {
             Group {
-                if draft.kind == .tarawih { arches } else { lastVerse }
+                if draft.kind == .tarawih, !isChosen { arches } else { lastVerse }
             }
             .padding(Space.x5)
             .readable()
         } second: {
             VStack(spacing: Space.x6) {
-                if draft.kind == .tarawih { lastVerse }
+                if draft.kind == .tarawih, !isChosen { lastVerse }
                 if draft.khatmaID != nil, plan != nil { MinutesStepper(minutes: $minutes) }
             }
             .padding(Space.x5)
@@ -68,7 +68,7 @@ struct SummaryView: View {
         }
         .foregroundStyle(Color(.anisText))
         .background(Color(.anisBackground))
-        .navigationTitle(draft.kind.part(draft.nightNumber))
+        .navigationTitle(isChosen ? "verses.title" : draft.kind.part(draft.nightNumber))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if draft.khatmaID != nil {
@@ -90,9 +90,12 @@ struct SummaryView: View {
         .failureAlert($failed)
     }
 
+    /// Verses that the person chose belong to no khatma, so there is nothing to confirm.
+    private var isChosen: Bool { draft.night.rakaaStarts != nil }
+
     @ViewBuilder private var lastVerse: some View {
         if draft.khatmaID == nil {
-            Text("tarawih.exampleNotSaved")
+            Text(isChosen ? "verses.notSaved" : "tarawih.exampleNotSaved")
                 .anisText(.body)
                 .foregroundStyle(Color(.anisTextMuted))
                 .multilineTextAlignment(.center)

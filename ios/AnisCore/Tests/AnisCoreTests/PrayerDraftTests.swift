@@ -160,6 +160,16 @@ final class PrayerDraftTests {
         #expect(started(1).kind == .tarawih)
     }
 
+    /// FR-058: chosen verses are a prayer, even with one rak'a, and they come back after a restart.
+    @Test(arguments: [[], [5..<9], [20..<22, 4..<5]]) func chosenVersesAreFoundAgain(_ rakaat: [Range<Int>]) throws {
+        let draft = PrayerDraft(
+            khatmaID: nil, nightNumber: 0, night: .chosen(rakaat, of: 6214), started: Self.start)
+        #expect(draft.kind == .tarawih)
+        drafts.save(draft, of: sara)
+        try restart()
+        #expect(drafts.read(of: sara) == draft)
+    }
+
     private func started(_ khatma: Int64?, row: Int = 0, rakaat: Int = 0, seconds: Double = 0) -> PrayerDraft {
         var draft = PrayerDraft(khatmaID: khatma, nightNumber: 2, night: Self.night, started: Self.start)
         draft.move(toRow: row, rakaat: rakaat, at: Self.start + seconds)

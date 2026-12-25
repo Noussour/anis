@@ -15,6 +15,26 @@ struct TarawihTests {
             ])
     }
 
+    // FR-058: any verses, in any order, and the same ones twice.
+    @Test func keepsTheChosenVersesInTheirOrder() {
+        let chosen = PrayerText(night: .chosen([20..<22, 4..<5, 20..<22], of: 6214))
+        #expect(
+            chosen.rows == [
+                .verse(id: 21, rakaa: 1), .verse(id: 22, rakaa: 1), .mark(rakaa: 1), .verse(id: 5, rakaa: 2),
+                .mark(rakaa: 2), .verse(id: 21, rakaa: 3), .verse(id: 22, rakaa: 3), .mark(rakaa: 3),
+            ])
+        #expect((0...3).map(chosen.verses) == [0, 2, 3, 5])
+        #expect((0...3).map(text.verses) == [0, 2, 2, 5])
+    }
+
+    // FR-058
+    @Test func isAnywhereWhenNothingIsChosen() {
+        let anywhere = Night.chosen([], of: 6214)
+        #expect(anywhere.isAnywhere && !anywhere.isEmpty)
+        #expect(anywhere.parts == [0..<6214])
+        #expect(!text.night.isAnywhere)
+    }
+
     // FR-057
     @Test func knowsWhereTheRakaatStop() {
         #expect(text.end(after: 0) == 10)

@@ -6,7 +6,8 @@ struct PrepareView: View {
     /// A size of 87 is readable from one metre, see docs/design-system.md.
     private static let sizePerMetre = 87.0
 
-    let plan: KhatmaPlan
+    /// Nil for a prayer outside a khatma, with verses that the person chooses here (FR-058).
+    let plan: KhatmaPlan?
     let start: (PrayerDraft) -> Void
 
     @Environment(AppModel.self) private var app
@@ -23,6 +24,7 @@ struct PrepareView: View {
             preview
         } second: {
             VStack(spacing: Space.x6) {
+                if plan == nil { ChosenVerses(rakaat: $preferences.chosenRakaat) }
                 distance(size: $preferences.tarawihSize)
                 HStack(alignment: .top, spacing: Space.x2) {
                     choice(.tap, "advance.tap", .iconTap)
@@ -52,7 +54,7 @@ struct PrepareView: View {
                 IconLabel("tarawih.start", kind.icon)
             }
             .buttonStyle(.accent)
-            .disabled(plan.schedule.next == nil)
+            .disabled(night == nil)
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
@@ -70,20 +72,31 @@ struct PrepareView: View {
                 }
             }
         }
-        .task { await load() }
+        .task(id: night) { await load() }
         .alert("microphone.refused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
-        .alert("tarawih.voluntary", isPresented: $explains) {
+        .alert(noticeTitle, isPresented: $explains) {
             Button("action.close", role: .cancel) {}
         } message: {
-            Text("tarawih.notice")
+            Text(plan == nil ? "verses.notice" : "tarawih.notice")
         }
     }
 
-    private var kind: KhatmaKind { plan.khatma.draft.kind }
+    private var kind: KhatmaKind { plan?.khatma.draft.kind ?? .tarawih }
+
+    /// What will be recited. Nil when there is nothing to start. Only the voice can find verses that were not chosen.
+    private var night: Night? {
+        guard let plan else {
+            let rakaat = preferences.chosenRakaat
+            return rakaat.isEmpty && preferences.advance != .voice ? nil : .chosen(rakaat, of: app.index.verses)
+        }
+        return plan.schedule.next?.verses.flatMap { $0.isEmpty ? nil : $0 }
+    }
 
     private var title: String {
-        plan.schedule.next?.verses.map { app.index.range($0, in: locale) } ?? ""
+        plan == nil ? String(localized: "verses.title") : night.map { app.index.range($0, in: locale) } ?? ""
     }
+
+    private var noticeTitle: LocalizedStringKey { plan == nil ? "verses.disputed" : "tarawih.voluntary" }
 
     /// The first words, at the size of the prayer.
     private var preview: some View {
@@ -143,7 +156,7 @@ struct PrepareView: View {
         Button {
             explains = true
         } label: {
-            IconLabel("tarawih.voluntary", .iconInfo)
+            IconLabel(noticeTitle, .iconInfo)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisTextMuted))
                 .frame(maxWidth: .infinity, minHeight: Size.touch, alignment: .leading)
@@ -164,16 +177,15 @@ struct PrepareView: View {
     private func load() async {
         // The permission may have been taken back in the settings of the phone.
         if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .tap }
-        guard let night = plan.schedule.next?.verses else { return }
-        firstVerse = try? await app.read { try $0.quran.verses(from: night.start, to: night.start + 1).first }
+        let start = night?.start ?? 0
+        firstVerse = try? await app.read { try $0.quran.verses(from: start, to: start + 1).first }
     }
 
     private func begin() {
-        guard let next = plan.schedule.next, let night = next.verses, !night.isEmpty else { return }
+        guard let night else { return }
+        let khatma = plan.flatMap { $0.khatma.isExample ? nil : $0.khatma.id }
         start(
-            PrayerDraft(
-                khatmaID: plan.khatma.isExample ? nil : plan.khatma.id, nightNumber: next.night, night: night,
-                started: .now))
+            PrayerDraft(khatmaID: khatma, nightNumber: plan?.schedule.next?.night ?? 0, night: night, started: .now))
     }
 }
 

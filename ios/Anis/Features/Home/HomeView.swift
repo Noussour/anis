@@ -51,6 +51,11 @@ struct HomeView: View {
             } label: {
                 TileLabel("tab.quran", .iconBookmark)
             }
+            Button {
+                app.prayWithChosenVerses()
+            } label: {
+                TileLabel("verses.pray", .iconArch)
+            }
             NavigationLink {
                 QiblaView()
             } label: {

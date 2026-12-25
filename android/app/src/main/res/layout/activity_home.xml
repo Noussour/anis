@@ -177,6 +177,13 @@
                 app:icon="@drawable/ic_bookmark" />
 
             <io.github.noussour.anis.ui.TileView
+                android:id="@+id/pray_now"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/verses_pray"
+                app:icon="@drawable/ic_arch" />
+
+            <io.github.noussour.anis.ui.TileView
                 android:id="@+id/qibla"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

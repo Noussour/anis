@@ -51,7 +51,10 @@ public class SummaryActivity extends Screen {
         rakaat = savedInstanceState == null ? draft.rakaat() : savedInstanceState.getInt(RAKAAT);
         views = ActivitySummaryBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
-        views.toolbar.setTitle(new Words(this).part(draft.kind(), draft.night()));
+        views.toolbar.setTitle(
+                draft.verses().isChosen()
+                        ? getString(R.string.verses_title)
+                        : new Words(this).part(draft.kind(), draft.night()));
         views.toolbar.getMenu().findItem(R.id.discard).setVisible(!draft.isExample());
         views.toolbar.setOnMenuItemClickListener(item -> {
             askToDiscard();
@@ -59,7 +62,7 @@ public class SummaryActivity extends Screen {
         });
         views.minutes.setWords(new Words(this)::minutes);
         views.minutes.setValue(draft.minutes());
-        if (draft.kind() == KhatmaKind.TARAWIH) {
+        if (draft.kind() == KhatmaKind.TARAWIH && !draft.verses().isChosen()) {
             showArches();
         } else {
             views.rakaatCount.setVisibility(View.GONE);
@@ -97,6 +100,8 @@ public class SummaryActivity extends Screen {
         }
         khatma = newKhatma;
         if (draft.isExample()) {
+            views.notSaved.setText(
+                    draft.verses().isChosen() ? R.string.verses_not_saved : R.string.summary_guest);
             views.notSaved.setVisibility(View.VISIBLE);
             views.submit.setText(R.string.summary_done);
             views.submit.setEnabled(true);

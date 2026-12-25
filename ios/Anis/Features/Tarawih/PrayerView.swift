@@ -36,15 +36,20 @@ struct PrayerView: View {
             }
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)
-            ProgressLine(value: move?.progress ?? 0)
-                .accessibilityLabel(draft.kind == .tarawih ? "rakaa.progress" : "reading.progress")
-                .padding(.horizontal, Space.x5)
-                .padding(.bottom, Space.x4)
-            if let content {
+            // Nobody knows how long a rak'a will be when its verses were not chosen.
+            if !draft.night.isAnywhere {
+                ProgressLine(value: move?.progress ?? 0)
+                    .accessibilityLabel(draft.kind == .tarawih ? "rakaa.progress" : "reading.progress")
+                    .padding(.horizontal, Space.x5)
+                    .padding(.bottom, Space.x4)
+            }
+            if isUnknown {
+                hint
+            } else if let content {
                 PrayerTextView(
                     text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
                     surahs: content.surahs, size: preferences.tarawihSize, advance: preferences.advance,
-                    speed: preferences.speed, startRow: draft.row, startRakaat: draft.rakaat,
+                    speed: preferences.speed, startRow: startRow(in: content), startRakaat: draft.rakaat,
                     isActive: scenePhase == .active, heard: voice.place, onMove: remember, onTurn: voice.move
                 )
                 // A tap beside the notch counts too.
@@ -84,7 +89,7 @@ struct PrayerView: View {
             }
             .accessibilityElement()
             .accessibilityLabel(Text("quran.page \(page.number)"))
-            if draft.kind == .tarawih {
+            if draft.kind == .tarawih, !draft.night.isAnywhere {
                 Label {
                     Text("part.of \(page.rakaa) \(draft.night.rakaaEnds.count)")
                 } icon: {
@@ -97,17 +102,41 @@ struct PrayerView: View {
         .anisText(.label)
     }
 
+    /// Without chosen verses, there is no page to show before the voice is found once.
+    private var isUnknown: Bool { draft.night.isAnywhere && draft.row == 0 && move == nil && voice.place == nil }
+
+    private var hint: some View {
+        VStack(spacing: Space.x5) {
+            Image(.iconVoice).resizable().scaledToFit().frame(width: Size.touch)
+            Text(voice.isListening || content == nil ? "prayer.anywhere" : "microphone.refused")
+                .anisText(.title)
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(Color(.anisPrayerDim))
+        .padding(Space.x6)
+        .frame(maxWidth: Room.readable, maxHeight: .infinity)
+    }
+
+    private func startRow(in content: Content) -> Int {
+        guard draft.night.isAnywhere, draft.row == 0, let place = voice.place else { return draft.row }
+        return min(content.passage.verse(at: place), content.verses.count - 1)
+    }
+
     private func load() async {
         let night = draft.night
-        guard let verses = try? await app.read({ try $0.quran.verses(from: night.start, to: night.end) }) else {
-            return
-        }
+        guard
+            let verses = try? await app.read({ library in
+                try night.parts.flatMap { try library.quran.verses(from: $0.lowerBound, to: $0.upperBound) }
+            })
+        else { return }
         let text = PrayerText(night: night)
         let surahs = verses.reduce(into: [Int: String]()) { names, verse in
             let surah = app.index.surah(ofVerse: verse.id)
             if surah.firstVerse == verse.id { names[verse.id] = surah.nameArabic }
         }
-        let passage = Passage(verses: verses.map { Letters.of($0.text) })
+        let common = night.isAnywhere ? app.index.saidInPrayer.map { $0 - 1 } : []
+        let passage = Passage(
+            verses: verses.map { Letters.of($0.text) }, common: Set(common), isSearched: night.isAnywhere)
         content = Content(
             verses: verses, passage: passage, text: text, pages: text.pages(in: app.index), surahs: surahs)
         listen()
@@ -117,6 +146,10 @@ struct PrayerView: View {
     private func listen() {
         guard preferences.advance == .voice, let content, scenePhase == .active else {
             voice.stop()
+            return
+        }
+        if isUnknown {
+            voice.start(content.passage, from: .somewhere(0..<0))
             return
         }
         let row = min((app.draft ?? draft).row, content.text.rows.count - 1)

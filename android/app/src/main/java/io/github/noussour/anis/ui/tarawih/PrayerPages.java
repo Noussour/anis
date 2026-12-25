@@ -169,9 +169,8 @@ final class PrayerPages {
 
     /** How much of this rak'a is before a letter, from 0 to 1. */
     float progress(int rakaa, int place) {
-        int first = text.endAfter(0);
-        int start = passage.startOf(text.endAfter(rakaa - 1) - first);
-        int end = passage.startOf(text.endAfter(rakaa) - first);
+        int start = passage.startOf(text.versesIn(rakaa - 1));
+        int end = passage.startOf(text.versesIn(rakaa));
         return Math.max(0, Math.min((place - start) / (float) Math.max(end - start, 1), 1));
     }
 

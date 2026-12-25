@@ -11,7 +11,7 @@ public final class Passage {
     final String letters;
     private final int[] ends;
     private final Set<Integer> common;
-    final boolean searched;
+    private final boolean searched;
 
     /** A known part, where the person is always near the last place. */
     public Passage(List<String> verses) {
@@ -33,6 +33,10 @@ public final class Passage {
             end += verses.get(i).length();
             ends[i] = end;
         }
+    }
+
+    public boolean isSearched() {
+        return searched;
     }
 
     public int length() {
@@ -60,9 +64,17 @@ public final class Passage {
         return verse;
     }
 
-    boolean isCommon(int end) {
+    /**
+     * Whether what was heard is common: its end, or its middle, because the end can be a few
+     * letters too far.
+     */
+    boolean isCommon(int end, int count) {
+        return isCommon(end) || isCommon(end - count / 2);
+    }
+
+    private boolean isCommon(int place) {
         for (int verse : common) {
-            if (startOf(verse) < end && end <= endOf(verse)) {
+            if (startOf(verse) < place && place <= endOf(verse)) {
                 return true;
             }
         }

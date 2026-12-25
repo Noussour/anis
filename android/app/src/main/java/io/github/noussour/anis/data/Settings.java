@@ -2,6 +2,10 @@ package io.github.noussour.anis.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
+import io.github.noussour.anis.domain.Night;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Choices of this phone, kept in SharedPreferences. They exist without an account. */
 public final class Settings {
@@ -90,6 +94,27 @@ public final class Settings {
 
     public void setSpeed(int speed) {
         store.edit().putInt("speed", speed).apply();
+    }
+
+    /**
+     * The verses of each rak'a in the last prayer outside a khatma, because people often recite the
+     * same ones.
+     */
+    public List<Night.Part> chosenRakaat() {
+        List<Night.Part> rakaat = new ArrayList<>();
+        for (String part : TextUtils.split(store.getString("chosenRakaat", ""), ",")) {
+            String[] ends = part.split("-");
+            rakaat.add(new Night.Part(Integer.parseInt(ends[0]), Integer.parseInt(ends[1])));
+        }
+        return rakaat;
+    }
+
+    public void setChosenRakaat(List<Night.Part> rakaat) {
+        List<String> parts = new ArrayList<>();
+        for (Night.Part part : rakaat) {
+            parts.add(part.start() + "-" + part.end());
+        }
+        store.edit().putString("chosenRakaat", TextUtils.join(",", parts)).apply();
     }
 
     /** Code of a wilaya in cities.json. */

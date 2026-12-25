@@ -75,6 +75,8 @@ struct VersePicker: View {
     /// Verses that may be chosen, by their place in the mushaf.
     let range: ClosedRange<Int>
     @Binding var verse: Int
+    /// Which end of a surah is proposed when the person changes it.
+    var opensAtEnd = true
 
     @Environment(\.locale) private var locale
 
@@ -104,7 +106,8 @@ struct VersePicker: View {
         Binding {
             index.surah(ofVerse: verse).number
         } set: { number in
-            verse = index.surahs[number - 1].end.clamped(to: range)
+            let surah = index.surahs[number - 1]
+            verse = (opensAtEnd ? surah.end : surah.firstVerse).clamped(to: range)
         }
     }
 }

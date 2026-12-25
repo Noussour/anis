@@ -4,7 +4,8 @@ import SwiftUI
 /// Prepare, pray, confirm. Nothing is asked after the prayer starts.
 struct TarawihFlow: View {
     private enum Stage {
-        case prepare(KhatmaPlan)
+        /// Nil when the person chooses the verses.
+        case prepare(KhatmaPlan?)
         case pray(PrayerDraft)
         case confirm(PrayerDraft)
     }
@@ -17,6 +18,7 @@ struct TarawihFlow: View {
         stage =
             switch entry {
             case .prepare(let plan): .prepare(plan)
+            case .choose: .prepare(nil)
             case .confirm(let draft): .confirm(draft)
             }
     }

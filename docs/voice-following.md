@@ -29,7 +29,7 @@ Nobody knows where a person starts in the reader. When the heard letters are not
 1. A place needs 16 letters that fit, with at most 30% of them wrong, and every other place must be clearly worse: by 15% of the letters.
 2. Three answers in a row must agree. Until then nothing moves. A verse that is in the Quran several times is therefore not placed before the words that follow it.
 3. The verses on the screen, or near the last place, get an advantage of 15%. The nearest of two similar verses wins.
-4. The words said before a recitation look like the end of An-Nahl 98 and An-Naml 30. Hearing them never moves the text. The other words of the prayer that were tried look like no verse.
+4. The words said before a recitation look like the end of An-Nahl 98 and An-Naml 30. Hearing them never moves the text. The end of what was heard can be a few letters too far, so its middle counts too. The other words of the prayer that were tried look like no verse.
 5. When the person turns the page, what was heard before is forgotten, and the search starts on the new page.
 
 Comparing with the whole Quran is a known problem, approximate string matching. The method is the one of [Myers, 1999](https://doi.org/10.1145/316542.316550), which keeps a column of the table in the bits of one number. No index and no other library is needed.
@@ -42,6 +42,8 @@ Measured on 14 recordings, in a studio and in a simulated room:
 | starts on another page, anywhere | 280 | 261 in 16 s | 0 | 5.5 s | 10 s |
 | goes on in another surah without a pause | 84 | 73 in 18 s | 1, three verses from the right one | 7 s | 11 s |
 | recites on, over 12,900 answers | 28 recordings | | 0 jumps to another surah | | |
+
+A prayer without chosen verses (FR-058) searches in the same way, and Al-Fatiha is one more part that never moves the text. It was tried with text only, not with sound: whole prayers of two rak'at, with the words before the recitation, Al-Fatiha, then verses from a random place of the Quran, and 5% of the letters wrong. In 130 prayers, all the 260 rak'at were found, half of them within 6 seconds and 90% within 9, and nothing moved at a wrong place.
 
 The recordings are of surahs 36 and 67 by professional reciters, so expect longer times from other people, and in surahs with many similar verses.
 

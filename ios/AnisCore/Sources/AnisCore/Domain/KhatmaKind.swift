@@ -32,8 +32,8 @@ public enum KhatmaKind: String, CaseIterable, Sendable {
 }
 
 extension PrayerDraft {
-    /// Tarawih has two rak'at at least, and a day of reading is one part.
-    public var kind: KhatmaKind { night.rakaaEnds.count == 1 ? .daily : .tarawih }
+    /// Tarawih has two rak'at at least, and a day of reading is one part. Verses that a person chose are for a prayer.
+    public var kind: KhatmaKind { night.rakaaEnds.count == 1 && night.rakaaStarts == nil ? .daily : .tarawih }
 
     /// Where a day of reading probably stopped: its end, or the verse before the first one on the screen. It is an
     /// estimate, so the person confirms it.

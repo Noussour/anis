@@ -154,7 +154,7 @@ class Follower:
             near[j] / len(heard) + DISTANCE_COST * abs(first + j - self.position), j))
         end = first + best
         is_far = end > self.position + FAR or end < self.position - BEHIND
-        if near[best] / len(heard) > MOST_ERRORS or (is_far and self._is_common(end)):
+        if near[best] / len(heard) > MOST_ERRORS or (is_far and self._is_common(end, len(heard))):
             return False
         self.agreed, self.last = self.agreed + 1 if self.agreed and self._agrees(end, self.last) else 1, end
         if self.agreed >= (CONFIRM_FAR if is_far else CONFIRM) and (not is_far or len(heard) >= FAR_LETTERS):
@@ -168,7 +168,7 @@ class Follower:
         scores = [cost / len(heard) + (0 if first <= j <= last else ELSEWHERE) for j, cost in enumerate(everywhere)]
         end = min(range(len(scores)), key=lambda j: (scores[j], j))
         other = min(scores[:max(0, end - AGREE_AHEAD)] + scores[end + AGREE_AHEAD + 1:], default=1)
-        if everywhere[end] / len(heard) > MOST_ERRORS or other - scores[end] < CLEAR or self._is_common(end):
+        if everywhere[end] / len(heard) > MOST_ERRORS or other - scores[end] < CLEAR or self._is_common(end, len(heard)):
             self.agreed_far = 0
             return False
         self.agreed_far = self.agreed_far + 1 if self.agreed_far and self._agrees(end, self.last_far) else 1
@@ -178,8 +178,9 @@ class Follower:
         self.move(end)
         return True
 
-    def _is_common(self, end):
-        return any(first < end <= last for first, last in self.common)
+    def _is_common(self, end, count):
+        """The end of what was heard, or the middle, because the end can be a few letters too far."""
+        return any(first < place <= last for first, last in self.common for place in (end, end - count // 2))
 
     @staticmethod
     def _agrees(end, last):

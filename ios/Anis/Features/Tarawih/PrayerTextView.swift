@@ -229,8 +229,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
 
     // MARK: The recitation
 
-    /// The microphone found the person. The text turns forward alone, and never back. Without a microphone nothing is
-    /// highlighted.
+    /// The microphone found the person. The text turns forward alone. It turns back only when the person is looked for
+    /// everywhere. Without a microphone nothing is highlighted.
     func follow(_ letter: Int?) {
         guard pages != nil, letter.map(Double.init) != place else { return }
         guard let letter else {
@@ -249,6 +249,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
         let page = pageView.page
         if Int(place) >= page.end {
             show(letter: Int(place), from: .fromLeft)
+        } else if content.passage.isSearched, Int(place) < page.start {
+            show(letter: Int(place), from: .fromRight)
         } else {
             // After the last letter of a rak'a, its mark shows.
             pageView.follow(line: isAtStop ? page.lines.count : page.line(at: Int(place)), animated: true)
@@ -298,7 +300,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
         guard let pages else { return }
         show(page: pages.page(at: min(letter, max(content.passage.count - 1, 0))), from: edge)
         guard let pageView else { return }
-        let line = pageView.page.line(at: letter)
+        // A page opens with the name of the surah, which has no letters.
+        let line = letter == pageView.page.start ? 0 : pageView.page.line(at: letter)
         // With taps, the line where the person stopped is the first one.
         if place == nil {
             pageView.show(line: line, animated: false)

@@ -46,6 +46,14 @@
             android:maxWidth="@dimen/width_readable"
             android:padding="@dimen/space_5">
 
+            <!-- Only for a prayer outside a khatma. -->
+            <io.github.noussour.anis.ui.tarawih.ChosenVerses
+                android:id="@+id/chosen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_5"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/distance"
                 style="@style/Widget.Anis.Text.Fact"

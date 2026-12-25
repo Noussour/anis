@@ -17,17 +17,18 @@ struct PrayersView: View {
             VStack(spacing: 0) {
                 PrayerRows()
                 if !clock.method.isVerified { unverified }
+                Button {
+                    app.prayWithChosenVerses()
+                } label: {
+                    row("verses.pray", .iconArch)
+                }
+                .buttonStyle(.plain)
+                Line()
                 ReminderRow()
                 NavigationLink {
                     QiblaView()
                 } label: {
-                    HStack {
-                        IconLabel("qibla.title", .iconKaaba)
-                        Spacer()
-                        Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
-                    }
-                    .frame(minHeight: 60)
-                    .contentShape(.rect)
+                    row("qibla.title", .iconKaaba)
                 }
                 .buttonStyle(.plain)
             }
@@ -56,6 +57,16 @@ struct PrayersView: View {
         } message: {
             Text("about.prayers")
         }
+    }
+
+    private func row(_ title: LocalizedStringKey, _ icon: ImageResource) -> some View {
+        HStack {
+            IconLabel(title, icon)
+            Spacer()
+            Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
+        }
+        .frame(minHeight: 60)
+        .contentShape(.rect)
     }
 
     private var unverified: some View {

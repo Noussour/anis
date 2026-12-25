@@ -24,6 +24,7 @@ import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -70,6 +71,7 @@ public class PrayersActivity extends Screen {
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
         views.city.setOnClickListener(view -> chooseCity());
+        views.prayNow.setOnClickListener(view -> PrepareActivity.choose(this));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
         setUpReminder();

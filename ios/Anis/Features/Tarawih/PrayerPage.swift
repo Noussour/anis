@@ -102,8 +102,7 @@ struct PrayerPages {
 
     /// The letters of this rak'a.
     func letters(ofRakaa rakaa: Int) -> Range<Int> {
-        let verses = [rakaa - 1, rakaa].map { text.end(after: $0) - text.night.start }
-        return passage.start(of: verses[0])..<passage.start(of: verses[1])
+        passage.start(of: text.verses(in: rakaa - 1))..<passage.start(of: text.verses(in: rakaa))
     }
 
     /// The verse of a row, from 0. For a mark, the one after it.

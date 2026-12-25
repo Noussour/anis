@@ -37,6 +37,8 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | Five usual lengths, a week, 1, 3 and 6 months, a year, then any number of days | [Quran Khatam Planner](https://apps.garmin.com/apps/83846475-28aa-4f49-ab49-720698c67245) offers fixed plans of 7 to 365 days beside any number. A chip is made for [one choice in a small set](https://m2.material.io/components/chips) |
 | A plan of more than 30 parts shows 30 moons at a time, with two arrows, and opens at today | The day that was chosen stays close to its moon. A [date picker](https://m1.material.io/components/pickers.html) also goes one month at a time |
 | After missed days, a daily khatma says its pages each day, not a percentage | In the test story of a year, the percentage passes 10,000 near the end |
+| A prayer outside a khatma starts from home and from the prayer times. It has one row for each rak'a, and the last choice is already there | [Apple on entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data): choosing in a list is easier than typing, and good default values leave less to do |
+| Two wheels to choose where the verses start, two for where they stop. Another surah is proposed whole | The same wheels as after a prayer, so there is nothing new to learn |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.

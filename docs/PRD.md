@@ -173,13 +173,19 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, scroll and turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward. All of it runs on the phone.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except when no verses were chosen (FR-058). All of it runs on the phone.
 
 **FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 
 **FR-056 (Must, both) Silence.** While tarawih mode is open, the app shall produce no sound, vibration, notification or correction.
 
 **FR-057 (Must, iPhone; Should, Android) Confirm.** When tarawih mode closes, the app shall show its estimate of the rak'at and the last verse, and save them only after the person confirms or corrects them.
+
+**FR-058 (Should, both) Pray with any verses.** At any time of the day and without a khatma, the app shall let the person choose the verses of each rak'a, from any surah and in any order, then show them as in tarawih mode.
+- AC-058-1: The last choice is proposed again the next time.
+- AC-058-2: When the text follows the voice, the person may choose nothing. The page then opens where the person recites, anywhere in the Quran. Al-Fatiha and the words before a recitation never move the text.
+- AC-058-3: Nothing is saved in a khatma. A khatma prayer that waits for a confirmation is confirmed first.
+- AC-058-4: Before the start, a notice says that scholars differ, and gives no ruling. Its wording comes from [religious-content.md](religious-content.md).
 
 ### Prayer times and qibla
 

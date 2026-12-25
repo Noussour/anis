@@ -2,7 +2,7 @@ import Foundation
 
 /// A prayer that was started and is not confirmed yet. Closing the app loses at most the current rak'a (QR-007).
 public struct PrayerDraft: Codable, Equatable, Sendable {
-    /// Nil for the example plan of a guest.
+    /// Nil for the example plan of a guest, and for verses that the person chose.
     public let khatmaID: Int64?
     public let nightNumber: Int
     public let night: Night
@@ -58,11 +58,9 @@ public struct PrayerText: Equatable, Sendable {
     public init(night: Night) {
         self.night = night
         var rows: [Row] = []
-        var start = night.start
-        for (index, end) in night.rakaaEnds.enumerated() {
-            rows += (start..<end).map { .verse(id: $0 + 1, rakaa: index + 1) }
+        for (index, verses) in night.parts.enumerated() {
+            rows += verses.map { .verse(id: $0 + 1, rakaa: index + 1) }
             rows.append(.mark(rakaa: index + 1))
-            start = end
         }
         self.rows = rows
     }
@@ -101,6 +99,9 @@ public struct PrayerText: Equatable, Sendable {
         }
         return pages
     }
+
+    /// How many verses this many rak'at have.
+    public func verses(in rakaat: Int) -> Int { night.parts.prefix(rakaat).reduce(0) { $0 + $1.count } }
 
     /// The last verse of this many rak'at.
     public func end(after rakaat: Int) -> Int {

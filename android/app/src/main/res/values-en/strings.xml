@@ -333,4 +333,18 @@
     <string name="search_nothing">Nothing found</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
+
+    <!-- A prayer with chosen verses -->
+    <string name="verses_pray">Pray now</string>
+    <string name="verses_title">Your verses</string>
+    <string name="verses_choose">Choose the verses</string>
+    <string name="verses_add">Add a rak’a</string>
+    <string name="verses_remove">Remove rak’a %1$d</string>
+    <string name="verses_none">Or choose Voice and no verses: the text opens where you recite.</string>
+    <string name="verses_from">From</string>
+    <string name="verses_to">To</string>
+    <string name="verses_not_saved">This prayer is outside your khatma, so nothing is logged.</string>
+    <string name="verses_disputed">Scholars differ on reading from a screen in prayer</string>
+    <string name="verses_notice">Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
+    <string name="prayer_anywhere">Recite, and the text opens where you are</string>
 </resources>

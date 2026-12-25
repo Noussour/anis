@@ -298,6 +298,22 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("prepare", new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma));
     }
 
+    /** A prayer outside a khatma: a long surah in one rak'a, then a short one. */
+    @Test
+    public void prepareChosenVerses() throws Exception {
+        app.settings()
+                .setChosenRakaat(List.of(new Night.Part(254, 256), new Night.Part(6208, 6214)));
+        draw("prepare_chosen", new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L));
+    }
+
+    /** The voice says where the person is, and it was not heard yet. */
+    @Test
+    public void tarawihBeforeTheVoice() throws Exception {
+        Night night = Night.chosen(List.of(), app.quran().index().verses());
+        app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, app.instant(), app.instant()));
+        draw("tarawih_anywhere", new Intent(app, TarawihActivity.class).putExtra("userId", 0L));
+    }
+
     @Test
     public void tarawih() throws Exception {
         startPrayer(demoKhatma(), 0, 0);

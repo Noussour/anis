@@ -31,6 +31,11 @@ public final class VersePicker extends LinearLayout {
     private int first;
     private int last;
 
+    /** Whether another surah opens at its first verse, and not at its last one. */
+    private boolean opensAtStart;
+
+    private Runnable onChosen = () -> {};
+
     /** Chosen verse, by its place in the mushaf. 0 until {@link #show}. */
     private int verse;
 
@@ -42,11 +47,22 @@ public final class VersePicker extends LinearLayout {
         setUp(views.pickerVerse);
         views.pickerSurah.setContentDescription(context.getString(R.string.night_surah));
         views.pickerVerse.setContentDescription(context.getString(R.string.night_verse));
-        views.pickerSurah.setOnValueChangedListener(
-                // The end of the surah is the most common place to stop.
-                (picker, old, number) -> select(index.surahs().get(number - 1).end()));
-        views.pickerVerse.setOnValueChangedListener(
-                (picker, old, number) -> verse = surah().start() + number);
+        views.pickerSurah.setOnValueChangedListener((picker, old, number) -> {
+            // The end of the surah is the most common place to stop.
+            Surah chosen = index.surahs().get(number - 1);
+            select(opensAtStart ? chosen.firstVerse() : chosen.end());
+            onChosen.run();
+        });
+        views.pickerVerse.setOnValueChangedListener((picker, old, number) -> {
+            verse = surah().start() + number;
+            onChosen.run();
+        });
+    }
+
+    /** For the verse where something starts. {@code action} runs after each choice. */
+    public void chooseStart(Runnable action) {
+        opensAtStart = true;
+        onChosen = action;
     }
 
     /** The chosen line is a field inside the wheel, which follows the alignment of the theme. */

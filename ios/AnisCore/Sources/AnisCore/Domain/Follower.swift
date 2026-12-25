@@ -8,7 +8,7 @@ public struct Passage: Sendable {
     /// Verses whose words a person also says outside them, like the words before a recitation.
     private let common: Set<Int>
     /// Whether a person who is not near the last place is looked for everywhere in it.
-    fileprivate let isSearched: Bool
+    public let isSearched: Bool
 
     /// `verses` are the letters of each verse, from `Letters.of`. Hearing the `common` ones, counted from 0, does not
     /// say where the person is.
@@ -28,7 +28,12 @@ public struct Passage: Sendable {
     /// The verse of this letter, from 0, or the number of verses after the last letter.
     public func verse(at place: Int) -> Int { ends.count { $0 <= place } }
 
-    fileprivate func isCommon(_ end: Int) -> Bool { common.contains { start(of: $0) < end && end <= self.end(of: $0) } }
+    /// The end of what was heard, or the middle, because the end can be a few letters too far.
+    fileprivate func isCommon(_ end: Int, _ count: Int) -> Bool {
+        common.contains { verse in
+            [end, end - count / 2].contains { start(of: verse) < $0 && $0 <= self.end(of: verse) }
+        }
+    }
 }
 
 /// Finds where a person is in a known passage, from the letters a speech model hears. The same rules as in
@@ -140,7 +145,8 @@ public struct Follower: Sendable {
         }
         let end = first + best.index
         let isFar = end > position + Self.far || end < position - Self.behind
-        guard Double(costs[best.index]) / count <= Self.mostErrors, !(isFar && passage.isCommon(end)) else {
+        guard Double(costs[best.index]) / count <= Self.mostErrors, !(isFar && passage.isCommon(end, heard.count))
+        else {
             return false
         }
         agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
@@ -163,7 +169,8 @@ public struct Follower: Sendable {
         for index in costs.indices where score(index) < score(end) { end = index }
         var other = 1.0
         for index in costs.indices where abs(index - end) > Self.agree.upperBound { other = min(other, score(index)) }
-        guard Double(costs[end]) / count <= Self.mostErrors, other - score(end) >= Self.clear, !passage.isCommon(end)
+        guard Double(costs[end]) / count <= Self.mostErrors, other - score(end) >= Self.clear,
+            !passage.isCommon(end, heard.count)
         else {
             agreedFar = 0
             return false

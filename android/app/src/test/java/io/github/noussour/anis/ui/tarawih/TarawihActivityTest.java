@@ -26,6 +26,7 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.ui.voice.VoiceFollower;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
@@ -80,6 +81,52 @@ public class TarawihActivityTest {
         assertEquals(first, app.drafts().read(7));
         app.drafts().clear(8);
         assertEquals(first, app.drafts().read(7));
+    }
+
+    /** FR-058: verses in any order, and nothing chosen. */
+    @Test
+    public void keepsChosenVerses() {
+        for (List<Night.Part> rakaat :
+                List.of(
+                        List.<Night.Part>of(),
+                        List.of(new Night.Part(20, 22), new Night.Part(4, 5)))) {
+            Night night = Night.chosen(rakaat, 6214);
+            app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, START, START));
+            assertEquals(night, app.drafts().read(0).verses());
+            app.settings().setChosenRakaat(rakaat);
+            assertEquals(rakaat, app.settings().chosenRakaat());
+        }
+    }
+
+    /** FR-058: without chosen verses, the page opens where the voice is, and may go back. */
+    @Test
+    public void opensWhereTheVoiceIs() {
+        app.drafts()
+                .save(new PrayerDraft(0, 0, 0, Night.chosen(List.of(), 6214), 0, 0, START, START));
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(activity -> {
+                View hint = activity.findViewById(R.id.hint);
+                assertEquals(View.VISIBLE, hint.getVisibility());
+                hear(activity, 200_000);
+                assertEquals(View.GONE, hint.getVisibility());
+            });
+            waitForText();
+            int far = app.drafts().read(0).row();
+            assertTrue("row " + far, far > 3000);
+            screen.onActivity(activity -> hear(activity, 100_000));
+            waitForText();
+            assertTrue(app.drafts().read(0).row() < far - 500);
+        }
+    }
+
+    private static void hear(TarawihActivity activity, int place) {
+        ReflectionHelpers.callInstanceMethod(
+                activity,
+                "onHeard",
+                ClassParameter.from(
+                        VoiceFollower.Answer.class, new VoiceFollower.Answer(place, true)));
     }
 
     /** QR-007: the storage may fail for a moment, and the prayer is still there. */

@@ -31,13 +31,12 @@ public final class PrayerText {
 
     public PrayerText(Night night) {
         this.night = night;
-        int start = night.start();
-        for (int i = 0; i < night.rakaaEnds().size(); i++) {
-            for (int verse = start + 1; verse <= night.rakaaEnds().get(i); verse++) {
+        List<Night.Part> parts = night.parts();
+        for (int i = 0; i < parts.size(); i++) {
+            for (int verse = parts.get(i).start() + 1; verse <= parts.get(i).end(); verse++) {
                 rows.add(new Row(i + 1, verse));
             }
             rows.add(new Row(i + 1, 0));
-            start = night.rakaaEnds().get(i);
         }
     }
 
@@ -74,6 +73,15 @@ public final class PrayerText {
             }
         }
         return pages;
+    }
+
+    /** How many verses this many rak'at have. */
+    public int versesIn(int rakaat) {
+        int verses = 0;
+        for (Night.Part part : night.parts().subList(0, rakaat)) {
+            verses += part.end() - part.start();
+        }
+        return verses;
     }
 
     /** The last verse of this many rak'at. */

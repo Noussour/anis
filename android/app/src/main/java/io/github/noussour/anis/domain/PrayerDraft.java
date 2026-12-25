@@ -5,7 +5,7 @@ import java.time.Instant;
 
 /**
  * A prayer, or a part of a daily khatma, that was started and is not confirmed yet. {@code userId}
- * and {@code khatmaId} are 0 for the example plan of a guest.
+ * and {@code khatmaId} are 0 for the example plan of a guest, and for verses that the person chose.
  *
  * @param row first visible row of the text
  * @param rakaat rak'at probably finished
@@ -28,9 +28,14 @@ public record PrayerDraft(
         return new PrayerDraft(userId, khatmaId, night, verses, 0, 0, now, now);
     }
 
-    /** Tarawih has two rak'at at least, and a day of reading is one part. */
+    /**
+     * Tarawih has two rak'at at least, and a day of reading is one part. Verses that a person chose
+     * are for a prayer.
+     */
     public KhatmaKind kind() {
-        return verses.rakaaEnds().size() == 1 ? KhatmaKind.DAILY : KhatmaKind.TARAWIH;
+        return verses.rakaaEnds().size() == 1 && !verses.isChosen()
+                ? KhatmaKind.DAILY
+                : KhatmaKind.TARAWIH;
     }
 
     /**

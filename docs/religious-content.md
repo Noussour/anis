@@ -52,7 +52,7 @@ This does not replace a specialist looking at real phones.
 
 ## Reading from a screen during prayer
 
-Anis is for **voluntary prayers only**, such as tarawih. This table is for the team. It is not a text for the app.
+Tarawih mode is for **voluntary prayers**. A person can also pray with chosen verses at any time of the day (FR-058), and the app cannot know whether that prayer is obligatory. So it says that scholars differ and never says that a prayer is allowed. This table is for the team. It is not a text for the app.
 
 | School | Voluntary prayer | Obligatory prayer |
 |---|---|---|
@@ -98,10 +98,14 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 | Content | Reviewer | State |
 |---|---|---|
 | Quran text, signs and rendering | Warsh specialist | To do |
-| Notice before tarawih mode, planner wording | Scholar, Maliki fiqh first | To do |
+| Notices before tarawih mode and before chosen verses, planner wording | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
 
 Draft of the notice, **not approved**:
 
 > Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
+
+Draft of the notice before a prayer with chosen verses, **not approved**:
+
+> Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.

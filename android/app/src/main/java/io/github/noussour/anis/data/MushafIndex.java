@@ -111,6 +111,18 @@ public final class MushafIndex {
         return List.of(surahs.get(15).endOf(98), surahs.get(26).endOf(30));
     }
 
+    /**
+     * Verses that are recited in prayer without being the ones that the person chose: Al-Fatiha,
+     * and the two above.
+     */
+    public List<Integer> saidInPrayer() {
+        List<Integer> verses = new ArrayList<>(saidBeforeReciting());
+        for (int verse = 1; verse <= surahs.get(0).end(); verse++) {
+            verses.add(verse);
+        }
+        return verses;
+    }
+
     public int firstPageOf(int verse) {
         return pageFirst[verse - 1];
     }

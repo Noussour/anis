@@ -90,10 +90,10 @@ def follower():
     v[6] = v[3][:24] + word(11)  # Two verses that begin alike
     near = follow(v, [v[0], v[1], 0.75, v[2], 0.75, v[3], v[3], v[4], 0.75, v[5], 0.75, v[6], 15, word(90), 7.5,
                       v[7], 0.5, v[8], 0.5, v[9], 0.5, v[10], 0.5, v[11], 3], moves={40: 1, 150: 8})
-    # A person starts on the page or not, after words that are also in verse 60, and goes on far away without a pause.
+    # A person starts on the page or not, after words that are also in verse 60 and two letters more, and goes on far away.
     w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
     w[90] = w[12]  # Twice, so the nearest one is the right one
-    far = follow(w, [w[60], 1, w[12], w[13], w[100], w[101], w[102], word(60), 2, w[60], w[3], w[4], 8, w[60][-20:],
+    far = follow(w, [w[60] + w[61][:2], 4, w[12], w[13], w[100], w[101], w[102], word(60), 2, w[60], w[3], w[4], 8, w[60][-20:],
                      w[90], w[91], w[92], 3], common=[60], searches=True, looks={0: (10, 15), 12: (88, 95)})
 
     pause, levels = Pause(), []

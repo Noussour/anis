@@ -60,6 +60,9 @@ public struct MushafIndex: Sendable {
     /// mean that the person recites these verses.
     public var saidBeforeReciting: [Int] { [surahs[15].start + 98, surahs[26].start + 30] }
 
+    /// Verses that are recited in prayer without being the ones that the person chose: Al-Fatiha, and the two above.
+    public var saidInPrayer: [Int] { Array(1...surahs[0].end) + saidBeforeReciting }
+
     /// The verses that start on this page. Empty when one long verse fills it.
     public func verses(startingOnPage page: Int) -> Range<Int> {
         let first = pageFirst.firstIndex { $0 >= page } ?? pageFirst.count

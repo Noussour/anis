@@ -82,6 +82,16 @@
 
         <View style="@style/Widget.Anis.Line" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pray_now"
+            style="@style/Widget.Anis.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/verses_pray"
+            app:icon="@drawable/ic_arch" />
+
+        <View style="@style/Widget.Anis.Line" />
+
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/reminder"
             style="@style/Widget.Anis.Switch"

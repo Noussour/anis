@@ -1,6 +1,8 @@
 package io.github.noussour.anis.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import io.github.noussour.anis.domain.PageParts.Part;
 import io.github.noussour.anis.domain.PrayerText.Page;
@@ -81,5 +83,32 @@ public class TarawihTest {
         assertEquals(1, pace.letters(0.3), 1e-9);
         assertEquals(pace.letters(0.5), pace.letters(30), 0);
         assertEquals(0, pace.letters(-1), 0);
+    }
+
+    /** FR-058: any verses, in any order. */
+    @Test
+    public void keepsTheChosenVersesInTheirOrder() {
+        Night night = Night.chosen(List.of(new Night.Part(20, 22), new Night.Part(4, 5)), 6214);
+        PrayerText chosen = new PrayerText(night);
+        List<PrayerText.Row> rows =
+                List.of(
+                        new PrayerText.Row(1, 21),
+                        new PrayerText.Row(1, 22),
+                        new PrayerText.Row(1, 0),
+                        new PrayerText.Row(2, 5),
+                        new PrayerText.Row(2, 0));
+        assertEquals(rows, chosen.rows());
+        assertEquals(2, chosen.versesIn(1));
+        assertEquals(3, chosen.versesIn(2));
+    }
+
+    /** FR-058 */
+    @Test
+    public void isAnywhereWhenNothingIsChosen() {
+        Night anywhere = Night.chosen(List.of(), 6214);
+        assertTrue(anywhere.isAnywhere());
+        assertFalse(anywhere.isEmpty());
+        assertEquals(List.of(new Night.Part(0, 6214)), anywhere.parts());
+        assertFalse(new Night(3, 3, List.of(3)).isChosen());
     }
 }

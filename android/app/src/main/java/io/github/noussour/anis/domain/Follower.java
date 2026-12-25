@@ -122,7 +122,7 @@ public final class Follower {
             return true;
         }
         agreed = 0;
-        return passage.searched && search(heard);
+        return passage.isSearched() && search(heard);
     }
 
     private boolean isNear(String heard) {
@@ -141,7 +141,7 @@ public final class Follower {
         }
         int end = first + best;
         boolean far = end > position + FAR || end < position - BEHIND;
-        if (costs[best] / count > MOST_ERRORS || far && passage.isCommon(end)) {
+        if (costs[best] / count > MOST_ERRORS || far && passage.isCommon(end, heard.length())) {
             return false;
         }
         agreed = agreed > 0 && agrees(end, last) ? agreed + 1 : 1;
@@ -173,7 +173,7 @@ public final class Follower {
         }
         if (costs[end] / count > MOST_ERRORS
                 || other - scores[end] < CLEAR
-                || passage.isCommon(end)) {
+                || passage.isCommon(end, heard.length())) {
             agreedFar = 0;
             return false;
         }

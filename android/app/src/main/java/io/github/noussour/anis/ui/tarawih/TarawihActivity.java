@@ -28,6 +28,7 @@ import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityTarawihBinding;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Letters;
+import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerText;
@@ -38,8 +39,10 @@ import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.quran.QuranFont;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * The text during the prayer (FR-051 to FR-056). It keeps the screen on and shows nothing but the
@@ -89,11 +92,12 @@ public class TarawihActivity extends Screen {
     private GestureDetector touches;
     private PrayerDraft draft;
     @Nullable private Passage passage;
+    @Nullable private Text shown;
     @Nullable private VoiceService.Ear ear;
     private boolean bound;
     private boolean started;
 
-    private record Text(List<Verse> verses, MushafIndex index, Typeface font) {}
+    private record Text(List<Verse> verses, Passage passage, MushafIndex index, Typeface font) {}
 
     static void open(Context from, long userId) {
         from.startActivity(new Intent(from, TarawihActivity.class).putExtra(USER_ID, userId));
@@ -132,16 +136,33 @@ public class TarawihActivity extends Screen {
         views.voice.setVisibility(byVoice ? View.VISIBLE : View.GONE);
         // An ordinary reading has no rak'at.
         boolean isPrayer = draft.kind() == KhatmaKind.TARAWIH;
-        views.rakaa.setVisibility(isPrayer ? View.VISIBLE : View.GONE);
+        // Nobody knows how long a rak'a will be when its verses were not chosen.
+        boolean anywhere = draft.verses().isAnywhere();
+        views.rakaa.setVisibility(isPrayer && !anywhere ? View.VISIBLE : View.GONE);
+        views.progress.setVisibility(anywhere ? View.GONE : View.VISIBLE);
         views.progress.setContentDescription(
                 getString(isPrayer ? R.string.prayer_progress : R.string.reading_progress));
-        load(
-                () ->
-                        new Text(
-                                app.quran().between(draft.verses().start(), draft.verses().end()),
-                                app.quran().index(),
-                                QuranFont.get(this)),
-                this::show);
+        load(this::read, this::show);
+    }
+
+    private Text read() throws Exception {
+        List<Verse> verses = new ArrayList<>();
+        for (Night.Part part : draft.verses().parts()) {
+            verses.addAll(app.quran().between(part.start(), part.end()));
+        }
+        MushafIndex index = app.quran().index();
+        Set<Integer> common = new HashSet<>();
+        if (draft.verses().isAnywhere()) {
+            for (int verse : index.saidInPrayer()) {
+                common.add(verse - 1);
+            }
+        }
+        List<String> letters = new ArrayList<>();
+        for (Verse verse : verses) {
+            letters.add(Letters.of(verse.text()));
+        }
+        Passage all = new Passage(letters, common, draft.verses().isAnywhere());
+        return new Text(verses, all, index, QuranFont.get(this));
     }
 
     private void hideBars() {
@@ -154,12 +175,26 @@ public class TarawihActivity extends Screen {
     }
 
     private void show(Text loaded) {
+        shown = loaded;
+        passage = loaded.passage();
+        if (isUnknown()) {
+            views.hint.setVisibility(View.VISIBLE);
+            views.page.setVisibility(View.GONE);
+        } else {
+            showText(loaded);
+        }
+        listen();
+    }
+
+    /** Without chosen verses, there is no page to show before the voice is found once. */
+    private boolean isUnknown() {
+        return draft.verses().isAnywhere() && draft.row() == 0 && !views.text.isReady();
+    }
+
+    private void showText(Text loaded) {
         PrayerText text = new PrayerText(draft.verses());
-        passage =
-                new Passage(
-                        loaded.verses().stream()
-                                .map(verse -> Letters.of(verse.text()))
-                                .collect(Collectors.toList()));
+        views.hint.setVisibility(View.GONE);
+        views.page.setVisibility(View.VISIBLE);
         views.text.show(
                 new PrayerTextView.Content(
                         text,
@@ -173,7 +208,6 @@ public class TarawihActivity extends Screen {
                 draft.row(),
                 started,
                 movement);
-        listen();
     }
 
     private void showPlace(PrayerText.Page page) {
@@ -190,7 +224,10 @@ public class TarawihActivity extends Screen {
 
     /** Starts when both the text and the service are ready. */
     private void listen() {
-        if (ear != null && passage != null && views.text.isReady()) {
+        if (ear != null && passage != null && isUnknown()) {
+            ear.listen(passage, this::onHeard);
+            ear.look(0, 0);
+        } else if (ear != null && passage != null && views.text.isReady()) {
             ear.listen(passage, this::onHeard);
             ear.move(views.text.firstLetter());
         } else if (ear != null && passage != null) {
@@ -204,7 +241,17 @@ public class TarawihActivity extends Screen {
         boolean found = answer != null && answer.found();
         int color = getColor(found ? R.color.anis_sky_accent : R.color.anis_prayer_dim);
         views.voice.setImageTintList(ColorStateList.valueOf(color));
-        views.text.follow(answer == null ? -1 : answer.place());
+        if (shown == null || !isUnknown()) {
+            views.text.follow(answer == null ? -1 : answer.place());
+        } else if (answer == null) {
+            views.hint.setText(R.string.microphone_refused_title);
+        } else if (answer.place() >= 0) {
+            int verse = shown.passage().verseAt(answer.place());
+            draft = draft.at(Math.min(verse, shown.verses().size() - 1), 0, app.instant());
+            app.drafts().save(draft);
+            showText(shown);
+            views.text.follow(answer.place());
+        }
     }
 
     @Override

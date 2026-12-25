@@ -3,9 +3,42 @@ public struct Night: Codable, Equatable, Sendable {
     public let start: Int
     public let end: Int
     public let rakaaEnds: [Int]
+    /// Where each rak'a starts, when the person chose its verses. Nil in a plan, where each one goes on from the one
+    /// before. Empty when nothing was chosen: the voice says where the person is in the Quran.
+    public let rakaaStarts: [Int]?
+
+    public init(start: Int, end: Int, rakaaEnds: [Int]) {
+        self.init(start: start, end: end, rakaaEnds: rakaaEnds, rakaaStarts: nil)
+    }
+
+    private init(start: Int, end: Int, rakaaEnds: [Int], rakaaStarts: [Int]?) {
+        self.start = start
+        self.end = end
+        self.rakaaEnds = rakaaEnds
+        self.rakaaStarts = rakaaStarts
+    }
+
+    /// A prayer outside a khatma, with the verses of each rak'a in any order. `verses` are all the ones of the Quran.
+    public static func chosen(_ rakaat: [Range<Int>], of verses: Int) -> Night {
+        guard let first = rakaat.first, let last = rakaat.last else {
+            return Night(start: 0, end: verses, rakaaEnds: [verses], rakaaStarts: [])
+        }
+        return Night(
+            start: first.lowerBound, end: last.upperBound, rakaaEnds: rakaat.map(\.upperBound),
+            rakaaStarts: rakaat.map(\.lowerBound))
+    }
+
+    /// The verses of each rak'a.
+    public var parts: [Range<Int>] {
+        let starts = rakaaStarts.flatMap { $0.isEmpty ? nil : $0 } ?? [start] + rakaaEnds.dropLast()
+        return zip(starts, rakaaEnds).map { $0..<$1 }
+    }
+
+    /// The whole Quran, where the voice finds the person.
+    public var isAnywhere: Bool { rakaaStarts?.isEmpty == true }
 
     /// With more nights than verses, some nights have nothing.
-    public var isEmpty: Bool { start == end }
+    public var isEmpty: Bool { rakaaStarts == nil && start == end }
 }
 
 /// Khatma planner. The rules are in docs/planner.md and shared/fixtures/planner.json proves them.

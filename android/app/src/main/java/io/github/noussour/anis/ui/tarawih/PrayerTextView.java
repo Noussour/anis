@@ -229,8 +229,8 @@ public final class PrayerTextView extends FrameLayout {
     }
 
     /**
-     * The microphone found the person. The text turns forward alone, and never back. -1: there is
-     * no microphone, so nothing is highlighted.
+     * The microphone found the person. The text turns forward alone. It turns back only when the
+     * person is looked for everywhere. -1: there is no microphone, so nothing is highlighted.
      */
     void follow(int letter) {
         if (!isReady() || letter == place) {
@@ -251,6 +251,8 @@ public final class PrayerTextView extends FrameLayout {
         PrayerPages.Page page = view.page();
         if ((int) letter >= page.end()) {
             showLetter((int) letter, 1);
+        } else if (content.passage().isSearched() && (int) letter < page.start()) {
+            showLetter((int) letter, -1);
         } else {
             // After the last letter of a rak'a, its mark shows.
             view.follow(isAtStop() ? page.lines().size() : page.lineAt((int) letter), true);
