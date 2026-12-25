@@ -148,6 +148,15 @@ public struct PrayerClock: Sendable {
         }
     }
 
+    /// The prayer whose time it is. Nil between sunrise and Dhuhr, when only voluntary prayers are left. The night until
+    /// Fajr belongs to Isha.
+    public func current(at instant: Date) -> Prayer? {
+        let day = today(at: instant)
+        let times = times(on: day)
+        let begun = Prayer.allCases.last { self.instant(day, minutes: times[$0]) <= instant } ?? .isha
+        return begun == .sunrise ? nil : begun
+    }
+
     /// The next moments that are `lead` minutes before an Isha.
     public func reminders(after instant: Date, lead: Int, count: Int) -> [Date] {
         let today = today(at: instant)

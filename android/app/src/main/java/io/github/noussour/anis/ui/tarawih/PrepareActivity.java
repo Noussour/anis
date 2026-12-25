@@ -10,7 +10,9 @@ import android.util.TypedValue;
 import android.view.View;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
@@ -20,7 +22,10 @@ import io.github.noussour.anis.databinding.ActivityPrepareBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.NightForm;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
@@ -28,15 +33,19 @@ import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
+import io.github.noussour.anis.ui.prayer.Reminder;
 import io.github.noussour.anis.ui.quran.QuranFont;
 import java.util.List;
+import java.util.Map;
 
 /** Everything is chosen here, so that nothing is asked after the start (FR-050). */
 public class PrepareActivity extends Screen {
     private static final String KHATMA_ID = "khatmaId";
 
-    /** Stands for no khatma: the person chooses the verses here (FR-058). */
-    private static final long CHOSEN = -1;
+    /** Stands for no khatma: the prayer of this time, or a reading from any place (FR-058). */
+    private static final long NOW = -1;
+
+    private static final String READS = "reads";
 
     private ActivityPrepareBinding views;
     private ActivityResultLauncher<String> microphone;
@@ -44,18 +53,25 @@ public class PrepareActivity extends Screen {
     /** Whether the text can be shown. Before that, nothing can start. */
     private boolean ready;
 
+    /** Outside a khatma: a reading from the verse that the person chooses, instead of a prayer. */
+    private boolean reads;
+
     /** {@code draft} is the prayer to start. {@code waiting} means another one is not confirmed. */
     private record State(
             MushafIndex index, PrayerDraft draft, Verse first, Typeface font, boolean waiting) {}
+
+    /** What is needed outside a khatma. */
+    private record Everyday(
+            MushafIndex index, Prayer prayer, Map<Integer, Recall> memory, Typeface font) {}
 
     /** {@code khatmaId} is 0 for the example plan of a guest. */
     public static void open(Context from, long khatmaId) {
         from.startActivity(new Intent(from, PrepareActivity.class).putExtra(KHATMA_ID, khatmaId));
     }
 
-    /** A prayer of any time of the day, with the verses that the person wants. */
-    public static void choose(Context from) {
-        open(from, CHOSEN);
+    /** A prayer of any time of the day, outside a khatma. */
+    public static void prayNow(Context from) {
+        open(from, NOW);
     }
 
     @Override
@@ -67,40 +83,66 @@ public class PrepareActivity extends Screen {
                 registerForActivityResult(
                         new ActivityResultContracts.RequestPermission(),
                         granted -> {
-                            if (!granted) {
+                            if (isEveryday()) {
+                                startEveryday(granted);
+                            } else if (!granted) {
                                 choose(Advance.TAP);
                                 explainRefusal();
                             }
                         });
+        reads = savedInstanceState != null && savedInstanceState.getBoolean(READS);
         setUpText();
         setUpAdvance();
-        int notice = isChosen() ? R.string.verses_disputed : R.string.tarawih_voluntary;
-        int explanation = isChosen() ? R.string.verses_notice : R.string.tarawih_notice;
+        int notice = isNow() ? R.string.verses_disputed : R.string.tarawih_voluntary;
+        int explanation = isNow() ? R.string.verses_notice : R.string.tarawih_notice;
         views.notice.setText(notice);
         views.notice.setOnClickListener(view -> Ask.tell(this, notice, explanation));
         views.silence.setOnClickListener(
                 view -> startActivity(new Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)));
-        load(this::read, this::show);
+        if (isNow()) {
+            load(this::readEveryday, this::show);
+        } else {
+            load(this::read, this::show);
+        }
     }
 
-    private boolean isChosen() {
-        return getIntent().getLongExtra(KHATMA_ID, 0) == CHOSEN;
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean(READS, reads);
+    }
+
+    /** The person comes back from the list of what they know. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (isNow() && ready) {
+            load(() -> app.recalls().all(userId()), views.verses::remember);
+        }
+    }
+
+    private boolean isNow() {
+        return getIntent().getLongExtra(KHATMA_ID, 0) == NOW;
+    }
+
+    /** An everyday prayer always follows the voice. */
+    private boolean isEveryday() {
+        return isNow() && !reads;
+    }
+
+    private long userId() {
+        Account account = app.accounts().current();
+        return account == null ? Settings.GUEST : account.id();
     }
 
     private State read() throws Exception {
         long khatmaId = getIntent().getLongExtra(KHATMA_ID, 0);
-        Account account = app.accounts().current();
-        long userId = account == null ? 0 : account.id();
+        long userId = userId();
         PrayerDraft last = app.drafts().read(userId);
         if (last != null && !last.isExample()) {
             return new State(null, last, null, null, true);
         }
         Typeface font = QuranFont.get(this);
-        if (isChosen()) {
-            MushafIndex index = app.quran().index();
-            Night night = chosenNight(index);
-            return new State(index, draft(0, 0, 0, night), first(night), font, false);
-        }
         KhatmaState khatma =
                 khatmaId == 0 ? KhatmaState.example(app) : KhatmaState.read(app, userId, khatmaId);
         Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
@@ -109,15 +151,12 @@ public class PrepareActivity extends Screen {
         }
         PrayerDraft draft =
                 draft(khatmaId == 0 ? 0 : userId, khatmaId, next.night(), next.verses());
-        return new State(khatma.index(), draft, first(next.verses()), font, false);
+        Verse first = app.quran().verse(next.verses().start() + 1);
+        return new State(khatma.index(), draft, first, font, false);
     }
 
     private PrayerDraft draft(long userId, long khatmaId, int number, Night night) {
         return new PrayerDraft(userId, khatmaId, number, night, 0, 0, app.instant(), app.instant());
-    }
-
-    private Verse first(Night night) throws Exception {
-        return app.quran().verse(night.start() + 1);
     }
 
     private void show(State state) {
@@ -134,16 +173,7 @@ public class PrepareActivity extends Screen {
         }
         Words words = new Words(this);
         PrayerDraft draft = state.draft();
-        if (isChosen()) {
-            views.toolbar.setTitle(R.string.verses_title);
-            views.chosen.setVisibility(View.VISIBLE);
-            views.chosen.show(
-                    state.index(),
-                    app.settings().chosenRakaat(),
-                    rakaat -> onChosen(rakaat, state.index()));
-        } else {
-            views.toolbar.setTitle(words.range(state.index(), draft.verses()));
-        }
+        views.toolbar.setTitle(words.range(state.index(), draft.verses()));
         views.firstVerse.setTypeface(state.font());
         views.firstVerse.setVerse(state.first().drawable());
         if (draft.kind() == KhatmaKind.DAILY) {
@@ -152,14 +182,14 @@ public class PrepareActivity extends Screen {
             views.silence.setVisibility(View.GONE);
             views.start.setIconResource(R.drawable.ic_quran);
         }
+        makeReady();
+        views.start.setOnClickListener(view -> start(draft.startedAt(app.instant())));
+    }
+
+    private void makeReady() {
         views.panes.setVisibility(View.VISIBLE);
+        views.start.setEnabled(true);
         ready = true;
-        enableStart();
-        views.start.setOnClickListener(view ->
-                start(
-                        isChosen()
-                                ? draft(0, 0, 0, chosenNight(state.index()))
-                                : draft.startedAt(app.instant())));
     }
 
     private void start(PrayerDraft draft) {
@@ -168,23 +198,94 @@ public class PrepareActivity extends Screen {
         finish();
     }
 
-    private Night chosenNight(MushafIndex index) {
-        return Night.chosen(app.settings().chosenRakaat(), index.verses());
+    // Outside a khatma
+
+    private Everyday readEveryday() throws Exception {
+        long userId = userId();
+        PrayerDraft last = app.drafts().read(userId);
+        if (last != null && !last.isExample()) {
+            return null;
+        }
+        return new Everyday(
+                app.quran().index(),
+                Reminder.clock(app).current(app.instant()),
+                app.recalls().all(userId),
+                QuranFont.get(this));
     }
 
-    private void onChosen(List<Night.Part> rakaat, MushafIndex index) {
-        app.settings().setChosenRakaat(rakaat);
-        enableStart();
-        load(
-                () -> first(Night.chosen(rakaat, index.verses())),
-                verse -> views.firstVerse.setVerse(verse.drawable()));
+    private void show(Everyday now) {
+        if (now == null) {
+            load(
+                    this::userId,
+                    userId -> { // A night is confirmed before anything else starts.
+                        SummaryActivity.open(this, userId);
+                        finish();
+                    });
+            return;
+        }
+        views.toolbar.setTitle(R.string.verses_pray);
+        views.firstVerse.setTypeface(now.font());
+        views.verses.show(now.index(), now.prayer(), now.memory(), this::showFirstVerse);
+        MushafIndex index = now.index();
+        views.startVerse.chooseStart(() -> {
+            app.settings().setStartVerse(views.startVerse.verse());
+            showFirstVerse();
+        });
+        views.startVerse.show(index, new NightForm(0, index.verses()), app.settings().startVerse());
+        views.mode.check(reads ? R.id.mode_place : R.id.mode_prayer);
+        views.mode.addOnButtonCheckedListener((group, id, checked) -> {
+            if (checked) {
+                reads = id == R.id.mode_place;
+                showMode();
+            }
+        });
+        views.mode.setVisibility(View.VISIBLE);
+        showMode();
+        makeReady();
+        views.start.setOnClickListener(view -> {
+            if (reads) {
+                // It may go on until the end of the Quran, or anywhere else with the voice.
+                int row = app.settings().startVerse() - 1;
+                Night all = Night.chosen(List.of(), index.verses());
+                start(draft(0, 0, 0, all).at(row, 0, app.instant()));
+            } else if (mayListen()) {
+                startEveryday(true);
+            } else {
+                microphone.launch(Manifest.permission.RECORD_AUDIO);
+            }
+        });
     }
 
-    /** Only the voice can find verses that were not chosen. */
-    private void enableStart() {
-        boolean known = !isChosen() || !app.settings().chosenRakaat().isEmpty();
-        views.start.setEnabled(
-                ready && (known || app.settings().advance() == Advance.SCROLL_WITH_VOICE));
+    /** The microphone is asked for when it is needed. Without it, a tap still turns the pages. */
+    private void startEveryday(boolean listens) {
+        List<Night.Part> rakaat = views.verses.rakaat();
+        if (rakaat.isEmpty()) {
+            return; // The screen was created again, and is not ready.
+        }
+        PrayerDraft draft = draft(0, 0, 0, Night.chosen(rakaat, 0));
+        if (listens) {
+            start(draft);
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.pray_microphone_refused)
+                .setNegativeButton(R.string.close, null)
+                .setPositiveButton(R.string.tarawih_start, (dialog, button) -> start(draft))
+                .show();
+    }
+
+    private void showMode() {
+        views.verses.setVisibility(reads ? View.GONE : View.VISIBLE);
+        views.startVerse.setVisibility(reads ? View.VISIBLE : View.GONE);
+        views.advance.setVisibility(reads ? View.VISIBLE : View.GONE);
+        choose(app.settings().advance());
+        showFirstVerse();
+    }
+
+    private void showFirstVerse() {
+        List<Night.Part> rakaat = views.verses.rakaat();
+        int verse = reads ? app.settings().startVerse() : rakaat.get(0).start() + 1;
+        load(() -> app.quran().verse(verse), first -> views.firstVerse.setVerse(first.drawable()));
     }
 
     private void setUpText() {
@@ -235,8 +336,9 @@ public class PrepareActivity extends Screen {
         views.advanceTap.setSelected(advance == Advance.TAP);
         views.advanceScroll.setSelected(advance == Advance.SCROLL);
         views.advanceVoice.setSelected(advance == Advance.SCROLL_WITH_VOICE);
-        enableStart();
-        boolean scrolls = advance == Advance.SCROLL;
+        boolean scrolls = advance == Advance.SCROLL && !isEveryday();
+        boolean listens = advance == Advance.SCROLL_WITH_VOICE && reads;
+        views.anyVerse.setVisibility(listens ? View.VISIBLE : View.GONE);
         views.speedRow.setVisibility(scrolls ? View.VISIBLE : View.GONE);
         views.zoneUpper.setText(scrolls ? R.string.zone_stop : R.string.prayer_back);
         views.zoneUpper.setCompoundDrawablesRelativeWithIntrinsicBounds(

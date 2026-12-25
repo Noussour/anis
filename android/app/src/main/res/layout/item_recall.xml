@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How one surah was recited. A second tap takes the answer back. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_4"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/surah"
+        style="@style/Widget.Anis.Text.Heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        tools:text="Al-Baqarah" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/answer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_1"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/by_heart"
+            style="@style/Widget.Anis.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/recall_by_heart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/with_text"
+            style="@style/Widget.Anis.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/recall_with_text" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+</LinearLayout>

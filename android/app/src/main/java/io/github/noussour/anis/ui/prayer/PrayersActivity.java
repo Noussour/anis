@@ -71,7 +71,7 @@ public class PrayersActivity extends Screen {
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
         views.city.setOnClickListener(view -> chooseCity());
-        views.prayNow.setOnClickListener(view -> PrepareActivity.choose(this));
+        views.prayNow.setOnClickListener(view -> PrepareActivity.prayNow(this));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
         setUpReminder();

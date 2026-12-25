@@ -14,6 +14,7 @@ import io.github.noussour.anis.data.KhatmaRepository;
 import io.github.noussour.anis.data.PrayerDraftStore;
 import io.github.noussour.anis.data.PrayerSpec;
 import io.github.noussour.anis.data.QuranDatabase;
+import io.github.noussour.anis.data.RecallRepository;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.UserDatabase;
 import java.time.Clock;
@@ -38,6 +39,7 @@ public class App extends Application {
     private AccountRepository accounts;
     private GroupRepository groups;
     private KhatmaRepository khatmas;
+    private RecallRepository recalls;
     private PrayerDraftStore drafts;
 
     public static App of(Context context) {
@@ -55,6 +57,7 @@ public class App extends Application {
         accounts = new AccountRepository(users);
         groups = new GroupRepository(users);
         khatmas = new KhatmaRepository(users);
+        recalls = new RecallRepository(users);
         drafts = new PrayerDraftStore(this);
         applyTheme();
     }
@@ -81,6 +84,10 @@ public class App extends Application {
 
     public KhatmaRepository khatmas() {
         return khatmas;
+    }
+
+    public RecallRepository recalls() {
+        return recalls;
     }
 
     public PrayerDraftStore drafts() {

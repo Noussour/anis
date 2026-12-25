@@ -8,10 +8,14 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/edit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:minHeight="@dimen/size_row"
+        android:orientation="horizontal"
+        android:paddingVertical="@dimen/space_2">
 
         <TextView
             android:id="@+id/number"
@@ -21,34 +25,39 @@
             android:background="@drawable/bg_arch"
             android:backgroundTint="@color/anis_primary"
             android:gravity="center"
-            android:importantForAccessibility="no"
             android:paddingTop="@dimen/space_2"
             android:textAlignment="gravity"
             android:textColor="@color/anis_on_primary"
             tools:text="1" />
 
-        <TextView
-            android:id="@+id/verses"
-            style="@style/Widget.Anis.Text"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_4"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="@dimen/size_row"
-            android:paddingHorizontal="@dimen/space_4"
-            tools:text="@string/from_to" />
+            android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/remove"
-            style="@style/Widget.Anis.Button.Icon"
+            <TextView
+                android:id="@+id/verses"
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/from_to" />
+
+            <TextView
+                android:id="@+id/purpose"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/pray_learn" />
+        </LinearLayout>
+
+        <ImageView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:icon="@drawable/ic_close"
-            app:iconTint="@color/anis_text_muted"
-            tools:ignore="ContentDescription" />
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_edit"
+            app:tint="@color/anis_text_muted" />
     </LinearLayout>
 
     <View style="@style/Widget.Anis.Line" />

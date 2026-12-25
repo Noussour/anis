@@ -52,7 +52,7 @@ struct HomeView: View {
                 TileLabel("tab.quran", .iconBookmark)
             }
             Button {
-                app.prayWithChosenVerses()
+                app.prayNow()
             } label: {
                 TileLabel("verses.pray", .iconArch)
             }

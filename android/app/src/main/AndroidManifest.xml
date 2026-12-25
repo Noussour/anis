@@ -134,6 +134,11 @@
             android:label="@string/tarawih_title" />
 
         <activity
+            android:name=".ui.tarawih.KnownSurahsActivity"
+            android:exported="false"
+            android:label="@string/pray_known" />
+
+        <activity
             android:name=".ui.tarawih.TarawihActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="false"

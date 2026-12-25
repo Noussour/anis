@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.google.android.material.appbar.MaterialToolbar;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
@@ -35,6 +36,7 @@ import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
+import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 import io.github.noussour.anis.ui.tarawih.TarawihActivity;
@@ -301,17 +303,34 @@ public class ScreenshotTest extends ScreenDrawing {
     /** A prayer outside a khatma: a long surah in one rak'a, then a short one. */
     @Test
     public void prepareChosenVerses() throws Exception {
-        app.settings()
-                .setChosenRakaat(List.of(new Night.Part(254, 256), new Night.Part(6208, 6214)));
-        draw("prepare_chosen", new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L));
+        app.recalls().set(Settings.GUEST, 112, true);
+        Intent now = new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L);
+        draw("prepare_chosen", now);
+        app.settings().setStartVerse(255);
+        app.settings().setAdvance(Settings.Advance.SCROLL_WITH_VOICE);
+        draw("prepare_place", now, screen -> screen.findViewById(R.id.mode_place).performClick());
+        draw("known_surahs", new Intent(app, KnownSurahsActivity.class));
     }
 
-    /** The voice says where the person is, and it was not heard yet. */
+    /** FR-058: during the prayer, and the two questions after it. */
     @Test
-    public void tarawihBeforeTheVoice() throws Exception {
-        Night night = Night.chosen(List.of(), app.quran().index().verses());
+    public void everydayPrayer() throws Exception {
+        List<Surah> surahs = app.quran().index().surahs();
+        Night night = Night.chosen(List.of(surahs.get(112).part(), surahs.get(113).part()), 6214);
         app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, app.instant(), app.instant()));
-        draw("tarawih_anywhere", new Intent(app, TarawihActivity.class).putExtra("userId", 0L));
+        draw("tarawih_everyday", new Intent(app, TarawihActivity.class).putExtra("userId", 0L));
+        draw(
+                "summary_everyday",
+                new Intent(app, SummaryActivity.class).putExtra("userId", 0L),
+                screen -> screen.findViewById(R.id.by_heart).performClick());
+    }
+
+    /** FR-058: after a reading from any place. */
+    @Test
+    public void summaryOfAPlace() throws Exception {
+        Night night = Night.chosen(List.of(), app.quran().index().verses());
+        app.drafts().save(new PrayerDraft(0, 0, 0, night, 254, 0, app.instant(), app.instant()));
+        draw("summary_place", new Intent(app, SummaryActivity.class).putExtra("userId", 0L));
     }
 
     @Test

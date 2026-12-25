@@ -8,6 +8,7 @@ public struct Library: Sendable {
     public let accounts: AccountRepository
     public let groups: GroupRepository
     public let khatmas: KhatmaRepository
+    public let recalls: RecallRepository
 
     public init(quran: QuranDatabase, user: UserDatabase) throws {
         self.quran = quran
@@ -16,6 +17,7 @@ public struct Library: Sendable {
         accounts = AccountRepository(user)
         groups = GroupRepository(user)
         khatmas = KhatmaRepository(user)
+        recalls = RecallRepository(user)
     }
 
     /// The plan of a khatma for one person, at this instant. Nil when the khatma is not visible to them.

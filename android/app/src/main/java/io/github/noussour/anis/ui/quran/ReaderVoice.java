@@ -142,7 +142,7 @@ final class ReaderVoice {
                                 index.saidBeforeReciting().stream()
                                         .map(verse -> verse - 1)
                                         .collect(Collectors.toSet());
-                        return new Passage(letters, common, true);
+                        return new Passage(letters, common);
                     },
                     made -> {
                         passage = made;

@@ -30,6 +30,15 @@ struct PrayerTimesTests {
         #expect(algiers.today(at: try utc("2027-02-08T23:30:00Z")).isoText == "2027-02-09")
     }
 
+    @Test(arguments: [
+        ("2027-02-08T03:00:00Z", Prayer.isha), ("2027-02-08T05:15:00Z", .isha), ("2027-02-08T05:16:00Z", .fajr),
+        ("2027-02-08T06:43:00Z", .fajr), ("2027-02-08T06:44:00Z", nil), ("2027-02-08T12:01:00Z", nil),
+        ("2027-02-08T12:02:00Z", .dhuhr), ("2027-02-08T18:42:00Z", .maghrib), ("2027-02-08T23:30:00Z", .isha),
+    ])
+    func knowsWhichPrayerItIs(_ time: String, _ prayer: Prayer?) throws {
+        #expect(algiers.current(at: try utc(time)) == prayer)
+    }
+
     @Test func remindsEveryEvening() throws {
         let reminders = algiers.reminders(after: try utc("2027-02-08T18:30:00Z"), lead: 15, count: 3)
         #expect(reminders.map { algiers.today(at: $0).isoText } == ["2027-02-09", "2027-02-10", "2027-02-11"])

@@ -9,6 +9,7 @@ erDiagram
   user ||--o| session : "is logged in"
   user ||--o{ khatma : "owns alone"
   user ||--o{ khatma_group : leads
+  user |o--o{ recall : "knows by heart"
   khatma_group ||--o{ membership : has
   user ||--o{ membership : joins
   khatma_group ||--o{ khatma : "owns together"
@@ -24,6 +25,7 @@ erDiagram
 | At most one open session per phone | `CHECK (id = 1)` |
 | Roles are read, never stored twice | View `group_role` |
 | A khatma is `TARAWIH` or `DAILY`, with the limits of its kind ([planner.md](planner.md)) | `CHECK` |
+| A surah is once in the list of a person, or of the guest | Unique index `recall_once`. A primary key would accept a guest, who is `NULL`, several times |
 
 Handing over a group takes two writes in one transaction: change `leader_id`, then insert the former leader into `membership`.
 
@@ -39,6 +41,8 @@ Handing over a group takes two writes in one transaction: change `leader_id`, th
 4. Run `make test`.
 
 SQLite cannot change a `CHECK`, so version 2 writes three tables again. The rows wait in copies, and the tables are dropped **children first**: with foreign keys on, dropping `khatma` would delete its nights. Android upgrades with foreign keys on, the iPhone checks them at the end. `shared/fixtures/user-version-1.sql` has the rows of an older phone, and all three test suites upgrade them.
+
+Version 3 only adds the table `recall`: how well a person knows a surah ([everyday-prayer.md](everyday-prayer.md)).
 
 File rules, because Android splits the file itself: a statement ends with `;` at the end of a line, comments are on their own line, no triggers.
 
@@ -80,6 +84,7 @@ Built by [`scripts/build_quran.py`](../scripts/build_quran.py) with the schema i
 | `moon.json` | Phase of the moon on an evening | Python, Java, Swift |
 | `search.json` | Normalising a query and the text to search | Python, Java, Swift |
 | `qibla.json` | Bearing from four cities | Python, Java, Swift |
+| `recall.json` | The surahs proposed for a prayer, from what a person knows | Java, Swift |
 | `password.json` | PBKDF2 output | Java, Swift |
 
 `make fixtures` rewrites the JSON files from the reference code. A changed expected value must have a reason, told to the team.

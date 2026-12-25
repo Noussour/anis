@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The prayer of this time of the day, the verses of its first two rak'at, and the ways to change them. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.LinearLayout">
+
+    <LinearLayout
+        android:id="@+id/prayer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/size_row"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            app:tint="@color/anis_accent_text"
+            tools:src="@drawable/ic_sun" />
+
+        <TextView
+            android:id="@+id/name"
+            style="@style/Widget.Anis.Text.Title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_3"
+            tools:text="@string/prayer_dhuhr" />
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_expand"
+            app:tint="@color/anis_text_muted" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/quiet"
+        style="@style/Widget.Anis.Text.Note"
+        android:text="@string/pray_quiet"
+        app:drawableStartCompat="@drawable/ic_tap" />
+
+    <LinearLayout
+        android:id="@+id/rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <TextView
+        style="@style/Widget.Anis.Text.Note"
+        android:text="@string/pray_fatiha"
+        app:drawableStartCompat="@drawable/ic_info" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/others"
+        style="@style/Widget.Anis.Button.Quiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/pray_others"
+        app:icon="@drawable/ic_shuffle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/known"
+        style="@style/Widget.Anis.Button.Quiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/pray_known"
+        app:icon="@drawable/ic_check" />
+</merge>

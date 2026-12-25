@@ -12,7 +12,9 @@ import java.io.IOException;
  */
 public final class UserDatabase extends SQLiteOpenHelper {
     private static final String NAME = "user.db";
-    private static final String[] MIGRATIONS = {"0001_init.sql", "0002_khatma_kind.sql"};
+    private static final String[] MIGRATIONS = {
+        "0001_init.sql", "0002_khatma_kind.sql", "0003_recall.sql"
+    };
 
     private final Context context;
 

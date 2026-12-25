@@ -40,22 +40,6 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- Nobody knows yet where the person recites. -->
-    <TextView
-        android:id="@+id/hint"
-        style="@style/Widget.Anis.Text.Title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:drawablePadding="@dimen/space_5"
-        android:padding="@dimen/space_6"
-        android:text="@string/prayer_anywhere"
-        android:textAlignment="center"
-        android:textColor="@color/anis_prayer_dim"
-        android:visibility="gone"
-        app:drawableTint="@color/anis_prayer_dim"
-        app:drawableTopCompat="@drawable/ic_voice" />
-
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="@dimen/size_touch"

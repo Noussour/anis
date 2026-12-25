@@ -1,6 +1,7 @@
 package io.github.noussour.anis.data;
 
 import io.github.noussour.anis.domain.KhatmaForm;
+import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.SearchText;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -96,6 +97,19 @@ public final class MushafIndex {
             }
         }
         return surahs.get(low);
+    }
+
+    /**
+     * The surah that these verses fill, or null. Al-Fatiha never counts, because it belongs to
+     * every rak'a.
+     */
+    public Surah surahFilling(Night.Part verses) {
+        for (Surah surah : surahs.subList(1, surahs.size())) {
+            if (surah.part().equals(verses)) {
+                return surah;
+            }
+        }
+        return null;
     }
 
     /** Number of this verse in its surah. */

@@ -26,6 +26,9 @@ public final class Follower {
     private static final double CLEAR = 0.15;
     private static final double ELSEWHERE = 0.15;
     private static final int AROUND = 1500;
+    private static final double OPENING_ERRORS = 0.25;
+    private static final int CONFIRM_OPENING = 4;
+    private static final double OPENING_GAP = 20;
 
     private final Passage passage;
     private int position;
@@ -38,6 +41,12 @@ public final class Follower {
 
     /** Where the page ends while the place of the person is not known, or 0. */
     private int lookUntil;
+
+    /** The part whose opening was heard, or -1. */
+    private int opened = -1;
+
+    private double heardOpening = Double.NEGATIVE_INFINITY;
+    private int agreedOpening;
 
     public Follower(Passage passage) {
         this.passage = passage;
@@ -91,6 +100,7 @@ public final class Follower {
      */
     public boolean hear(String heard, boolean isPause, double now) {
         boolean found = locate(heard);
+        listenForOpening(heard, found, now);
         int reached = passage.verseAt(position + NEARLY);
         int sure = passage.verseAt(position - NEARLY - 1);
         if (reached > Math.max(sure, verse)) {
@@ -106,6 +116,49 @@ public final class Follower {
             verse = sure;
         }
         return found;
+    }
+
+    /**
+     * Heard once more, the opening says that the next part begins, even when the end of the last
+     * one was not heard.
+     */
+    private void listenForOpening(String all, boolean found, double now) {
+        String heard = all.substring(Math.max(0, all.length() - LONGEST));
+        if (found
+                || passage.opening.isEmpty()
+                || heard.length() < FAR_LETTERS
+                || fewest(heard, passage.opening) / (double) heard.length() > OPENING_ERRORS) {
+            agreedOpening = 0;
+            return;
+        }
+        agreedOpening++;
+        if (agreedOpening < CONFIRM_OPENING) {
+            return;
+        }
+        boolean isNew = now - heardOpening >= OPENING_GAP;
+        heardOpening = now;
+        if (!isNew) {
+            return;
+        }
+        int part = passage.partAt(position);
+        if (!passage.isLast(part)) {
+            // Without an earlier opening, half of the part says that it was recited.
+            int first = passage.startOfPart(part);
+            int next = passage.startOfPart(part + 1);
+            if (opened == part || opened < 0 && 2 * (position - first) >= next - first) {
+                part++;
+                move(next);
+            }
+        }
+        opened = part;
+    }
+
+    private static int fewest(String heard, String text) {
+        int fewest = heard.length();
+        for (int cost : costs(heard, text, 0, text.length())) {
+            fewest = Math.min(fewest, cost);
+        }
+        return fewest;
     }
 
     private boolean locate(String all) {

@@ -9,11 +9,20 @@ public struct Passage: Sendable {
     private let common: Set<Int>
     /// Whether a person who is not near the last place is looked for everywhere in it.
     public let isSearched: Bool
+    /// Al-Fatiha, when it is said before each part but is not in the passage. The text never moves to it.
+    fileprivate let opening: ArraySlice<Unicode.Scalar>
+    /// The first verse of each part.
+    private let parts: [Int]
 
     /// `verses` are the letters of each verse, from `Letters.of`. Hearing the `common` ones, counted from 0, does not
     /// say where the person is.
-    public init(verses: [[Unicode.Scalar]], common: Set<Int> = [], isSearched: Bool = false) {
+    public init(
+        verses: [[Unicode.Scalar]], common: Set<Int> = [], isSearched: Bool = false, opening: [Unicode.Scalar] = [],
+        parts: [Int] = [0]
+    ) {
         self.isSearched = isSearched
+        self.opening = opening[...]
+        self.parts = parts
         letters = Array(verses.joined())
         ends = verses.reduce(into: []) { $0.append(($0.last ?? 0) + $1.count) }
         self.common = common
@@ -27,6 +36,11 @@ public struct Passage: Sendable {
 
     /// The verse of this letter, from 0, or the number of verses after the last letter.
     public func verse(at place: Int) -> Int { ends.count { $0 <= place } }
+
+    fileprivate func part(at place: Int) -> Int { max(parts.count { start(of: $0) <= place } - 1, 0) }
+    fileprivate func start(ofPart part: Int) -> Int { start(of: parts[part]) }
+    /// Where the part after this one starts, or nil for the last one.
+    fileprivate func next(after part: Int) -> Int? { part + 1 < parts.count ? start(ofPart: part + 1) : nil }
 
     /// The end of what was heard, or the middle, because the end can be a few letters too far.
     fileprivate func isCommon(_ end: Int, _ count: Int) -> Bool {
@@ -58,6 +72,9 @@ public struct Follower: Sendable {
     private static let clear = 0.15
     private static let elsewhere = 0.15
     private static let around = 1500
+    private static let openingErrors = 0.25
+    private static let confirmOpening = 4
+    private static let openingGap = 20.0
 
     public let passage: Passage
     /// Letters recited since the start of the passage.
@@ -70,6 +87,10 @@ public struct Follower: Sendable {
     private var lastFar = 0
     private var agreedFar = 0
     private var span: Range<Int>?
+    /// The part whose opening was heard.
+    private var opened: Int?
+    private var heardOpening: Double?
+    private var agreedOpening = 0
 
     public init(_ passage: Passage) { self.passage = passage }
 
@@ -102,6 +123,7 @@ public struct Follower: Sendable {
     @discardableResult
     public mutating func hear(_ heard: [Unicode.Scalar], isPause: Bool, now: Double) -> Bool {
         let found = locate(heard)
+        listenForOpening(heard, found: found, now: now)
         let reached = passage.verse(at: position + Self.nearly)
         var sure = passage.verse(at: position - Self.nearly - 1)
         if reached > max(sure, verse) {
@@ -116,6 +138,33 @@ public struct Follower: Sendable {
         }
         if sure > verse || position < passage.start(of: verse) - Self.nearly - 2 { verse = sure }
         return found
+    }
+
+    /// Heard once more, the opening says that the next part begins, even when the end of the last one was not heard.
+    private mutating func listenForOpening(_ all: [Unicode.Scalar], found: Bool, now: Double) {
+        let heard = all.suffix(Self.longest)
+        guard !found, !passage.opening.isEmpty, heard.count >= Self.farLetters,
+            let cost = Self.costs(heard, passage.opening).min(),
+            Double(cost) / Double(heard.count) <= Self.openingErrors
+        else {
+            agreedOpening = 0
+            return
+        }
+        agreedOpening += 1
+        guard agreedOpening >= Self.confirmOpening else { return }
+        let isNew = heardOpening.map { now - $0 >= Self.openingGap } ?? true
+        heardOpening = now
+        guard isNew else { return }
+        var part = passage.part(at: position)
+        if let next = passage.next(after: part) {
+            // Without an earlier opening, half of the part says that it was recited.
+            let first = passage.start(ofPart: part)
+            if opened == part || opened == nil && 2 * (position - first) >= next - first {
+                part += 1
+                move(to: next)
+            }
+        }
+        opened = part
     }
 
     private mutating func locate(_ all: [Unicode.Scalar]) -> Bool {

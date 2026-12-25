@@ -13,18 +13,39 @@ public final class Passage {
     private final Set<Integer> common;
     private final boolean searched;
 
+    /** Al-Fatiha, when it is said before each part but is not in the passage, or nothing. */
+    final String opening;
+
+    /** The first verse of each part. */
+    private final List<Integer> parts;
+
     /** A known part, where the person is always near the last place. */
     public Passage(List<String> verses) {
-        this(verses, Set.of(), false);
+        this(verses, Set.of(), false, "", List.of(0));
+    }
+
+    /** A part that is searched everywhere, where nothing is said before the verses. */
+    public Passage(List<String> verses, Set<Integer> common) {
+        this(verses, common, true, "", List.of(0));
     }
 
     /**
      * @param common verses whose words a person also says outside them, like the words before a
      *     recitation: hearing them does not say where the person is
      * @param searched whether a person who is not near the last place is looked for everywhere
+     * @param opening what is said before each part and is not in the verses. The text never moves
+     *     to it
+     * @param parts the first verse of each part
      */
-    public Passage(List<String> verses, Set<Integer> common, boolean searched) {
+    public Passage(
+            List<String> verses,
+            Set<Integer> common,
+            boolean searched,
+            String opening,
+            List<Integer> parts) {
         this.searched = searched;
+        this.opening = opening;
+        this.parts = parts;
         this.common = common;
         letters = String.join("", verses);
         ends = new int[verses.size()];
@@ -62,6 +83,22 @@ public final class Passage {
             verse++;
         }
         return verse;
+    }
+
+    int partAt(int place) {
+        int part = 0;
+        while (part + 1 < parts.size() && startOfPart(part + 1) <= place) {
+            part++;
+        }
+        return part;
+    }
+
+    int startOfPart(int part) {
+        return startOf(parts.get(part));
+    }
+
+    boolean isLast(int part) {
+        return part + 1 == parts.size();
     }
 
     /**

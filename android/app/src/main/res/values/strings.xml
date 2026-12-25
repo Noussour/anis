@@ -345,15 +345,27 @@
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">صلِّ الآن</string>
-    <string name="verses_title">آياتك</string>
-    <string name="verses_choose">اختر الآيات</string>
-    <string name="verses_add">أضف ركعة</string>
-    <string name="verses_remove">إزالة الركعة %1$d</string>
-    <string name="verses_none">أو اختر «بالصوت» دون تحديد آيات: يفتح النص حيث تقرأ.</string>
+    <string name="pray_mode_prayer">الصلاة</string>
+    <string name="pray_mode_place">من موضع أختاره</string>
+    <string name="pray_which">أيّ صلاة؟</string>
+    <string name="pray_voluntary">نافلة</string>
+    <string name="pray_quiet">القراءة في الظهر والعصر سرّية، وقد لا يسمعها الهاتف. المس النصف الأسفل من الشاشة للمتابعة.</string>
+    <string name="pray_fatiha">تُقرأ الفاتحة في كل ركعة، ويبقى النصّ على السورة التي تليها.</string>
+    <string name="pray_learn">للحفظ</string>
+    <string name="pray_review">للمراجعة</string>
+    <string name="pray_others">سور أخرى</string>
+    <string name="pray_known">ما أحفظه</string>
+    <string name="pray_known_why">حدّد السور التي تحفظها. تعود للمراجعة من حين إلى آخر، ومع كل واحدة سورة جديدة للحفظ.</string>
+    <string name="pray_any_verse">اقرأ من هنا أو من أيّ موضع آخر، والنصّ يتبعك.</string>
+    <string name="pray_microphone_refused">الميكروفون غير متاح. المس النصف الأسفل من الشاشة لتتقدّم.</string>
+    <string name="recall_question">كيف قرأت؟</string>
+    <string name="recall_by_heart">من حفظي</string>
+    <string name="recall_with_text">بالنظر إلى النصّ</string>
+    <string name="recall_why">بهذا نقترح سور صلواتك القادمة. يبقى الجواب في هاتفك، ويمكنك تركه.</string>
+    <string name="verses_next">ستبدأ القراءة القادمة من %1$s.</string>
     <string name="verses_from">من</string>
     <string name="verses_to">إلى</string>
     <string name="verses_not_saved">هذه الصلاة خارج الختمة، فلا يُسجَّل منها شيء.</string>
     <string name="verses_disputed">اختلف العلماء في القراءة من الشاشة في الصلاة</string>
     <string name="verses_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة، وتختلف أقوالهم بين الفريضة والنافلة. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
-    <string name="prayer_anywhere">اقرأ، وسيفتح النص حيث أنت</string>
 </resources>

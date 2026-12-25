@@ -43,13 +43,11 @@ struct PrayerView: View {
                     .padding(.horizontal, Space.x5)
                     .padding(.bottom, Space.x4)
             }
-            if isUnknown {
-                hint
-            } else if let content {
+            if let content {
                 PrayerTextView(
                     text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
-                    surahs: content.surahs, size: preferences.tarawihSize, advance: preferences.advance,
-                    speed: preferences.speed, startRow: startRow(in: content), startRakaat: draft.rakaat,
+                    surahs: content.surahs, size: preferences.tarawihSize, advance: advance,
+                    speed: preferences.speed, startRow: draft.row, startRakaat: draft.rakaat,
                     isActive: scenePhase == .active, heard: voice.place, onMove: remember, onTurn: voice.move
                 )
                 // A tap beside the notch counts too.
@@ -76,7 +74,7 @@ struct PrayerView: View {
     /// The page of the mushaf, and the rak'a of a prayer. An ordinary reading has none.
     private func place(_ page: PrayerText.Page) -> some View {
         HStack(spacing: Space.x4) {
-            if preferences.advance == .voice {
+            if advance == .voice {
                 // Bright while the words are found, so that the person knows it before starting.
                 Image(.iconVoice)
                     .foregroundStyle(Color(voice.isFollowing ? .anisSkyAccent : .anisPrayerDim))
@@ -89,7 +87,8 @@ struct PrayerView: View {
             }
             .accessibilityElement()
             .accessibilityLabel(Text("quran.page \(page.number)"))
-            if draft.kind == .tarawih, !draft.night.isAnywhere {
+            // An everyday prayer has more rak'at than the ones with these verses, and nobody counts them.
+            if draft.kind == .tarawih, draft.night.rakaaStarts == nil {
                 Label {
                     Text("part.of \(page.rakaa) \(draft.night.rakaaEnds.count)")
                 } icon: {
@@ -102,31 +101,21 @@ struct PrayerView: View {
         .anisText(.label)
     }
 
-    /// Without chosen verses, there is no page to show before the voice is found once.
-    private var isUnknown: Bool { draft.night.isAnywhere && draft.row == 0 && move == nil && voice.place == nil }
-
-    private var hint: some View {
-        VStack(spacing: Space.x5) {
-            Image(.iconVoice).resizable().scaledToFit().frame(width: Size.touch)
-            Text(voice.isListening || content == nil ? "prayer.anywhere" : "microphone.refused")
-                .anisText(.title)
-                .multilineTextAlignment(.center)
-        }
-        .foregroundStyle(Color(.anisPrayerDim))
-        .padding(Space.x6)
-        .frame(maxWidth: Room.readable, maxHeight: .infinity)
-    }
-
-    private func startRow(in content: Content) -> Int {
-        guard draft.night.isAnywhere, draft.row == 0, let place = voice.place else { return draft.row }
-        return min(content.passage.verse(at: place), content.verses.count - 1)
+    /// An everyday prayer always follows the voice.
+    private var advance: Preferences.Advance {
+        draft.night.rakaaStarts?.isEmpty == false ? .voice : preferences.advance
     }
 
     private func load() async {
         let night = draft.night
+        // Al-Fatiha is recited before the verses of each rak'a. It never takes the text away from them.
+        let opening = night.rakaaStarts?.isEmpty == false ? app.index.surahs[0].end : 0
         guard
-            let verses = try? await app.read({ library in
-                try night.parts.flatMap { try library.quran.verses(from: $0.lowerBound, to: $0.upperBound) }
+            let (verses, said) = try? await app.read({ library in
+                (
+                    try night.parts.flatMap { try library.quran.verses(from: $0.lowerBound, to: $0.upperBound) },
+                    try library.quran.verses(from: 0, to: opening)
+                )
             })
         else { return }
         let text = PrayerText(night: night)
@@ -136,7 +125,8 @@ struct PrayerView: View {
         }
         let common = night.isAnywhere ? app.index.saidInPrayer.map { $0 - 1 } : []
         let passage = Passage(
-            verses: verses.map { Letters.of($0.text) }, common: Set(common), isSearched: night.isAnywhere)
+            verses: verses.map { Letters.of($0.text) }, common: Set(common), isSearched: night.isAnywhere,
+            opening: said.flatMap { Letters.of($0.text) }, parts: text.night.parts.indices.map(text.verses(in:)))
         content = Content(
             verses: verses, passage: passage, text: text, pages: text.pages(in: app.index), surahs: surahs)
         listen()
@@ -144,12 +134,8 @@ struct PrayerView: View {
 
     /// Without a working microphone, only the taps turn the pages.
     private func listen() {
-        guard preferences.advance == .voice, let content, scenePhase == .active else {
+        guard advance == .voice, let content, scenePhase == .active else {
             voice.stop()
-            return
-        }
-        if isUnknown {
-            voice.start(content.passage, from: .somewhere(0..<0))
             return
         }
         let row = min((app.draft ?? draft).row, content.text.rows.count - 1)

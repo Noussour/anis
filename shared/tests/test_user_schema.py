@@ -122,9 +122,21 @@ class UserSchemaTest(unittest.TestCase):
         night = self.db.execute("INSERT INTO night_log (khatma_id, user_id, night, start_verse, end_verse) VALUES (?,?,1,0,153)",
                                 (khatma, self.leader)).lastrowid
         self.db.execute("INSERT INTO rakaa_log (night_log_id, rakaa, end_verse) VALUES (?,1,31)", (night,))
+        self.db.execute("INSERT INTO recall (user_id, surah, step) VALUES (?, 112, 3)", (self.leader,))
         self.db.execute("DELETE FROM user WHERE id = ?", (self.leader,))
-        for table in ("session", "khatma", "night_log", "rakaa_log"):
+        for table in ("session", "khatma", "night_log", "rakaa_log", "recall"):
             self.assertEqual(self.count(table), 0, table)
+
+    def test_each_surah_is_known_once_by_each_person_and_by_the_guest(self):
+        insert = "INSERT INTO recall (user_id, surah, step) VALUES (?,?,?)"
+        for user in (self.leader, self.member, None):
+            self.db.execute(insert, (user, 112, 3))
+            for bad in ((user, 112, 4), (user, 1, 0), (user, 115, 0), (user, 113, 7), (user, 113, -1)):
+                with self.subTest(bad):
+                    self.rejects(self.db.execute, insert, bad)
+            self.db.execute("INSERT OR REPLACE INTO recall (user_id, surah, step) VALUES (?,112,4)", (user,))
+        self.assertEqual(self.db.execute("SELECT user_id, step FROM recall ORDER BY user_id").fetchall(),
+                         [(None, 4), (self.leader, 4), (self.member, 4)])
 
     def test_night_log_rules(self):
         khatma = self.khatma()

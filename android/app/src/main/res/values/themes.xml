@@ -244,6 +244,16 @@
         <item name="drawableTint">@color/anis_text_muted</item>
     </style>
 
+    <!-- One or two sentences with an icon -->
+    <style name="Widget.Anis.Text.Note" parent="Widget.Anis.Text.Caption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">@dimen/space_4</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingVertical">@dimen/space_3</item>
+        <item name="drawableTint">@color/anis_text_muted</item>
+    </style>
+
     <!-- One line about the app, with its icon -->
     <style name="Widget.Anis.Text.About" parent="Widget.Anis.Text">
         <item name="android:layout_width">match_parent</item>
@@ -348,6 +358,17 @@
     <style name="Widget.Anis.Button.Step" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="backgroundTint">@color/anis_surface_tint</item>
         <item name="iconTint">@color/step_icon</item>
+    </style>
+
+    <!-- One of two or three choices beside each other -->
+    <style name="Widget.Anis.Button.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
     <!-- The wheels that choose a verse -->

@@ -32,6 +32,8 @@ struct FollowerTests {
             let verses: [String]
             let common: Set<Int>
             let searches: Bool
+            let opening: String
+            let parts: [Int]
             let steps: [Step]
         }
         let cases: [Case]
@@ -43,10 +45,12 @@ struct FollowerTests {
 
     init() throws { fixture = try Shared.fixture("follower") }
 
-    @Test(arguments: [0, 1]) func followsLikeTheReference(_ index: Int) {
+    @Test(arguments: 0..<5) func followsLikeTheReference(_ index: Int) {
         let example = fixture.cases[index]
         var follower = Follower(
-            Passage(verses: example.verses.map(Letters.of), common: example.common, isSearched: example.searches))
+            Passage(
+                verses: example.verses.map(Letters.of), common: example.common, isSearched: example.searches,
+                opening: Letters.of(example.opening), parts: example.parts))
         for step in example.steps {
             if let place = step.move { follower.move(to: place) }
             if let look = step.look { follower.look(in: look[0]..<look[1]) }

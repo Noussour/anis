@@ -14,6 +14,7 @@ If this file and the existing code disagree, follow the code and report the mism
 | A colour, size, icon, image or screen | `docs/design-system.md` |
 | Quran text, prayer mode, prayer times, any religious wording | `docs/religious-content.md`. It overrides everything, this file included |
 | Voice | `docs/voice-following.md` |
+| "Pray now", the surahs proposed | `docs/everyday-prayer.md` |
 
 Take the next unticked step of `docs/implementation-plan.md`. Its requirements and acceptance criteria are in `docs/PRD.md`. If a requirement is unclear or marked "Open", ask. Do not guess.
 

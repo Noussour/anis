@@ -60,9 +60,9 @@ final class AppModel {
         tarawih = waitingDraft.map(TarawihEntry.confirm) ?? .prepare(plan)
     }
 
-    /// A prayer of any time of the day, with the verses that the person wants.
-    func prayWithChosenVerses() {
-        tarawih = waitingDraft.map(TarawihEntry.confirm) ?? .choose
+    /// The prayer of this time of the day, or a reading from any place, outside of any khatma.
+    func prayNow() {
+        tarawih = waitingDraft.map(TarawihEntry.confirm) ?? .now
     }
 
     // MARK: Data
@@ -146,14 +146,14 @@ final class AppModel {
 /// How the tarawih screens open: before a prayer, or to confirm the last one.
 enum TarawihEntry: Identifiable {
     case prepare(KhatmaPlan)
-    /// The person chooses the verses, outside of any khatma.
-    case choose
+    /// The prayer of this time of the day, outside of any khatma.
+    case now
     case confirm(PrayerDraft)
 
     var id: String {
         switch self {
         case .prepare(let plan): "prepare \(plan.khatma.id)"
-        case .choose: "choose"
+        case .now: "now"
         case .confirm(let draft): "confirm \(draft.started)"
         }
     }

@@ -14,6 +14,9 @@ struct SummaryView: View {
     @State private var minutes: Int
     @State private var asksToDiscard = false
     @State private var failed = false
+    /// What the person says about each surah: by heart or not.
+    @State private var byHeart: [Int: Bool] = [:]
+    @Environment(\.locale) private var locale
 
     private let text: PrayerText
 
@@ -46,7 +49,7 @@ struct SummaryView: View {
         } footer: {
             VStack(spacing: Space.x2) {
                 if draft.khatmaID == nil {
-                    Button("action.done", action: close).buttonStyle(.accent)
+                    Button("action.done") { Task { await finish() } }.buttonStyle(.accent)
                 } else {
                     Button {
                         Task { await save() }
@@ -68,7 +71,7 @@ struct SummaryView: View {
         }
         .foregroundStyle(Color(.anisText))
         .background(Color(.anisBackground))
-        .navigationTitle(isChosen ? "verses.title" : draft.kind.part(draft.nightNumber))
+        .navigationTitle(isChosen ? "" : draft.kind.part(draft.nightNumber))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if draft.khatmaID != nil {
@@ -94,8 +97,10 @@ struct SummaryView: View {
     private var isChosen: Bool { draft.night.rakaaStarts != nil }
 
     @ViewBuilder private var lastVerse: some View {
-        if draft.khatmaID == nil {
-            Text(isChosen ? "verses.notSaved" : "tarawih.exampleNotSaved")
+        if draft.khatmaID == nil, !surahs.isEmpty {
+            questions
+        } else if draft.khatmaID == nil {
+            Text(notSaved)
                 .anisText(.body)
                 .foregroundStyle(Color(.anisTextMuted))
                 .multilineTextAlignment(.center)
@@ -109,6 +114,55 @@ struct SummaryView: View {
                 VersePicker(index: app.index, range: min(limits.start + 1, limits.end)...limits.end, verse: $verse)
             }
         }
+    }
+
+    /// The whole surahs of an everyday prayer.
+    private var surahs: [Surah] {
+        guard isChosen, !draft.night.isAnywhere else { return [] }
+        return draft.night.parts.compactMap(app.index.surah(filling:))
+    }
+
+    private var notSaved: LocalizedStringKey {
+        guard isChosen else { return "tarawih.exampleNotSaved" }
+        guard draft.night.isAnywhere, draft.row > 0 else { return "verses.notSaved" }
+        return "verses.next \(app.index.name(ofVerse: min(draft.row + 1, app.index.verses), in: locale))"
+    }
+
+    /// The person can leave without an answer. The answers choose the surahs of the next prayers.
+    private var questions: some View {
+        VStack(spacing: Space.x5) {
+            Text("recall.question").anisText(.title)
+            ForEach(surahs) { surah in
+                VStack(spacing: Space.x3) {
+                    Text(verbatim: surah.name(in: locale)).anisText(.heading)
+                    HStack(spacing: Space.x3) {
+                        answer(surah, true, "recall.byHeart")
+                        answer(surah, false, "recall.withText")
+                    }
+                }
+                .accessibilityElement(children: .contain)
+            }
+            Text("recall.why").anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .sensoryFeedback(.selection, trigger: byHeart)
+    }
+
+    private func answer(_ surah: Surah, _ value: Bool, _ title: LocalizedStringKey) -> some View {
+        let isSelected = byHeart[surah.number] == value
+        return Button {
+            byHeart[surah.number] = isSelected ? nil : value
+        } label: {
+            Text(title)
+                .anisText(.label)
+                .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
+                .frame(maxWidth: .infinity, minHeight: Size.touch + Space.x2)
+                .background(isSelected ? Color(.anisPrimary) : Color(.anisSurfaceTint), in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// One arch for each rak'a. A tap says how many were prayed.
@@ -137,6 +191,21 @@ struct SummaryView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: rakaat)
+    }
+
+    /// The surahs on the screen until the end, and the ones with an answer, were recited.
+    private func finish() async {
+        let reached = text.rows[min(draft.row, text.rows.count - 1)].rakaa
+        let seen = draft.night.parts.prefix(reached).compactMap(app.index.surah(filling:)).map(\.number)
+        let recited = surahs.map(\.number).filter { seen.contains($0) || byHeart[$0] != nil }
+        guard !recited.isEmpty else { return close() }
+        let (user, answers) = (app.account?.id, byHeart)
+        do {
+            try await app.read { try $0.recalls.rate(recited, byHeart: answers, of: user, at: .now) }
+            close()
+        } catch {
+            failed = true
+        }
     }
 
     private func load() async {

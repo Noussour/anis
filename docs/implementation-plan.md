@@ -24,6 +24,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
 - [x] **A10 Every size.** Phones on their side, tablets, foldables, keyboard. Drawn in Docker, not yet seen on a real tablet
 - [x] **A11 Pray with any verses.** FR-058. Drawn in Docker, not yet seen on a phone
+- [x] **A12 Everyday prayer.** FR-058 again: the prayer of the hour, two surahs, Al-Fatiha, what is known by heart ([everyday-prayer.md](everyday-prayer.md)). Drawn in Docker, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
@@ -37,6 +38,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I5 Accounts and groups.** FR-001 to FR-007, FR-020, FR-021
 - [x] **I7 Every size.** iPad and iPhone Duo, closed, half open and open. Looked at in the Simulator
 - [x] **I8 Pray with any verses.** FR-058
+- [x] **I9 Everyday prayer.** FR-058 again. Tried in the Simulator with the voice of a computer
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)
@@ -47,6 +49,7 @@ Read [voice-following.md](voice-following.md) first.
 - [x] **V2** FR-054 and FR-055 in both apps
 - [x] **V6** FR-043 in both apps. Tried with recordings in the iPhone Simulator, not yet with a voice on a phone
 - [x] **V7** The voice is found anywhere in the Quran, in both readers. Measured on recordings, not yet with a voice on a phone
+- [x] **V8** Al-Fatiha shows the next surah in an everyday prayer. Tried with letters and the voice of a computer
 - [ ] **V3** Record our own test set at 1 and 2 metres, with consent, and measure again
 - [ ] **V4** One hour on a real iPhone and a real Android phone
 - [ ] **V5** Go or no-go on 17 January 2027

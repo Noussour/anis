@@ -25,6 +25,8 @@ SEARCH_LETTERS, CONFIRM_SEARCH = 16, 3  # to find a person anywhere
 CLEAR = 0.15  # part of the letters by which every other place must be worse
 ELSEWHERE = 0.15  # added to the places away from the page or from the last place, so that the nearest verse wins
 AROUND = 1500  # letters around the last place that are not elsewhere
+OPENING_ERRORS, CONFIRM_OPENING = 0.25, 4  # to be sure that Al-Fatiha is heard
+OPENING_GAP = 20  # seconds without Al-Fatiha before it can be the one of another rak'a
 
 PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
 
@@ -79,14 +81,20 @@ class Follower:
 
     `common` are verses whose words a person also says outside them, like the words before a recitation. Hearing them
     does not say where the person is.
+
+    `opening` holds the letters of Al-Fatiha when it is said before each part but is not in the passage, and `parts` the
+    first verse of each part. It never moves the text to itself. Heard once more, it says that the next part begins, even
+    when the end of the last one was not heard.
     """
 
-    def __init__(self, verses, common=(), searches=False):
+    def __init__(self, verses, common=(), searches=False, opening="", parts=(0,)):
         self.passage = "".join(verses)
         self.ends = []
         for verse in verses:
             self.ends.append((self.ends[-1] if self.ends else 0) + len(verse))
         self.common, self.searches = [(self.start(v), self.ends[v]) for v in common], searches
+        self.opening, self.parts = opening, parts
+        self.opened, self.heard_opening, self.agreed_opening = None, None, 0
         self.move(0)
 
     def start(self, verse):
@@ -119,6 +127,7 @@ class Follower:
     def hear(self, heard, is_pause, now):
         """`heard` is what the model wrote for the last 7 seconds. `now` is in seconds. Returns whether it was found."""
         found = self._locate(heard)
+        self._listen_for_opening(heard, found, now)
         reached = self._finished(self.position + NEARLY)
         sure = self._finished(self.position - NEARLY - 1)
         if reached > max(sure, self.verse):
@@ -130,6 +139,29 @@ class Follower:
         if sure > self.verse or self.position < self.start(self.verse) - NEARLY - 2:
             self.verse = sure
         return found
+
+    def _listen_for_opening(self, heard, found, now):
+        heard = heard[-LONGEST:]
+        if found or not self.opening or len(heard) < FAR_LETTERS or (
+                min(costs(heard, self.opening)) / len(heard) > OPENING_ERRORS):
+            self.agreed_opening = 0
+            return
+        self.agreed_opening += 1
+        if self.agreed_opening < CONFIRM_OPENING:
+            return
+        is_new = self.heard_opening is None or now - self.heard_opening >= OPENING_GAP
+        self.heard_opening = now
+        if not is_new:
+            return
+        part = max(sum(self.start(first) <= self.position for first in self.parts) - 1, 0)
+        first = self.start(self.parts[part])
+        is_last = part + 1 == len(self.parts)
+        end = self.ends[-1] if is_last else self.start(self.parts[part + 1])
+        # Without an earlier opening, half of the part says that it was recited.
+        if not is_last and (self.opened == part or self.opened is None and 2 * (self.position - first) >= end - first):
+            part += 1
+            self.move(end)
+        self.opened = part
 
     def _finished(self, position):
         return sum(end <= position for end in self.ends)

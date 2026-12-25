@@ -93,24 +93,39 @@ public class TarawihActivityTest {
             Night night = Night.chosen(rakaat, 6214);
             app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, START, START));
             assertEquals(night, app.drafts().read(0).verses());
-            app.settings().setChosenRakaat(rakaat);
-            assertEquals(rakaat, app.settings().chosenRakaat());
         }
     }
 
-    /** FR-058: without chosen verses, the page opens where the voice is, and may go back. */
+    /** FR-058: an everyday prayer follows the voice, whatever the last reading did. */
     @Test
-    public void opensWhereTheVoiceIs() {
-        app.drafts()
-                .save(new PrayerDraft(0, 0, 0, Night.chosen(List.of(), 6214), 0, 0, START, START));
+    public void anEverydayPrayerFollowsTheVoice() {
+        app.settings().setAdvance(Advance.TAP);
+        List<Night.Part> surahs = List.of(new Night.Part(6204, 6208), new Night.Part(6208, 6214));
+        app.drafts().save(new PrayerDraft(0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START));
         Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
         try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
             waitForText();
             screen.onActivity(activity -> {
-                View hint = activity.findViewById(R.id.hint);
-                assertEquals(View.VISIBLE, hint.getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.voice).getVisibility());
+                assertEquals(View.GONE, activity.findViewById(R.id.rakaa).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.progress).getVisibility());
+            });
+        }
+    }
+
+    /** FR-058: a reading from a chosen place follows the voice everywhere, forward and back. */
+    @Test
+    public void opensWhereTheVoiceIs() {
+        app.settings().setAdvance(Advance.SCROLL_WITH_VOICE);
+        app.drafts()
+                .save(
+                        new PrayerDraft(
+                                0, 0, 0, Night.chosen(List.of(), 6214), 100, 0, START, START));
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(activity -> {
                 hear(activity, 200_000);
-                assertEquals(View.GONE, hint.getVisibility());
             });
             waitForText();
             int far = app.drafts().read(0).row();

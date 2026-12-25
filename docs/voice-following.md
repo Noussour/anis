@@ -43,9 +43,19 @@ Measured on 14 recordings, in a studio and in a simulated room:
 | goes on in another surah without a pause | 84 | 73 in 18 s | 1, three verses from the right one | 7 s | 11 s |
 | recites on, over 12,900 answers | 28 recordings | | 0 jumps to another surah | | |
 
-A prayer without chosen verses (FR-058) searches in the same way, and Al-Fatiha is one more part that never moves the text. It was tried with text only, not with sound: whole prayers of two rak'at, with the words before the recitation, Al-Fatiha, then verses from a random place of the Quran, and 5% of the letters wrong. In 130 prayers, all the 260 rak'at were found, half of them within 6 seconds and 90% within 9, and nothing moved at a wrong place.
+A reading from any place (FR-058) searches in the same way, and Al-Fatiha is one more part that never moves the text. It was tried with text only, not with sound: whole prayers of two rak'at, with the words before the recitation, Al-Fatiha, then verses from a random place of the Quran, and 5% of the letters wrong. In 130 prayers, all the 260 rak'at were found, half of them within 6 seconds and 90% within 9, and nothing moved at a wrong place.
 
 The recordings are of surahs 36 and 67 by professional reciters, so expect longer times from other people, and in surahs with many similar verses.
+
+### Al-Fatiha in an everyday prayer
+
+The passage of an everyday prayer is its two surahs (FR-058). Al-Fatiha is not in it, and is only a sign that a rak'a begins:
+
+1. It is listened for only when the heard letters are not found in the surahs. It needs 24 letters with at most 25% of them wrong, in four answers in a row.
+2. The first time, nothing moves. Heard again 20 seconds or more after the last time, it shows the next surah, if the end of the first one was missed.
+3. If the first Al-Fatiha was not heard, half of the first surah must have been recited before this counts.
+
+Tried with letters, not with sound: 320 whole prayers with 8% of the letters wrong. All of them ended on the right surah, whether everything was heard, or the end of the first surah was missed, or the first Al-Fatiha was missed, or the first surah was cut at two thirds. The second surah was never shown too early. One prayer was also played in the Simulator with the voice of a computer: Al-Fatiha, 113, silence, Al-Fatiha, 114. No person praying was recorded yet.
 
 ## Technology
 

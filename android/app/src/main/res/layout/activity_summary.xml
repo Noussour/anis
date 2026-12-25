@@ -48,6 +48,37 @@
                 app:gap="@dimen/space_2"
                 app:rowGap="@dimen/space_3" />
 
+            <!-- The whole surahs of an everyday prayer. -->
+            <LinearLayout
+                android:id="@+id/questions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    style="@style/Widget.Anis.Text.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/recall_question"
+                    android:textAlignment="center" />
+
+                <LinearLayout
+                    android:id="@+id/surahs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Widget.Anis.Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_5"
+                    android:text="@string/recall_why"
+                    android:textAlignment="center" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/not_saved"
                 style="@style/Widget.Anis.Text.Muted"

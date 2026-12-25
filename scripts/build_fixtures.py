@@ -14,6 +14,7 @@ from follower import LETTERS, Follower, Pause, letters  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
+from recall import KNOWN, rate, suggest  # noqa: E402
 from schedule import LAST_NIGHT, night_number, schedule  # noqa: E402
 from search import normalize  # noqa: E402
 from stories import stories  # noqa: E402
@@ -59,9 +60,9 @@ def follower():
     def word(length):
         return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
 
-    def follow(verses, said, common=(), searches=False, moves=None, looks=None):
+    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,)):
         """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
-        passage = Follower(verses, common, searches)
+        passage = Follower(verses, common, searches, opening, parts)
         sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
         for part in said:
             starts.append(len(sound) // 2 + 1)
@@ -83,7 +84,8 @@ def follower():
             case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
                      "looking": passage.is_looking}
             steps.append(case)
-        return {"verses": verses, "common": list(common), "searches": searches, "steps": steps}
+        return {"verses": verses, "common": list(common), "searches": searches, "opening": opening,
+                "parts": list(parts), "steps": steps}
 
     # A person recites, repeats a verse, stops, says something else and goes on.
     v = [word(n) for n in (22, 9, 41, 30, 64, 18, 35, 120, 27, 50, 33, 45)]
@@ -96,13 +98,45 @@ def follower():
     far = follow(w, [w[60] + w[61][:2], 4, w[12], w[13], w[100], w[101], w[102], word(60), 2, w[60], w[3], w[4], 8, w[60][-20:],
                      w[90], w[91], w[92], 3], common=[60], searches=True, looks={0: (10, 15), 12: (88, 95)})
 
+    # Prayers of four rak'at with verses in the first two. The opening is said four times. The end of the first part is
+    # heard in the first prayer, and not in the second one. In the third one, the first opening is not heard.
+    o, p = word(140), [word(n) for n in (20, 31, 26, 24, 17, 22)]
+    after = [2, word(12), 6, word(12), 8, word(12), 3]
+    prayers = [follow(p, [*first, *after, o, 1, *p[3:], *after, o, *after, o, *after], opening=o, parts=(0, 3))
+               for first in ([o, 1, *p[:3]], [o, 1, p[0], word(40)], [word(30), 6, p[0], p[1], word(15)])]
+
     pause, levels = Pause(), []
     for i in range(140):
         level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
         pause.add(level)
         levels.append([level, pause.is_pause])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
-    return {"cases": [near, far], "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    return {"cases": [near, far, *prayers], "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+
+
+def recalls():
+    """A person who knows nothing, then one who knows some surahs, for some days."""
+    day, dice, cases = 86400, random.Random(114), []
+
+    def add(memory, now, shown=()):
+        found = suggest(memory, now, shown)
+        cases.append({"memory": [[s, *memory[s]] for s in sorted(memory)], "now": now, "shown": list(shown),
+                      "expected": found})
+        return found
+
+    for known in ((), (1, 2), range(1, 9), range(1, 38)):
+        memory, now = {115 - n: (KNOWN, 0) for n in known}, 20000 * day
+        if known:
+            memory[67] = (KNOWN, now - 9 * day)  # A longer surah, that the person chose alone.
+        for prayer in range(14):
+            now += day // 5
+            pair = add(memory, now)
+            if prayer % 3 == 0:
+                pair = add(memory, now, pair)
+            for surah in pair:
+                step = memory.get(surah, (0, 0))[0]
+                memory[surah] = (rate(step, dice.random() < 0.7), now)
+    return {"rates": [[step, rate(step, True), rate(step, False)] for step in range(7)], "cases": cases}
 
 
 def schedules():
@@ -227,9 +261,9 @@ def main():
     stale = []
     for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(),
                         "moon": moon(), "search": search(), "qibla": qibla(), "password": password(),
-                        "follower": follower()}.items():
+                        "follower": follower(), "recall": recalls()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
-        compact = name in ("planner", "schedule", "follower")
+        compact = name in ("planner", "schedule", "follower", "recall")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
                              indent=None if compact else 2) + "\n"
         if name == "stories":

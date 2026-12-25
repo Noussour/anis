@@ -15,16 +15,20 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.khatma.VersePicker;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.junit.Test;
@@ -75,6 +79,47 @@ public class SummaryActivityTest {
         assertEquals(20, log.end());
         assertEquals(Integer.valueOf(25), log.minutes());
         assertNull(app.drafts().read(user));
+    }
+
+    /** FR-058: the answer about each surah, and a surah that was recited without an answer. */
+    @Test
+    public void remembersHowTheSurahsWereRecited() throws Exception {
+        List<Surah> all = app.quran().index().surahs();
+        Night night = Night.chosen(List.of(all.get(112).part(), all.get(113).part()), 6214);
+        app.drafts().save(new PrayerDraft(0, 0, 0, night, 8, 1, START, START));
+        try (ActivityScenario<SummaryActivity> screen = openExample()) {
+            screen.onActivity(activity -> activity.findViewById(R.id.by_heart).performClick());
+            screen.recreate();
+            waitForWork();
+            screen.onActivity(activity -> activity.findViewById(R.id.submit).performClick());
+            waitForWork();
+        }
+        Map<Integer, Recall> memory = app.recalls().all(user);
+        assertEquals(1, memory.get(113).step());
+        assertEquals(0, memory.get(114).step());
+        assertTrue(memory.get(114).last() > 0);
+        assertTrue(app.recalls().all(Settings.GUEST).isEmpty());
+        assertNull(app.drafts().read(Settings.GUEST));
+    }
+
+    /** FR-058: the next reading goes on where this one stopped. */
+    @Test
+    public void remembersWhereTheReadingStopped() throws Exception {
+        assertEquals(1, app.settings().startVerse());
+        Night everything = Night.chosen(List.of(), 6214);
+        app.drafts().save(new PrayerDraft(0, 0, 0, everything, 254, 0, START, START));
+        try (ActivityScenario<SummaryActivity> screen = openExample()) {
+            screen.onActivity(activity -> activity.findViewById(R.id.submit).performClick());
+        }
+        assertEquals(255, app.settings().startVerse());
+    }
+
+    private ActivityScenario<SummaryActivity> openExample() throws Exception {
+        ActivityScenario<SummaryActivity> screen =
+                ActivityScenario.launch(
+                        new Intent(app, SummaryActivity.class).putExtra("userId", 0L));
+        waitForWork();
+        return screen;
     }
 
     /** A day of reading has no rak'at: the verse before the first one on the screen is proposed. */

@@ -9,6 +9,7 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 | Name, email, city, school of law | `user.db` on the phone | Account deleted |
 | Password | PBKDF2 hash and salt, never the password | Account deleted |
 | Khatmas, nights, rak'at, groups | `user.db` | Khatma or account deleted |
+| Surahs known by heart, and when they were last recited in a prayer | `user.db`, also for a guest | Account deleted, or app deleted for a guest |
 | Last place read | `SharedPreferences` or `UserDefaults`, one for each account | Account deleted |
 | Settings | `SharedPreferences` or `UserDefaults` | App deleted |
 | Prayer waiting for a confirmation | `SharedPreferences` or `UserDefaults`, one for each account | Confirmed, discarded, or account deleted |
@@ -29,7 +30,7 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 
 | Permission | When it is asked | If refused |
 |---|---|---|
-| Microphone | When the person chooses to be followed by voice, before the prayer or in the reader. A model on the phone hears the last 7 seconds, and nothing is kept | Tap, and the steady pace |
+| Microphone | When the person chooses to be followed by voice, or starts an everyday prayer. A model on the phone hears the last 7 seconds, and nothing is kept | Tap, and the steady pace |
 | Notifications | When the person turns on a reminder | No reminder |
 | Restart of the phone (Android) | Never asked, granted by the system. Sets the reminder again | |
 | Location | Never. The person picks a city | |

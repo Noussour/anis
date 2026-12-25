@@ -163,6 +163,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
 - AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
+- AC-050-2: An everyday prayer (FR-058) has no choice of movement, and the microphone is asked for at the start. If it is refused, the prayer can start with touches.
 
 **FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number, a bar with the progress of the rak'a, and the stop mark. A daily reading has no rak'a, so the bar shows the progress of the whole reading.
 - AC-051-1: The bar is empty at the first word of the rak'a, never goes back while the recitation goes on, and is full at the mark.
@@ -173,7 +174,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, scroll and turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except when no verses were chosen (FR-058). All of it runs on the phone.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except in a reading from any place (FR-058). All of it runs on the phone.
 
 **FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 
@@ -181,11 +182,13 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-057 (Must, iPhone; Should, Android) Confirm.** When tarawih mode closes, the app shall show its estimate of the rak'at and the last verse, and save them only after the person confirms or corrects them.
 
-**FR-058 (Should, both) Pray with any verses.** At any time of the day and without a khatma, the app shall let the person choose the verses of each rak'a, from any surah and in any order, then show them as in tarawih mode.
-- AC-058-1: The last choice is proposed again the next time.
-- AC-058-2: When the text follows the voice, the person may choose nothing. The page then opens where the person recites, anywhere in the Quran. Al-Fatiha and the words before a recitation never move the text.
+**FR-058 (Should, both) Everyday prayer.** At any time of the day and without a khatma, the app shall name the prayer of this hour, propose two surahs for its first two rak'at, and follow the voice through them. The reasons are in [everyday-prayer.md](everyday-prayer.md).
+- AC-058-1: The two surahs are different, in the order of the mushaf, and not the same from one prayer to the next. The person can ask for others, or choose any verses.
+- AC-058-2: Al-Fatiha never moves the text to itself. When it is heard once more, the verses of the next rak'a are shown.
 - AC-058-3: Nothing is saved in a khatma. A khatma prayer that waits for a confirmation is confirmed first.
 - AC-058-4: Before the start, a notice says that scholars differ, and gives no ruling. Its wording comes from [religious-content.md](religious-content.md).
+- AC-058-5: After the prayer, the person can say for each surah whether it was recited by heart. The answer, and the list of known surahs, decide what is proposed next.
+- AC-058-6: Instead of a prayer, the person can read from any verse, with touches, at a steady pace or with the voice. The next reading starts where the last one stopped.
 
 ### Prayer times and qibla
 

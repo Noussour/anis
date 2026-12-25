@@ -67,7 +67,7 @@ This does not replace a specialist looking at real phones.
 
 ## Reading from a screen during prayer
 
-Tarawih mode is for **voluntary prayers**. A person can also pray with chosen verses at any time of the day (FR-058), and the app cannot know whether that prayer is obligatory. So it says that scholars differ and never says that a prayer is allowed. This table is for the team. It is not a text for the app.
+Tarawih mode is for **voluntary prayers**. The everyday prayer (FR-058) names the prayer of the hour, so it is used in obligatory prayers too. There the app says that scholars differ and never says that a prayer is allowed. This table is for the team. It is not a text for the app.
 
 | School | Voluntary prayer | Obligatory prayer |
 |---|---|---|
@@ -113,7 +113,8 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 | Content | Reviewer | State |
 |---|---|---|
 | Quran text, signs and rendering, with the usual dots | Warsh specialist | To do |
-| Notices before tarawih mode and before chosen verses, planner wording | Scholar, Maliki fiqh first | To do |
+| Notices before tarawih mode and before an everyday prayer, planner wording | Scholar, Maliki fiqh first | To do |
+| Everyday prayer: the surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
 
@@ -121,6 +122,12 @@ Draft of the notice, **not approved**:
 
 > Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
 
-Draft of the notice before a prayer with chosen verses, **not approved**:
+Draft of the notice before an everyday prayer, **not approved**:
 
 > Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
+
+Drafts of the two lines before an everyday prayer, **not approved**:
+
+> Al-Fatiha is recited in every rak'a. The text stays on the surah that follows it.
+
+> Dhuhr and Asr are recited quietly, and the phone may not hear it. Touch the lower half of the screen to go on.

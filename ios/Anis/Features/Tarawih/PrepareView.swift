@@ -1,12 +1,12 @@
 import AnisCore
 import SwiftUI
 
-/// Everything is chosen here (FR-050): the size for the distance, and how the text moves.
+/// Everything is chosen here (FR-050): the verses, the size for the distance, and how the text moves.
 struct PrepareView: View {
     /// A size of 87 is readable from one metre, see docs/design-system.md.
     private static let sizePerMetre = 87.0
 
-    /// Nil for a prayer outside a khatma, with verses that the person chooses here (FR-058).
+    /// Nil outside a khatma: the prayer of this time of the day, or a reading from any place (FR-058).
     let plan: KhatmaPlan?
     let start: (PrayerDraft) -> Void
 
@@ -17,6 +17,10 @@ struct PrepareView: View {
     @State private var firstVerse: Verse?
     @State private var isRefused = false
     @State private var explains = false
+    /// Outside a khatma: a reading from the verse that the person chooses, instead of a prayer.
+    @State private var isReading = false
+    /// The verses of the first two rak'at.
+    @State private var rakaat: [Range<Int>] = []
 
     var body: some View {
         @Bindable var preferences = preferences
@@ -24,16 +28,37 @@ struct PrepareView: View {
             preview
         } second: {
             VStack(spacing: Space.x6) {
-                if plan == nil { ChosenVerses(rakaat: $preferences.chosenRakaat) }
-                distance(size: $preferences.tarawihSize)
-                HStack(alignment: .top, spacing: Space.x2) {
-                    choice(.tap, "advance.tap", .iconTap)
-                    choice(.scroll, "advance.scroll", .iconScroll)
-                    choice(.voice, "advance.voice", .iconVoice)
+                if plan == nil {
+                    Picker("verses.pray", selection: $isReading) {
+                        Text("pray.mode.prayer").tag(false)
+                        Text("pray.mode.place").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    if isReading {
+                        VersePicker(
+                            index: app.index, range: 1...app.index.verses, verse: $preferences.startVerse,
+                            opensAtEnd: false)
+                    } else {
+                        PrayerVerses(rakaat: $rakaat)
+                    }
                 }
-                if preferences.advance == .scroll { speed }
+                distance(size: $preferences.tarawihSize)
+                if !isEveryday {
+                    HStack(alignment: .top, spacing: Space.x2) {
+                        choice(.tap, "advance.tap", .iconTap)
+                        choice(.scroll, "advance.scroll", .iconScroll)
+                        choice(.voice, "advance.voice", .iconVoice)
+                    }
+                    if preferences.advance == .scroll { speed }
+                    if isReading, preferences.advance == .voice {
+                        IconLabel("pray.anyVerse", .iconInfo)
+                            .anisText(.caption)
+                            .foregroundStyle(Color(.anisTextMuted))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
                 HStack(spacing: Space.x6) {
-                    TouchZones(moves: preferences.advance == .scroll)
+                    TouchZones(moves: !isEveryday && preferences.advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
                         if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
                         IconLabel("tarawih.finishHint", .iconClose)
@@ -49,7 +74,7 @@ struct PrepareView: View {
             .readable()
         } footer: {
             Button {
-                begin()
+                Task { await begin() }
             } label: {
                 IconLabel("tarawih.start", kind.icon)
             }
@@ -72,8 +97,11 @@ struct PrepareView: View {
                 }
             }
         }
-        .task(id: night) { await load() }
-        .alert("microphone.refused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
+        .task(id: firstShown) { await load() }
+        .alert(isEveryday ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
+            if isEveryday { Button("tarawih.start") { open() } }
+            Button("action.close", role: .cancel) {}
+        }
         .alert(noticeTitle, isPresented: $explains) {
             Button("action.close", role: .cancel) {}
         } message: {
@@ -83,17 +111,22 @@ struct PrepareView: View {
 
     private var kind: KhatmaKind { plan?.khatma.draft.kind ?? .tarawih }
 
-    /// What will be recited. Nil when there is nothing to start. Only the voice can find verses that were not chosen.
+    /// An everyday prayer always follows the voice.
+    private var isEveryday: Bool { plan == nil && !isReading }
+
+    /// What will be recited. Nil when there is nothing to start.
     private var night: Night? {
-        guard let plan else {
-            let rakaat = preferences.chosenRakaat
-            return rakaat.isEmpty && preferences.advance != .voice ? nil : .chosen(rakaat, of: app.index.verses)
-        }
-        return plan.schedule.next?.verses.flatMap { $0.isEmpty ? nil : $0 }
+        if let plan { return plan.schedule.next?.verses.flatMap { $0.isEmpty ? nil : $0 } }
+        // A reading may go on until the end of the Quran, or anywhere else with the voice.
+        if isReading { return .chosen([], of: app.index.verses) }
+        return rakaat.isEmpty ? nil : .chosen(rakaat, of: app.index.verses)
     }
 
+    /// The verse of the preview.
+    private var firstShown: Int { isReading ? preferences.startVerse : (night?.start ?? 0) + 1 }
+
     private var title: String {
-        plan == nil ? String(localized: "verses.title") : night.map { app.index.range($0, in: locale) } ?? ""
+        plan == nil ? String(localized: "verses.pray") : night.map { app.index.range($0, in: locale) } ?? ""
     }
 
     private var noticeTitle: LocalizedStringKey { plan == nil ? "verses.disputed" : "tarawih.voluntary" }
@@ -177,15 +210,22 @@ struct PrepareView: View {
     private func load() async {
         // The permission may have been taken back in the settings of the phone.
         if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .tap }
-        let start = night?.start ?? 0
-        firstVerse = try? await app.read { try $0.quran.verses(from: start, to: start + 1).first }
+        let verse = firstShown
+        firstVerse = try? await app.read { try $0.quran.verses(from: verse - 1, to: verse).first }
     }
 
-    private func begin() {
+    /// The microphone is asked for when it is needed. Without it, a tap still turns the pages.
+    private func begin() async {
+        if isEveryday, !(await VoiceListener.ask()) { isRefused = true } else { open() }
+    }
+
+    private func open() {
         guard let night else { return }
         let khatma = plan.flatMap { $0.khatma.isExample ? nil : $0.khatma.id }
-        start(
-            PrayerDraft(khatmaID: khatma, nightNumber: plan?.schedule.next?.night ?? 0, night: night, started: .now))
+        var draft = PrayerDraft(
+            khatmaID: khatma, nightNumber: plan?.schedule.next?.night ?? 0, night: night, started: .now)
+        if isReading { draft.move(toRow: preferences.startVerse - 1, rakaat: 0, at: .now) }
+        start(draft)
     }
 }
 

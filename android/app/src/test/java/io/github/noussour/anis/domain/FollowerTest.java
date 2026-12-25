@@ -36,13 +36,15 @@ public class FollowerTest {
         for (int i = 0; i < texts.length(); i++) {
             verses.add(Letters.of(texts.getString(i)));
         }
-        Set<Integer> common = new HashSet<>();
-        JSONArray numbers = example.getJSONArray("common");
-        for (int i = 0; i < numbers.length(); i++) {
-            common.add(numbers.getInt(i));
-        }
+        Set<Integer> common = new HashSet<>(numbers(example.getJSONArray("common")));
         Follower follower =
-                new Follower(new Passage(verses, common, example.getBoolean("searches")));
+                new Follower(
+                        new Passage(
+                                verses,
+                                common,
+                                example.getBoolean("searches"),
+                                Letters.of(example.getString("opening")),
+                                numbers(example.getJSONArray("parts"))));
         JSONArray steps = example.getJSONArray("steps");
         for (int i = 0; i < steps.length(); i++) {
             JSONObject step = steps.getJSONObject(i);
@@ -61,6 +63,14 @@ public class FollowerTest {
             assertEquals("at " + now, step.getInt("place"), follower.place());
             assertEquals("at " + now, step.getBoolean("looking"), follower.isLooking());
         }
+    }
+
+    private static List<Integer> numbers(JSONArray array) throws Exception {
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            numbers.add(array.getInt(i));
+        }
+        return numbers;
     }
 
     @Test

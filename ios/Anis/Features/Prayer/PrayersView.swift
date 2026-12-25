@@ -18,7 +18,7 @@ struct PrayersView: View {
                 PrayerRows()
                 if !clock.method.isVerified { unverified }
                 Button {
-                    app.prayWithChosenVerses()
+                    app.prayNow()
                 } label: {
                     row("verses.pray", .iconArch)
                 }

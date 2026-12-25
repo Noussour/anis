@@ -336,15 +336,27 @@
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">Pray now</string>
-    <string name="verses_title">Your verses</string>
-    <string name="verses_choose">Choose the verses</string>
-    <string name="verses_add">Add a rak’a</string>
-    <string name="verses_remove">Remove rak’a %1$d</string>
-    <string name="verses_none">Or choose Voice and no verses: the text opens where you recite.</string>
+    <string name="pray_mode_prayer">Prayer</string>
+    <string name="pray_mode_place">From any place</string>
+    <string name="pray_which">Which prayer?</string>
+    <string name="pray_voluntary">Voluntary</string>
+    <string name="pray_quiet">Dhuhr and Asr are recited quietly, and the phone may not hear it. Touch the lower half of the screen to go on.</string>
+    <string name="pray_fatiha">Al-Fatiha is recited in every rak’a. The text stays on the surah that follows it.</string>
+    <string name="pray_learn">To learn</string>
+    <string name="pray_review">To review</string>
+    <string name="pray_others">Other surahs</string>
+    <string name="pray_known">What I know by heart</string>
+    <string name="pray_known_why">Mark the surahs you know. They come back for review from time to time, each with a new one to learn.</string>
+    <string name="pray_any_verse">Recite from here or from any other place. The text follows you.</string>
+    <string name="pray_microphone_refused">The microphone is not available. Touch the lower half of the screen to go on.</string>
+    <string name="recall_question">How did you recite?</string>
+    <string name="recall_by_heart">By heart</string>
+    <string name="recall_with_text">With the text</string>
+    <string name="recall_why">This chooses the surahs of your next prayers. It stays on your phone, and you can skip it.</string>
+    <string name="verses_next">The next reading starts at %1$s.</string>
     <string name="verses_from">From</string>
     <string name="verses_to">To</string>
     <string name="verses_not_saved">This prayer is outside your khatma, so nothing is logged.</string>
     <string name="verses_disputed">Scholars differ on reading from a screen in prayer</string>
     <string name="verses_notice">Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.</string>
-    <string name="prayer_anywhere">Recite, and the text opens where you are</string>
 </resources>

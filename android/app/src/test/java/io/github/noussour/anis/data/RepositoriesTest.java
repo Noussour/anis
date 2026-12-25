@@ -19,10 +19,13 @@ import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Member;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
+import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.Role;
 import io.github.noussour.anis.domain.School;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.After;
 import org.junit.Before;
@@ -536,6 +539,30 @@ public class RepositoriesTest {
 
     private static void assertRefused(Change change) {
         assertThrows(SecurityException.class, change::run);
+    }
+
+    /** FR-058: the same steps as in RecallTests.swift. */
+    @Test
+    public void eachPersonAndTheGuestHaveTheirOwnList() throws Exception {
+        RecallRepository recalls = new RecallRepository(database);
+        long sara = signUp("Sara", "sara@example.org");
+        Instant now = Instant.ofEpochSecond(1_800_000_000);
+        for (long user : new long[] {Settings.GUEST, sara}) {
+            assertTrue(recalls.all(user).isEmpty());
+            recalls.set(user, 112, true);
+            recalls.set(user, 113, true);
+            recalls.set(user, 113, false);
+            recalls.rate(user, List.of(112, 114, 111), Map.of(112, true, 114, false), now);
+            assertEquals(
+                    Map.of(
+                            111, new Recall(0, 1_800_000_000),
+                            112, new Recall(4, 1_800_000_000),
+                            114, new Recall(0, 1_800_000_000)),
+                    recalls.all(user));
+        }
+        accounts.delete(sara, PASSWORD);
+        assertTrue(recalls.all(sara).isEmpty());
+        assertEquals(3, recalls.all(Settings.GUEST).size());
     }
 
     private long signUp(String name, String email) throws Exception {

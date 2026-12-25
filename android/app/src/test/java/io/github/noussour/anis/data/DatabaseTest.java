@@ -26,7 +26,7 @@ public class DatabaseTest {
     public void createsTheUserDatabaseFromTheSharedFiles() {
         try (UserDatabase users = new UserDatabase(context)) {
             SQLiteDatabase db = users.getWritableDatabase();
-            assertEquals(2, db.getVersion());
+            assertEquals(3, db.getVersion());
             try (Cursor c = db.rawQuery("SELECT * FROM group_role", null)) {
                 assertEquals(0, c.getCount());
             }

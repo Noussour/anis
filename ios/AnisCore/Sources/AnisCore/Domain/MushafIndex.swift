@@ -15,6 +15,9 @@ public struct Surah: Equatable, Hashable, Identifiable, Sendable {
     /// Boundary after the last verse.
     public var end: Int { start + verses }
 
+    /// Its verses, from one boundary to the other.
+    public var range: Range<Int> { start..<end }
+
     /// Boundary after verse `number`, or nil when the surah has no such verse.
     public func end(ofVerse number: Int) -> Int? {
         (1...verses).contains(number) ? start + number : nil
@@ -48,6 +51,11 @@ public struct MushafIndex: Sendable {
             if surahs[middle].firstVerse <= verse { low = middle } else { high = middle - 1 }
         }
         return surahs[low]
+    }
+
+    /// The surah that these verses fill, except Al-Fatiha, which belongs to every rak'a.
+    public func surah(filling verses: Range<Int>) -> Surah? {
+        surahs.dropFirst().first { $0.range == verses }
     }
 
     /// Number of this verse in its surah.

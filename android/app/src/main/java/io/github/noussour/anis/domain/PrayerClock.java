@@ -44,6 +44,22 @@ public final class PrayerClock {
         }
     }
 
+    /**
+     * The prayer whose time it is. Null between sunrise and Dhuhr, when only voluntary prayers are
+     * left. The night until Fajr belongs to Isha.
+     */
+    public Prayer current(Instant now) {
+        LocalDate today = today(now);
+        PrayerTimes times = times(today);
+        Prayer begun = Prayer.ISHA;
+        for (Prayer prayer : Prayer.values()) {
+            if (!instant(today, times.of(prayer)).isAfter(now)) {
+                begun = prayer;
+            }
+        }
+        return begun == Prayer.SUNRISE ? null : begun;
+    }
+
     /** The next moment that is {@code lead} minutes before an Isha. */
     public Instant nextReminder(Instant now, int lead) {
         LocalDate date = today(now);

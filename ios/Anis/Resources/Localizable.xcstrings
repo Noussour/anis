@@ -2216,19 +2216,223 @@
         }
       }
     },
-    "prayer.anywhere": {
+    "pray.anyVerse": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اقرأ، وسيفتح النص حيث أنت"
+            "value": "اقرأ من هنا أو من أيّ موضع آخر، والنصّ يتبعك."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite, and the text opens where you are"
+            "value": "Recite from here or from any other place. The text follows you."
+          }
+        }
+      }
+    },
+    "pray.fatiha": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُقرأ الفاتحة في كل ركعة، ويبقى النصّ على السورة التي تليها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al-Fatiha is recited in every rak’a. The text stays on the surah that follows it."
+          }
+        }
+      }
+    },
+    "pray.known": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما أحفظه"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I know by heart"
+          }
+        }
+      }
+    },
+    "pray.known.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد السور التي تحفظها. تعود للمراجعة من حين إلى آخر، ومع كل واحدة سورة جديدة للحفظ."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark the surahs you know. They come back for review from time to time, each with a new one to learn."
+          }
+        }
+      }
+    },
+    "pray.learn": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للحفظ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To learn"
+          }
+        }
+      }
+    },
+    "pray.microphoneRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكروفون غير متاح. المس النصف الأسفل من الشاشة لتتقدّم."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is not available. Touch the lower half of the screen to go on."
+          }
+        }
+      }
+    },
+    "pray.mode.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من موضع أختاره"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From any place"
+          }
+        }
+      }
+    },
+    "pray.mode.prayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصلاة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayer"
+          }
+        }
+      }
+    },
+    "pray.others": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سور أخرى"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other surahs"
+          }
+        }
+      }
+    },
+    "pray.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القراءة في الظهر والعصر سرّية، وقد لا يسمعها الهاتف. المس النصف الأسفل من الشاشة للمتابعة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dhuhr and Asr are recited quietly, and the phone may not hear it. Touch the lower half of the screen to go on."
+          }
+        }
+      }
+    },
+    "pray.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للمراجعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To review"
+          }
+        }
+      }
+    },
+    "pray.voluntary": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافلة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voluntary"
+          }
+        }
+      }
+    },
+    "pray.which": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيّ صلاة؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which prayer?"
           }
         }
       }
@@ -2892,6 +3096,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "How much of the reading is done"
+          }
+        }
+      }
+    },
+    "recall.byHeart": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من حفظي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By heart"
+          }
+        }
+      }
+    },
+    "recall.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف قرأت؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did you recite?"
+          }
+        }
+      }
+    },
+    "recall.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بهذا نقترح سور صلواتك القادمة. يبقى الجواب في هاتفك، ويمكنك تركه."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This chooses the surahs of your next prayers. It stays on your phone, and you can skip it."
+          }
+        }
+      }
+    },
+    "recall.withText": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالنظر إلى النصّ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the text"
           }
         }
       }
@@ -3610,40 +3882,6 @@
         }
       }
     },
-    "verses.addRakaa": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أضف ركعة"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a rak’a"
-          }
-        }
-      }
-    },
-    "verses.choose": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر الآيات"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose the verses"
-          }
-        }
-      }
-    },
     "verses.disputed": {
       "extractionState": "manual",
       "localizations": {
@@ -3678,19 +3916,19 @@
         }
       }
     },
-    "verses.none": {
+    "verses.next %@": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أو اختر «بالصوت» دون تحديد آيات: يفتح النص حيث تقرأ."
+            "value": "ستبدأ القراءة القادمة من %@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Or choose Voice and no verses: the text opens where you recite."
+            "value": "The next reading starts at %@."
           }
         }
       }
@@ -3742,40 +3980,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pray now"
-          }
-        }
-      }
-    },
-    "verses.remove %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إزالة الركعة %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove rak’a %lld"
-          }
-        }
-      }
-    },
-    "verses.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "آياتك"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your verses"
           }
         }
       }
