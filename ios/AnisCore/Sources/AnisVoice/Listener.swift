@@ -53,7 +53,7 @@ public final class Listener {
     private static let window = 70 * piece
 
     private let recognizer: Recognizer
-    private var follower: Follower
+    private var follower: PrayerFollower
     private var pause = Pause()
     private var sound: [Float] = []
     private var pieces = 0
@@ -65,13 +65,15 @@ public final class Listener {
         public let place: Int?
         /// False in silence and for words that are not in the passage.
         public let isFound: Bool
+        /// The person recites verses that are not in the passage. `place` is now in the whole Quran.
+        public let hasLeft: Bool
     }
 
     /// Nil when the model cannot be read.
-    public init?(model: URL, tokens: URL, passage: Passage) {
+    public init?(model: URL, tokens: URL, follower: PrayerFollower) {
         guard let recognizer = Recognizer(model: model, tokens: tokens) else { return nil }
         self.recognizer = recognizer
-        follower = Follower(passage)
+        self.follower = follower
     }
 
     /// The person moved the text by hand.
@@ -94,6 +96,6 @@ public final class Listener {
         waiting = 0
         let isFound = follower.hear(
             recognizer.letters(in: sound), isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
-        return Answer(place: follower.isLooking ? nil : follower.place, isFound: isFound)
+        return Answer(place: follower.place, isFound: isFound, hasLeft: follower.hasLeft)
     }
 }

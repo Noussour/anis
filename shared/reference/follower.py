@@ -217,3 +217,58 @@ class Follower:
     @staticmethod
     def _agrees(end, last):
         return -AGREE_BACK <= end - last <= AGREE_AHEAD
+
+
+class PrayerFollower:
+    """Follows an everyday prayer. The person is expected in the verses proposed for it, and may recite others.
+
+    `chosen` follows the proposed verses. While it does not find the person, `whole` looks for them in the whole Quran,
+    with its own rules: a place must be clearly better than every other one, and Al-Fatiha never counts. `starts` says
+    where each part of the proposed verses begins in the whole Quran, in letters.
+
+    A place inside the proposed verses moves the text there. Any other one leaves them, for the rest of the prayer: from
+    then on `whole` follows alone, and finds the proposed verses too if the person comes back to them.
+    """
+
+    def __init__(self, chosen, whole, starts):
+        self.chosen, self.whole, self.starts, self.has_left = chosen, whole, starts, False
+        self._expect()
+
+    @property
+    def current(self):
+        return self.whole if self.has_left else self.chosen
+
+    def move(self, position):
+        self.current.move(position)
+        self._expect()
+
+    def hear(self, heard, is_pause, now):
+        if self.has_left:
+            return self.whole.hear(heard, is_pause, now)
+        if self.chosen.hear(heard, is_pause, now):
+            self._expect()
+            return True
+        if not self.whole.hear(heard, is_pause, now):
+            return False
+        here = self._in_chosen(self.whole.position)
+        if here is None:
+            self.has_left = True
+        else:
+            self.chosen.move(here)
+            self._expect()
+        return True
+
+    def _parts(self):
+        """Where each part starts in the proposed verses and in the whole Quran, and its number of letters."""
+        firsts = [self.chosen.start(verse) for verse in self.chosen.parts]
+        for first, end, start in zip(firsts, [*firsts[1:], self.chosen.ends[-1]], self.starts):
+            yield first, start, end - first
+
+    def _expect(self):
+        """The verses of the current part are a little more probable than the others."""
+        if not self.has_left:
+            first, start, count = [part for part in self._parts() if part[0] <= self.chosen.position][-1]
+            self.whole.look(start, start + count)
+
+    def _in_chosen(self, place):
+        return next((first + place - start for first, start, count in self._parts() if 0 < place - start <= count), None)

@@ -167,7 +167,7 @@ public class PrayerDraftTest {
     }
 
     private static PrayerDraft started(long user, long khatma) {
-        return new PrayerDraft(user, khatma, 2, NIGHT, 0, 0, START, START);
+        return new PrayerDraft(user, khatma, 2, NIGHT, 0, 0, START, START, null);
     }
 
     private List<NightLog> logs() {

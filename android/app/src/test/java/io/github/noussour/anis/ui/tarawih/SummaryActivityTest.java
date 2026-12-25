@@ -29,6 +29,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.junit.Test;
@@ -65,7 +66,15 @@ public class SummaryActivityTest {
         app.drafts()
                 .save(
                         new PrayerDraft(
-                                user, khatma, 1, night, 12, 2, START, START.plusSeconds(1500)));
+                                user,
+                                khatma,
+                                1,
+                                night,
+                                12,
+                                2,
+                                START,
+                                START.plusSeconds(1500),
+                                null));
     }
 
     @Test
@@ -86,7 +95,7 @@ public class SummaryActivityTest {
     public void remembersHowTheSurahsWereRecited() throws Exception {
         List<Surah> all = app.quran().index().surahs();
         Night night = Night.chosen(List.of(all.get(112).part(), all.get(113).part()), 6214);
-        app.drafts().save(new PrayerDraft(0, 0, 0, night, 8, 1, START, START));
+        app.drafts().save(new PrayerDraft(0, 0, 0, night, 8, 1, START, START, null));
         try (ActivityScenario<SummaryActivity> screen = openExample()) {
             screen.onActivity(activity -> activity.findViewById(R.id.by_heart).performClick());
             screen.recreate();
@@ -102,12 +111,33 @@ public class SummaryActivityTest {
         assertNull(app.drafts().read(Settings.GUEST));
     }
 
+    /** FR-058: the surahs that were recited count, and not the ones that were only proposed. */
+    @Test
+    public void asksAboutTheSurahsThatWereRecited() throws Exception {
+        List<Surah> all = app.quran().index().surahs();
+        Night night = Night.chosen(List.of(all.get(112).part(), all.get(113).part()), 6214);
+        PrayerDraft draft =
+                new PrayerDraft(0, 0, 0, night, 0, 0, START, START, null)
+                        .at(6, 1, START) // The first surah and its mark.
+                        .leftAt(all.get(102).start() + 1, 6214);
+        for (int verse = all.get(102).start(); verse < all.get(102).end(); verse++) {
+            draft = draft.at(verse, 0, START);
+        }
+        app.drafts().save(draft);
+        try (ActivityScenario<SummaryActivity> screen = openExample()) {
+            screen.onActivity(activity -> activity.findViewById(R.id.submit).performClick());
+            waitForWork();
+        }
+        assertEquals(Set.of(103, 113), app.recalls().all(user).keySet());
+        assertEquals("another reading does not move", 1, app.settings().startVerse());
+    }
+
     /** FR-058: the next reading goes on where this one stopped. */
     @Test
     public void remembersWhereTheReadingStopped() throws Exception {
         assertEquals(1, app.settings().startVerse());
         Night everything = Night.chosen(List.of(), 6214);
-        app.drafts().save(new PrayerDraft(0, 0, 0, everything, 254, 0, START, START));
+        app.drafts().save(new PrayerDraft(0, 0, 0, everything, 254, 0, START, START, null));
         try (ActivityScenario<SummaryActivity> screen = openExample()) {
             screen.onActivity(activity -> activity.findViewById(R.id.submit).performClick());
         }
@@ -134,7 +164,9 @@ public class SummaryActivityTest {
                                         "Mine", KhatmaKind.DAILY, 0, first, 90, 1, 0, 6214, ""));
         Night day = new Night(0, 70, List.of(70));
         app.drafts()
-                .save(new PrayerDraft(user, daily, 1, day, 33, 0, START, START.plusSeconds(600)));
+                .save(
+                        new PrayerDraft(
+                                user, daily, 1, day, 33, 0, START, START.plusSeconds(600), null));
         try (ActivityScenario<SummaryActivity> screen = open()) {
             screen.onActivity(activity -> {
                 assertEquals(View.GONE, activity.findViewById(R.id.arches).getVisibility());

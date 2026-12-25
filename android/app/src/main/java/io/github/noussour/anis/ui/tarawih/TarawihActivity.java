@@ -31,6 +31,7 @@ import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.domain.PrayerText;
 import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Insets;
@@ -70,6 +71,9 @@ public class TarawihActivity extends Screen {
             new PrayerTextView.Listener() {
                 @Override
                 public void onMoved(int row, PrayerText.Page page, int finished, float progress) {
+                    if (leaves) {
+                        return; // The last word of a text that is being replaced.
+                    }
                     showPlace(page);
                     showProgress(progress);
                     // Before the first touch, the estimate of the last time stays.
@@ -91,12 +95,27 @@ public class TarawihActivity extends Screen {
     private ActivityTarawihBinding views;
     private GestureDetector touches;
     private PrayerDraft draft;
-    @Nullable private Passage passage;
+    @Nullable private Text shown;
     @Nullable private VoiceService.Ear ear;
     private boolean bound;
     private boolean started;
 
-    private record Text(List<Verse> verses, Passage passage, MushafIndex index, Typeface font) {}
+    /** The voice is in another surah, and its text is not on the screen yet. */
+    private boolean leaves;
+
+    /**
+     * @param night what the text is made of
+     * @param quran where the voice looks for a person who is not in the passage, or null
+     * @param starts where each part starts in the whole Quran, in letters
+     */
+    private record Text(
+            Night night,
+            List<Verse> verses,
+            Passage passage,
+            @Nullable Passage quran,
+            List<Integer> starts,
+            MushafIndex index,
+            Typeface font) {}
 
     static void open(Context from, long userId) {
         from.startActivity(new Intent(from, TarawihActivity.class).putExtra(USER_ID, userId));
@@ -136,57 +155,61 @@ public class TarawihActivity extends Screen {
         // An ordinary reading has no rak'at.
         boolean isPrayer = draft.kind() == KhatmaKind.TARAWIH;
         // Nobody knows where a reading from any place will end.
-        boolean anywhere = draft.verses().isAnywhere();
         // An everyday prayer has more rak'at than the ones with these verses, and nobody counts
         // them.
         boolean counts = isPrayer && !draft.verses().isChosen();
         views.rakaa.setVisibility(counts ? View.VISIBLE : View.GONE);
-        views.progress.setVisibility(anywhere ? View.GONE : View.VISIBLE);
         views.progress.setContentDescription(
                 getString(isPrayer ? R.string.prayer_progress : R.string.reading_progress));
         load(this::read, this::show);
     }
 
-    /** Verses proposed for a prayer, and not a reading from any place. */
-    private boolean isEveryday() {
-        return draft.verses().isChosen() && !draft.verses().isAnywhere();
-    }
-
     /** An everyday prayer always follows the voice. */
     private Advance advance() {
-        return isEveryday() ? Advance.SCROLL_WITH_VOICE : app.settings().advance();
+        return draft.isEveryday() ? Advance.SCROLL_WITH_VOICE : app.settings().advance();
     }
 
     private Text read() throws Exception {
+        Night night = draft.verses();
         List<Verse> verses = new ArrayList<>();
         List<Integer> parts = new ArrayList<>();
-        for (Night.Part part : draft.verses().parts()) {
+        for (Night.Part part : night.parts()) {
             parts.add(verses.size());
             verses.addAll(app.quran().between(part.start(), part.end()));
         }
         MushafIndex index = app.quran().index();
         Set<Integer> common = new HashSet<>();
-        if (draft.verses().isAnywhere()) {
-            for (int verse : index.saidInPrayer()) {
-                common.add(verse - 1);
-            }
+        for (int verse : index.saidInPrayer()) {
+            common.add(verse - 1);
         }
+        List<String> letters = letters(verses);
+        if (night.isAnywhere()) {
+            Passage all = new Passage(letters, common);
+            return new Text(night, verses, all, null, List.of(), index, QuranFont.get(this));
+        }
+        if (!draft.isEveryday()) {
+            Passage plan = new Passage(letters, Set.of(), false, "", parts);
+            return new Text(night, verses, plan, null, List.of(), index, QuranFont.get(this));
+        }
+        // Al-Fatiha is recited before the verses of each rak'a. It never takes the text away from
+        // them. Any other surah can be recited instead of the proposed one.
+        List<String> all = letters(app.quran().between(0, index.verses()));
+        String opening = String.join("", all.subList(0, index.surahs().get(0).end()));
+        Passage quran = new Passage(all, common);
+        List<Integer> starts = new ArrayList<>();
+        for (Night.Part part : night.parts()) {
+            starts.add(quran.startOf(part.start()));
+        }
+        Passage proposed = new Passage(letters, Set.of(), false, opening, parts);
+        return new Text(night, verses, proposed, quran, starts, index, QuranFont.get(this));
+    }
+
+    private static List<String> letters(List<Verse> verses) {
         List<String> letters = new ArrayList<>();
         for (Verse verse : verses) {
             letters.add(Letters.of(verse.text()));
         }
-        // Al-Fatiha is recited before the verses of each rak'a. It never takes the text away from
-        // them.
-        StringBuilder opening = new StringBuilder();
-        if (isEveryday()) {
-            for (Verse verse : app.quran().between(0, index.surahs().get(0).end())) {
-                opening.append(Letters.of(verse.text()));
-            }
-        }
-        Passage all =
-                new Passage(
-                        letters, common, draft.verses().isAnywhere(), opening.toString(), parts);
-        return new Text(verses, all, index, QuranFont.get(this));
+        return letters;
     }
 
     private void hideBars() {
@@ -199,13 +222,15 @@ public class TarawihActivity extends Screen {
     }
 
     private void show(Text loaded) {
-        passage = loaded.passage();
-        PrayerText text = new PrayerText(draft.verses());
+        shown = loaded;
+        // Nobody knows where a reading from any place will end.
+        views.progress.setVisibility(loaded.night().isAnywhere() ? View.GONE : View.VISIBLE);
+        PrayerText text = new PrayerText(loaded.night());
         views.text.show(
                 new PrayerTextView.Content(
                         text,
                         text.pages(loaded.index()::firstPageOf),
-                        passage,
+                        loaded.passage(),
                         loaded.verses(),
                         loaded.font(),
                         app.settings().tarawihSize(),
@@ -214,6 +239,7 @@ public class TarawihActivity extends Screen {
                 draft.row(),
                 started,
                 movement);
+        leaves = false;
         listen();
     }
 
@@ -231,10 +257,13 @@ public class TarawihActivity extends Screen {
 
     /** Starts when both the text and the service are ready. */
     private void listen() {
-        if (ear != null && passage != null && views.text.isReady()) {
-            ear.listen(passage, this::onHeard);
+        if (ear != null && shown != null && views.text.isReady()) {
+            // When it listens already, only the place changes.
+            ear.listen(
+                    new PrayerFollower(shown.passage(), shown.quran(), shown.starts()),
+                    this::onHeard);
             ear.move(views.text.firstLetter());
-        } else if (ear != null && passage != null) {
+        } else if (ear != null && shown != null) {
             views.text.post(this::listen);
         }
     }
@@ -245,7 +274,24 @@ public class TarawihActivity extends Screen {
         boolean found = answer != null && answer.found();
         int color = getColor(found ? R.color.anis_sky_accent : R.color.anis_prayer_dim);
         views.voice.setImageTintList(ColorStateList.valueOf(color));
+        if (answer != null && answer.left() && !shown.night().isAnywhere()) {
+            showOtherVerses(answer.place());
+            return;
+        }
         views.text.follow(answer == null ? -1 : answer.place());
+    }
+
+    /** The person recites another surah than the proposed one, so the text goes there. */
+    private void showOtherVerses(int place) {
+        if (leaves) {
+            return; // The other text is being read.
+        }
+        leaves = true;
+        Passage quran = shown.quran();
+        int verse = Math.min(quran.verseAt(place), quran.verses() - 1);
+        draft = draft.leftAt(verse + 1, quran.verses());
+        app.drafts().save(draft);
+        load(this::read, this::show);
     }
 
     @Override

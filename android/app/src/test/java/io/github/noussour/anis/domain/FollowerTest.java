@@ -65,6 +65,49 @@ public class FollowerTest {
         }
     }
 
+    /** The person recites the proposed verses, or others. */
+    @Test
+    public void followsAnotherSurahLikeTheReference() throws Exception {
+        JSONArray prayers = fixture.getJSONArray("prayers");
+        for (int i = 0; i < prayers.length(); i++) {
+            JSONObject example = prayers.getJSONObject(i);
+            List<String> verses = new ArrayList<>();
+            JSONArray texts = example.getJSONArray("whole");
+            for (int j = 0; j < texts.length(); j++) {
+                verses.add(Letters.of(texts.getString(j)));
+            }
+            Passage whole =
+                    new Passage(verses, new HashSet<>(numbers(example.getJSONArray("common"))));
+            List<String> proposed = new ArrayList<>();
+            List<Integer> firsts = new ArrayList<>();
+            List<Integer> starts = new ArrayList<>();
+            JSONArray parts = example.getJSONArray("parts");
+            for (int j = 0; j < parts.length(); j++) {
+                List<Integer> part = numbers(parts.getJSONArray(j));
+                firsts.add(proposed.size());
+                starts.add(whole.startOf(part.get(0)));
+                proposed.addAll(verses.subList(part.get(0), part.get(1)));
+            }
+            String opening = Letters.of(example.getString("opening"));
+            Passage chosen = new Passage(proposed, Set.of(), false, opening, firsts);
+            PrayerFollower follower = new PrayerFollower(chosen, whole, starts);
+            JSONArray steps = example.getJSONArray("steps");
+            for (int j = 0; j < steps.length(); j++) {
+                JSONObject step = steps.getJSONObject(j);
+                double now = step.getDouble("now");
+                if (step.has("move")) {
+                    follower.move(step.getInt("move"));
+                }
+                boolean found =
+                        follower.hear(step.getString("heard"), step.getBoolean("pause"), now);
+                assertEquals("at " + now, step.getBoolean("found"), found);
+                assertEquals("at " + now, step.getBoolean("left"), follower.hasLeft());
+                assertEquals("at " + now, step.getInt("position"), follower.position());
+                assertEquals("at " + now, step.getInt("place"), follower.place());
+            }
+        }
+    }
+
     private static List<Integer> numbers(JSONArray array) throws Exception {
         List<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {

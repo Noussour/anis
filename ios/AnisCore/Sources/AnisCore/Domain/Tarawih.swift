@@ -5,7 +5,9 @@ public struct PrayerDraft: Codable, Equatable, Sendable {
     /// Nil for the example plan of a guest, and for verses that the person chose.
     public let khatmaID: Int64?
     public let nightNumber: Int
-    public let night: Night
+    public private(set) var night: Night
+    /// Verses recited in an everyday prayer, once the person left the ones proposed for it. Nil before.
+    public private(set) var heard: [Int]?
     /// First visible row of the text.
     public private(set) var row = 0
     /// Rak'at probably finished.
@@ -26,7 +28,28 @@ public struct PrayerDraft: Codable, Equatable, Sendable {
         self.row = row
         self.rakaat = rakaat
         seen = instant
+        if let heard, heard.last != row + 1 { self.heard = heard + [row + 1] }
     }
+
+    /// The person recites other verses than the proposed ones, at this one. The text is now the whole Quran, where the
+    /// voice finds them. The proposed verses before the last place were recited.
+    public mutating func leave(at verse: Int, of verses: Int) {
+        heard = PrayerText(night: night).rows.prefix(row).compactMap { row in
+            if case .verse(let id, _) = row { id } else { nil }
+        }
+        night = .chosen([], of: verses)
+        rakaat = 0
+        row = verse - 1
+    }
+
+    /// The surahs of which at least half was recited, after the person left the proposed ones.
+    public func surahsHeard(in index: MushafIndex) -> [Surah] {
+        let heard = Set(heard ?? [])
+        return index.surahs.filter { surah in 2 * surah.range.count { heard.contains($0 + 1) } >= surah.range.count }
+    }
+
+    /// Verses were proposed for this prayer. It always follows the voice.
+    public var isEveryday: Bool { heard != nil || night.rakaaStarts?.isEmpty == false }
 
     /// Inside the limits of the form, even when the clock of the phone was changed meanwhile.
     public var minutes: Int {

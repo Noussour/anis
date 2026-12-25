@@ -44,6 +44,22 @@ final class PrayerDraftTests {
         #expect(try logs().count == 1, "nothing is saved before the person confirms")
     }
 
+    /// FR-058: the surahs that were recited count, and not the ones that were only proposed.
+    @Test func knowsTheOtherVersesThatWereRecited() throws {
+        var draft = PrayerDraft(
+            khatmaID: nil, nightNumber: 0, night: .chosen([10..<13, 40..<42], of: 100), started: Self.start)
+        #expect(draft.isEveryday)
+        draft.move(toRow: 4, rakaat: 1, at: Self.start)
+        #expect(draft.heard == nil)
+        draft.leave(at: 71, of: 100)
+        #expect(draft.night.isAnywhere && draft.isEveryday && draft.row == 70)
+        for row in [70, 71, 71, 72] { draft.move(toRow: row, rakaat: 0, at: Self.start) }
+        #expect(draft.heard == [11, 12, 13, 71, 72, 73])
+        drafts.save(draft, of: nil)
+        try restart()
+        #expect(drafts.read(of: nil) == draft)
+    }
+
     /// The app may be closed after the night is saved and before the draft is dropped.
     @Test func aPrayerConfirmedTwiceIsOneNight() throws {
         drafts.save(started(khatma, row: 22, rakaat: 2, seconds: 600), of: sara)

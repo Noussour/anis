@@ -10,7 +10,7 @@ from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
-from follower import LETTERS, Follower, Pause, letters  # noqa: E402
+from follower import LETTERS, Follower, Pause, PrayerFollower, letters  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
@@ -105,13 +105,44 @@ def follower():
     prayers = [follow(p, [*first, *after, o, 1, *p[3:], *after, o, *after, o, *after], opening=o, parts=(0, 3))
                for first in ([o, 1, *p[:3]], [o, 1, p[0], word(40)], [word(30), 6, p[0], p[1], word(15)])]
 
+    # Everyday prayers. Verses 10 to 13 and 30 to 32 are proposed, and verses 0 to 2 are the opening, which is common.
+    q = [word(18 + int(dice.random() * 30)) for _ in range(60)]
+    opening, parts = "".join(q[:3]), [(10, 14), (30, 33)]
+
+    def pray(first, second, moves=None):
+        proposed = [verse for start, end in parts for verse in q[start:end]]
+        whole = Follower(q, [0, 1, 2], True)
+        follower = PrayerFollower(Follower(proposed, opening=opening, parts=(0, 4)), whole,
+                                  [whole.start(start) for start, _ in parts])
+        sound = []
+        for part in [opening, 1, *first, 2, word(12), 8, opening, 1, *second, 3]:
+            sound += [None] * (part * 4) if isinstance(part, int) else list(part)
+        steps = []
+        for step in range(1, len(sound) // 2):
+            until = 2 * step
+            window = [c for c in sound[max(0, until - 28):until] if c]
+            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
+            case = {"heard": heard, "pause": sound[until - 1] is None, "now": step / 2}
+            if step in (moves or {}):
+                case["move"] = moves[step]
+                follower.move(moves[step])
+            case |= {"found": follower.hear(heard, case["pause"], case["now"]), "left": follower.has_left,
+                     "position": follower.current.position, "place": follower.current.place}
+            steps.append(case)
+        return {"whole": q, "common": [0, 1, 2], "parts": parts, "opening": opening, "steps": steps}
+
+    # As proposed, another surah first, another one second, and the proposed ones in the other order.
+    everyday = [pray(q[10:14], q[30:33]), pray(q[44:48], q[30:33], {130: 5}), pray(q[10:14], q[50:54], {20: 30}),
+                pray(q[30:33], q[10:14])]
+    assert [any(step["left"] for step in prayer["steps"]) for prayer in everyday] == [False, True, True, False]
+
     pause, levels = Pause(), []
     for i in range(140):
         level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
         pause.add(level)
         levels.append([level, pause.is_pause])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
-    return {"cases": [near, far, *prayers], "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    return {"cases": [near, far, *prayers], "prayers": everyday, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
 
 
 def recalls():

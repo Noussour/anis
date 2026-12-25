@@ -9,16 +9,22 @@ struct PrayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var content: Content?
     @State private var move: PrayerMove?
     @State private var voice = VoiceListener()
 
     private struct Content {
+        let night: Night
         let verses: [Verse]
         let passage: Passage
         let text: PrayerText
         let pages: [PrayerText.Page]
         let surahs: [Int: String]
+        /// Where the voice looks for the person when they are not in the passage. Nil when only the passage is expected.
+        let whole: Passage?
+        /// Where each part starts in the whole Quran, in letters.
+        let starts: [Int]
     }
 
     var body: some View {
@@ -37,7 +43,7 @@ struct PrayerView: View {
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)
             // Nobody knows how long a rak'a will be when its verses were not chosen.
-            if !draft.night.isAnywhere {
+            if !(content?.night ?? night).isAnywhere {
                 ProgressLine(value: move?.progress ?? 0)
                     .accessibilityLabel(draft.kind == .tarawih ? "rakaa.progress" : "reading.progress")
                     .padding(.horizontal, Space.x5)
@@ -47,9 +53,12 @@ struct PrayerView: View {
                 PrayerTextView(
                     text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
                     surahs: content.surahs, size: preferences.tarawihSize, advance: advance,
-                    speed: preferences.speed, startRow: draft.row, startRakaat: draft.rakaat,
-                    isActive: scenePhase == .active, heard: voice.place, onMove: remember, onTurn: voice.move
+                    speed: preferences.speed, startRow: current.row, startRakaat: current.rakaat,
+                    isActive: scenePhase == .active, heard: isInPassage ? voice.place : nil, onMove: remember,
+                    onTurn: voice.move
                 )
+                .id(content.night)
+                .transition(.opacity)
                 // A tap beside the notch counts too.
                 .ignoresSafeArea(edges: [.horizontal, .bottom])
             } else {
@@ -60,7 +69,8 @@ struct PrayerView: View {
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .task { await load() }
+        .task(id: night) { await load() }
+        .onChange(of: isInPassage) { if !isInPassage { showOtherVerses() } }
         .onChange(of: scenePhase, initial: true) {
             UIApplication.shared.isIdleTimerDisabled = scenePhase == .active
             listen()
@@ -102,33 +112,56 @@ struct PrayerView: View {
     }
 
     /// An everyday prayer always follows the voice.
-    private var advance: Preferences.Advance {
-        draft.night.rakaaStarts?.isEmpty == false ? .voice : preferences.advance
+    private var advance: Preferences.Advance { draft.isEveryday ? .voice : preferences.advance }
+
+    /// The prayer as it is now. The person may have left the proposed verses.
+    private var current: PrayerDraft { app.draft ?? draft }
+    private var night: Night { current.night }
+
+    /// Whether the voice speaks of the text on the screen.
+    private var isInPassage: Bool { !voice.hasLeft || content?.night.isAnywhere == true }
+
+    /// The person recites another surah than the proposed one, so the text goes there.
+    private func showOtherVerses() {
+        guard let place = voice.place, let whole = content?.whole else { return }
+        var moved = current
+        moved.leave(at: min(whole.verse(at: place), whole.verses - 1) + 1, of: whole.verses)
+        app.save(moved)
     }
 
     private func load() async {
-        let night = draft.night
+        let (night, index) = (night, app.index)
+        let isFollowed = draft.isEveryday && !night.isAnywhere
         // Al-Fatiha is recited before the verses of each rak'a. It never takes the text away from them.
-        let opening = night.rakaaStarts?.isEmpty == false ? app.index.surahs[0].end : 0
+        let common = Set(index.saidInPrayer.map { $0 - 1 })
         guard
-            let (verses, said) = try? await app.read({ library in
-                (
-                    try night.parts.flatMap { try library.quran.verses(from: $0.lowerBound, to: $0.upperBound) },
-                    try library.quran.verses(from: 0, to: opening)
-                )
+            let loaded = try? await app.read({ library in
+                let verses = try night.parts.flatMap {
+                    try library.quran.verses(from: $0.lowerBound, to: $0.upperBound)
+                }
+                // Any other surah can be recited instead of the proposed one.
+                let all =
+                    isFollowed ? try library.quran.verses(from: 0, to: index.verses).map { Letters.of($0.text) } : []
+                let text = PrayerText(night: night)
+                let passage = Passage(
+                    verses: verses.map { Letters.of($0.text) }, common: night.isAnywhere ? common : [],
+                    isSearched: night.isAnywhere, opening: Array(all.prefix(index.surahs[0].end).joined()),
+                    parts: text.night.parts.indices.map(text.verses(in:)))
+                return (verses, passage, all.isEmpty ? nil : Passage(verses: all, common: common, isSearched: true))
             })
         else { return }
+        let (verses, passage, whole) = loaded
         let text = PrayerText(night: night)
         let surahs = verses.reduce(into: [Int: String]()) { names, verse in
-            let surah = app.index.surah(ofVerse: verse.id)
+            let surah = index.surah(ofVerse: verse.id)
             if surah.firstVerse == verse.id { names[verse.id] = surah.nameArabic }
         }
-        let common = night.isAnywhere ? app.index.saidInPrayer.map { $0 - 1 } : []
-        let passage = Passage(
-            verses: verses.map { Letters.of($0.text) }, common: Set(common), isSearched: night.isAnywhere,
-            opening: said.flatMap { Letters.of($0.text) }, parts: text.night.parts.indices.map(text.verses(in:)))
-        content = Content(
-            verses: verses, passage: passage, text: text, pages: text.pages(in: app.index), surahs: surahs)
+        withAnimation(reduceMotion || content == nil ? nil : .easeInOut(duration: Motion.calm.seconds)) {
+            content = Content(
+                night: night, verses: verses, passage: passage, text: text, pages: text.pages(in: index),
+                surahs: surahs,
+                whole: whole, starts: whole.map { whole in night.parts.map { whole.start(of: $0.lowerBound) } } ?? [])
+        }
         listen()
     }
 
@@ -138,15 +171,19 @@ struct PrayerView: View {
             voice.stop()
             return
         }
-        let row = min((app.draft ?? draft).row, content.text.rows.count - 1)
+        let row = min(current.row, content.text.rows.count - 1)
         let verse = content.text.rows[..<row].count { !$0.isMark }
-        voice.start(content.passage, from: .at(content.passage.start(of: min(verse, content.passage.verses - 1))))
+        voice.start(
+            PrayerFollower(content.passage, whole: content.whole, starts: content.starts),
+            from: .at(content.passage.start(of: min(verse, content.passage.verses - 1))))
     }
 
     /// Closing the app loses at most the current rak'a (QR-007).
     private func remember(_ move: PrayerMove) {
+        // The last word of a text that is being replaced.
+        guard content?.night == night else { return }
         self.move = move
-        var moved = app.draft ?? draft
+        var moved = current
         moved.move(toRow: move.row, rakaat: move.finished, at: .now)
         app.save(moved)
     }

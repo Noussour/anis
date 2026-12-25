@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat;
 import com.k2fsa.sherpa.onnx.OfflineRecognizer;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
 import com.k2fsa.sherpa.onnx.OfflineStream;
-import io.github.noussour.anis.domain.Passage;
+import io.github.noussour.anis.domain.PrayerFollower;
 import java.util.function.Consumer;
 
 /**
@@ -44,7 +44,7 @@ public class VoiceService extends Service {
          * {@code screen} gets an answer each half second on the main thread, and null when the
          * microphone is refused, missing or taken by a call.
          */
-        void listen(Passage passage, Consumer<VoiceFollower.Answer> screen);
+        void listen(PrayerFollower expected, Consumer<VoiceFollower.Answer> screen);
 
         /** The person is at this letter. */
         void move(int place);
@@ -55,10 +55,10 @@ public class VoiceService extends Service {
 
     private final class Here extends Binder implements Ear {
         @Override
-        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
+        public void listen(PrayerFollower expected, Consumer<VoiceFollower.Answer> screen) {
             if (!listening) {
                 listening = true;
-                VoiceFollower made = new VoiceFollower(passage);
+                VoiceFollower made = new VoiceFollower(expected);
                 follower = made;
                 new Thread(() -> work(made, screen), "voice").start();
             }

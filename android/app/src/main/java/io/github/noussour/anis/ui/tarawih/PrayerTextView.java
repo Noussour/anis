@@ -78,6 +78,12 @@ public final class PrayerTextView extends FrameLayout {
         content = shown;
         listener = screen;
         started = wasStarted;
+        // Another text may replace the first one.
+        pause();
+        removeAllViews();
+        view = null;
+        pages = null;
+        place = -1;
         int verse = 0;
         for (int i = 0; i < Math.min(row, shown.text().rows().size()); i++) {
             verse += shown.text().rows().get(i).isMark() ? 0 : 1;

@@ -41,7 +41,7 @@ struct TarawihFlow: View {
                     stage = .pray(draft)
                 } close: {
                     // The next reading goes on from here.
-                    if draft.night.isAnywhere, draft.row > 0 {
+                    if draft.night.isAnywhere, !draft.isEveryday, draft.row > 0 {
                         preferences.startVerse = min(draft.row + 1, app.index.verses)
                     }
                     app.save(nil)

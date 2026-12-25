@@ -32,6 +32,7 @@ import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.Passage;
+import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
@@ -232,8 +233,8 @@ public class ReaderActivityTest {
         int until;
 
         @Override
-        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
-            this.passage = passage;
+        public void listen(PrayerFollower expected, Consumer<VoiceFollower.Answer> screen) {
+            passage = expected.passage();
             this.screen = screen;
         }
 
@@ -247,7 +248,7 @@ public class ReaderActivityTest {
         }
 
         void says(int place, boolean found) {
-            screen.accept(new VoiceFollower.Answer(place, found));
+            screen.accept(new VoiceFollower.Answer(place, found, false));
         }
     }
 

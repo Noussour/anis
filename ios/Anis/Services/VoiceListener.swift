@@ -12,6 +12,8 @@ final class VoiceListener {
     /// Whether the last words were found in the text.
     private(set) var isFollowing = false
     private(set) var isListening = false
+    /// The person recites other verses than the expected ones. `place` is then a letter of the whole Quran.
+    private(set) var hasLeft = false
     /// An answer about the last place can still come after the person left it.
     @ObservationIgnored private var leaves = false
 
@@ -34,7 +36,7 @@ final class VoiceListener {
 
     static func ask() async -> Bool { await AVAudioApplication.requestRecordPermission() }
 
-    func start(_ passage: Passage, from start: Start) {
+    func start(_ follower: PrayerFollower, from start: Start) {
         guard Self.isAllowed || Microphone.isFile, work == nil,
             let model = Bundle.main.url(forResource: "voice", withExtension: "onnx"),
             let tokens = Bundle.main.url(forResource: "voice-tokens", withExtension: "txt")
@@ -43,10 +45,11 @@ final class VoiceListener {
         self.events = events
         isListening = true
         leaves = false
+        hasLeft = false
         events.yield(.start(start))
         // Away from the main actor: an answer takes longer than a frame of the screen.
         work = Task.detached(priority: .userInitiated) { [weak self] in
-            guard let listener = Listener(model: model, tokens: tokens, passage: passage) else {
+            guard let listener = Listener(model: model, tokens: tokens, follower: follower) else {
                 await self?.end()
                 return
             }
@@ -86,6 +89,7 @@ final class VoiceListener {
         if answer.place == nil { leaves = false }
         if !leaves { place = answer.place ?? place }
         isFollowing = answer.isFound
+        hasLeft = answer.hasLeft
     }
 
     private func end() {

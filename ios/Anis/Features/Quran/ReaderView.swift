@@ -133,7 +133,9 @@ struct ReaderView: View {
                     common: Set(common), isSearched: true)
             }
         }
-        if let passage, let letters = letters(in: passage) { voice.start(passage, from: .somewhere(letters)) }
+        if let passage, let letters = letters(in: passage) {
+            voice.start(PrayerFollower(passage), from: .somewhere(letters))
+        }
     }
 
     /// The person turned the page, and not the voice.

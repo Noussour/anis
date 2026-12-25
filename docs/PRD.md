@@ -178,7 +178,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, scroll and turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except in a reading from any place (FR-058). All of it runs on the phone.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except in a reading from any place, or after another surah than the proposed one (FR-058). All of it runs on the phone.
 
 **FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 
@@ -193,6 +193,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-058-4: Before the start, a notice says that scholars differ, and gives no ruling. Its wording comes from [religious-content.md](religious-content.md).
 - AC-058-5: After the prayer, the person can say for each surah whether it was recited by heart. The answer, and the list of known surahs, decide what is proposed next.
 - AC-058-6: Instead of a prayer, the person can read from any verse, with touches, at a steady pace or with the voice. The next reading starts where the last one stopped.
+- AC-058-7: If the person recites another surah than the proposed one, the text goes to it without a touch, and follows the voice anywhere until the end. The question of AC-058-5 is then for the surahs that were recited.
 
 ### Prayer times and qibla
 

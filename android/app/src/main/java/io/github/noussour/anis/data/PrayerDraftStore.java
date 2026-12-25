@@ -45,6 +45,8 @@ public final class PrayerDraftStore {
                 .putInt("rakaat", draft.rakaat())
                 .putLong("started", draft.started().toEpochMilli())
                 .putLong("seen", draft.seen().toEpochMilli())
+                .putString(
+                        "heard", draft.heard() == null ? null : TextUtils.join(",", draft.heard()))
                 .apply();
     }
 
@@ -56,6 +58,7 @@ public final class PrayerDraftStore {
             return null;
         }
         String starts = store.getString("rakaaStarts", null);
+        String heard = store.getString("heard", null);
         return new PrayerDraft(
                 userId,
                 store.getLong("khatmaId", 0),
@@ -68,7 +71,8 @@ public final class PrayerDraftStore {
                 store.getInt("row", 0),
                 store.getInt("rakaat", 0),
                 Instant.ofEpochMilli(store.getLong("started", 0)),
-                Instant.ofEpochMilli(store.getLong("seen", 0)));
+                Instant.ofEpochMilli(store.getLong("seen", 0)),
+                heard == null ? null : numbers(heard));
     }
 
     private static List<Integer> numbers(String text) {

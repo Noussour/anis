@@ -141,10 +141,16 @@ public class SummaryActivity extends Screen {
         views.submit.setOnClickListener(view -> submit());
     }
 
-    /** The whole surahs in the first rak'at of an everyday prayer. */
+    /** The whole surahs in the first rak'at of an everyday prayer, or the ones recited instead. */
     private List<Surah> surahs(int count) {
         List<Surah> surahs = new ArrayList<>();
-        if (draft.verses().isChosen() && !draft.verses().isAnywhere()) {
+        if (draft.heard() != null) {
+            for (Surah surah : khatma.index().surahs()) {
+                if (draft.hasHeard(surah.start(), surah.end())) {
+                    surahs.add(surah);
+                }
+            }
+        } else if (draft.verses().isChosen() && !draft.verses().isAnywhere()) {
             for (Night.Part part : draft.verses().parts().subList(0, count)) {
                 Surah surah = khatma.index().surahFilling(part);
                 if (surah != null) {
@@ -159,7 +165,7 @@ public class SummaryActivity extends Screen {
         if (!draft.verses().isChosen()) {
             return getString(R.string.summary_guest);
         }
-        if (!draft.verses().isAnywhere() || draft.row() == 0) {
+        if (draft.isEveryday() || draft.row() == 0) {
             return getString(R.string.verses_not_saved);
         }
         return getString(R.string.verses_next, new Words(this).place(khatma.index(), nextVerse()));
@@ -283,7 +289,7 @@ public class SummaryActivity extends Screen {
     }
 
     private void close() {
-        if (draft.verses().isAnywhere() && draft.row() > 0) {
+        if (draft.verses().isAnywhere() && !draft.isEveryday() && draft.row() > 0) {
             app.settings().setStartVerse(nextVerse());
         }
         app.drafts().clear(draft.userId());

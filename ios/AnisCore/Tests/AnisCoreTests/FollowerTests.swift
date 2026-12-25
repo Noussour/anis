@@ -25,6 +25,21 @@ struct FollowerTests {
                 isPause = try values.decode(Bool.self)
             }
         }
+        struct Prayer: Decodable {
+            struct Step: Decodable {
+                let heard: String
+                let pause: Bool
+                let now: Double
+                let move: Int?
+                let found, left: Bool
+                let position, place: Int
+            }
+            let whole: [String]
+            let common: Set<Int>
+            let parts: [[Int]]
+            let opening: String
+            let steps: [Step]
+        }
         struct Spelling: Decodable {
             let input, output: String
         }
@@ -37,6 +52,7 @@ struct FollowerTests {
             let steps: [Step]
         }
         let cases: [Case]
+        let prayers: [Prayer]
         let levels: [Level]
         let letters: Spelling
     }
@@ -60,6 +76,26 @@ struct FollowerTests {
             #expect(follower.verse == step.verse, "at \(step.now)")
             #expect(follower.place == step.place, "at \(step.now)")
             #expect(follower.isLooking == step.looking, "at \(step.now)")
+        }
+    }
+
+    /// The person recites the proposed verses, or others.
+    @Test(arguments: 0..<4) func followsAnotherSurahLikeTheReference(_ index: Int) {
+        let example = fixture.prayers[index]
+        let verses = example.whole.map(Letters.of)
+        let whole = Passage(verses: verses, common: example.common, isSearched: true)
+        let parts = example.parts.map { $0[0]..<$0[1] }
+        let firsts = parts.indices.map { part in parts[..<part].reduce(0) { $0 + $1.count } }
+        var follower = PrayerFollower(
+            Passage(verses: parts.flatMap { verses[$0] }, opening: Letters.of(example.opening), parts: firsts),
+            whole: whole, starts: parts.map { whole.start(of: $0.lowerBound) })
+        for step in example.steps {
+            if let place = step.move { follower.move(to: place) }
+            let found = follower.hear(Array(step.heard.unicodeScalars), isPause: step.pause, now: step.now)
+            #expect(found == step.found, "at \(step.now)")
+            #expect(follower.hasLeft == step.left, "at \(step.now)")
+            #expect(follower.position == step.position, "at \(step.now)")
+            #expect(follower.place == step.place, "at \(step.now)")
         }
     }
 

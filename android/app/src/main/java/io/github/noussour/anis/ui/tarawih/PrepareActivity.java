@@ -156,7 +156,7 @@ public class PrepareActivity extends Screen {
     }
 
     private PrayerDraft draft(long userId, long khatmaId, int number, Night night) {
-        return new PrayerDraft(userId, khatmaId, number, night, 0, 0, app.instant(), app.instant());
+        return new PrayerDraft(userId, khatmaId, number, night, app.instant());
     }
 
     private void show(State state) {

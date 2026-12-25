@@ -37,6 +37,10 @@ public struct Passage: Sendable {
     /// The verse of this letter, from 0, or the number of verses after the last letter.
     public func verse(at place: Int) -> Int { ends.count { $0 <= place } }
 
+    /// Where each part starts, and its number of letters.
+    fileprivate var spans: [Range<Int>] {
+        parts.indices.map { start(ofPart: $0)..<(next(after: $0) ?? count) }
+    }
     fileprivate func part(at place: Int) -> Int { max(parts.count { start(of: $0) <= place } - 1, 0) }
     fileprivate func start(ofPart part: Int) -> Int { start(of: parts[part]) }
     /// Where the part after this one starts, or nil for the last one.
@@ -256,6 +260,71 @@ public struct Follower: Sendable {
             less = (up << 1) & down
         }
         return costs
+    }
+}
+
+/// Follows an everyday prayer. The person is expected in the verses proposed for it, and may recite others. The same
+/// rules as `PrayerFollower` in shared/reference/follower.py.
+public struct PrayerFollower: Sendable {
+    /// Follows the proposed verses.
+    private var chosen: Follower
+    /// Looks in the whole Quran while the person is not in the proposed verses. Nil when there is nowhere else to look.
+    private var whole: Follower?
+    /// Where each part of the proposed verses starts in the whole Quran, in letters.
+    private let starts: [Int]
+    /// The person recites verses that were not proposed. From then on, places are in the whole Quran.
+    public private(set) var hasLeft = false
+
+    public init(_ passage: Passage, whole: Passage? = nil, starts: [Int] = []) {
+        chosen = Follower(passage)
+        self.whole = whole.map(Follower.init)
+        self.starts = starts
+        expect()
+    }
+
+    private var current: Follower { hasLeft ? whole ?? chosen : chosen }
+
+    /// The letter to show. Nil while the person is looked for.
+    public var place: Int? { current.isLooking ? nil : current.place }
+    public var position: Int { current.position }
+
+    /// The person moved the text by hand.
+    public mutating func move(to position: Int) {
+        if hasLeft { whole?.move(to: position) } else { chosen.move(to: position) }
+        expect()
+    }
+
+    /// The person starts anywhere, probably between these letters.
+    public mutating func look(in letters: Range<Int>) { chosen.look(in: letters) }
+
+    @discardableResult
+    public mutating func hear(_ heard: [Unicode.Scalar], isPause: Bool, now: Double) -> Bool {
+        if hasLeft { return whole?.hear(heard, isPause: isPause, now: now) == true }
+        if chosen.hear(heard, isPause: isPause, now: now) {
+            expect()
+            return true
+        }
+        guard whole?.hear(heard, isPause: isPause, now: now) == true, let place = whole?.position else { return false }
+        if let here = placeInChosen(place) {
+            chosen.move(to: here)
+            expect()
+        } else {
+            hasLeft = true
+        }
+        return true
+    }
+
+    /// The verses of the current part are a little more probable than the others.
+    private mutating func expect() {
+        guard whole != nil, !hasLeft else { return }
+        let part = chosen.passage.part(at: chosen.position)
+        whole?.look(in: starts[part]..<starts[part] + chosen.passage.spans[part].count)
+    }
+
+    private func placeInChosen(_ place: Int) -> Int? {
+        zip(chosen.passage.spans, starts).first { span, start in
+            0 < place - start && place - start <= span.count
+        }.map { $0.0.lowerBound + place - $0.1 }
     }
 }
 

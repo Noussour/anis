@@ -116,15 +116,16 @@ struct SummaryView: View {
         }
     }
 
-    /// The whole surahs of an everyday prayer.
+    /// The whole surahs of an everyday prayer, or the ones recited instead.
     private var surahs: [Surah] {
+        if draft.heard != nil { return draft.surahsHeard(in: app.index) }
         guard isChosen, !draft.night.isAnywhere else { return [] }
         return draft.night.parts.compactMap(app.index.surah(filling:))
     }
 
     private var notSaved: LocalizedStringKey {
         guard isChosen else { return "tarawih.exampleNotSaved" }
-        guard draft.night.isAnywhere, draft.row > 0 else { return "verses.notSaved" }
+        guard draft.night.isAnywhere, !draft.isEveryday, draft.row > 0 else { return "verses.notSaved" }
         return "verses.next \(app.index.name(ofVerse: min(draft.row + 1, app.index.verses), in: locale))"
     }
 
@@ -196,7 +197,10 @@ struct SummaryView: View {
     /// The surahs on the screen until the end, and the ones with an answer, were recited.
     private func finish() async {
         let reached = text.rows[min(draft.row, text.rows.count - 1)].rakaa
-        let seen = draft.night.parts.prefix(reached).compactMap(app.index.surah(filling:)).map(\.number)
+        let seen =
+            draft.heard == nil
+            ? draft.night.parts.prefix(reached).compactMap(app.index.surah(filling:)).map(\.number)
+            : surahs.map(\.number)
         let recited = surahs.map(\.number).filter { seen.contains($0) || byHeart[$0] != nil }
         guard !recited.isEmpty else { return close() }
         let (user, answers) = (app.account?.id, byHeart)

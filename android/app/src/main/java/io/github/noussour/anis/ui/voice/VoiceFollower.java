@@ -1,9 +1,8 @@
 package io.github.noussour.anis.ui.voice;
 
-import io.github.noussour.anis.domain.Follower;
 import io.github.noussour.anis.domain.Letters;
-import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.Pause;
+import io.github.noussour.anis.domain.PrayerFollower;
 
 /**
  * Follows a voice in a known passage. It keeps the last 7 seconds of sound in memory and forgets
@@ -27,18 +26,20 @@ public final class VoiceFollower {
     /**
      * @param place the letter being recited, or -1 while the person is looked for
      * @param found false in silence and for words that are not in the passage
+     * @param left the person recites verses that are not in the passage: {@code place} is now in
+     *     the whole Quran
      */
-    public record Answer(int place, boolean found) {}
+    public record Answer(int place, boolean found, boolean left) {}
 
-    private final Follower follower;
+    private final PrayerFollower follower;
     private final Pause pause = new Pause();
     private float[] sound = new float[0];
     private int pieces;
     private int waiting;
     private boolean forgets;
 
-    VoiceFollower(Passage passage) {
-        follower = new Follower(passage);
+    VoiceFollower(PrayerFollower follower) {
+        this.follower = follower;
     }
 
     /** The person moved the text by hand. */
@@ -83,7 +84,8 @@ public final class VoiceFollower {
             }
             double now = pieces * Pause.PIECE_MILLIS / 1000.0;
             boolean found = follower.hear(heard, pause.isPause(), now);
-            return new Answer(follower.isLooking() ? -1 : follower.place(), found);
+            int place = follower.isLooking() ? -1 : follower.place();
+            return new Answer(place, found, follower.hasLeft());
         }
     }
 }

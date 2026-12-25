@@ -62,7 +62,8 @@ abstract class ScreenDrawing {
                                 row,
                                 rakaat,
                                 app.instant().minusSeconds(52 * 60),
-                                app.instant()));
+                                app.instant(),
+                                null));
     }
 
     /** Four nights of a full khatma recited as planned. Returns the khatma. */

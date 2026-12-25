@@ -13,7 +13,7 @@ The text follows the recitation, on the phone, without a network. Everything els
 
 Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known.
+1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below.
 2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters.
 3. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
 4. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
@@ -57,6 +57,26 @@ The passage of an everyday prayer is its two surahs (FR-058). Al-Fatiha is not i
 
 Tried with letters, not with sound: 320 whole prayers with 8% of the letters wrong. All of them ended on the right surah, whether everything was heard, or the end of the first surah was missed, or the first Al-Fatiha was missed, or the first surah was cut at two thirds. The second surah was never shown too early. One prayer was also played in the Simulator with the voice of a computer: Al-Fatiha, 113, silence, Al-Fatiha, 114. No person praying was recorded yet.
 
+### Another surah than the proposed one
+
+A person may change their mind after Start. The screen must then show what they recite (FR-058):
+
+1. The two proposed surahs are followed as before. While the heard letters are not found there, they are also compared with the whole Quran, with the rules of "Anywhere in the Quran". The proposed surah of the moment has the advantage of 15%, and Al-Fatiha never counts.
+2. A place inside the proposed surahs moves the text there, for example when the person recites the second one first.
+3. Any other place opens the whole Quran at that verse. From then on the voice is followed everywhere until the end of the prayer, also into the next rak'a.
+4. After the prayer, the question about each surah is for the ones that were recited, at least by half, and not for the ones that were only proposed.
+
+Tried with letters, not with sound, in 260 whole prayers with Al-Fatiha, silences and other speech:
+
+| Wrong letters | Surahs found, when one of the two is not a proposed one | Half within | 90% within | Proposed surahs left for nothing |
+|---|---|---|---|---|
+| 5% | 78 of 78 | 4 to 5.5 s | 10 s | 0 of 26 |
+| 12% | 78 of 78 | 4.5 to 6 s | 10.5 s | 0 of 26 |
+| 20% | 78 of 78 | 4 to 6.5 s | 11.5 s | 0 of 26 |
+| 28% | 78 of 78 | 6.5 to 8 s | 21 s | 0 of 26 |
+
+The text never opened at a verse that was not recited, except the second proposed surah, which the second Al-Fatiha shows until another one is heard. One prayer was also played in the Simulator with the voice of a computer: 111 was proposed, 113 was recited after Al-Fatiha, and the text opened at its third verse. No person praying was recorded yet.
+
 ## Technology
 
 | Part | Choice | Facts |
@@ -73,6 +93,7 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 
 - `shared/reference/follower.py` holds the rules. `shared/fixtures/follower.json` proves that Java and Swift do the same.
 - `Follower`, `Passage`, `Letters` and `Pause` know nothing about sound or screens.
+- `PrayerFollower` joins two of them for an everyday prayer: the proposed verses, and the whole Quran.
 - `Listener` in `AnisVoice` (iPhone) and `VoiceFollower` (Android) join the model and the rules. `VoiceListener` and `VoiceService` own the microphone.
 - Nothing is written to disk. Listening stops when the screen closes, or when another app comes in front.
 - `make voice` downloads the model and the Android library, and checks their digests. They are never committed.

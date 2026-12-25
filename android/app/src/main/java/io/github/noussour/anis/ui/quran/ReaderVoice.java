@@ -26,6 +26,7 @@ import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Passage;
+import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
@@ -74,7 +75,7 @@ final class ReaderVoice {
             }
             ear = (VoiceService.Ear) service;
             ear.listen(
-                    passage,
+                    new PrayerFollower(passage),
                     answer -> {
                         if (session == this) { // An older one ends later.
                             onHeard(answer);

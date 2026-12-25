@@ -61,7 +61,7 @@ public class TarawihActivityTest {
         app.settings().setTarawihSize(Settings.TARAWIH_SIZE_MIN);
         // Two long rak'at of the second surah, then a short one.
         Night night = new Night(100, 142, List.of(120, 140, 142));
-        app.drafts().save(new PrayerDraft(7, 3, 5, night, 0, 0, START, START));
+        app.drafts().save(new PrayerDraft(7, 3, 5, night, 0, 0, START, START, null));
     }
 
     @Test
@@ -77,7 +77,7 @@ public class TarawihActivityTest {
     @Test
     public void keepsOneDraftPerPerson() {
         PrayerDraft first = app.drafts().read(7);
-        app.drafts().save(new PrayerDraft(8, 4, 1, first.verses(), 3, 1, START, START));
+        app.drafts().save(new PrayerDraft(8, 4, 1, first.verses(), 3, 1, START, START, null));
         assertEquals(first, app.drafts().read(7));
         app.drafts().clear(8);
         assertEquals(first, app.drafts().read(7));
@@ -91,7 +91,7 @@ public class TarawihActivityTest {
                         List.<Night.Part>of(),
                         List.of(new Night.Part(20, 22), new Night.Part(4, 5)))) {
             Night night = Night.chosen(rakaat, 6214);
-            app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, START, START));
+            app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, START, START, null));
             assertEquals(night, app.drafts().read(0).verses());
         }
     }
@@ -101,7 +101,10 @@ public class TarawihActivityTest {
     public void anEverydayPrayerFollowsTheVoice() {
         app.settings().setAdvance(Advance.TAP);
         List<Night.Part> surahs = List.of(new Night.Part(6204, 6208), new Night.Part(6208, 6214));
-        app.drafts().save(new PrayerDraft(0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START));
+        app.drafts()
+                .save(
+                        new PrayerDraft(
+                                0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START, null));
         Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
         try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
             waitForText();
@@ -120,7 +123,15 @@ public class TarawihActivityTest {
         app.drafts()
                 .save(
                         new PrayerDraft(
-                                0, 0, 0, Night.chosen(List.of(), 6214), 100, 0, START, START));
+                                0,
+                                0,
+                                0,
+                                Night.chosen(List.of(), 6214),
+                                100,
+                                0,
+                                START,
+                                START,
+                                null));
         Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
         try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
             waitForText();
@@ -136,12 +147,40 @@ public class TarawihActivityTest {
         }
     }
 
+    /** FR-054: another surah than the proposed one opens where the voice is. */
+    @Test
+    public void followsAnotherSurah() {
+        List<Night.Part> surahs = List.of(new Night.Part(6204, 6208), new Night.Part(6208, 6214));
+        PrayerDraft draft =
+                new PrayerDraft(0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START, null);
+        app.drafts().save(draft);
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(
+                    activity -> hear(activity, new VoiceFollower.Answer(200_000, true, true)));
+            waitForText();
+            PrayerDraft moved = app.drafts().read(0);
+            assertTrue(moved.verses().isAnywhere());
+            assertTrue(moved.isEveryday());
+            assertTrue("row " + moved.row(), moved.row() > 3000);
+            screen.onActivity(activity -> {
+                assertEquals(View.GONE, activity.findViewById(R.id.progress).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.voice).getVisibility());
+                hear(activity, new VoiceFollower.Answer(100_000, true, true));
+            });
+            waitForText();
+            assertTrue(app.drafts().read(0).row() < moved.row() - 500);
+        }
+    }
+
     private static void hear(TarawihActivity activity, int place) {
+        hear(activity, new VoiceFollower.Answer(place, true, false));
+    }
+
+    private static void hear(TarawihActivity activity, VoiceFollower.Answer answer) {
         ReflectionHelpers.callInstanceMethod(
-                activity,
-                "onHeard",
-                ClassParameter.from(
-                        VoiceFollower.Answer.class, new VoiceFollower.Answer(place, true)));
+                activity, "onHeard", ClassParameter.from(VoiceFollower.Answer.class, answer));
     }
 
     /** QR-007: the storage may fail for a moment, and the prayer is still there. */

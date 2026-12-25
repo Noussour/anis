@@ -26,7 +26,8 @@ let passage = Passage(
     common: isWhole ? Set(index.saidBeforeReciting.map { $0 - 1 }) : [], isSearched: isWhole)
 guard
     let listener = Listener(
-        model: build.appending(path: "voice.onnx"), tokens: build.appending(path: "voice-tokens.txt"), passage: passage)
+        model: build.appending(path: "voice.onnx"), tokens: build.appending(path: "voice-tokens.txt"),
+        follower: PrayerFollower(passage))
 else { fatalError("The speech model cannot be read. Run `make voice`.") }
 if isWhole { listener.look(in: 0..<0) }
 

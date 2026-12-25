@@ -19,6 +19,7 @@ import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.EditProfileActivity;
 import io.github.noussour.anis.ui.account.LoginActivity;
@@ -276,8 +277,8 @@ public class ScreenshotTest extends ScreenDrawing {
         private Consumer<VoiceFollower.Answer> screen;
 
         @Override
-        public void listen(Passage passage, Consumer<VoiceFollower.Answer> screen) {
-            this.passage = passage;
+        public void listen(PrayerFollower expected, Consumer<VoiceFollower.Answer> screen) {
+            passage = expected.passage();
             this.screen = screen;
         }
 
@@ -287,7 +288,7 @@ public class ScreenshotTest extends ScreenDrawing {
         @Override
         public void look(int from, int until) {
             int verse = passage.verseAt(from) + 2;
-            screen.accept(new VoiceFollower.Answer(passage.startOf(verse), true));
+            screen.accept(new VoiceFollower.Answer(passage.startOf(verse), true, false));
         }
     }
 
@@ -329,7 +330,8 @@ public class ScreenshotTest extends ScreenDrawing {
     public void everydayPrayer() throws Exception {
         List<Surah> surahs = app.quran().index().surahs();
         Night night = Night.chosen(List.of(surahs.get(112).part(), surahs.get(113).part()), 6214);
-        app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, app.instant(), app.instant()));
+        app.drafts()
+                .save(new PrayerDraft(0, 0, 0, night, 0, 0, app.instant(), app.instant(), null));
         draw("tarawih_everyday", new Intent(app, TarawihActivity.class).putExtra("userId", 0L));
         draw(
                 "summary_everyday",
@@ -341,7 +343,8 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void summaryOfAPlace() throws Exception {
         Night night = Night.chosen(List.of(), app.quran().index().verses());
-        app.drafts().save(new PrayerDraft(0, 0, 0, night, 254, 0, app.instant(), app.instant()));
+        app.drafts()
+                .save(new PrayerDraft(0, 0, 0, night, 254, 0, app.instant(), app.instant(), null));
         draw("summary_place", new Intent(app, SummaryActivity.class).putExtra("userId", 0L));
     }
 
@@ -357,7 +360,9 @@ public class ScreenshotTest extends ScreenDrawing {
         long khatma = demoKhatma();
         Night night = new Night(6208, 6214, List.of(6209, 6214));
         app.drafts()
-                .save(new PrayerDraft(me(), khatma, 29, night, 0, 0, app.instant(), app.instant()));
+                .save(
+                        new PrayerDraft(
+                                me(), khatma, 29, night, 0, 0, app.instant(), app.instant(), null));
         app.settings().setAdvance(Settings.Advance.SCROLL);
         draw("tarawih_mark", new Intent(app, TarawihActivity.class).putExtra("userId", me()));
     }

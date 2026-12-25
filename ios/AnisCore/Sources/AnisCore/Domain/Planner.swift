@@ -1,5 +1,5 @@
 /// One planned night: the verses after `start` up to `end`, cut into one part per rak'a.
-public struct Night: Codable, Equatable, Sendable {
+public struct Night: Codable, Hashable, Sendable {
     public let start: Int
     public let end: Int
     public let rakaaEnds: [Int]

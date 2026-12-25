@@ -31,6 +31,8 @@ The page of the second surah comes when one of these is heard:
 - the end of the first surah;
 - Al-Fatiha once more, if the end of the first surah was missed. The rule is in [voice-following.md](voice-following.md).
 
+**The person may recite something else.** The two surahs are only a proposal, and nobody can touch the phone to change them during a prayer. When the voice is clearly in another surah, the text opens there, usually within 4 to 8 seconds, and then follows the voice anywhere. Words that are not clearly from one place of the Quran never move it.
+
 After the second surah nothing moves. Nobody counts the rak'at, because the app does not hear bowing or sitting, and a wrong number would disturb.
 
 ## After the prayer
