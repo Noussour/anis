@@ -32,6 +32,18 @@
                 android:layout_height="@dimen/picture"
                 android:importantForAccessibility="no"
                 app:srcCompat="@drawable/art_group_khatma" />
+
+            <TextView
+                android:id="@+id/empty_in_sky"
+                style="@style/Widget.Anis.Text.Sky"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/space_4"
+                android:text="@string/groups_empty_title"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.Anis.Heading"
+                android:textColor="@color/anis_on_sky"
+                android:visibility="gone" />
         </io.github.noussour.anis.ui.sky.NightScene>
 
         <FrameLayout

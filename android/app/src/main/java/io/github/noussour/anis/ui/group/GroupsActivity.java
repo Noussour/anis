@@ -70,6 +70,8 @@ public class GroupsActivity extends MemberScreen {
     private void show(List<Group> groups) {
         views.groups.setVisibility(groups.isEmpty() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(groups.isEmpty() ? View.VISIBLE : View.GONE);
+        views.emptyInSky.setVisibility(groups.isEmpty() ? View.VISIBLE : View.GONE);
+        views.list.showPanel(!groups.isEmpty());
         views.groups.setAdapter(new GroupAdapter(groups));
     }
 

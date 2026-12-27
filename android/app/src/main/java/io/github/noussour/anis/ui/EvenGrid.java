@@ -13,6 +13,7 @@ public final class EvenGrid extends ViewGroup {
     private final int gap;
     private final int rowGap;
     private final boolean fillRow;
+    private int maxColumns = Integer.MAX_VALUE;
     private int columns = 1;
 
     public EvenGrid(Context context, AttributeSet attributes) {
@@ -25,6 +26,12 @@ public final class EvenGrid extends ViewGroup {
         values.recycle();
     }
 
+    /** In a wide window, fewer and larger columns fill the room better than one long row. */
+    public void setMaxColumns(int maxColumns) {
+        this.maxColumns = maxColumns;
+        requestLayout();
+    }
+
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec);
@@ -33,7 +40,8 @@ public final class EvenGrid extends ViewGroup {
         for (int i = 0; i < getChildCount(); i++) {
             shown += getChildAt(i).getVisibility() == GONE ? 0 : 1;
         }
-        columns = Math.max(1, (inside + gap) / (columnMinWidth + gap));
+        int fitting = (inside + gap) / (columnMinWidth + gap);
+        columns = Math.max(1, Math.min(fitting, maxColumns));
         // One row has no other row to line up with, so it always fills the width.
         if (shown > 0 && (fillRow || shown <= columns)) {
             // Four tiles in two rows of two, not three and one.

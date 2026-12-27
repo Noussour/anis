@@ -9,6 +9,8 @@ nonisolated enum Room {
     static let twoPanesWhenShort: CGFloat = 520
     /// Under this height, no picture takes the place of a control.
     static let short: CGFloat = 480
+    /// From this height, a month of moons leaves room for the town.
+    static let high: CGFloat = 900
     /// Under this height between the bars, the sky of home gives its spare room to what is below it.
     static let tight: CGFloat = 740
     /// The widest line of text that is still comfortable to read.
@@ -50,7 +52,7 @@ extension EnvironmentValues {
 /// One picture from edge to edge, behind two parts that are side by side.
 enum PaneScene {
     case none
-    /// For a first part that fills the height itself.
+    /// For a first part that fills the height itself. Only a high window has room for a town under it.
     case sky
     case town
 }
@@ -88,16 +90,28 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
                     withFooter(pane(second, Pane(height: size.height - fold.maxY)))
                 }
             } else if fold != nil || Room.isBeside(geometry, typeSize) {
-                let town = scene == .town ? WideScene.townHeight(in: geometry) : 0
+                let hasTown = scene == .town || scene == .sky && size.height >= Room.high
+                let town = hasTown ? WideScene.townHeight(in: geometry) : 0
+                // Short parts would leave most of an iPad empty under them, so they meet in the middle.
+                let isMiddle = scene == .none && size.height >= Room.short
                 let beside = Pane(height: size.height, isBeside: true, town: town)
                 HStack(spacing: fold?.width ?? 0) {
-                    pane(first, beside).frame(width: fold?.minX ?? size.width / 2)
+                    pane(first, beside, middle: isMiddle).frame(width: fold?.minX ?? size.width / 2)
                     if scene != .none {
-                        Panel {
+                        Fitted {
                             second
                         } footer: {
                             footer
                         }
+                        .panel()
+                        .environment(\.pane, beside)
+                    } else if isMiddle {
+                        Fitted {
+                            second
+                        } footer: {
+                            footer
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .environment(\.pane, beside)
                     } else {
                         withFooter(pane(second, beside))
@@ -106,7 +120,7 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
                 .background {
                     switch scene {
                     case .town: WideScene()
-                    case .sky: Color(.anisSky).ignoresSafeArea()
+                    case .sky: if hasTown { WideScene() } else { Color(.anisSky).ignoresSafeArea() }
                     case .none: EmptyView()
                     }
                 }
@@ -133,13 +147,14 @@ struct TwoPanes<First: View, Second: View, Footer: View>: View {
         }
     }
 
-    private func pane(_ content: some View, _ pane: Pane) -> some View {
-        ScrollView { content.environment(\.pane, pane) }.scrollBounceBehavior(.basedOnSize)
+    private func pane(_ content: some View, _ pane: Pane, middle: Bool = false) -> some View {
+        ScrollView { content.environment(\.pane, pane).frame(minHeight: middle ? pane.height : nil) }
+            .scrollBounceBehavior(.basedOnSize)
     }
 }
 
-/// A sheet of the ground in front of the night. It is as high as its content, and scrolls when that is too high.
-private struct Panel<Content: View, Footer: View>: View {
+/// As high as its content, and scrolls when that is too high.
+private struct Fitted<Content: View, Footer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @State private var height: CGFloat?
@@ -157,7 +172,6 @@ private struct Panel<Content: View, Footer: View>: View {
             .frame(maxHeight: height)
             footer
         }
-        .panel()
     }
 }
 
@@ -207,6 +221,26 @@ struct SceneList<Picture: View, Rows: View>: View {
             }
         }
     }
+}
+
+/// A list only as high as its rows, so a short one does not leave an empty sheet in its panel.
+private struct FittedRows: ViewModifier {
+    let isOn: Bool
+    @State private var height: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: CGFloat.self) {
+                $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom
+            } action: { _, new in
+                if new > 0 { height = new }
+            }
+            .frame(maxHeight: isOn ? height : nil)
+    }
+}
+
+extension View {
+    func fitsRows(_ isOn: Bool) -> some View { modifier(FittedRows(isOn: isOn)) }
 }
 
 /// A list and what is chosen in it.

@@ -57,7 +57,7 @@ public final class TwoPanes extends LinearLayout {
         super(context, attributes);
         TypedArray values = context.obtainStyledAttributes(attributes, R.styleable.TwoPanes);
         onlyWhenLow = values.getBoolean(R.styleable.TwoPanes_onlyWhenLow, false);
-        hasTown = values.getBoolean(R.styleable.TwoPanes_wideTown, true);
+        hasTown = values.getBoolean(R.styleable.TwoPanes_wideTown, true) || Room.isHigh(context);
         values.recycle();
     }
 
@@ -118,6 +118,11 @@ public final class TwoPanes extends LinearLayout {
         if (scene == null && top instanceof NightScene night) {
             night.leaveWindow();
         }
+        // Its parts would leave most of a tablet empty under them, so they meet in the middle.
+        boolean middle = scene == null && beside && !Room.isLow(getContext());
+        if (top instanceof LinearLayout part && !(top instanceof NightScene)) {
+            part.setGravity(middle ? Gravity.CENTER_VERTICAL : Gravity.TOP);
+        }
         column = new LinearLayout(getContext());
         column.setOrientation(VERTICAL);
         if (fold == null && !beside) {
@@ -134,10 +139,13 @@ public final class TwoPanes extends LinearLayout {
                     second,
                     share(
                             LayoutParams.MATCH_PARENT,
-                            scene == null ? 0 : LayoutParams.WRAP_CONTENT));
+                            scene == null && !middle ? 0 : LayoutParams.WRAP_CONTENT));
             addView(first, side(LayoutParams.MATCH_PARENT));
             LayoutParams size =
-                    side(scene == null ? LayoutParams.MATCH_PARENT : LayoutParams.WRAP_CONTENT);
+                    side(
+                            scene == null && !middle
+                                    ? LayoutParams.MATCH_PARENT
+                                    : LayoutParams.WRAP_CONTENT);
             size.gravity = Gravity.CENTER_VERTICAL;
             addView(column, size);
             if (scene != null) {

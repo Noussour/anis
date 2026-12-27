@@ -181,7 +181,7 @@
         <item quantity="few">%1$d أعضاء</item>
         <item quantity="other">%1$d عضوًا</item>
     </plurals>
-    <string name="group_more_members">+%1$d</string>
+    <string name="group_more_members">\u200E+%1$d</string>
     <string name="group_name">اسم المجموعة</string>
     <string name="group_create">إنشاء المجموعة</string>
     <string name="group_created">أُنشئت المجموعة</string>

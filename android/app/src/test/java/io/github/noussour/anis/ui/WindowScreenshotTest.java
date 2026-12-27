@@ -70,6 +70,14 @@ public class WindowScreenshotTest extends ScreenDrawing {
         drawIn("tablet_side", size, "daily_summary", summary);
     }
 
+    @Test
+    public void listsOnATablet() throws Exception {
+        demoGroup();
+        String size = "-w1280dp-h800dp-land-mdpi";
+        drawIn("tablet_side", size, "groups_filled", new Intent(app, GroupsActivity.class));
+        drawIn("tablet_side", size, "khatmas_empty", new Intent(app, KhatmasActivity.class));
+    }
+
     /** The khatma beside the list has views with the same ids as the list. */
     @Test
     public void turningATabletKeepsTheList() throws Exception {

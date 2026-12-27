@@ -12,7 +12,19 @@ struct MoonGrid: View {
     /// Nil until an arrow is used: then the month of what is selected.
     @State private var month: Int?
     @Environment(\.locale) private var locale
-    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 50
+    /// Seven fit on a phone of the usual size, so what is under them is seen without scrolling.
+    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 48
+
+    @Environment(\.pane) private var pane
+    @State private var room: CGFloat = 0
+
+    /// A week in a row beside the night, and three rows of ten above it in a wide window. The moons grow with their
+    /// column, so a month fills the sky of an iPad too.
+    private var columns: Int {
+        let fitting = max(1, Int((room + Space.x1) / (width + Space.x1)))
+        if pane.isShort { return fitting }
+        return min(fitting, pane.isBeside || (pane.height ?? 0) >= 1000 ? 7 : 10)
+    }
 
     private var shown: Int { month ?? (selection - 1) / Self.month }
 
@@ -49,7 +61,9 @@ struct MoonGrid: View {
     }
 
     private var moons: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x1)], spacing: Space.x1) {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: Space.x1), count: columns), spacing: 0
+        ) {
             ForEach(nights.dropFirst(shown * Self.month).prefix(Self.month)) { entry in
                 Button {
                     selection = entry.night
@@ -57,10 +71,16 @@ struct MoonGrid: View {
                     MoonCell(
                         kind: khatma.draft.kind, night: entry.night, state: entry.state,
                         phase: Moon(evening: khatma.day(ofNight: entry.night)).phase,
-                        isSelected: entry.night == selection)
+                        isSelected: entry.night == selection,
+                        room: room / CGFloat(columns) - Space.x1)
                 }
                 .buttonStyle(.plain)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            room = $0
         }
     }
 }
@@ -71,11 +91,16 @@ private struct MoonCell: View {
     let state: Schedule.State
     let phase: Double
     let isSelected: Bool
+    /// The width of its column.
+    let room: CGFloat
 
-    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 34
+    @ScaledMetric(relativeTo: .footnote) private var smallest: CGFloat = 34
+    @ScaledMetric(relativeTo: .footnote) private var largest: CGFloat = 80
+
+    private var side: CGFloat { max(smallest, min(room - 18, largest)) }
 
     var body: some View {
-        VStack(spacing: Space.x1) {
+        VStack(spacing: 2) {
             moon
                 .frame(width: side, height: side)
                 .padding(5)

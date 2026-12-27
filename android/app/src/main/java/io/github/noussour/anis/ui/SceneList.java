@@ -28,6 +28,9 @@ public final class SceneList extends LinearLayout {
 
     private LayoutParams share;
 
+    /** The list, null where it has the whole window. */
+    private View panel;
+
     public SceneList(Context context, AttributeSet attributes) {
         super(context, attributes);
         TypedArray values = context.obtainStyledAttributes(attributes, R.styleable.SceneList);
@@ -43,6 +46,13 @@ public final class SceneList extends LinearLayout {
     /** The picture is shown. Otherwise the list has the whole window. */
     public boolean isBeside() {
         return beside;
+    }
+
+    /** Without rows, a panel would be an empty sheet, so the sky has the whole window. */
+    public void showPanel(boolean visible) {
+        if (beside) {
+            panel.setVisibility(visible ? VISIBLE : GONE);
+        }
     }
 
     @Nullable
@@ -88,18 +98,21 @@ public final class SceneList extends LinearLayout {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         share = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
         addView(sky, share);
-        LayoutParams panel = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
+        panel = list;
+        LayoutParams size = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
         int margin = getResources().getDimensionPixelSize(R.dimen.space_3);
-        panel.setMargins(margin, margin, margin, margin);
+        size.setMargins(margin, margin, margin, margin);
         list.setBackgroundResource(R.drawable.bg_sheet);
         list.setClipToOutline(true);
-        if (list instanceof ScrollView form) { // As high as its content.
-            panel.height = LayoutParams.WRAP_CONTENT;
-            panel.gravity = Gravity.CENTER_VERTICAL;
+        if (list instanceof FrameLayout) { // A form or a few rows: as high as its content.
+            size.height = LayoutParams.WRAP_CONTENT;
+            size.gravity = Gravity.CENTER_VERTICAL;
+        }
+        if (list instanceof ScrollView form) {
             form.setClipToPadding(false);
             form.setPadding(0, margin, 0, 0);
         }
-        addView(list, panel);
+        addView(list, size);
     }
 
     @Override

@@ -139,7 +139,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:background="@color/anis_background"
                 android:maxWidth="@dimen/width_readable">
 
                 <LinearLayout
@@ -315,8 +314,7 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@color/anis_background">
+                android:layout_weight="1">
 
                 <io.github.noussour.anis.ui.ReadableList
                     android:id="@+id/khatmas"
