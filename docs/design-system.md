@@ -30,6 +30,8 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | No gradient, glow, or card around everything. Space and thin lines separate | The usual signs of a generated interface ([list](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design), opinion) |
 | Dark by default, with larger and heavier text, and a light theme | Small text on a dark screen is harder to read ([NN/g](https://www.nngroup.com/articles/dark-mode/)) |
 | The moon shows the date, never the progress | It shrinks after night 15, which would look like losing ground |
+| The sky of home follows the prayer: first light at Fajr, a sun from sunrise, a pink line after sunset, the night from Isha. Only home does it, and the other skies stay at night | Home names the prayer of this hour, and the picture says the same. The background of [Apple Weather](https://www.macrumors.com/guide/ios-15-weather-app) changes through the day and the night, and [Simple Salah Times](https://mwm.ai/apps/simple-salah-times/6760982824) has a sky for each prayer. We found no study and no review about it, so this is an opinion |
+| At Maghrib the sun is not drawn | The time starts when it has set |
 | The moon is never mirrored in Arabic. The order of the nights is | [Apple on right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) |
 | No streak, no ranking. A missed night is a quiet outline, never red | Users call streaks discouraging after an illness ([Quranly](https://apps.apple.com/ca/app/quranly/id1559233786) reviews) |
 | The day is an arc, with the name and the time of every prayer | The arc alone is hard to read ([Helios](https://apps.apple.com/us/app/helios-golden-hour-forecast/id1260649184) reviews) |
@@ -62,12 +64,13 @@ Use the role, never the palette and never a hex value.
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
 | `danger` | Error, deletion | | |
 | `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
+| `sky-dawn-*`, `sky-day-*`, `sky-dusk-*` | The sky of home outside the night, same in both themes | `#35297a`, `#4b3aa8`, `#43216b` | the same |
 | `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
 
 - **Flat colours only.** The build has no gradient to offer.
 - **Gold has one meaning:** today or tonight, now, or done. The main button of a screen is gold because it is what to do now.
 - Colour never carries meaning alone: a recited night also has a tick.
-- The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
+- The build stops when text falls under 4.5:1, a control edge under 3:1, or text on any sky and in tarawih mode under 7:1.
 
 ## Type
 

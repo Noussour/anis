@@ -221,6 +221,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-4: A prayer of a khatma that waits for a confirmation comes before everything, because nothing else can start.
 - AC-081-5: "Pray now" opens with the same two surahs that home shows.
 - AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
+- AC-081-7: The sky follows the prayer of this hour: dawn from Fajr, day from sunrise, dusk from Maghrib, night from Isha. It is a picture: the name of the prayer and the times say the rest.
 
 ## 9. Quality requirements
 

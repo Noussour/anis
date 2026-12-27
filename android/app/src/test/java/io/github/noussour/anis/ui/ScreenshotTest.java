@@ -134,6 +134,15 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("home_tarawih", new Intent(app, HomeActivity.class));
     }
 
+    /** AC-081-7. Maghrib, Isha and a morning are in the other images of home. */
+    @Test
+    public void homeAtDawn() throws Exception {
+        demoKhatma();
+        app.setClock(
+                Clock.fixed(Instant.parse("2027-02-11T05:40:00Z"), ZoneId.of("Africa/Algiers")));
+        draw("home_dawn", new Intent(app, HomeActivity.class));
+    }
+
     @Test
     public void homeWithoutAKhatma() throws Exception {
         demoAccount();

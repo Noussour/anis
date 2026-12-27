@@ -21,6 +21,11 @@ final class Scenery {
         }
     }
 
+    /** {@code strength} goes from 0 to 1. */
+    void fade(float strength) {
+        art.setAlpha(Math.round(255 * strength));
+    }
+
     /** Height at which the drawing covers {@code width}. */
     int covering(int width) {
         return Math.round(width / ratio());

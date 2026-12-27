@@ -22,6 +22,7 @@ import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Recalls;
 import io.github.noussour.anis.domain.Schedule;
+import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
@@ -100,6 +101,9 @@ public class HomeActivity extends Screen {
     protected void onResume() {
         super.onResume();
         views.moon.show(Moon.ofEvening(app.now().toLocalDate()));
+        SkyHour hour = SkyHour.of(Reminder.clock(app).current(app.instant()));
+        views.moon.show(hour);
+        views.panes.showSky(hour);
         showNextPrayer();
         load(this::read, this::show);
     }
