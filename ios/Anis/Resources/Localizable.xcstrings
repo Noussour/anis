@@ -1862,6 +1862,23 @@
         }
       }
     },
+    "night.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد ذلك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After that"
+          }
+        }
+      }
+    },
     "night.log": {
       "extractionState": "manual",
       "localizations": {

@@ -59,6 +59,7 @@ struct KhatmaView: View {
         } second: {
             VStack(alignment: .leading, spacing: Space.x6) {
                 NightDetails(plan: plan, number: night)
+                NightsAfter(plan: plan, number: night) { selection = $0 }
                 if !people.isEmpty { progress }
             }
             .padding(Space.x5)
@@ -285,6 +286,67 @@ private struct NightDetails: View {
         let (khatma, night) = (plan.khatma.id, number)
         confirmedEnds =
             (try? await app.read { try $0.khatmas.rakaaEnds(ofNight: night, khatma: khatma, by: user) }) ?? []
+    }
+}
+
+/// The two nights or days after the chosen one. The moons show the others. A tap chooses it, like its moon.
+private struct NightsAfter: View {
+    let plan: KhatmaPlan
+    let number: Int
+    let choose: (Int) -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 28
+
+    private var nights: [(night: Int, verses: Night)] {
+        plan.schedule.nights.dropFirst(number).prefix(2).compactMap { entry in
+            entry.verses.flatMap { $0.isEmpty ? nil : (entry.night, $0) }
+        }
+    }
+
+    var body: some View {
+        if !nights.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Divider().overlay(Color(.anisOutline)).padding(.bottom, Space.x3)
+                Text("night.after")
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisTextMuted))
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(nights, id: \.night) { night, verses in
+                    Button {
+                        choose(night)
+                    } label: {
+                        row(night, verses)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func row(_ night: Int, _ verses: Night) -> some View {
+        let day = plan.khatma.day(ofNight: night).formatted(.dateTime.weekday(.abbreviated).day(), in: locale)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x2) {
+                Text(night, format: .number).anisText(.label).frame(minWidth: width, alignment: .leading)
+                Text(app.index.range(verses, in: locale)).anisText(.body)
+                Spacer(minLength: Space.x2)
+                Text(day).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+            }
+            VStack(alignment: .leading, spacing: Space.x1) {
+                HStack(spacing: Space.x2) {
+                    Text(night, format: .number).anisText(.label)
+                    Text(day).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+                }
+                Text(app.index.range(verses, in: locale)).anisText(.body)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Space.x2)
+        }
+        .foregroundStyle(Color(.anisText))
+        .frame(minHeight: Size.touch)
+        .contentShape(.rect)
     }
 }
 

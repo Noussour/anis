@@ -22,6 +22,7 @@ struct MoonGrid: View {
             moons
         }
         .onChange(of: nights.count) { month = nil }
+        .onChange(of: selection) { month = nil }
     }
 
     private var months: some View {
@@ -48,7 +49,7 @@ struct MoonGrid: View {
     }
 
     private var moons: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x1)], spacing: Space.x3) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x1)], spacing: Space.x1) {
             ForEach(nights.dropFirst(shown * Self.month).prefix(Self.month)) { entry in
                 Button {
                     selection = entry.night
