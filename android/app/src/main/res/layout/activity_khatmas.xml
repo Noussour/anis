@@ -55,7 +55,7 @@
                     android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_4"
+                    android:paddingHorizontal="@dimen/space_5"
                     android:paddingVertical="@dimen/space_3">
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -228,7 +228,7 @@
                     style="@style/Widget.Anis.List"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:divider="@drawable/divider"
+                    android:divider="@drawable/divider_row"
                     android:dividerHeight="@dimen/stroke_hairline"
                     tools:listitem="@layout/item_khatma" />
 

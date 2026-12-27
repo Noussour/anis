@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_2"
+    android:paddingHorizontal="@dimen/space_3"
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:minHeight="@dimen/size_row_high"

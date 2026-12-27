@@ -93,10 +93,10 @@ public final class NightScene extends LinearLayout {
     protected void onDraw(Canvas canvas) {
         room.set(0, 0, getWidth(), getHeight());
         if (stars != null && (isWide || !low)) {
-            canvas.save();
-            canvas.clipRect(0, 0, getWidth(), endOfPicture());
-            stars.draw(canvas, room, 0, height(stars, getWidth(), STARS_LOWEST, STARS_HIGHEST));
-            canvas.restore();
+            // They end with the picture, so the edge of the window cuts them and never the sky.
+            int end = endOfPicture();
+            int height = Math.max(end, height(stars, getWidth(), STARS_LOWEST, STARS_HIGHEST));
+            stars.draw(canvas, room, end - height, height);
         }
         if (town != null && !isWide) {
             int height = height(town, getWidth(), TOWN_LOWEST, TOWN_HIGHEST);

@@ -9,6 +9,8 @@ nonisolated enum Room {
     static let twoPanesWhenShort: CGFloat = 520
     /// Under this height, no picture takes the place of a control.
     static let short: CGFloat = 480
+    /// Under this height between the bars, the sky of home gives its spare room to what is below it.
+    static let tight: CGFloat = 740
     /// The widest line of text that is still comfortable to read.
     static let readable: CGFloat = 672
     /// The widest button.
@@ -33,6 +35,8 @@ nonisolated struct Pane: Equatable {
     var town: CGFloat = 0
 
     var isShort: Bool { (height ?? .infinity) < Room.short }
+    /// An upright phone of the usual size, where home needs its whole height.
+    var isTight: Bool { !isBeside && (height ?? .infinity) < Room.tight }
 
     /// The least height of a row of two lines, and of one line.
     var rowHeight: CGFloat { isShort ? 52 : 64 }
