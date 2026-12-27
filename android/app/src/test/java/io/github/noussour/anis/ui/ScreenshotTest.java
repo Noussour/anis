@@ -157,6 +157,22 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void khatmas() throws Exception {
         demoKhatma();
+        int last = app.quran().mushaf().last();
+        long finished =
+                app.khatmas()
+                        .create(
+                                me(),
+                                new KhatmaDraft(
+                                        "Ramadan 1447",
+                                        KhatmaKind.TARAWIH,
+                                        0,
+                                        LocalDate.of(2026, 2, 18),
+                                        29,
+                                        8,
+                                        0,
+                                        last,
+                                        ""));
+        app.khatmas().logNight(me(), finished, 1, last, 45, List.of());
         draw("khatmas", new Intent(app, KhatmasActivity.class));
     }
 

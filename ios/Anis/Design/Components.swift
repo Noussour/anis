@@ -269,13 +269,15 @@ struct InitialBadge: View {
 struct ProgressRing: View {
     let percent: Int
     var side: CGFloat = 44
+    var track: Color = Color(.anisOutline)
+    var fill: Color = Color(.anisAccent)
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(.anisOutline), lineWidth: 5)
+            Circle().stroke(track, lineWidth: 5)
             Circle()
                 .trim(from: 0, to: Double(percent) / 100)
-                .stroke(Color(.anisAccent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(fill, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if percent == 100 {
                 Image(.iconCheck).foregroundStyle(Color(.anisText))
