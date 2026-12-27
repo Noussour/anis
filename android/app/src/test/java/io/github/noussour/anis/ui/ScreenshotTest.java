@@ -1,12 +1,17 @@
 package io.github.noussour.anis.ui;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Binder;
+import android.text.Layout;
+import android.view.View;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
@@ -347,6 +352,53 @@ public class ScreenshotTest extends ScreenDrawing {
         app.settings().setAdvance(Settings.Advance.SCROLL_WITH_VOICE);
         draw("prepare_place", now, screen -> screen.findViewById(R.id.mode_place).performClick());
         draw("known_surahs", new Intent(app, KnownSurahsActivity.class));
+    }
+
+    /** AC-050-3, at Dhuhr, when there is one more thing to say. */
+    @Test
+    public void prepareInOneView() throws Exception {
+        app.setClock(
+                Clock.fixed(Instant.parse("2027-02-11T12:30:00Z"), ZoneId.of("Africa/Algiers")));
+        Intent now = new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L);
+        ActivityAction<Activity> bars = WindowScreenshotTest::showPhoneBars;
+        ActivityAction<Activity> check = ScreenshotTest::seesTheNoticeWithoutScrolling;
+        draw("prepare_dhuhr_ar_dark", now, bars, "ar-rDZ" + PHONE, Settings.Theme.DARK, check);
+        draw("prepare_dhuhr_en_light", now, bars, "en" + PHONE, Settings.Theme.LIGHT, check);
+    }
+
+    /** AC-050-4, at two metres, with the verse whose first line has the lowest mark of all. */
+    @Test
+    public void prepareForALongDistance() throws Exception {
+        app.settings().setTarawihSize(Settings.TARAWIH_SIZE_MAX);
+        app.settings().setStartVerse(5262);
+        draw(
+                "prepare_far_en_light",
+                new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L),
+                screen -> screen.findViewById(R.id.mode_place).performClick(),
+                "en" + PHONE,
+                Settings.Theme.LIGHT,
+                ScreenshotTest::seesAWholeLine);
+    }
+
+    private static void seesAWholeLine(Activity activity) {
+        TextView verse = activity.findViewById(R.id.first_verse);
+        Layout lines = verse.getLayout();
+        Rect ink = new Rect();
+        verse.getPaint()
+                .getTextBounds(lines.getText(), 0, lines.getLineEnd(0), ink); // From the baseline.
+        int lowest = lines.getLineBaseline(0) + ink.bottom;
+        assertTrue(lowest <= activity.findViewById(R.id.preview).getHeight());
+    }
+
+    /** Between the bars of the phone. The notice is the last of the things to see. */
+    private static void seesTheNoticeWithoutScrolling(Activity activity) {
+        Rect notice = new Rect();
+        Rect start = new Rect();
+        View line = activity.findViewById(R.id.notice);
+        assertTrue(line.getGlobalVisibleRect(notice));
+        activity.findViewById(R.id.bottom).getGlobalVisibleRect(start);
+        assertEquals(line.getHeight(), notice.height());
+        assertTrue(notice.bottom <= start.top);
     }
 
     /** FR-058: during the prayer, and the two questions after it. */

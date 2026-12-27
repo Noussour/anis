@@ -125,6 +125,11 @@ public class WindowScreenshotTest extends ScreenDrawing {
         draw(file + "_en", screen, bars, "en" + qualifiers, Settings.Theme.LIGHT);
     }
 
+    /** The bars of a phone held upright. */
+    static void showPhoneBars(Activity activity) {
+        showBars(activity, "phone");
+    }
+
     /** Robolectric has no bars and no camera, so a covered button would not be seen. */
     private static void showBars(Activity activity, String window) {
         boolean phone = window.equals("phone_side");

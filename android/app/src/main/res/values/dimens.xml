@@ -13,8 +13,8 @@
     <dimen name="space_submit">0dp</dimen>
     <!-- Above and under the tiles of home -->
     <dimen name="space_tiles">12dp</dimen>
-    <!-- The piece of text shown before the prayer -->
-    <dimen name="preview">210dp</dimen>
+    <!-- The piece of text shown before the prayer: one whole line at one metre. It grows with the text -->
+    <dimen name="preview">148dp</dimen>
     <!-- The sign at the end of a rak'a -->
     <dimen name="prayer_mark">132dp</dimen>
 
