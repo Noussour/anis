@@ -174,7 +174,9 @@ public class RepositoriesTest {
         assertEquals(
                 GroupRepository.Addition.ALREADY_MEMBER,
                 groups.add(omar, circle, "omar@example.org"));
-        assertEquals(List.of(new Group(circle, "Family", Role.MEMBER, 2)), groups.all(sara));
+        assertEquals(
+                List.of(new Group(circle, "Family", Role.MEMBER, 2, List.of("Omar", "Sara"))),
+                groups.all(sara));
 
         groups.handOver(omar, circle, sara);
         assertEquals(

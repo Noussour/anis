@@ -17,16 +17,33 @@ struct GroupsView: View {
                     }.buttonStyle(.accent)
                 }
             } else {
-                List(groups ?? []) { group in
-                    NavigationLink {
-                        GroupView(id: group.id)
-                    } label: {
-                        row(group)
+                SceneList { isBeside in
+                    List {
+                        if !isBeside {
+                            Image(.artGroupKhatma)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 240, maxHeight: 200)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, Space.x2)
+                                .accessibilityHidden(true)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
+                        ForEach(groups ?? []) { group in
+                            NavigationLink {
+                                GroupView(id: group.id)
+                            } label: {
+                                row(group)
+                            }
+                            .plainRowStyle()
+                        }
                     }
-                    .plainRowStyle()
+                    .listStyle(.plain)
+                    .anisBackground()
+                } picture: {
+                    Image(.artGroupKhatma).resizable().scaledToFit().frame(height: 160).starry(170)
                 }
-                .listStyle(.plain)
-                .anisBackground()
                 .toolbar {
                     ToolbarItem {
                         Button {
@@ -48,25 +65,72 @@ struct GroupsView: View {
     }
 
     private func row(_ group: KhatmaGroup) -> some View {
-        HStack(spacing: Space.x4) {
-            InitialBadge(name: group.name)
-            Text(verbatim: group.name).anisText(.heading).foregroundStyle(Color(.anisText))
-            Spacer(minLength: 0)
-            Label {
-                Text(group.people, format: .number)
-            } icon: {
-                Image(.iconGroup)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x3) {
+                summary(group)
+                Spacer(minLength: 0)
+                MemberBadges(names: group.members, total: group.people)
             }
-            .anisText(.label)
-            .foregroundStyle(Color(.anisTextMuted))
-            .accessibilityLabel(Text("groups.people \(group.people)"))
+            VStack(alignment: .leading, spacing: Space.x2) {
+                summary(group)
+                MemberBadges(names: group.members, total: group.people)
+            }
         }
         .padding(.vertical, Space.x2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func summary(_ group: KhatmaGroup) -> some View {
+        VStack(alignment: .leading, spacing: Space.x1) {
+            Text(verbatim: group.name).anisText(.heading).foregroundStyle(Color(.anisText))
+            (Text(group.leads ? "groups.leads" : "groups.member")
+                + Text(verbatim: " · ")
+                + Text("groups.members \(group.people)"))
+                .anisText(.caption)
+                .foregroundStyle(Color(.anisTextMuted))
+        }
     }
 
     private func load() async {
         guard let user = app.account?.id else { return }
         groups = (try? await app.read { try $0.groups.all(for: user) }) ?? []
+    }
+}
+
+/// Up to three overlapping arch badges, or two initials and "+N" for larger groups (AC-020-2).
+private struct MemberBadges: View {
+    let names: [String]
+    let total: Int
+
+    private static let maxBadges = 3
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 38
+    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 44
+
+    private var labels: [String] {
+        let overflow = total > Self.maxBadges
+        let shown = min(names.count, overflow ? Self.maxBadges - 1 : Self.maxBadges)
+        var items = names.prefix(shown).map { name in
+            name.first.map(String.init) ?? ""
+        }
+        if overflow {
+            items.append(String(localized: "groups.more \(total - shown)"))
+        }
+        return items
+    }
+
+    var body: some View {
+        HStack(spacing: -Space.x2) {
+            ForEach(Array(labels.enumerated()), id: \.offset) { _, text in
+                Text(verbatim: text)
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisOnPrimary))
+                    .padding(.top, Space.x1)
+                    .frame(width: width, height: height)
+                    .background(Color(.anisPrimary), in: Arch())
+                    .overlay(Arch().stroke(Color(.anisBackground), lineWidth: 2))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

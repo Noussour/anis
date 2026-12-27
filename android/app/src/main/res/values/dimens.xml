@@ -17,6 +17,9 @@
     <dimen name="preview">148dp</dimen>
     <!-- The sign at the end of a rak'a -->
     <dimen name="prayer_mark">132dp</dimen>
+    <!-- Arch badge for a member initial in a group row -->
+    <dimen name="badge_arch_width">38dp</dimen>
+    <dimen name="badge_arch_height">44dp</dimen>
 
     <!-- Largest widths, for a tablet. See "Every screen size" in docs/design-system.md. -->
     <dimen name="width_readable">672dp</dimen>

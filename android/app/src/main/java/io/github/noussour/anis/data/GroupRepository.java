@@ -7,7 +7,10 @@ import io.github.noussour.anis.domain.Group;
 import io.github.noussour.anis.domain.Member;
 import io.github.noussour.anis.domain.Role;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Groups and their people. Every change checks the role of {@code userId} here, because a hidden
@@ -180,17 +183,55 @@ public final class GroupRepository {
     }
 
     private List<Group> read(String sql, String[] arguments) {
+        SQLiteDatabase db = database.getReadableDatabase();
         List<Group> groups = new ArrayList<>();
-        try (Cursor c = database.getReadableDatabase().rawQuery(sql, arguments)) {
+        try (Cursor c = db.rawQuery(sql, arguments)) {
             while (c.moveToNext()) {
                 groups.add(
                         new Group(
                                 c.getLong(c.getColumnIndexOrThrow("id")),
                                 c.getString(c.getColumnIndexOrThrow("name")),
                                 Role.valueOf(c.getString(c.getColumnIndexOrThrow("role"))),
-                                c.getInt(c.getColumnIndexOrThrow("people"))));
+                                c.getInt(c.getColumnIndexOrThrow("people")),
+                                List.of()));
             }
         }
-        return groups;
+        if (groups.isEmpty()) {
+            return groups;
+        }
+        Map<Long, List<String>> names = memberNames(db, groups);
+        List<Group> withMembers = new ArrayList<>(groups.size());
+        for (Group group : groups) {
+            List<String> list = names.getOrDefault(group.id(), List.of());
+            withMembers.add(
+                    new Group(
+                            group.id(),
+                            group.name(),
+                            group.role(),
+                            group.people(),
+                            List.copyOf(list)));
+        }
+        return withMembers;
+    }
+
+    /** Leader first, then members by name, for every group in one SQLite 3.18 query. */
+    private static Map<Long, List<String>> memberNames(SQLiteDatabase db, List<Group> groups) {
+        String placeholders = String.join(",", Collections.nCopies(groups.size(), "?"));
+        String[] ids = new String[groups.size()];
+        for (int i = 0; i < groups.size(); i++) {
+            ids[i] = Long.toString(groups.get(i).id());
+        }
+        String sql =
+                "SELECT r.group_id, u.display_name FROM group_role r JOIN user u ON u.id ="
+                        + " r.user_id WHERE r.group_id IN ("
+                        + placeholders
+                        + ") ORDER BY r.group_id, r.role, u.display_name COLLATE NOCASE";
+        Map<Long, List<String>> names = new HashMap<>();
+        try (Cursor c = db.rawQuery(sql, ids)) {
+            while (c.moveToNext()) {
+                names.computeIfAbsent(c.getLong(0), key -> new ArrayList<>()).add(c.getString(1));
+            }
+        }
+        return names;
     }
 }
