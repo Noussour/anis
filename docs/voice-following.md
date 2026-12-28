@@ -157,7 +157,7 @@ The person then said Al-Fatiha to its last verse, and the second one again: the 
 
 After a breath, a person often says the last 2 to 5 words again. The band went back to them in 47 of 91 cases when only the start of a verse was cheap, and in 68 of 91 with the start of any word.
 
-24 noises and voices that do not recite moved nothing. The model works more often, on less sound. Its time on the phone, and the battery, are still to be measured with this version.
+24 noises and voices that do not recite moved nothing in surahs 113 and 114, nor in the whole Quran. Then 17 of them were followed in 32 other surahs from three places: 4 of 1,632 cases moved the text, and 1 with the rules before. That one, a mumbled voice, moved it in both. The other three are one whisper, for which the model invents 34 letters in a row that fit Al-Fatiha. No rule that compares letters can refuse them. The model works more often, on less sound. Its time on the phone, and the battery, are still to be measured with this version.
 
 ## What other apps do
 
@@ -168,7 +168,22 @@ Read on 28 December 2026: descriptions, and public code for the ones that have i
 | [Tarteel](https://support.tarteel.ai/en/articles/12414387-what-s-tarteel-premium) | [Needs a connection](https://play.google.com/store/apps/details?id=com.mmmoussa.iqra). Follows word by word, and says when a word is wrong | No connection here, and nothing is ever said to be wrong |
 | [Tilawa](https://github.com/yazinsai/tilawa), MIT | On the phone. A model that keeps its state and answers every 0.32 s. A jump to the start of any word near the last place [costs 2 wrong letters](https://github.com/yazinsai/tilawa/blob/main/packages/core/src/local.ts). States: looking, found, several places, lost. [Hafs only](https://github.com/yazinsai/tilawa/blob/main/docs/model-card.md) | The restart at any word comes from here. Its model was not trained on Warsh |
 | [Quran Tarteel](https://github.com/yayaiu6/Real-Time-Quran-recitation-tracker-System) | On the phone, after a download with a key. Finds the verse on the open page without a tap, and colours words green, yellow and red | The open page is already a hint here. No colours that judge |
-| [Recite](https://github.com/nabil6391/recite), MIT | On the phone. Two matching answers place the reader, then the probabilities of each letter are followed, not only the best letter. A mode for prayers expects Al-Fatiha in each rak'a | The probabilities would help with unclear voices, but sherpa-onnx does not give them |
+| [Recite](https://github.com/nabil6391/recite), MIT | On the phone. Two matching answers place the reader, then the probabilities of each letter are followed, not only the best letter. A mode for prayers expects Al-Fatiha in each rak'a | Tried on 29 December, see below: no clear gain |
+
+### Probabilities of the letters, tried and not kept
+
+For each 0.04 seconds the model gives a probability to each letter. sherpa-onnx keeps only the best letter. Two other ways were tried on a Mac, with ONNX Runtime directly: letters that count as half wrong when they were the second choice, and all the probabilities without choosing letters. The sounds were six recitations by the voice of a computer that the model hears badly, near and in a simulated room. "Moved wrongly" counts 185 cases of noises and of verses that are not in the passage.
+
+| | Wrong letters allowed | Words shown, near | In a room | Moved wrongly |
+|---|---|---|---|---|
+| Best letter, as in the app | 30% | 134 of 232 | 108 of 232 | 1 |
+| Best letter | 35% | 153 | 139 | 3 |
+| Best letter | 40% | 171 | 147 | 6 |
+| Second choices | 25% | 156 | 138 | 3 |
+| All the probabilities | 25% | 157 | 134 | 2 |
+| All the probabilities | 30% | 195 | 146 | 7 |
+
+For the same number of wrong moves, the three ways show about as many words. The gain does not pay for a native library in both apps. The limit stays at 30%, because a wrong move is worse than a band that waits. A person may give another result than the voice of a computer.
 
 ## Still to prove, on real phones
 
