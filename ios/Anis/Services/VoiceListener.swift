@@ -14,6 +14,8 @@ final class VoiceListener {
     private(set) var isListening = false
     /// The person recites other verses than the expected ones. `place` is then a letter of the whole Quran.
     private(set) var hasLeft = false
+    /// Recited words were recognised. Before that, a noise must not light up a verse.
+    @ObservationIgnored private var hasHeard = false
     /// An answer about the last place can still come after the person left it.
     @ObservationIgnored private var leaves = false
 
@@ -44,6 +46,7 @@ final class VoiceListener {
         let (stream, events) = AsyncStream.makeStream(of: Event.self)
         self.events = events
         isListening = true
+        hasHeard = false
         leaves = false
         hasLeft = false
         events.yield(.start(start))
@@ -87,7 +90,8 @@ final class VoiceListener {
         // An answer that was on its way when the listening stopped.
         guard events != nil else { return }
         if answer.place == nil { leaves = false }
-        if !leaves { place = answer.place ?? place }
+        hasHeard = hasHeard || answer.isFound
+        if hasHeard, !leaves { place = answer.place ?? place }
         isFollowing = answer.isFound
         hasLeft = answer.hasLeft
     }

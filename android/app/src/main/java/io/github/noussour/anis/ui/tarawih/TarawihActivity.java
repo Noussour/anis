@@ -100,6 +100,9 @@ public class TarawihActivity extends Screen {
     private boolean bound;
     private boolean started;
 
+    /** Recited words were recognised. Before that, a noise must not light up a verse. */
+    private boolean heard;
+
     /** The voice is in another surah, and its text is not on the screen yet. */
     private boolean leaves;
 
@@ -258,6 +261,7 @@ public class TarawihActivity extends Screen {
     /** Starts when both the text and the service are ready. */
     private void listen() {
         if (ear != null && shown != null && views.text.isReady()) {
+            heard = false;
             // When it listens already, only the place changes.
             ear.listen(
                     new PrayerFollower(shown.passage(), shown.quran(), shown.starts()),
@@ -278,7 +282,10 @@ public class TarawihActivity extends Screen {
             showOtherVerses(answer.place());
             return;
         }
-        views.text.follow(answer == null ? -1 : answer.place());
+        heard |= found;
+        if (answer == null || heard) {
+            views.text.follow(answer == null ? -1 : answer.place());
+        }
     }
 
     /** The person recites another surah than the proposed one, so the text goes there. */
