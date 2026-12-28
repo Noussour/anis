@@ -181,6 +181,7 @@
             android:layout_marginHorizontal="@dimen/space_5" />
 
         <io.github.noussour.anis.ui.EvenGrid
+            android:id="@+id/tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/space_3"

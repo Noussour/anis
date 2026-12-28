@@ -77,6 +77,7 @@ final class KhatmaPane {
         this.onChanged = onChanged;
         LargeText.stack(views.facts);
         LargeText.stack(views.night);
+        LargeText.pair(views.arches);
         Context room = views.getRoot().getContext(); // Beside a list, only what the list leaves.
         if (!Room.isLow(room)) {
             boolean high = Room.isTall(room) || views.panes.isBeside();

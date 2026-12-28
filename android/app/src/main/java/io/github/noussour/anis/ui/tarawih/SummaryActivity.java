@@ -19,6 +19,7 @@ import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerText;
 import io.github.noussour.anis.ui.Ask;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
@@ -185,6 +186,7 @@ public class SummaryActivity extends Screen {
             ItemRecallBinding row =
                     ItemRecallBinding.inflate(getLayoutInflater(), views.surahs, true);
             row.surah.setText(new Words(this).surah(surah));
+            LargeText.stack(row.answer);
             Boolean answer = byHeart.get(surah.number());
             if (answer != null) {
                 row.answer.check(answer ? R.id.by_heart : R.id.with_text);

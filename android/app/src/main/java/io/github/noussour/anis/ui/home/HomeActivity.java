@@ -71,6 +71,7 @@ public class HomeActivity extends Screen {
         showSection(views.getRoot(), R.id.section_home);
         darkenStatusBar();
         LargeText.stack(views.nextPrayer);
+        LargeText.pair(views.tools);
         views.tonight.setVisibility(View.INVISIBLE);
         views.known.setOnClickListener(view -> KnownSurahsActivity.open(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
