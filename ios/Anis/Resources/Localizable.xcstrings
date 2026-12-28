@@ -3140,13 +3140,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قد يصل خطأ البوصلة إلى %lld°. حرّك الجهاز على شكل 8."
+            "value": "قد يصل خطأ البوصلة إلى %lld°"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The compass may be off by %lld°. Move the device in a figure 8."
+            "value": "The compass may be off by %lld°"
           }
         }
       }

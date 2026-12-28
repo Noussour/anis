@@ -273,7 +273,7 @@
     <string name="qibla_turn_right">يمينًا %1$d°</string>
     <string name="qibla_turn_left">يسارًا %1$d°</string>
     <string name="qibla_ahead">القبلة أمامك</string>
-    <string name="qibla_rough">قد يصل خطأ البوصلة إلى %1$d°. حرّك الجهاز على شكل 8.</string>
+    <string name="qibla_rough">قد يصل خطأ البوصلة إلى %1$d°</string>
     <string name="qibla_no_compass">لا بوصلة في هذا الجهاز. أعلى الرسم هو الشمال.</string>
 
     <!-- Tarawih: before -->

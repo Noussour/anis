@@ -399,13 +399,13 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("qibla", new Intent(app, QiblaActivity.class));
     }
 
-    /** AC-070-2: a rough compass says how wrong it may be, and a poor one hides the dial. */
+    /** AC-070-2: a rough compass says how wrong it may be, and a poor one dims the dial. */
     @Test
     public void qiblaWithACompass() throws Exception {
         FakeCompass compass = new FakeCompass(app);
         Intent qibla = new Intent(app, QiblaActivity.class);
         draw("qibla_rough", qibla, screen -> compass.read(30));
-        draw("qibla_poor", qibla, screen -> compass.read(180));
+        draw("qibla_poor", qibla, screen -> compass.read(90));
     }
 
     @Test

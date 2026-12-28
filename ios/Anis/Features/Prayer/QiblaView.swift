@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Turn the phone until the Kaaba reaches the mark at the top.
 struct QiblaView: View {
-    /// Above this error the dial would lie, so it is not shown.
+    /// Above this error the dial is dim and never says that the qibla is ahead. It still turns.
     private static let largestError = 35.0
     /// Above this error the screen says how wrong the compass may be.
     private static let roughError = 20.0
@@ -23,14 +23,17 @@ struct QiblaView: View {
                 dial(bearing: bearing, heading: 0) {
                     Text("qibla.noCompass").anisText(.body)
                 }
-            } else if let magnetic = compass.heading, (0...Self.largestError).contains(compass.accuracy) {
-                let heading = magnetic + city.declination
+            } else {
+                let heading = (compass.heading ?? 0) + city.declination
                 dial(bearing: bearing, heading: heading) {
-                    Instruction(turn: turn(bearing, heading), isAligned: isAligned)
+                    if isExact {
+                        Instruction(turn: turn(bearing, heading), isAligned: isAligned)
+                    } else {
+                        Text("qibla.calibrate").anisText(.title)
+                    }
                 }
                 .onChange(of: heading, initial: true) { align(turn(bearing, heading)) }
-            } else {
-                calibration(bearing: bearing)
+                .onChange(of: isExact) { align(turn(bearing, heading)) }
             }
         }
         .foregroundStyle(Color(.anisOnSky))
@@ -48,11 +51,16 @@ struct QiblaView: View {
 
     private func dial(bearing: Double, heading: Double, @ViewBuilder words: () -> some View) -> some View {
         TwoPanes {
-            DialRoom { QiblaDial(bearing: bearing, heading: heading, isAligned: isAligned) }
+            DialRoom {
+                QiblaDial(bearing: bearing, heading: heading, isAligned: isAligned)
+                    .opacity(isExact || !compass.isAvailable ? 1 : 0.5)
+            }
         } second: {
             WordsRoom {
                 words()
-                angle(bearing)
+                Text("qibla.angle \(Int(bearing.rounded())) \(app.clock(preferences).city.name(in: locale))")
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisOnSkyMuted))
                 if compass.accuracy > Self.roughError {
                     Text("qibla.rough \(Int(compass.accuracy.rounded()))")
                         .anisText(.label)
@@ -62,21 +70,7 @@ struct QiblaView: View {
         }
     }
 
-    private func angle(_ bearing: Double) -> some View {
-        Text("qibla.angle \(Int(bearing.rounded())) \(app.clock(preferences).city.name(in: locale))")
-            .anisText(.label)
-            .foregroundStyle(Color(.anisOnSkyMuted))
-    }
-
-    private func calibration(bearing: Double) -> some View {
-        VStack(spacing: Space.x6) {
-            Image(.iconFigureEight).resizable().scaledToFit().frame(width: 160).accessibilityHidden(true)
-            Text("qibla.calibrate").anisText(.heading).multilineTextAlignment(.center)
-            angle(bearing).multilineTextAlignment(.center)
-        }
-        .padding(Space.x8)
-        .scrollsWhenShort()
-    }
+    private var isExact: Bool { compass.heading != nil && (0...Self.largestError).contains(compass.accuracy) }
 
     /// Degrees to turn, from -180 (left) to 180 (right).
     private func turn(_ bearing: Double, _ heading: Double) -> Double {
@@ -84,7 +78,7 @@ struct QiblaView: View {
     }
 
     /// Enters at 4 degrees and leaves at 7, so that a hand that shakes does not make it blink.
-    private func align(_ turn: Double) { isAligned = abs(turn) <= (isAligned ? 7 : 4) }
+    private func align(_ turn: Double) { isAligned = isExact && abs(turn) <= (isAligned ? 7 : 4) }
 
     private func followInterface() {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first

@@ -66,39 +66,5 @@
                 app:layout_constraintStart_toStartOf="parent"
                 tools:text="@string/qibla_angle" />
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <LinearLayout
-            android:id="@+id/calibration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:ignore="UseCompoundDrawables">
-
-            <ImageView
-                android:layout_width="160dp"
-                android:layout_height="160dp"
-                android:layout_gravity="center_horizontal"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_figure_eight"
-                app:tint="@color/anis_on_sky" />
-
-            <TextView
-                style="@style/Widget.Anis.Text.Sky"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_5"
-                android:accessibilityLiveRegion="polite"
-                android:text="@string/qibla_calibrate"
-                android:textAppearance="@style/TextAppearance.Anis.Heading" />
-
-            <TextView
-                android:id="@+id/angle_alone"
-                style="@style/Widget.Anis.Text.Sky.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                tools:text="@string/qibla_angle" />
-        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

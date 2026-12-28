@@ -14,11 +14,14 @@ final class Compass: NSObject {
 
     override init() {
         #if DEBUG
-            // The Simulator has no compass: launch with `-debugHeading 90` to see the screen.
+            // The Simulator has no compass: launch with `-debugHeading 90 -debugHeadingError 40` to see the screen.
             let debugHeading = UserDefaults.standard.string(forKey: "debugHeading").flatMap(Double.init)
             isAvailable = CLLocationManager.headingAvailable() || debugHeading != nil
             super.init()
-            if let debugHeading { (heading, accuracy) = (debugHeading, 5) }
+            if let debugHeading {
+                let debugError = UserDefaults.standard.string(forKey: "debugHeadingError").flatMap(Double.init)
+                (heading, accuracy) = (debugHeading, debugError ?? 5)
+            }
         #else
             isAvailable = CLLocationManager.headingAvailable()
             super.init()
