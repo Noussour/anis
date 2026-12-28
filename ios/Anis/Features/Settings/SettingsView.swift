@@ -78,7 +78,10 @@ private struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.x6) {
-                Image(.artMark).resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
+                // On the night of the app icon: the pages of the mark are too light for the ground.
+                Image(.artMark).resizable().scaledToFit().frame(height: 72).frame(width: 96, height: 96)
+                    .background(Color(.anisSky), in: .rect(cornerRadius: Radius.card))
+                    .frame(maxWidth: .infinity)
                 row("about.offline", .iconLock)
                 row("about.text", .iconQuran)
                 row("about.rulings", .iconInfo)

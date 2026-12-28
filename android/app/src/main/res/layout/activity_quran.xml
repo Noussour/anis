@@ -61,7 +61,7 @@
                     style="@style/Widget.Anis.Search"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="@dimen/space_4"
+                    android:layout_marginHorizontal="@dimen/space_5"
                     android:layout_marginVertical="@dimen/space_3">
 
                     <com.google.android.material.textfield.TextInputEditText

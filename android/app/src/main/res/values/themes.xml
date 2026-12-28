@@ -386,9 +386,10 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="iconTint">@color/anis_text_muted</item>
         <item name="iconPadding">@dimen/space_4</item>
+        <item name="iconSize">@dimen/size_icon</item>
         <item name="android:minHeight">60dp</item>
-        <item name="android:paddingStart">@dimen/space_5</item>
-        <item name="android:paddingEnd">@dimen/space_5</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">@dimen/radius_card</item>

@@ -124,15 +124,15 @@ private struct Sky: View {
         content
             .frame(maxWidth: Room.button)
             .padding(.horizontal, Space.x6)
-            .padding(.top, pane.isShort ? Space.x2 : Space.x4)
+            .padding(.top, pane.isShort ? Space.x2 : pane.isTight ? 0 : Space.x4)
             .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * share)
     }
 
     /// Part of the height. A line under the sky leaves less room, and the tools must stay above the tab bar.
     private var share: CGFloat {
         if HomePrayers.showsDay(in: pane) { return 0.38 }
-        if case .ready(let today) = state, today.plan?.khatma.isExample == false { return 0.4 }
-        return 0.5
+        if case .ready(let today) = state, today.plan?.khatma.isExample == false { return pane.isTight ? 0 : 0.4 }
+        return pane.isTight ? 0.43 : 0.5
     }
 
     @ViewBuilder private var content: some View {
@@ -144,7 +144,7 @@ private struct Sky: View {
         case .ready(let today):
             VStack(spacing: pane.isShort ? Space.x2 : Space.x3) {
                 TonightMoon(phase: Moon(evening: .today).phase)
-                    .frame(width: pane.isShort ? 80 : 116)
+                    .frame(width: pane.isShort ? 80 : pane.isTight ? 96 : 116)
                     .starry(pane.isShort ? 130 : 260)
                 if let draft = app.waitingDraft {
                     waiting(draft)
@@ -230,7 +230,7 @@ private struct Tools<Tiles: View>: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Space.x3)
-        .padding(.vertical, pane.isShort ? Space.x3 : Space.x5)
+        .padding(.vertical, pane.isShort || pane.isTight ? Space.x3 : Space.x5)
     }
 }
 

@@ -16,6 +16,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 
 - Keep free space around it equal to a quarter of its width. Never below 24 px.
 - Never rotate it, outline it, recolour it or put it on a photo.
+- `mark.svg` has light pages: put it on the night of the icon, never on a light ground.
 - Files: `brand/icon.svg` (app icon), `brand/mark.svg` (symbol alone), `brand/banner.svg` (README).
 
 ## What the evidence says
@@ -95,7 +96,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 
 - Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
-- Lists are rows with a thin line, not a stack of cards. No shadow.
+- Lists are rows with a thin line, not a stack of cards. No shadow. Icons, words and lines of every row start at the screen margin.
 - Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
 - Motion between screens, on Android: the main sections fade in place (`quick`), because they are beside each other ([Material, fade through](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)). A detail rises a little over its list (`calm`) and goes back faster (`quick`). It moves up, not sideways: the system plays it and does not know the direction of the app's language. Tarawih mode appears at once.
 
@@ -159,6 +160,7 @@ A layout follows the room of its window, never the name of the device or how it 
 | Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. One night fills the window from edge to edge: the first part is in its sky, and the second one is a panel in front of it. A list, a form or an empty screen gets the panel, with its picture in the sky. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
 | Height under 480 | The same from a width of 520. Lower rows, a smaller moon, a town of a fifth of the height, no title on home, and no list beside its detail. The filters take two lines | [Almost every phone on its side is that low](https://developer.android.com/develop/ui/views/layout/use-window-size-classes), and a screen that does not scroll upright [should not scroll on its side](https://developer.android.com/design/ui/mobile/guides/layout-and-content/postures-and-orientation) |
 | Width 840 or more, on Android. The regular size on iPad | A list keeps what was opened beside it: khatmas, surahs | [List and detail](https://developer.apple.com/design/human-interface-guidelines/split-views): show one more level when there is room |
+| Height under 740 between the bars, on iPhone | The sky of home is only as high as its content, with a smaller moon | The four shortcuts must stay above the tab bar on a phone of the usual size |
 | Height 1000 or more, or a wide tablet | Home shows the six times of the day, not only the next one | Room is used for content, not for larger pictures |
 | Largest text sizes | The two parts are always one under the other | A half column would cut the words |
 
