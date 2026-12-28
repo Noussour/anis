@@ -21,7 +21,7 @@ The Quran text comes unchanged from the King Fahd Complex and is verified, lette
 
 Java and SQLite on Android, Swift and SwiftUI on iPhone, one shared set of rules and tests.
 
-[Product](docs/PRD.md) · [Architecture](docs/architecture.md) · [Design](docs/design-system.md) · [Religious content](docs/religious-content.md) · [Contribute](CONTRIBUTING.md)
+[Product](docs/PRD.md) · [Architecture](docs/architecture.md) · [Design](docs/design-system.md) · [Religious content](docs/religious-content.md) · [Test on a phone](docs/phone-test.md) · [Contribute](CONTRIBUTING.md)
 
 ## Licence
 

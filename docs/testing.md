@@ -41,6 +41,8 @@ swift test --package-path ios/AnisCore --filter PlannerTests
 - **Fixtures are found from the test file's path.** This works on a Mac and in the Simulator, not on a real iPhone.
 - **The Simulator proves nothing about microphone, compass, battery or distance.** Use the real iPhone.
 
+To check a real phone, follow [phone-test.md](phone-test.md).
+
 ## Before each release
 
 - [ ] `make check`, `make lint` and `make test` pass
