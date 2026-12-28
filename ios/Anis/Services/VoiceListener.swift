@@ -3,7 +3,7 @@ import AnisCore
 import AnisVoice
 import Observation
 
-/// Follows the voice while the text is open (FR-043 and FR-054). The sound stays in memory for 7 seconds. Nothing is written or
+/// Follows the voice while the text is open (FR-043 and FR-054). The sound stays in memory for 4 seconds. Nothing is written or
 /// sent.
 @Observable
 final class VoiceListener {

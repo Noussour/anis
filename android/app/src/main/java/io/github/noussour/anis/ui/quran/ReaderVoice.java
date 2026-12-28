@@ -143,7 +143,7 @@ final class ReaderVoice {
                     () -> {
                         List<String> letters = new ArrayList<>();
                         for (Verse verse : verses) {
-                            letters.add(Letters.of(verse.text()));
+                            letters.add(Letters.words(verse.text()));
                         }
                         Set<Integer> common =
                                 index.saidBeforeReciting().stream()

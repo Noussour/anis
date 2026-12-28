@@ -14,8 +14,8 @@ The text follows the recitation, on the phone, without a network. Everything els
 
 Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below.
-2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters. Two are enough for a long move forward that goes on from the last place, with at most 25% of the letters wrong and every other place near it worse by 10%: that is a person whose last words were not understood, or who recites fast.
+1. Search near the last position: 250 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below. The person may stop anywhere and go on from another place, for example to say a verse again. That counts as 2 wrong letters at the start of a word and 5 elsewhere, so the words said again are found from their own letters, and the ones said before them do not hide them.
+2. A move of up to 25 letters forward needs one answer with at most 10% of the letters wrong, or two answers that agree. Any longer move, and any move back, must be the same for 0.4 seconds, with at most 25% of the letters wrong and every other place worse; when it is less clear, for 1.5 seconds. Time counts and not the number of answers, so a slow phone follows the same rules.
 3. The band covers whole words, never a verse that was only touched by one word. It starts at the first word heard: when more than 4 letters are missing before it, at the word after them. It always covers one word, so that the place is never lost. A word outside the band is not a mistake, and nothing says so.
 4. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed. The page can turn then, but the band waits on the finished verse until a word of the next one is heard.
 5. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
@@ -30,7 +30,7 @@ In tarawih mode, the microphone icon is gold while words are found, so the perso
 Nobody knows where a person starts in the reader. When the heard letters are not near the last place, they are compared with all the 325,000 letters of the Quran.
 
 1. A place needs 16 letters that fit, with at most 30% of them wrong, and every other place must be clearly worse: by 15% of the letters.
-2. Three answers in a row must agree. Until then nothing moves. A verse that is in the Quran several times is therefore not placed before the words that follow it.
+2. The answers must agree for one second. Until then nothing moves. A verse that is in the Quran several times is therefore not placed before the words that follow it.
 3. The verses on the screen, or near the last place, get an advantage of 15%. The nearest of two similar verses wins.
 4. The words said before a recitation look like the end of An-Nahl 98 and An-Naml 30. Hearing them never moves the text. The end of what was heard can be a few letters too far, so its middle counts too. The other words of the prayer that were tried look like no verse.
 5. When the person turns the page, what was heard before is forgotten, and the search starts on the new page.
@@ -54,7 +54,7 @@ The recordings are of surahs 36 and 67 by professional reciters, so expect longe
 
 The passage of an everyday prayer is its two surahs (FR-058). Al-Fatiha is not in it, and is only a sign that a rak'a begins:
 
-1. It is listened for only when the heard letters are not found in the surahs. It needs 24 letters with at most 25% of them wrong, in four answers in a row.
+1. It is listened for only when the heard letters are not found in the surahs. It needs 24 letters with at most 25% of them wrong, for 1.5 seconds.
 2. The first time, nothing moves. Heard again 20 seconds or more after the last time, it shows the next surah, if the end of the first one was missed.
 3. If the first Al-Fatiha was not heard, half of the first surah must have been recited before this counts.
 
@@ -88,7 +88,7 @@ The text never opened at a verse that was not recited, except the second propose
 | Model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT. Trained partly on Warsh |
 | Not used | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0, which would decide the licence of the whole app. Not compared, because it writes sounds instead of letters |
 
-The model hears the last 7 seconds again every half second. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more. Rule 7 only looks at the loudness.
+The model hears the last 4 seconds again every 0.2 seconds. The letters of the last 8 seconds are kept, and each answer writes the ones of its own 4 seconds again, except the first 0.8 seconds, where the cut makes them wrong too often. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more. Rule 7 only looks at the loudness.
 
 Rejected earlier: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
 
@@ -107,9 +107,11 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
 ```
 
-It plays a file through the code of the iPhone app and prints the verse shown at each half second. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+It plays a file through the code of the iPhone app and prints the verse shown at each answer. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
 
 ## Results, 24 December 2026
+
+Measured with the rules of that day: 7 seconds of sound, every half second.
 
 Seven reciters of Warsh, surahs 36 and 67, from [recordings published for research](https://huggingface.co/datasets/TalqinApp/warsh-recitations). One of them was probably in the training of the model. The true times come from an automatic alignment and are right to about one second. The two noisy rooms are simulated.
 
@@ -140,6 +142,33 @@ The model takes 0.17 s for an answer on this phone, at most 0.28 s, so every hal
 Said later on the same phone: the first verse, one word of the second one, the first verse again, then silence. The text went to the second verse too early, did not come back, and moved on alone. The same sequence with the voice of a computer and the noise of a room moved the text in the silence in 2 of 15 recordings, and in none with rule 7. With letters, in the 114 surahs, the band was on the first verse in 97% of the cases after it was said again, and in 1% before. The person's own recitation was never taken for silence. With noise 5 decibels under the voice, 2 to 3% of the answers were ignored, and with noise as loud as the voice all of them: the text then stays still.
 
 Not solved: with the voice of a computer that speaks fast, the model itself writes too few right letters, and the place is lost.
+
+### Word by word
+
+The person then said Al-Fatiha to its last verse, and the second one again: the band did not come back. A long move needed 24 letters, and the second verse has 12. The band also moved several words at once, and late. Simulated with letters, 10 and 20% of them wrong, 4 to 9 a second, with verses said again:
+
+| | 7 s of sound, every 0.5 s | 4 s, every 0.2 s, and the rules above |
+|---|---|---|
+| Delay of a word, half / 90% | 0.7 / 2.0 s | 0.4 to 0.5 / 1.2 to 1.5 s |
+| The band moves by one word | 83 to 88% | 95% |
+| Al-Fatiha, then its second verse again: shown | 0% | 98% with 5 to 10% of the letters wrong, half within 2.2 s. 57% with 20% wrong |
+| Other surahs, an earlier verse again | 8% | 81%, half within 2 s |
+| Moved by another text | 3 of 200 | 1 of 250 |
+
+After a breath, a person often says the last 2 to 5 words again. The band went back to them in 47 of 91 cases when only the start of a verse was cheap, and in 68 of 91 with the start of any word.
+
+24 noises and voices that do not recite moved nothing. The model works more often, on less sound. Its time on the phone, and the battery, are still to be measured with this version.
+
+## What other apps do
+
+Read on 28 December 2026: descriptions, and public code for the ones that have it. Ideas were taken, no code and no model.
+
+| App | How it follows | For us |
+|---|---|---|
+| [Tarteel](https://support.tarteel.ai/en/articles/12414387-what-s-tarteel-premium) | [Needs a connection](https://play.google.com/store/apps/details?id=com.mmmoussa.iqra). Follows word by word, and says when a word is wrong | No connection here, and nothing is ever said to be wrong |
+| [Tilawa](https://github.com/yazinsai/tilawa), MIT | On the phone. A model that keeps its state and answers every 0.32 s. A jump to the start of any word near the last place [costs 2 wrong letters](https://github.com/yazinsai/tilawa/blob/main/packages/core/src/local.ts). States: looking, found, several places, lost. [Hafs only](https://github.com/yazinsai/tilawa/blob/main/docs/model-card.md) | The restart at any word comes from here. Its model was not trained on Warsh |
+| [Quran Tarteel](https://github.com/yayaiu6/Real-Time-Quran-recitation-tracker-System) | On the phone, after a download with a key. Finds the verse on the open page without a tap, and colours words green, yellow and red | The open page is already a hint here. No colours that judge |
+| [Recite](https://github.com/nabil6391/recite), MIT | On the phone. Two matching answers place the reader, then the probabilities of each letter are followed, not only the best letter. A mode for prayers expects Al-Fatiha in each rak'a | The probabilities would help with unclear voices, but sherpa-onnx does not give them |
 
 ## Still to prove, on real phones
 

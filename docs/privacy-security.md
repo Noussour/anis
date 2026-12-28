@@ -30,7 +30,7 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 
 | Permission | When it is asked | If refused |
 |---|---|---|
-| Microphone | When the person chooses to be followed by voice, or starts an everyday prayer. A model on the phone hears the last 7 seconds, and nothing is kept | Tap, and the steady pace |
+| Microphone | When the person chooses to be followed by voice, or starts an everyday prayer. A model on the phone hears the last 4 seconds, and nothing is kept | Tap, and the steady pace |
 | Notifications | When the person turns on a reminder | No reminder |
 | Restart of the phone (Android) | Never asked, granted by the system. Sets the reminder again | |
 | Location | Never. The person picks a city | |

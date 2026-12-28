@@ -10,7 +10,7 @@ from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
-from follower import LETTERS, Follower, Pause, PrayerFollower, letters, lit  # noqa: E402
+from follower import LETTERS, Follower, Pause, PrayerFollower, Transcript, letters, lit, words  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
@@ -60,20 +60,20 @@ def follower():
     def word(length):
         return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
 
-    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,), rate=4):
+    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,), rate=4, answers=2):
         """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
         passage = Follower(verses, common, searches, opening, parts)
         sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
         for part in said:
-            starts.append(2 * len(sound) // rate + 1)
+            starts.append(answers * len(sound) // rate + 1)
             sound += [(None, True)] * int(part * rate) if isinstance(part, (int, float)) else [(c, False) for c in part]
         looks = {starts[part]: span for part, span in (looks or {}).items()}
         steps = []
-        for step in range(1, 2 * len(sound) // rate):
-            until = step * rate // 2  # `rate` letters a second, one answer each half second
+        for step in range(1, answers * len(sound) // rate):
+            until = step * rate // answers  # Letters and answers in a second
             window = [c for c, _ in sound[max(0, until - 7 * rate):until] if c]
             heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / 2}
+            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / answers}
             if step in (moves or {}):
                 case["move"] = passage.start(moves[step])
                 passage.move(case["move"])
@@ -97,6 +97,18 @@ def follower():
     # The first verse, a word of the second one, the first verse again, then nothing.
     again = follow([word(n) for n in (30, 26, 24, 33)], [])
     again = follow(again["verses"], [again["verses"][0], 3, again["verses"][1][:5], 3, again["verses"][0], 20], rate=6)
+    # Short verses to the last one, the second and the third again, and the end of a verse twice.
+    s = [word(n) for n in (17, 12, 11, 19, 18, 18, 25)]
+    back = follow(s, [*s, 0.5, s[1], 0.5, s[2], s[3], s[3][8:], s[4], 5], rate=8, answers=4)
+    shown = [sum(len(verse) for verse in s[:i]) <= step["band"][0] for step in back["steps"] for i in (6,)]
+    assert True in shown and back["steps"][-1]["band"][1] == sum(len(verse) for verse in s[:5])
+    # Verses made of words. A person takes a breath and says the last four words again, or the last two.
+    v = [[word(n) for n in lengths] for lengths in ((4, 6, 3, 5, 7), (5, 2, 6, 4, 3, 7, 4, 5, 3, 6), (6, 3, 5, 4, 8, 2, 5))]
+    breath = follow([" ".join(verse) for verse in v],
+                    ["".join(part) if isinstance(part, list) else part for part in
+                     (v[0], v[1][:8], 0.75, v[1][4:], v[2][:5], 0.75, v[2][3:], 5)], rate=8, answers=4)
+    bands = [step["band"] for step in breath["steps"]]
+    assert any(a[1] - b[1] > 8 for a, b in zip(bands, bands[1:])) and bands[-1][1] == len("".join(map("".join, v)))
     # A person starts on the page or not, after words that are also in verse 60 and two letters more, and goes on far away.
     w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
     w[90] = w[12]  # Twice, so the nearest one is the right one
@@ -150,12 +162,21 @@ def follower():
         pause.add(level)
         levels.append([level, pause.is_pause, pause.is_voice])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
+    # Windows of 4 seconds. The last letters of each one change, and so do the first ones.
+    transcript, windows, tokens = Transcript(), [], [(word(1), 0.2 * i + 0.03) for i in range(70)]
+    for step in range(1, 24):
+        now = 0.6 * step
+        start = max(0, round(now - 4, 1))
+        heard = [[c if start == 0 or time > start + 0.4 else word(1), round(time - start, 2)] for c, time in tokens
+                 if start <= time < now - 0.2] + [[" ", round(now - start - 0.2, 2)], [word(1) + "\u064e", round(now - start - 0.1, 2)]]
+        windows.append({"start": start, "whole": start == 0, "now": round(now, 1), "written": heard,
+                        "text": transcript.add(heard, start, start == 0, round(now, 1))})
     # Words, a sign before one of them, and the number of a verse after another one.
     text = " ".join([word(3), word(5), "\u06de", word(2), word(4), "\u0661\u0662", word(6)])
     bands = [{"start": start, "band": band, "lit": lit(text, start, band)} for start, band in [
         (0, (0, 1)), (0, (2, 4)), (0, (3, 8)), (0, (8, 9)), (0, (9, 14)), (0, (13, 14)), (0, (14, 20)), (0, (20, 30)),
         (100, (0, 100)), (100, (90, 104)), (100, (107, 112)), (100, (119, 400))]]
-    return {"cases": [near, far, *prayers, fast, again], "prayers": everyday, "words": {"text": text, "bands": bands}, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    return {"cases": [near, far, *prayers, fast, again, back, breath], "prayers": everyday, "words": {"text": text, "bands": bands}, "windows": windows, "levels": levels, "letters": {"input": spelled, "output": letters(spelled), "words": words(" " + spelled + "  \u0661 ")}}
 
 
 def recalls():

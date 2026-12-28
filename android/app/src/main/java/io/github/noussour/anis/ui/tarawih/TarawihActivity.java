@@ -210,7 +210,7 @@ public class TarawihActivity extends Screen {
     private static List<String> letters(List<Verse> verses) {
         List<String> letters = new ArrayList<>();
         for (Verse verse : verses) {
-            letters.add(Letters.of(verse.text()));
+            letters.add(Letters.words(verse.text()));
         }
         return letters;
     }

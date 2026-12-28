@@ -10,27 +10,31 @@ FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ٲ": "ا"
                       "ی": "ي", "ؤ": "و", "ة": "ه", "ک": "ك"})
 LETTERS = set("ءابتثجحخدذرزسشصضطظعغفقكلمنهوي")
 
-BACK, AHEAD = 120, 250  # letters compared around the last place
+BACK, AHEAD = 250, 250  # letters compared around the last place
 SHORTEST = 10  # fewer letters than this say nothing
 LONGEST = 64  # the last ones are enough, and each of them fits in one bit of a number
 MOST_ERRORS = 0.3  # part of the letters that may differ
-DISTANCE_COST = 0.001  # for each letter between the last place and the new one, so that the nearest verse wins
-FAR, BEHIND = 25, 20  # a move longer than this must be confirmed longer
+DISTANCE_COST = 0.01  # wrong letters, for each letter between the last place and the new one: the nearest verse wins
+AGAIN_WORD, AGAIN = 2, 5  # wrong letters that it costs to go on from the start of a word, or from any other letter
+FAR, BEHIND = 25, 2  # a move longer than this must be confirmed longer
 FAR_LETTERS = 24
-CONFIRM, CONFIRM_FAR = 2, 4  # answers in a row that must agree
+FEW_ERRORS = 0.1  # then one answer is enough for a short move, else two that agree
+SURE_ERRORS, SURE_CLEAR, SURE_LETTERS = 0.25, 1, 6  # a long move: every other place has more wrong letters than this
+SURE_SECONDS, UNSURE_SECONDS = 0.4, 1.5  # answers must agree this long before a long move
 AGREE_BACK, AGREE_AHEAD = 6, 30
-JOINED = 10  # letters that may be missing between the last place and what was heard, when a person simply goes on
 SKIPPED = 4  # letters without which the band still goes on: with more, it starts at the words that were heard
-SURE_ERRORS, SURE_CLEAR = 0.25, 0.1  # to believe a long move that goes on from the last place as fast as a short one
 NEARLY = 2  # the last letters of a verse are often not heard
 WAIT = 3.5  # seconds at the end of a verse without a pause and without the next verse
-SEARCH_LETTERS, CONFIRM_SEARCH = 16, 3  # to find a person anywhere
+SEARCH_LETTERS, SEARCH_SECONDS = 16, 1  # to find a person anywhere
 CLEAR = 0.15  # part of the letters by which every other place must be worse
 ELSEWHERE = 0.15  # added to the places away from the page or from the last place, so that the nearest verse wins
 AROUND = 1500  # letters around the last place that are not elsewhere
-OPENING_ERRORS, CONFIRM_OPENING = 0.25, 4  # to be sure that Al-Fatiha is heard
+OPENING_ERRORS, OPENING_SECONDS = 0.25, 1.5  # to be sure that Al-Fatiha is heard
 OPENING_GAP = 20  # seconds without Al-Fatiha before it can be the one of another rak'a
 
+# Seconds of letters, and seconds at the start of a window where they are often wrong. The model gives times in steps
+# of 0.04 seconds: a limit between two steps is the same in every language.
+KEPT, EDGE = 8, 0.81
 PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
 ROOM, SPOKEN, LOUDER = 300, 15, 6  # the same: to know the noise of the room, and a voice in it
 
@@ -38,6 +42,11 @@ ROOM, SPOKEN, LOUDER = 300, 15, 6  # the same: to know the noise of the room, an
 def letters(text):
     """The letters as the model writes them, without marks, spaces and numbers."""
     return "".join(c for c in text.translate(FOLD) if c in LETTERS)
+
+
+def words(text):
+    """The letters, with one space between the words. A word without letters, like a number, does not count."""
+    return " ".join(filter(None, map(letters, text.split(" "))))
 
 
 def lit(text, start, band):
@@ -82,6 +91,49 @@ def costs(heard, text):
     return result
 
 
+def paths(heard, text, starts):
+    """Like `costs`, for a person who can also stop anywhere and go on from another place, for example to say some
+    words again. That costs a little, and less at one of `starts`, where the words start.
+
+    Returns the cost for each end, and where the text that was said last without going elsewhere begins.
+    """
+    cost, begin = [0] * (len(text) + 1), list(range(len(text) + 1))
+    for i, letter in enumerate(heard):
+        if i:
+            fewest = min(cost)
+            for j, now in enumerate(cost):
+                if now > fewest + AGAIN:
+                    cost[j], begin[j] = fewest + AGAIN, j
+            for j in starts:
+                if cost[j] > fewest + AGAIN_WORD:
+                    cost[j], begin[j] = fewest + AGAIN_WORD, j
+        after, first = [cost[0] + 1], [begin[0]]
+        for j, expected in enumerate(text):
+            other, more, less = cost[j] + (letter != expected), cost[j + 1] + 1, after[j] + 1
+            after.append(min(other, more, less))
+            first.append(begin[j] if other <= min(more, less) else begin[j + 1] if more <= less else first[j])
+        cost, begin = after, first
+    return cost, begin
+
+
+class Transcript:
+    """The letters of the last 8 seconds, from windows of sound that are shorter, so that an answer needs less work.
+
+    Each window writes its own letters again, because the last ones change when more is heard. The older ones stay.
+    """
+
+    def __init__(self):
+        self.written = []
+
+    def add(self, written, start, is_whole, now):
+        """`written` holds what the model wrote, with its time in the window. The window starts at `start`.
+        When it `is_whole`, nothing was said before it, so its first letters are not cut."""
+        edge = start if is_whole else start + EDGE
+        self.written = [(c, time) for c, time in self.written if now - KEPT < time < edge] + [
+            (c, start + time) for text, time in written if start + time >= edge for c in letters(text)]
+        return "".join(c for c, _ in self.written)
+
+
 class Pause:
     """Says whether the voice pauses: the last 0.3 seconds are much softer than the loud parts of the last 7."""
 
@@ -108,6 +160,8 @@ class Follower:
     """`position` counts the letters recited since the start of the passage. `verse` is the verse being recited, and
     the number of verses once everything is finished.
 
+    `verses` hold the letters of each verse, as `words` writes them: the spaces only say where a person may start again.
+
     `common` are verses whose words a person also says outside them, like the words before a recitation. Hearing them
     does not say where the person is.
 
@@ -117,13 +171,15 @@ class Follower:
     """
 
     def __init__(self, verses, common=(), searches=False, opening="", parts=(0,)):
-        self.passage = "".join(verses)
-        self.ends = []
+        self.passage, self.ends, self.words = "", [], []
         for verse in verses:
-            self.ends.append((self.ends[-1] if self.ends else 0) + len(verse))
+            for word in verse.split(" "):
+                self.words.append(len(self.passage))
+                self.passage += word
+            self.ends.append(len(self.passage))
         self.common, self.searches = [(self.start(v), self.ends[v]) for v in common], searches
         self.opening, self.parts = opening, parts
-        self.opened, self.heard_opening, self.agreed_opening = None, None, 0
+        self.opened, self.heard_opening, self.opening_from = None, None, None
         self.move(0)
 
     def start(self, verse):
@@ -134,8 +190,8 @@ class Follower:
         self.position = position
         self.first = None  # The first letter that was heard without a gap until `position`
         self.verse = self._finished(position)
-        self.last, self.agreed, self.since = position, 0, None
-        self.last_far, self.agreed_far = position, 0
+        self.last, self.agreed, self.agreed_from, self.since = position, 0, 0, None
+        self.last_far, self.far_from = position, None
         self.span = None
 
     def look(self, first, last):
@@ -166,15 +222,14 @@ class Follower:
         first = min(max(place if self.first is None else self.first, start), place)
         return first, end if place == end - 1 else max(place, first + 1)
 
-    def arrive(self, position, count):
-        """The last `count` letters before this place were heard."""
-        first = max(0, position - count)
-        self.first = first if self.first is None or first > self.position + SKIPPED else min(self.first, first)
-        self.position = position
+    def arrive(self, position, first):
+        """The letters from `first` to this place were heard."""
+        goes_on = self.first is not None and first <= self.position + SKIPPED and position >= self.first
+        self.first, self.position = min(first, self.first) if goes_on else first, position
 
     def hear(self, heard, is_pause, now):
-        """`heard` is what the model wrote for the last 7 seconds. `now` is in seconds. Returns whether it was found."""
-        found = self._locate(heard)
+        """`heard` is what the model wrote for the last 8 seconds. `now` is in seconds. Returns whether it was found."""
+        found = self._locate(heard, now)
         self._listen_for_opening(heard, found, now)
         reached = self._finished(self.position + NEARLY)
         sure = self._finished(self.position - NEARLY - 1)
@@ -192,10 +247,10 @@ class Follower:
         heard = heard[-LONGEST:]
         if found or not self.opening or len(heard) < FAR_LETTERS or (
                 min(costs(heard, self.opening)) / len(heard) > OPENING_ERRORS):
-            self.agreed_opening = 0
+            self.opening_from = None
             return
-        self.agreed_opening += 1
-        if self.agreed_opening < CONFIRM_OPENING:
+        self.opening_from = now if self.opening_from is None else self.opening_from
+        if now - self.opening_from < OPENING_SECONDS:
             return
         is_new = self.heard_opening is None or now - self.heard_opening >= OPENING_GAP
         self.heard_opening = now
@@ -214,40 +269,45 @@ class Follower:
     def _finished(self, position):
         return sum(end <= position for end in self.ends)
 
-    def _locate(self, heard):
+    def _locate(self, heard, now):
         if len(heard) > SHORTEST + 1:
             heard = heard[1:]  # The window cuts the first letter.
         heard = heard[-LONGEST:]
         if len(heard) < SHORTEST:
-            self.agreed = self.agreed_far = 0
+            self.agreed, self.far_from = 0, None
             return False
-        if not self.span and self._is_near(heard):
-            self.agreed_far = 0
+        if not self.span and self._is_near(heard, now):
+            self.far_from = None
             return True
         self.agreed = 0
-        return self.searches and self._search(heard)
+        return self.searches and self._search(heard, now)
 
-    def _is_near(self, heard):
-        first = max(0, self.position - BACK)
-        near = costs(heard, self.passage[first:self.position + AHEAD])
-        best = min(range(len(near)), key=lambda j: (
-            near[j] / len(heard) + DISTANCE_COST * abs(first + j - self.position), j))
-        end = first + best
-        is_far = end > self.position + FAR or end < self.position - BEHIND
-        if near[best] / len(heard) > MOST_ERRORS or (is_far and self._is_common(end, len(heard))):
+    def _is_near(self, heard, now):
+        first, last = max(0, self.position - BACK), min(len(self.passage), self.position + AHEAD)
+        starts = [place - first for place in self.words if first <= place <= last]
+        cost, begin = paths(heard, self.passage[first:last], starts)
+        scores = [c + DISTANCE_COST * abs(first + j - self.position) for j, c in enumerate(cost)]
+        best = min(range(len(cost)), key=lambda j: (scores[j], j))
+        end, errors, said = first + best, cost[best] / len(heard), best - begin[best]
+        is_short = self.position - BEHIND <= end <= self.position + FAR
+        if errors > MOST_ERRORS or (not is_short and self._is_common(end, len(heard))):
             return False
-        self.agreed, self.last = self.agreed + 1 if self.agreed and self._agrees(end, self.last) else 1, end
-        # After words that were not understood, a person who simply went on is far too.
-        goes_on = self.position < end <= self.position + len(heard) + JOINED
-        other = min(near[:max(0, best - AGREE_AHEAD)] + near[best + AGREE_AHEAD + 1:], default=len(heard))
-        is_sure = goes_on and near[best] / len(heard) <= SURE_ERRORS and (
-            (other - near[best]) / len(heard) >= SURE_CLEAR)
-        if self.agreed >= (CONFIRM_FAR if is_far and not is_sure else CONFIRM) and (
-                not is_far or len(heard) >= FAR_LETTERS):
-            self.arrive(end, len(heard))
+        if not self.agreed or not self._agrees(end, self.last):
+            self.agreed, self.agreed_from = 0, now
+        self.agreed, self.last = self.agreed + 1, end
+        if is_short:
+            moves = self.agreed > 1 or errors <= FEW_ERRORS
+        else:
+            around = max(6, min(AGREE_AHEAD, said // 2))
+            other = min((score for j, score in enumerate(scores) if abs(j - best) > around), default=len(heard))
+            is_sure = errors <= SURE_ERRORS and other - scores[best] >= SURE_CLEAR and said >= SURE_LETTERS
+            moves = self.agreed > 1 and now - self.agreed_from >= (SURE_SECONDS if is_sure else UNSURE_SECONDS) and (
+                is_sure or len(heard) >= FAR_LETTERS)
+        if moves:
+            self.arrive(end, first + begin[best])
         return True
 
-    def _search(self, heard):
+    def _search(self, heard, now):
         """Looks in the whole passage. A place must be much better than every other one, and more so when it is far."""
         first, last = self.span or (self.position - AROUND, self.position + AROUND)
         everywhere = costs(heard, self.passage)
@@ -255,14 +315,15 @@ class Follower:
         end = min(range(len(scores)), key=lambda j: (scores[j], j))
         other = min(scores[:max(0, end - AGREE_AHEAD)] + scores[end + AGREE_AHEAD + 1:], default=1)
         if everywhere[end] / len(heard) > MOST_ERRORS or other - scores[end] < CLEAR or self._is_common(end, len(heard)):
-            self.agreed_far = 0
+            self.far_from = None
             return False
-        self.agreed_far = self.agreed_far + 1 if self.agreed_far and self._agrees(end, self.last_far) else 1
+        if self.far_from is None or not self._agrees(end, self.last_far):
+            self.far_from = now
         self.last_far = end
-        if self.agreed_far < CONFIRM_SEARCH or len(heard) < SEARCH_LETTERS:
+        if now - self.far_from < SEARCH_SECONDS or len(heard) < SEARCH_LETTERS:
             return False
         self.move(end)
-        self.arrive(end, len(heard))
+        self.arrive(end, max(0, end - len(heard)))
         return True
 
     def _is_common(self, end, count):
@@ -310,7 +371,7 @@ class PrayerFollower:
             self.has_left = True
         else:
             self.chosen.move(here)
-            self.chosen.arrive(here, self.whole.position - self.whole.first)
+            self.chosen.arrive(here, max(0, here - self.whole.position + self.whole.first))
             self._expect()
         return True
 

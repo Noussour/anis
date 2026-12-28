@@ -22,7 +22,7 @@ let quran = try QuranDatabase(
 let index = try quran.index()
 let isWhole = first == 1 && last == index.verses
 let passage = Passage(
-    verses: try quran.verses(from: first - 1, to: last).map { Letters.of($0.text) },
+    verses: try quran.verses(from: first - 1, to: last).map { Letters.words($0.text) },
     common: isWhole ? Set(index.saidBeforeReciting.map { $0 - 1 }) : [], isSearched: isWhole)
 guard
     let listener = Listener(

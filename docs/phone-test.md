@@ -39,7 +39,7 @@ Nothing is recorded: the app forgets the sound at once.
 | | Do | You must see | ID | OK |
 |---|---|---|---|---|
 | 17 | In the reader, turn on the microphone and recite from any page | The right page opens. Write the seconds | FR-043 | |
-| 18 | "Pray now" with the phone at 1 metre, in a normal voice | The band follows, also when you recite fast. One word lights up only that word. It never jumps to a wrong verse | FR-054 | |
+| 18 | "Pray now" with the phone at 1 metre, in a normal voice | The band follows, also when you recite fast. One word lights up only that word. It goes word by word. Say an earlier verse again, or the last words after a breath: the band is back within 3 seconds. It never jumps to a wrong verse | FR-054 | |
 | 19 | The same at 2 metres, then with a fan or a television on | Same, or it stays still. A tap still works | FR-055 | |
 | 20 | Refuse the microphone | The prayer starts with touches | AC-050-2 | |
 

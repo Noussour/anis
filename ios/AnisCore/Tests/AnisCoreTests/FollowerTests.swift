@@ -52,8 +52,24 @@ struct FollowerTests {
             let text: String
             let bands: [Example]
         }
+        struct Window: Decodable {
+            struct Part: Decodable {
+                let text: String
+                let time: Double
+
+                init(from decoder: any Decoder) throws {
+                    var values = try decoder.unkeyedContainer()
+                    text = try values.decode(String.self)
+                    time = try values.decode(Double.self)
+                }
+            }
+            let start, now: Double
+            let whole: Bool
+            let written: [Part]
+            let text: String
+        }
         struct Spelling: Decodable {
-            let input, output: String
+            let input, output, words: String
         }
         struct Case: Decodable {
             let verses: [String]
@@ -68,17 +84,18 @@ struct FollowerTests {
         let levels: [Level]
         let letters: Spelling
         let words: Words
+        let windows: [Window]
     }
 
     private let fixture: Fixture
 
     init() throws { fixture = try Shared.fixture("follower") }
 
-    @Test(arguments: 0..<7) func followsLikeTheReference(_ index: Int) {
+    @Test(arguments: 0..<9) func followsLikeTheReference(_ index: Int) {
         let example = fixture.cases[index]
         var follower = Follower(
             Passage(
-                verses: example.verses.map(Letters.of), common: example.common, isSearched: example.searches,
+                verses: example.verses.map(Letters.words), common: example.common, isSearched: example.searches,
                 opening: Letters.of(example.opening), parts: example.parts))
         for step in example.steps {
             if let place = step.move { follower.move(to: place) }
@@ -96,7 +113,7 @@ struct FollowerTests {
     /// The person recites the proposed verses, or others.
     @Test(arguments: 0..<4) func followsAnotherSurahLikeTheReference(_ index: Int) {
         let example = fixture.prayers[index]
-        let verses = example.whole.map(Letters.of)
+        let verses = example.whole.map(Letters.words)
         let whole = Passage(verses: verses, common: example.common, isSearched: true)
         let parts = example.parts.map { $0[0]..<$0[1] }
         let firsts = parts.indices.map { part in parts[..<part].reduce(0) { $0 + $1.count } }
@@ -122,6 +139,16 @@ struct FollowerTests {
         }
     }
 
+    /// FR-054: short windows of sound make one text.
+    @Test func joinsTheLettersOfTheWindows() {
+        var transcript = Transcript()
+        for window in fixture.windows {
+            let text = transcript.add(
+                window.written.map { ($0.text, $0.time) }, start: window.start, isWhole: window.whole, now: window.now)
+            #expect(String(String.UnicodeScalarView(text)) == window.text, "at \(window.now)")
+        }
+    }
+
     @Test func hearsThePauses() {
         var pause = Pause()
         for level in fixture.levels {
@@ -135,5 +162,7 @@ struct FollowerTests {
 
     @Test func foldsTheLetters() {
         #expect(String(String.UnicodeScalarView(Letters.of(fixture.letters.input))) == fixture.letters.output)
+        let spaced = " " + fixture.letters.input + "  \u{661} "
+        #expect(String(String.UnicodeScalarView(Letters.words(spaced))) == fixture.letters.words)
     }
 }

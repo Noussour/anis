@@ -195,7 +195,7 @@ public class PrayerPagesTest {
         return new PrayerPages(
                 text,
                 text.pages(app.quran().index()::firstPageOf),
-                new Passage(verses.stream().map(verse -> Letters.of(verse.text())).toList()),
+                new Passage(verses.stream().map(verse -> Letters.words(verse.text())).toList()),
                 verses,
                 QuranFont.get(app),
                 size * app.getResources().getDisplayMetrics().density,

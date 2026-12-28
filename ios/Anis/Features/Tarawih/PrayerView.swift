@@ -146,10 +146,10 @@ struct PrayerView: View {
                 }
                 // Any other surah can be recited instead of the proposed one.
                 let all =
-                    isFollowed ? try library.quran.verses(from: 0, to: index.verses).map { Letters.of($0.text) } : []
+                    isFollowed ? try library.quran.verses(from: 0, to: index.verses).map { Letters.words($0.text) } : []
                 let text = PrayerText(night: night)
                 let passage = Passage(
-                    verses: verses.map { Letters.of($0.text) }, common: night.isAnywhere ? common : [],
+                    verses: verses.map { Letters.words($0.text) }, common: night.isAnywhere ? common : [],
                     isSearched: night.isAnywhere, opening: Array(all.prefix(index.surahs[0].end).joined()),
                     parts: text.night.parts.indices.map(text.verses(in:)))
                 return (verses, passage, all.isEmpty ? nil : Passage(verses: all, common: common, isSearched: true))
