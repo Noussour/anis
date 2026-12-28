@@ -39,6 +39,16 @@ struct PrayerTimesTests {
         #expect(algiers.current(at: try utc(time)) == prayer)
     }
 
+    /// AC-081-7, with the same hours.
+    @Test(arguments: [
+        ("2027-02-08T03:00:00Z", SkyHour.night), ("2027-02-08T05:15:00Z", .night), ("2027-02-08T05:16:00Z", .dawn),
+        ("2027-02-08T06:43:00Z", .dawn), ("2027-02-08T06:44:00Z", .day), ("2027-02-08T12:02:00Z", .day),
+        ("2027-02-08T15:30:00Z", .day), ("2027-02-08T18:42:00Z", .dusk), ("2027-02-08T18:43:00Z", .night),
+    ])
+    func theSkyFollowsThePrayer(_ time: String, _ sky: SkyHour) throws {
+        #expect(SkyHour(algiers.current(at: try utc(time))) == sky)
+    }
+
     @Test func remindsEveryEvening() throws {
         let reminders = algiers.reminders(after: try utc("2027-02-08T18:30:00Z"), lead: 15, count: 3)
         #expect(reminders.map { algiers.today(at: $0).isoText } == ["2027-02-09", "2027-02-10", "2027-02-11"])

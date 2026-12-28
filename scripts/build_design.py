@@ -86,6 +86,9 @@ class Tokens:
         test("prayer", self.always, "prayer-text", "prayer-here", 7.0)
         for front in ("on-sky", "on-sky-muted", "sky-accent"):
             test("sky", self.always, front, "sky", 7.0)
+        for back in ("sky-dawn", "sky-day", "sky-dusk"):
+            test("sky", self.always, "on-sky", back, 7.0)
+            test("sky", self.always, "sky-accent", back, CONTROL)
         test("sky", self.always, "on-sky-accent", "sky-accent", 7.0)
         if failures:
             sys.exit("contrast too low:\n  " + "\n  ".join(failures))

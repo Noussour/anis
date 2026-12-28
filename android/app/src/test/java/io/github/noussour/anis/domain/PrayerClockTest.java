@@ -51,6 +51,26 @@ public class PrayerClockTest {
         assertEquals(Prayer.ISHA, clock.current(at(DAY, 23, 0)));
     }
 
+    /** AC-081-7. */
+    @Test
+    public void theSkyFollowsThePrayer() {
+        PrayerTimes times = clock.times(DAY);
+        assertEquals(SkyHour.NIGHT, skyAt(LocalTime.of(0, 30)));
+        assertEquals(SkyHour.NIGHT, skyAt(times.fajr().minusSeconds(1)));
+        assertEquals(SkyHour.DAWN, skyAt(times.fajr()));
+        assertEquals(SkyHour.DAWN, skyAt(times.sunrise().minusSeconds(1)));
+        assertEquals(SkyHour.DAY, skyAt(times.sunrise()));
+        assertEquals(SkyHour.DAY, skyAt(times.dhuhr()));
+        assertEquals(SkyHour.DAY, skyAt(times.maghrib().minusSeconds(1)));
+        assertEquals(SkyHour.DUSK, skyAt(times.maghrib()));
+        assertEquals(SkyHour.DUSK, skyAt(times.isha().minusSeconds(1)));
+        assertEquals(SkyHour.NIGHT, skyAt(times.isha()));
+    }
+
+    private SkyHour skyAt(LocalTime time) {
+        return SkyHour.of(clock.current(DAY.atTime(time).toInstant(ZoneOffset.ofHours(1))));
+    }
+
     /** FR-061. */
     @Test
     public void theReminderComesOnceEachEvening() {

@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.Room;
 
 /**
@@ -21,6 +22,9 @@ public final class NightScene extends LinearLayout {
     /** Part of the height of the town. */
     static final float HILLS_RISE = 0.18f;
 
+    /** The light over the hills is the same hills, this much higher. */
+    static final float GLOW_RISE = 0.36f;
+
     /** The art grows with the window up to these heights in dp, then repeats beside itself. */
     private static final int TOWN_LOWEST = 112;
 
@@ -29,9 +33,12 @@ public final class NightScene extends LinearLayout {
     private static final int STARS_HIGHEST = 240;
 
     private final Scenery stars;
-    private final Scenery hills;
     private final Scenery town;
-    private final Scenery lights;
+    private final boolean hasTown;
+    private SkyLook look = SkyLook.NIGHT;
+    private Scenery glow;
+    private Scenery hills;
+    private Scenery lights;
     private final boolean low;
     private final Rect space =
             new Rect(getPaddingLeft(), getPaddingTop(), getPaddingRight(), getPaddingBottom());
@@ -49,15 +56,41 @@ public final class NightScene extends LinearLayout {
         low = Room.isLow(context);
         TypedArray values = context.obtainStyledAttributes(attributes, R.styleable.NightScene);
         boolean hasStars = values.getBoolean(R.styleable.NightScene_stars, true);
-        boolean hasTown = values.getBoolean(R.styleable.NightScene_town, true) && !low;
+        hasTown = values.getBoolean(R.styleable.NightScene_town, true) && !low;
         values.recycle();
         stars = hasStars ? new Scenery(context, R.drawable.art_stars, 0) : null;
-        hills = hasTown ? new Scenery(context, R.drawable.art_hills, R.color.anis_sky_shape) : null;
         town = hasTown ? new Scenery(context, R.drawable.art_town, R.color.anis_background) : null;
-        lights = hasTown ? new Scenery(context, R.drawable.art_town_lights, 0) : null;
         setOrientation(VERTICAL);
         setWillNotDraw(false); // Also without a background.
-        setBackgroundColor(context.getColor(R.color.anis_sky));
+        paint();
+    }
+
+    /** Night until this is called. */
+    public void show(SkyHour hour) {
+        look = SkyLook.of(hour);
+        paint();
+    }
+
+    private void paint() {
+        Context context = getContext();
+        if (hasTown) {
+            hills = new Scenery(context, R.drawable.art_hills, look.shape());
+            glow =
+                    look.glow() == 0
+                            ? null
+                            : new Scenery(context, R.drawable.art_hills, look.glow());
+            // By day, the windows show the hills behind them.
+            lights =
+                    new Scenery(
+                            context, R.drawable.art_town_lights, look.isLit() ? 0 : look.shape());
+        }
+        if (stars != null) {
+            stars.fade(look.stars());
+        }
+        if (!isWide) {
+            setBackgroundColor(context.getColor(look.sky()));
+        }
+        invalidate();
     }
 
     /** The children stand in the sky of the whole window, above its town and the bars. */
@@ -71,7 +104,7 @@ public final class NightScene extends LinearLayout {
     public void leaveWindow() {
         isWide = false;
         taken = 0;
-        setBackgroundColor(getContext().getColor(R.color.anis_sky));
+        setBackgroundColor(getContext().getColor(look.sky()));
         requestLayout();
     }
 
@@ -101,6 +134,9 @@ public final class NightScene extends LinearLayout {
         if (town != null && !isWide) {
             int height = height(town, getWidth(), TOWN_LOWEST, TOWN_HIGHEST);
             int top = getHeight() - height;
+            if (glow != null) {
+                glow.draw(canvas, room, top - Math.round(height * GLOW_RISE), height);
+            }
             hills.draw(canvas, room, top - Math.round(height * HILLS_RISE), height);
             town.draw(canvas, room, top, height);
             lights.draw(canvas, room, top, height);

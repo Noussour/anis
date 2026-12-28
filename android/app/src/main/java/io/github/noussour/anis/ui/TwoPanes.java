@@ -14,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import androidx.annotation.Nullable;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.sky.NightScene;
 import io.github.noussour.anis.ui.sky.WideScene;
 
@@ -44,6 +45,8 @@ public final class TwoPanes extends LinearLayout {
     /** The night behind both parts, null when each has its own colour. */
     private WideScene scene;
 
+    private SkyHour hour = SkyHour.NIGHT;
+
     /** The second part and its footer. */
     private LinearLayout column;
 
@@ -72,6 +75,25 @@ public final class TwoPanes extends LinearLayout {
         bottomSize = bottom.getLayoutParams();
         arrange();
         setInsets(0, 0, 0);
+    }
+
+    /** The sky of the first part, or behind both. Night until this is called. */
+    public void showSky(SkyHour hour) {
+        this.hour = hour;
+        ((NightScene) top).show(hour);
+        paintSky();
+    }
+
+    private void paintSky() {
+        if (scene != null) {
+            scene.show(hour);
+        } else if (top instanceof NightScene) {
+            int sky = ((ColorDrawable) top.getBackground()).getColor();
+            setBackgroundColor(sky); // Behind the clock and the battery, and in the fold.
+            if (second != null) {
+                first.setBackgroundColor(sky);
+            }
+        }
     }
 
     /** {@code fold} is null when the screen is flat. */
@@ -125,6 +147,7 @@ public final class TwoPanes extends LinearLayout {
         if (footer != null) {
             (second == null ? this : column).addView(footer);
         }
+        paintSky();
     }
 
     @Override

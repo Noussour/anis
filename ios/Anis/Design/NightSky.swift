@@ -1,13 +1,68 @@
 import AnisCore
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Night everywhere, except on home.
+    @Entry var skyHour = SkyHour.night
+}
+
+/// The colours of one sky.
+extension SkyHour {
+    fileprivate var sky: Color {
+        switch self {
+        case .dawn: Color(.anisSkyDawn)
+        case .day: Color(.anisSkyDay)
+        case .dusk: Color(.anisSkyDusk)
+        case .night: Color(.anisSky)
+        }
+    }
+
+    fileprivate var shape: Color {
+        switch self {
+        case .dawn: Color(.anisSkyDawnShape)
+        case .day: Color(.anisSkyDayShape)
+        case .dusk: Color(.anisSkyDuskShape)
+        case .night: Color(.anisSkyShape)
+        }
+    }
+
+    /// The light over the hills.
+    fileprivate var glow: Color? {
+        switch self {
+        case .dawn: Color(.anisSkyDawnGlow)
+        case .day: Color(.anisSkyDayGlow)
+        case .dusk: Color(.anisSkyDuskGlow)
+        case .night: nil
+        }
+    }
+
+    /// The dark part of the moon.
+    fileprivate var line: Color {
+        switch self {
+        case .dawn: Color(.anisSkyDawnLine)
+        case .dusk: Color(.anisSkyDuskLine)
+        case .day, .night: Color(.anisSkyLine)
+        }
+    }
+
+    fileprivate var stars: Double {
+        switch self {
+        case .dawn: 0.45
+        case .day: 0
+        case .dusk: 0.3
+        case .night: 1
+        }
+    }
+}
+
 /// The sky of the app: flat layers, no gradient.
 private struct NightScene: View {
     let hasTown: Bool
+    @Environment(\.skyHour) private var hour
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color(.anisSky).ignoresSafeArea(edges: .horizontal)
+            hour.sky.ignoresSafeArea(edges: .horizontal)
             if hasTown { NightTown() }
         }
         .accessibilityHidden(true)
@@ -18,6 +73,7 @@ private struct NightScene: View {
 /// behind the bars at the bottom.
 struct WideScene: View {
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.skyHour) private var hour
 
     /// Low enough to leave the sky to the content. Bars that come and go do not change it.
     static func townHeight(in window: GeometryProxy) -> CGFloat {
@@ -29,15 +85,14 @@ struct WideScene: View {
         GeometryReader { geometry in
             let town = Self.townHeight(in: geometry)
             VStack(spacing: 0) {
-                Color(.anisSky)
+                hour.sky
                 ZStack(alignment: .bottom) {
-                    Scenery(image: .artHills, height: town, ratio: 4)
-                        .foregroundStyle(Color(.anisSkyShape))
-                        .padding(.bottom, town * 0.18)
+                    Hills(height: town)
                     Scenery(image: .artTownWide, height: town, ratio: 8).foregroundStyle(Color(.anisSkyGround))
-                    Scenery(image: .artTownWideLights, height: town, ratio: 8, isColoured: true)
+                    Scenery(image: .artTownWideLights, height: town, ratio: 8, isColoured: hour != .day)
+                        .foregroundStyle(hour.shape)
                 }
-                .background(Color(.anisSky))
+                .background(hour.sky)
                 // The mosque is on the side of the first part, where nothing hides it.
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 Color(.anisSkyGround).frame(height: geometry.safeAreaInsets.bottom)
@@ -81,26 +136,40 @@ extension View {
     func onSky(hasTown: Bool = true) -> some View { modifier(Sky(hasTown: hasTown)) }
 
     /// A screen that starts in the sky and ends on the ground, also when it is pulled beyond its ends.
-    func skyScreen() -> some View {
-        background {
-            VStack(spacing: 0) {
-                Color(.anisSky)
-                Color(.anisBackground)
-            }
-            .ignoresSafeArea()
-        }
-        .skyBar()
-    }
+    func skyScreen() -> some View { modifier(SkyScreen()) }
 
     /// The bar at the top of a sky.
-    func skyBar() -> some View {
-        navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(Color(.anisSky), for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-    }
+    func skyBar() -> some View { modifier(SkyBar()) }
 
     /// The part of a sky screen that lies on the ground.
     func ground() -> some View { modifier(Ground()) }
+}
+
+private struct SkyScreen: ViewModifier {
+    @Environment(\.skyHour) private var hour
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                VStack(spacing: 0) {
+                    hour.sky
+                    Color(.anisBackground)
+                }
+                .ignoresSafeArea()
+            }
+            .skyBar()
+    }
+}
+
+private struct SkyBar: ViewModifier {
+    @Environment(\.skyHour) private var hour
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(hour.sky, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
 }
 
 private struct Ground: ViewModifier {
@@ -125,8 +194,30 @@ extension View {
 /// Never behind text: a small dot beside Arabic letters would read as a part of them.
 struct Stars: View {
     let height: CGFloat
+    @Environment(\.skyHour) private var hour
 
-    var body: some View { Scenery(image: .artStars, height: height, ratio: 2, isColoured: true) }
+    var body: some View {
+        Scenery(image: .artStars, height: height, ratio: 2, isColoured: true).opacity(hour.stars)
+    }
+}
+
+/// The hills behind a town, and the light over them.
+private struct Hills: View {
+    let height: CGFloat
+    @Environment(\.skyHour) private var hour
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if let glow = hour.glow {
+                Scenery(image: .artHills, height: height, ratio: 4)
+                    .foregroundStyle(glow)
+                    .padding(.bottom, height * 0.36)
+            }
+            Scenery(image: .artHills, height: height, ratio: 4)
+                .foregroundStyle(hour.shape)
+                .padding(.bottom, height * 0.18)
+        }
+    }
 }
 
 /// A drawing in the middle. It goes on at both sides, also under a sidebar or a notch, mirrored so that the ends meet.
@@ -164,6 +255,7 @@ struct NightTown: View {
     private static let ratio: CGFloat = 4
 
     @State private var width: CGFloat = 0
+    @Environment(\.skyHour) private var hour
 
     /// Grows with the window, but never becomes the subject of the screen.
     static func height(for width: CGFloat) -> CGFloat { (width / ratio).clamped(to: 112...176) }
@@ -171,12 +263,12 @@ struct NightTown: View {
     var body: some View {
         let height = Self.height(for: width)
         ZStack(alignment: .bottom) {
-            Scenery(image: .artHills, height: height, ratio: Self.ratio)
-                .foregroundStyle(Color(.anisSkyShape))
-                .padding(.bottom, height * 0.18)
+            Hills(height: height)
             Scenery(image: .artTown, height: height, ratio: Self.ratio)
                 .foregroundStyle(Color(.anisBackground))
-            Scenery(image: .artTownLights, height: height, ratio: Self.ratio, isColoured: true)
+            // By day, the windows show the hills behind them.
+            Scenery(image: .artTownLights, height: height, ratio: Self.ratio, isColoured: hour != .day)
+                .foregroundStyle(hour.shape)
         }
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -219,20 +311,30 @@ nonisolated struct LitMoon: Shape {
 struct MoonView: View {
     let phase: Double
     var light = Color(.anisOnSky)
+    @Environment(\.skyHour) private var hour
 
     var body: some View {
         Circle()
-            .fill(Color(.anisSkyLine))
+            .fill(hour.line)
             .overlay { LitMoon(phase: phase).fill(light) }
             .aspectRatio(1, contentMode: .fit)
     }
 }
 
-/// The large moon of tonight, with three seas.
+/// The large moon of tonight, with three seas. In a day sky, the sun.
 struct TonightMoon: View {
     let phase: Double
+    @Environment(\.skyHour) private var hour
 
     var body: some View {
+        if hour == .day {
+            Circle().fill(Color(.anisSkyDaySun)).aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+        } else {
+            moon
+        }
+    }
+
+    private var moon: some View {
         MoonView(phase: phase)
             .overlay {
                 GeometryReader { geometry in

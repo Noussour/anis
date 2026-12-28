@@ -40,11 +40,14 @@ struct HomeView: View {
                     Tools { tiles }
                 }
                 .ground()
+                // The screens that open from here have their own sky.
+                .environment(\.skyHour, .night)
             }
+            .skyScreen()
+            .environment(\.skyHour, SkyHour(prayer))
         }
         // The bar stays empty: it only keeps the clock and the battery readable on the sky.
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) } }
-        .skyScreen()
         // On its side, a phone shows no clock there either.
         .toolbarVisibility(height == .compact ? .hidden : .automatic, for: .navigationBar)
         .navigationTitle("tab.home")
