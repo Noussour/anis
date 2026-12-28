@@ -105,7 +105,7 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 - Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
 - Lists are rows with a thin line, not a stack of cards. No shadow. Icons, words and lines of every row start at the screen margin.
-- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
+- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion": on iPhone, `.motion(_:value:)` does.
 - Motion between screens, on Android: the main sections fade in place (`quick`), because they are beside each other ([Material, fade through](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)). A detail rises a little over its list (`calm`) and goes back faster (`quick`). It moves up, not sideways: the system plays it and does not know the direction of the app's language. Tarawih mode appears at once.
 
 ## Our own images
@@ -184,7 +184,7 @@ A layout follows the room of its window, never the name of the device or how it 
 ## Every screen, before it is done
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
-- [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
+- [ ] Dark, then light, 200% text, small phone. No word is cut in two: `LargeText.stack` (Android) and `RowOrColumn` (iPhone) put a row in a column. `LargeTextTest` checks it on Android
 - [ ] Phone on its side, tablet both ways, unfolded and half folded phone. `make android-screens` draws them
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states

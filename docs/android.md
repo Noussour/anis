@@ -87,7 +87,7 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 ## Definition of done for a step
 
 1. The acceptance criteria of the [PRD](PRD.md) have tests.
-2. Each new screen has a screenshot in Arabic dark and English light, and someone looked at both.
+2. Each new screen has a screenshot in Arabic dark and English light, and someone looked at both. It is also in `LargeTextTest`, which draws it with text at 200% and fails when a word is cut.
 3. `make lint` and `make test` pass.
 4. The step is ticked in [implementation-plan.md](implementation-plan.md) and [course-map.md](course-map.md).
 

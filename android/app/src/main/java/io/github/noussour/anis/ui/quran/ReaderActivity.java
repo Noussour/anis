@@ -9,6 +9,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.ui.Fold;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 
 /** The whole mushaf, one verse after the other. It opens where the ribbon is (FR-041). */
@@ -30,6 +31,7 @@ public class ReaderActivity extends Screen {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ActivityReaderBinding views = ActivityReaderBinding.inflate(getLayoutInflater());
+        LargeText.stack(views.ribbonBar);
         show(views.getRoot(), views.toolbar);
         // The text scrolls through a fold from side to side, but no line may cross an upright one.
         Fold.keepInOneHalf(views.verses, () -> Fold.upright(fold()));

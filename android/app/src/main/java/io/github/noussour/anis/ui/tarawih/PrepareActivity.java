@@ -321,6 +321,7 @@ public class PrepareActivity extends Screen {
                     }
                 });
         LargeText.stack(views.speedRow);
+        LargeText.stack(views.mode);
         Fields.slide(
                 views.speed,
                 Settings.SPEED_MIN,

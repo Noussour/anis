@@ -36,6 +36,9 @@ abstract class ScreenDrawing {
 
     App app;
 
+    /** The text size that the person chose in the settings of the phone. */
+    float textSize = 1;
+
     @Before
     public void setUp() {
         app = ApplicationProvider.getApplicationContext();
@@ -151,6 +154,7 @@ abstract class ScreenDrawing {
             ActivityAction<Activity> check)
             throws Exception {
         RuntimeEnvironment.setQualifiers(qualifiers);
+        RuntimeEnvironment.setFontScale(textSize);
         app.settings().setTheme(theme);
         app.applyTheme();
         try (ActivityScenario<Activity> scenario = ActivityScenario.launch(screen)) {

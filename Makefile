@@ -38,7 +38,7 @@ android: quran voice ## Build the debug APK
 	@echo "APK: android/app/build/outputs/apk/debug/app-debug.apk"
 
 android-screens: quran voice ## Draw every screen to android/app/src/test/screenshots
-	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest' --tests '*FoldTest'
+	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest' --tests '*FoldTest' --tests '*LargeTextTest'
 
 android-shell: ## Open a shell in the Android container
 	@docker compose run --rm android bash
