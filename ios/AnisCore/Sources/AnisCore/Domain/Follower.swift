@@ -133,7 +133,9 @@ public struct Follower: Sendable {
     /// The letters to show as recited: from the first one heard in the verse to the last one, and at least one. A word
     /// that was not heard yet is outside, and nothing says that it is missing.
     public var band: Range<Int> {
-        let shown = min(verse, passage.verses - 1)
+        var shown = min(verse, passage.verses - 1)
+        // It is finished, and nothing of the next one was heard: the band waits there.
+        if shown > 0, first != nil, position <= passage.start(of: shown) + Self.nearly { shown -= 1 }
         let (start, end) = (passage.start(of: shown), passage.end(of: shown))
         let place = min(max(position, start), end - 1)
         let from = min(max(first ?? place, start), place)
@@ -402,24 +404,35 @@ public enum Letters {
     }
 }
 
-/// Says whether the voice pauses: the last 0.3 seconds are much softer than the loud parts of the last 7. It never
-/// looks at words.
+/// Says from the loudness alone whether somebody speaks, and whether the voice pauses. It never looks at words.
 public struct Pause: Sendable {
     /// Seconds of sound in one piece.
     public static let pieceLength = 0.1
     private static let pieces = 70
     private static let recent = 3
     private static let softer = 12.0
+    private static let room = 300
+    private static let spoken = 15
+    private static let louder = 6.0
 
     private var levels: [Double] = []
 
     public init() {}
 
-    public mutating func add(decibels: Double) { levels = levels.suffix(Self.pieces - 1) + [decibels] }
+    public mutating func add(decibels: Double) { levels = levels.suffix(Self.room - 1) + [decibels] }
 
+    /// The last 0.3 seconds are much softer than the loud parts of the last 7.
     public var isPause: Bool {
         guard let loudest = levels.suffix(Self.recent).max() else { return true }
-        return loudest < levels.sorted()[(levels.count - 1) * 4 / 5] - Self.softer
+        let ordered = levels.suffix(Self.pieces).sorted()
+        return loudest < ordered[(ordered.count - 1) * 4 / 5] - Self.softer
+    }
+
+    /// Something in the last 1.5 seconds was louder than the room, which is the softest tenth of the last 30 seconds.
+    /// Without it, what the model writes was said by nobody: in silence it can invent whole sentences.
+    public var isVoice: Bool {
+        guard let loudest = levels.suffix(Self.spoken).max() else { return false }
+        return loudest >= levels.sorted()[(levels.count - 1) / 10] + Self.louder
     }
 
     /// Loudness of samples between -1 and 1. 0 is the loudest, and complete silence is -90.

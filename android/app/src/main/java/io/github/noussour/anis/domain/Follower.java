@@ -109,6 +109,10 @@ public final class Follower {
      */
     public Band band() {
         int shown = Math.min(verse, passage.verses() - 1);
+        if (shown > 0 && first >= 0 && position <= passage.startOf(shown) + NEARLY) {
+            // It is finished, and nothing of the next one was heard: the band waits there.
+            shown--;
+        }
         int start = passage.startOf(shown);
         int end = passage.endOf(shown);
         int place = Math.min(Math.max(position, start), end - 1);

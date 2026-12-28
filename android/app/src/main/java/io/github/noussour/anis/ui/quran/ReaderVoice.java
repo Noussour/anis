@@ -219,11 +219,12 @@ final class ReaderVoice {
         }
         leaves = false;
         if (answer.place() >= 0) {
-            int verse = Math.min(passage.verseAt(answer.place()), passage.verses() - 1);
+            int verse = passage.verseAt(answer.band().from());
             int start = passage.startOf(verse);
             show(verse + 1, answer.band().after(start));
             onRecited.accept(verse + 1);
-            follow((float) (answer.place() - start) / Math.max(passage.endOf(verse) - start, 1));
+            int last = answer.band().until() - 1;
+            follow((float) (last - start) / Math.max(passage.endOf(verse) - start, 1));
         }
     }
 

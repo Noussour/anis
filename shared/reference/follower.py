@@ -32,6 +32,7 @@ OPENING_ERRORS, CONFIRM_OPENING = 0.25, 4  # to be sure that Al-Fatiha is heard
 OPENING_GAP = 20  # seconds without Al-Fatiha before it can be the one of another rak'a
 
 PIECES, RECENT, SOFTER = 70, 3, 12  # of 0.1 second, and decibels
+ROOM, SPOKEN, LOUDER = 300, 15, 6  # the same: to know the noise of the room, and a voice in it
 
 
 def letters(text):
@@ -88,12 +89,19 @@ class Pause:
         self.levels = []
 
     def add(self, decibels):
-        self.levels = [*self.levels[1 - PIECES:], decibels]
+        self.levels = [*self.levels[1 - ROOM:], decibels]
 
     @property
     def is_pause(self):
-        ordered = sorted(self.levels)
+        ordered = sorted(self.levels[-PIECES:])
         return not ordered or max(self.levels[-RECENT:]) < ordered[(len(ordered) - 1) * 4 // 5] - SOFTER
+
+    @property
+    def is_voice(self):
+        """Something in the last 1.5 seconds was louder than the room, which is the softest tenth of the last 30 seconds.
+        Without it, what the model writes was said by nobody: in silence it can invent whole sentences."""
+        ordered = sorted(self.levels)
+        return bool(ordered) and max(self.levels[-SPOKEN:]) >= ordered[(len(ordered) - 1) // 10] + LOUDER
 
 
 class Follower:
@@ -151,6 +159,8 @@ class Follower:
         """The letters to show as recited: from the first one heard in the verse to the last one, and at least one.
         A word that was not heard yet is outside, and nothing says that it is missing."""
         verse = min(self.verse, len(self.ends) - 1)
+        if verse and self.first is not None and self.position <= self.start(verse) + NEARLY:
+            verse -= 1  # It is finished, and nothing of the next one was heard: the band waits there.
         start, end = self.start(verse), self.ends[verse]
         place = min(max(self.position, start), end - 1)
         first = min(max(place if self.first is None else self.first, start), place)
