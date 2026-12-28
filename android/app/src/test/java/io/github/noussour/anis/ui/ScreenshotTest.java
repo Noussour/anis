@@ -20,6 +20,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
@@ -380,7 +381,10 @@ public class ScreenshotTest extends ScreenDrawing {
         @Override
         public void look(int from, int until) {
             int verse = passage.verseAt(from) + 2;
-            screen.accept(new VoiceFollower.Answer(passage.startOf(verse), true, false));
+            // The first half of the verse is recited.
+            int start = passage.startOf(verse);
+            int place = (start + passage.endOf(verse)) / 2;
+            screen.accept(new VoiceFollower.Answer(place, new Band(start, place), true, false));
         }
     }
 

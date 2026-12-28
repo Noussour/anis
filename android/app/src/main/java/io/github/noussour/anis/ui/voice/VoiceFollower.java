@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.voice;
 
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Pause;
 import io.github.noussour.anis.domain.PrayerFollower;
@@ -25,11 +26,12 @@ public final class VoiceFollower {
 
     /**
      * @param place the letter being recited, or -1 while the person is looked for
+     * @param band the letters to show as recited
      * @param found false in silence and for words that are not in the passage
      * @param left the person recites verses that are not in the passage: {@code place} is now in
      *     the whole Quran
      */
-    public record Answer(int place, boolean found, boolean left) {}
+    public record Answer(int place, Band band, boolean found, boolean left) {}
 
     private final PrayerFollower follower;
     private final Pause pause = new Pause();
@@ -85,7 +87,7 @@ public final class VoiceFollower {
             double now = pieces * Pause.PIECE_MILLIS / 1000.0;
             boolean found = follower.hear(heard, pause.isPause(), now);
             int place = follower.isLooking() ? -1 : follower.place();
-            return new Answer(place, found, follower.hasLeft());
+            return new Answer(place, follower.band(), found, follower.hasLeft());
         }
     }
 }

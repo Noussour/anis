@@ -13,6 +13,7 @@ struct FollowerTests {
             let look: [Int]?
             let found: Bool
             let position, verse, place: Int
+            let band: [Int]
             let looking: Bool
         }
         struct Level: Decodable {
@@ -33,12 +34,22 @@ struct FollowerTests {
                 let move: Int?
                 let found, left: Bool
                 let position, place: Int
+                let band: [Int]
             }
             let whole: [String]
             let common: Set<Int>
             let parts: [[Int]]
             let opening: String
             let steps: [Step]
+        }
+        struct Words: Decodable {
+            struct Example: Decodable {
+                let start: Int
+                let band: [Int]
+                let lit: [Int]?
+            }
+            let text: String
+            let bands: [Example]
         }
         struct Spelling: Decodable {
             let input, output: String
@@ -55,13 +66,14 @@ struct FollowerTests {
         let prayers: [Prayer]
         let levels: [Level]
         let letters: Spelling
+        let words: Words
     }
 
     private let fixture: Fixture
 
     init() throws { fixture = try Shared.fixture("follower") }
 
-    @Test(arguments: 0..<5) func followsLikeTheReference(_ index: Int) {
+    @Test(arguments: 0..<6) func followsLikeTheReference(_ index: Int) {
         let example = fixture.cases[index]
         var follower = Follower(
             Passage(
@@ -75,6 +87,7 @@ struct FollowerTests {
             #expect(follower.position == step.position, "at \(step.now)")
             #expect(follower.verse == step.verse, "at \(step.now)")
             #expect(follower.place == step.place, "at \(step.now)")
+            #expect(follower.band == step.band[0]..<step.band[1], "at \(step.now)")
             #expect(follower.isLooking == step.looking, "at \(step.now)")
         }
     }
@@ -96,6 +109,15 @@ struct FollowerTests {
             #expect(follower.hasLeft == step.left, "at \(step.now)")
             #expect(follower.position == step.position, "at \(step.now)")
             #expect(follower.place == step.place, "at \(step.now)")
+            #expect(follower.band == step.band[0]..<step.band[1], "at \(step.now)")
+        }
+    }
+
+    /// FR-054: only the words that were recited have the band.
+    @Test func findsTheWordsOfTheBand() {
+        for example in fixture.words.bands {
+            let lit = Letters.lit(fixture.words.text, from: example.start, band: example.band[0]..<example.band[1])
+            #expect(lit == example.lit.map { $0[0]..<$0[1] }, "\(example.band)")
         }
     }
 

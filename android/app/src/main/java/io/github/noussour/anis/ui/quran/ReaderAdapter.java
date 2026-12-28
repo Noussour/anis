@@ -8,11 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.ListView;
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ItemSurahTitleBinding;
 import io.github.noussour.anis.databinding.ItemVerseBinding;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.ui.Words;
 import java.util.List;
 
@@ -28,6 +30,8 @@ final class ReaderAdapter extends BaseAdapter {
 
     /** The verse being recited, or 0. */
     private int recited;
+
+    @Nullable private Band band;
 
     /** The verse that was opened, and the one that the person touched, or 0. */
     private int opened;
@@ -51,8 +55,10 @@ final class ReaderAdapter extends BaseAdapter {
 
     // After each of these, showStates updates the rows on the screen.
 
-    void setRecited(int verse) {
+    /** {@code letters} are the ones of this verse that are recited. */
+    void setRecited(int verse, @Nullable Band letters) {
         recited = verse;
+        band = letters;
     }
 
     void setOpened(int verse) {
@@ -73,9 +79,13 @@ final class ReaderAdapter extends BaseAdapter {
         }
     }
 
-    /** One verse has the band: the one touched, or recited, or opened. */
+    /** One verse has the band: the one touched, or opened. Of the one recited, only its words. */
     private void showState(View row, int position) {
-        int here = chosen > 0 ? chosen : recited > 0 ? recited : opened;
+        boolean isRecited = chosen == 0 && recited > 0;
+        if (row instanceof QuranTextView text) {
+            text.setRecited(isRecited && position == rowOf(recited) ? band : null);
+        }
+        int here = chosen > 0 ? chosen : isRecited ? 0 : opened;
         row.setActivated(here > 0 && position == rowOf(here));
         row.setSelected(ribbon > 0 && position == rowOf(ribbon));
     }

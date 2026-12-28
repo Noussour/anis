@@ -63,6 +63,8 @@ public final class Listener {
     public struct Answer: Equatable, Sendable {
         /// The letter being recited. Nil while the person is looked for.
         public let place: Int?
+        /// The letters to show as recited.
+        public let band: Range<Int>
         /// False in silence and for words that are not in the passage.
         public let isFound: Bool
         /// The person recites verses that are not in the passage. `place` is now in the whole Quran.
@@ -96,6 +98,6 @@ public final class Listener {
         waiting = 0
         let isFound = follower.hear(
             recognizer.letters(in: sound), isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
-        return Answer(place: follower.place, isFound: isFound, hasLeft: follower.hasLeft)
+        return Answer(place: follower.place, band: follower.band, isFound: isFound, hasLeft: follower.hasLeft)
     }
 }

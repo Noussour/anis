@@ -19,6 +19,8 @@ struct PrayerTextView: UIViewControllerRepresentable {
     let isActive: Bool
     /// The letter that the microphone follows.
     let heard: Int?
+    /// The letters that the voice recited.
+    let band: Range<Int>?
     let onMove: (PrayerMove) -> Void
     /// The person moved the text by hand: the letter where the recitation goes on.
     let onTurn: (Int) -> Void
@@ -27,7 +29,7 @@ struct PrayerTextView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: PrayerTextController, context: Context) {
         if !isActive { controller.pause() }
-        if advance == .voice { controller.follow(heard) }
+        if advance == .voice { controller.follow(heard, band: band) }
     }
 }
 
@@ -50,6 +52,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
     private var layout: PrayerPage? { pageView?.page }
     /// The letter being recited, with the pace or the voice. By taps, nobody knows it, so nothing is highlighted.
     private var place: Double?
+    /// The letters with the band.
+    private var band: Range<Int>?
     /// Before the first touch or move, the estimate of the last time stays.
     private var isTouched = false
     private var clock: Task<Void, Never>?
@@ -231,20 +235,21 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
 
     /// The microphone found the person. The text turns forward alone. It turns back only when the person is looked for
     /// everywhere. Without a microphone nothing is highlighted.
-    func follow(_ letter: Int?) {
-        guard pages != nil, letter.map(Double.init) != place else { return }
+    func follow(_ letter: Int?, band: Range<Int>?) {
+        guard pages != nil, letter.map(Double.init) != place || letter != nil && band != self.band else { return }
         guard let letter else {
             place = nil
+            self.band = nil
             pageView?.highlight(nil)
             return
         }
         isTouched = true
-        recite(at: Double(letter))
+        recite(at: Double(letter), band: band)
     }
 
     /// Scrolls inside the page, and turns it after its last letter.
-    private func recite(at place: Double) {
-        move(to: place)
+    private func recite(at place: Double, band: Range<Int>? = nil) {
+        move(to: place, band: band)
         guard let pageView else { return }
         let page = pageView.page
         if Int(place) >= page.end {
@@ -258,9 +263,18 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
         report()
     }
 
-    private func move(to place: Double) {
+    private func move(to place: Double, band: Range<Int>? = nil) {
         self.place = place
-        pageView?.highlight(content.passage.verse(at: Int(place)))
+        self.band = band ?? self.band(at: Int(place))
+        pageView?.highlight(self.band)
+    }
+
+    /// The voice says which words are recited. The pace only knows about where the person is.
+    private func band(at letter: Int) -> Range<Int> {
+        let passage = content.passage
+        let verse = passage.verse(at: letter)
+        guard content.advance == .scroll, verse < passage.verses else { return letter..<letter + 1 }
+        return passage.start(of: verse)..<passage.end(of: verse)
     }
 
     /// The last letter before the mark is recited.
@@ -330,7 +344,7 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
         container.addSubview(made)
         pageView = made
         shown = page
-        if let place { made.highlight(content.passage.verse(at: Int(place))) }
+        if let place { made.highlight(band ?? band(at: Int(place))) }
         if let edge, !UIAccessibility.isReduceMotionEnabled {
             let turn = CATransition()
             turn.type = .push

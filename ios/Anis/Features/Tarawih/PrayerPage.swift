@@ -8,7 +8,8 @@ struct PrayerPage {
     struct Line {
         enum Content {
             case surah(String)
-            case text(CTLine, width: CGFloat)
+            /// `words` are the characters of the line, and `first` is the place of its first one in the paragraph.
+            case text(CTLine, width: CGFloat, words: String, first: Int)
             /// Room for the mark that ends the rak'a.
             case mark
         }
@@ -16,8 +17,8 @@ struct PrayerPage {
         let content: Content
         /// Letters of the prayer before the end of this line.
         let end: Int
-        /// The verses on this line, from 0, and where each one is, from the left edge of the text.
-        var verses: [(verse: Int, place: ClosedRange<CGFloat>)] = []
+        /// The verses on this line, from 0.
+        var verses: [Int] = []
     }
 
     let page: PrayerText.Page
@@ -41,7 +42,7 @@ struct PrayerPage {
     }
 
     /// Verses of the page, from 0.
-    var verses: [Int] { Set(lines.flatMap { $0.verses.map(\.verse) }).sorted() }
+    var verses: [Int] { Set(lines.flatMap { $0.verses }).sorted() }
 }
 
 /// Makes the pages for one size of the letters and of the screen.
@@ -202,20 +203,21 @@ struct PrayerPages {
             let next = start + length
             while length > 1, string.character(at: start + length - 1) == 0x20 { length -= 1 }
             let line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: length))
-            end += Letters.of(string.substring(with: NSRange(location: start, length: length))).count
-            var made = PrayerPage.Line(
-                content: .text(line, width: CTLineGetTypographicBounds(line, nil, nil, nil)), end: end)
-            for (verse, range) in ranges {
-                if let place = Self.place(of: range, in: line) { made.verses.append((verse, place)) }
-            }
-            lines.append(made)
+            let characters = NSRange(location: start, length: length)
+            let words = string.substring(with: characters)
+            end += Letters.of(words).count
+            let width = CTLineGetTypographicBounds(line, nil, nil, nil)
+            lines.append(
+                PrayerPage.Line(
+                    content: .text(line, width: width, words: words, first: start), end: end,
+                    verses: ranges.filter { NSIntersectionRange($0.range, characters).length > 0 }.map(\.verse)))
             start = next
         }
         return lines
     }
 
     /// Where the letters of `range` are on the line.
-    private static func place(of range: NSRange, in line: CTLine) -> ClosedRange<CGFloat>? {
+    fileprivate static func place(of range: NSRange, in line: CTLine) -> ClosedRange<CGFloat>? {
         var left = CGFloat.infinity
         var right = -CGFloat.infinity
         for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
@@ -237,7 +239,7 @@ struct PrayerPages {
 }
 
 /// One page, which scrolls when it is longer than the screen. Only the lines near the screen exist: at the largest size, a
-/// page is more than a hundred screens of points high. The band behind the verse is a layer of its own, so the letters are
+/// page is more than a hundred screens of points high. The band behind the words is a layer of its own, so the letters are
 /// never drawn again for it.
 final class PrayerPageView: UIScrollView {
     let page: PrayerPage
@@ -339,18 +341,20 @@ final class PrayerPageView: UIScrollView {
 
     // MARK: Drawing
 
-    /// Shows which verse is recited. Nil hides the band.
-    func highlight(_ verse: Int?) {
+    /// Shows which letters of the prayer are recited. Nil hides the band.
+    func highlight(_ recited: Range<Int>?) {
         let path = UIBezierPath()
         for (index, line) in page.lines.enumerated() {
-            for (number, place) in line.verses where number == verse {
-                let left = right(of: line) + place.lowerBound
-                let rect = CGRect(
-                    x: left, y: offset(ofLine: index), width: place.upperBound - place.lowerBound,
-                    height: pages.lineHeight)
-                // Two lines of the same verse are close, but do not touch.
-                path.append(UIBezierPath(roundedRect: rect.insetBy(dx: -Space.x2, dy: 2), cornerRadius: Radius.control))
-            }
+            guard let recited, case .text(let letters, _, let words, let first) = line.content,
+                let lit = Letters.lit(words, from: page.start(ofLine: index), band: recited),
+                let place = PrayerPages.place(
+                    of: NSRange(location: first + lit.lowerBound, length: lit.count), in: letters)
+            else { continue }
+            let rect = CGRect(
+                x: right(of: line) + place.lowerBound, y: offset(ofLine: index),
+                width: place.upperBound - place.lowerBound, height: pages.lineHeight)
+            // Two lines of the same verse are close, but do not touch.
+            path.append(UIBezierPath(roundedRect: rect.insetBy(dx: -Space.x2, dy: 2), cornerRadius: Radius.control))
         }
         CATransaction.begin()
         CATransaction.setAnimationDuration(UIAccessibility.isReduceMotionEnabled ? 0 : Motion.quick.seconds)
@@ -384,7 +388,7 @@ final class PrayerPageView: UIScrollView {
             let title = SurahTitle.view(name, size: pages.lineHeight * 0.22)
             title.frame = place
             return title
-        case .text(let letters, _):
+        case .text(let letters, _, _, _):
             // Signs can be higher or lower than their line.
             let spare = (pages.lineHeight / 3).rounded(.up)
             // The same distance between all lines, also when one has a smaller word or a sign of another font.
@@ -397,7 +401,7 @@ final class PrayerPageView: UIScrollView {
 
     /// Lines start at the right edge. This is where the left end of the line is.
     private func right(of line: PrayerPage.Line) -> CGFloat {
-        guard case .text(_, let width) = line.content else { return 0 }
+        guard case .text(_, let width, _, _) = line.content else { return 0 }
         return bounds.width - PrayerPages.side - width
     }
 

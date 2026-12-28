@@ -63,6 +63,11 @@ public final class PrayerFollower {
         return current().place();
     }
 
+    /** The letters to show as recited. */
+    public Band band() {
+        return current().band();
+    }
+
     /** The person moved the text by hand. */
     public void move(int place) {
         current().move(place);
@@ -91,6 +96,7 @@ public final class PrayerFollower {
             left = true;
         } else {
             chosen.move(here);
+            chosen.arrive(here, whole.heard());
             expect();
         }
         return true;
