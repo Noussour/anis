@@ -286,6 +286,35 @@ public final class KhatmaRepository {
         return ends;
     }
 
+    /** Forgets what this person logged for one night. The next logged night then starts earlier. */
+    public void deleteNight(long userId, long khatmaId, int night) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Khatma khatma = find(userId, khatmaId);
+            if (khatma == null) {
+                throw new SecurityException("not a khatma of this person");
+            }
+            db.delete(
+                    NIGHT_LOG,
+                    "khatma_id = ? AND user_id = ? AND night = ?",
+                    Sql.arguments(khatmaId, userId, night));
+            ContentValues nextStart = new ContentValues();
+            nextStart.put(
+                    "start_verse", NightForm.of(khatma, logs(userId, khatmaId), night).start());
+            db.update(
+                    NIGHT_LOG,
+                    nextStart,
+                    "khatma_id = ? AND user_id = ? AND night = (SELECT MIN(night) FROM night_log"
+                            + " WHERE khatma_id = ? AND user_id = ? AND night > ?)",
+                    Sql.arguments(khatmaId, userId, khatmaId, userId, night));
+            updateFinished(db, khatmaId);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     /** A khatma is finished when everyone who recites it reached the last verse. */
     static void updateFinished(SQLiteDatabase db, long khatmaId) {
         String someoneIsLeft =

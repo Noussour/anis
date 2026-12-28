@@ -4371,6 +4371,74 @@
           }
         }
       }
+    },
+    "night.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف ما سجّلته؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete what you logged?"
+          }
+        }
+      }
+    },
+    "night.deleteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحسب الخطة من جديد."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plan is calculated again."
+          }
+        }
+      }
+    },
+    "summary.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هذه الختمة موجودة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This khatma is no longer there"
+          }
+        }
+      }
+    },
+    "summary.goneBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُذفت، أو لم يعد هذا الحساب في مجموعتها. لا يمكن حفظ هذه الصلاة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was deleted, or this account is no longer in its group. This prayer cannot be saved."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

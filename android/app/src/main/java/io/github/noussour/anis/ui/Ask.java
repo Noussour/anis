@@ -25,6 +25,16 @@ public final class Ask {
                 .show();
     }
 
+    /** {@code then} runs when the person closes the message. */
+    public static void tell(Context context, int title, int body, Runnable then) {
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(title)
+                .setMessage(body)
+                .setPositiveButton(R.string.close, null)
+                .setOnDismissListener(dialog -> then.run())
+                .show();
+    }
+
     public static void confirm(
             Context context, String title, int body, int action, Runnable onConfirmed) {
         new MaterialAlertDialogBuilder(context)

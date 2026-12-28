@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Dialog;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
@@ -34,6 +35,7 @@ import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.shadows.ShadowDialog;
 
 /** FR-057: nothing is saved before the person confirms, and the person can correct everything. */
 @RunWith(AndroidJUnit4.class)
@@ -229,6 +231,11 @@ public class SummaryActivityTest {
         app.khatmas().delete(user, khatma);
         try (ActivityScenario<SummaryActivity> screen = open()) {
             assertNull(app.drafts().read(user));
+            Dialog message = ShadowDialog.getLatestDialog();
+            assertTrue("the person is told why", message.isShowing());
+            message.dismiss();
+            shadowOf(Looper.getMainLooper()).idle();
+            screen.onActivity(activity -> assertTrue(activity.isFinishing()));
         }
     }
 
