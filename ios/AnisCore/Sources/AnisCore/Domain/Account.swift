@@ -28,12 +28,14 @@ public enum Role: String, Sendable {
     case member = "MEMBER"
 }
 
-/// A khatma group as one of its people sees it. `people` includes the leader.
+/// A khatma group as one of its people sees it. `people` includes the leader, and `members` holds their names with the
+/// leader first.
 public struct KhatmaGroup: Equatable, Hashable, Identifiable, Sendable {
     public let id: Int64
     public let name: String
     public let role: Role
     public let people: Int
+    public let members: [String]
 
     public var leads: Bool { role == .leader }
 }

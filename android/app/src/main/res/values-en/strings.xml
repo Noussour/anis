@@ -172,6 +172,13 @@
     <string name="groups_new">New group</string>
     <string name="groups_empty_title">Finish a khatma together</string>
     <string name="group_people">People: %1$d</string>
+    <string name="group_role_leader">You lead it</string>
+    <string name="group_role_member">Member</string>
+    <plurals name="group_members">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <string name="group_more_members">+%1$d</string>
     <string name="group_name">Name of the group</string>
     <string name="group_create">Create the group</string>
     <string name="group_created">The group is created</string>

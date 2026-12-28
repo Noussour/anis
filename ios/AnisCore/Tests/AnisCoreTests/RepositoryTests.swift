@@ -127,6 +127,7 @@ struct RepositoryTests {
         let omar = try signUp("Omar").id
         let circle = try groups.create(named: "Family", by: omar)
         _ = try groups.add(email: "sara@example.org", to: circle, by: omar)
+        #expect(try groups.all(for: sara).first?.members == ["Omar", "Sara"])
         try groups.handOver(circle, to: sara, by: omar)
         #expect(try groups.find(circle, for: omar)?.role == .member)
         #expect(try groups.people(of: circle, for: sara).map(\.role) == [.leader, .member])

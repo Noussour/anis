@@ -15,6 +15,7 @@
         app:title="@string/groups_title" />
 
     <io.github.noussour.anis.ui.SceneList
+        android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

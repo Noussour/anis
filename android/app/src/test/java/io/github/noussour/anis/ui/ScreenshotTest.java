@@ -222,6 +222,41 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void groups() throws Exception {
         demoGroup();
+        long karim =
+                app.accounts()
+                        .signUp(
+                                "Karim Mansouri",
+                                "karim@example.org",
+                                "ramadan-2027".toCharArray(),
+                                "16",
+                                io.github.noussour.anis.domain.School.MALIKI);
+        app.accounts()
+                .signUp(
+                        "Leila Haddad",
+                        "leila@example.org",
+                        "ramadan-2027".toCharArray(),
+                        "16",
+                        io.github.noussour.anis.domain.School.MALIKI);
+        app.accounts()
+                .signUp(
+                        "Nadia Toumi",
+                        "nadia@example.org",
+                        "ramadan-2027".toCharArray(),
+                        "16",
+                        io.github.noussour.anis.domain.School.MALIKI);
+        app.accounts()
+                .signUp(
+                        "Omar Ziani",
+                        "omar@example.org",
+                        "ramadan-2027".toCharArray(),
+                        "16",
+                        io.github.noussour.anis.domain.School.MALIKI);
+        long neighbours = app.groups().create(karim, "Neighbours");
+        app.groups().add(karim, neighbours, "leila@example.org");
+        app.groups().add(karim, neighbours, "nadia@example.org");
+        app.groups().add(karim, neighbours, "omar@example.org");
+        app.groups().add(karim, neighbours, "sara@example.org");
+        app.accounts().logIn("sara@example.org", "ramadan-2027".toCharArray());
         draw("groups", new Intent(app, GroupsActivity.class));
     }
 

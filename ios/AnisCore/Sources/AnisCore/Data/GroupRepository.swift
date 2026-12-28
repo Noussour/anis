@@ -25,15 +25,20 @@ public struct GroupRepository: Sendable {
 
     public func all(for user: Int64) throws -> [KhatmaGroup] {
         try writer.read { db in
-            try Row.fetchAll(db, sql: Self.select + " ORDER BY g.name COLLATE NOCASE", arguments: [user])
-                .map(Self.group)
+            let rows = try Row.fetchAll(db, sql: Self.select + " ORDER BY g.name COLLATE NOCASE", arguments: [user])
+            let names = try Self.memberNames(db, of: rows.map { $0["id"] as Int64 })
+            return rows.map { Self.group($0, members: names[$0["id"]] ?? []) }
         }
     }
 
     /// Nil when the group does not exist or this person is not in it.
     public func find(_ group: Int64, for user: Int64) throws -> KhatmaGroup? {
         try writer.read { db in
-            try Row.fetchOne(db, sql: Self.select + " AND g.id = ?", arguments: [user, group]).map(Self.group)
+            guard let row = try Row.fetchOne(db, sql: Self.select + " AND g.id = ?", arguments: [user, group]) else {
+                return nil
+            }
+            let names = try Self.memberNames(db, of: [group])
+            return Self.group(row, members: names[group] ?? [])
         }
     }
 
@@ -131,9 +136,29 @@ public struct GroupRepository: Sendable {
         try db.execute(sql: "DELETE FROM membership WHERE group_id = ? AND user_id = ?", arguments: [group, user])
     }
 
-    private static func group(_ row: Row) -> KhatmaGroup {
+    private static func memberNames(_ db: Database, of groups: [Int64]) throws -> [Int64: [String]] {
+        guard !groups.isEmpty else { return [:] }
+        let placeholders = Array(repeating: "?", count: groups.count).joined(separator: ",")
+        let rows = try Row.fetchAll(
+            db,
+            sql: """
+                SELECT r.group_id, u.display_name FROM group_role r JOIN user u ON u.id = r.user_id
+                WHERE r.group_id IN (\(placeholders))
+                ORDER BY r.group_id, r.role, u.display_name COLLATE NOCASE
+                """,
+            arguments: StatementArguments(groups)
+        )
+        var names: [Int64: [String]] = [:]
+        for row in rows {
+            names[row[0], default: []].append(row[1])
+        }
+        return names
+    }
+
+    private static func group(_ row: Row, members: [String]) -> KhatmaGroup {
         KhatmaGroup(
-            id: row["id"], name: row["name"], role: Role(rawValue: row["role"]) ?? .member, people: row["people"])
+            id: row["id"], name: row["name"], role: Role(rawValue: row["role"]) ?? .member,
+            people: row["people"], members: members)
     }
 
     private func change<Value>(_ group: Int64, by user: Int64, _ work: (Database) throws -> Value) throws -> Value {

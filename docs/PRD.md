@@ -136,6 +136,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-020 (Must, Android; Should, iPhone) Create and manage.** The app shall let a logged-in person create a group, add accounts that exist on this phone, remove members, and hand over the leadership.
 - AC-020-1: After a handover the former leader is a member.
+- AC-020-2: In the groups list, each group shows the person's role, the number of members and up to three member initial badges (two initials and "+N" when more than three).
 
 **FR-021 (Should, Android) Share.** When the person taps Share, the app shall export the plan to a text file and open the system share sheet.
 
