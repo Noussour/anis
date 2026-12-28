@@ -114,7 +114,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-010-4: A daily khatma never speaks of nights, prayer, rak'at or Ramadan, and never shows the notice of FR-050.
 
 **FR-011 (Must, both) List.** The app shall list the person's khatmas with name, type, status, dates and progress. An empty list explains what a khatma is and offers to create one.
-- AC-011-1: When an active khatma is in progress and no filter is active, it stands at the top in a night sky with its progress, tonight's verses and a button to pray or read; the other khatmas follow below.
+- AC-011-1: When an active khatma is in progress and no filter is active, it stands at the top in a night sky with its progress, tonight's verses and a button to pray or read; the other khatmas follow below. The sky scrolls away with a list that is longer than the screen.
 
 **FR-012 (Must, both) Details.** The app shall show each night's start, stop and pages, each rak'a's stop, and what was really recited.
 - AC-012-1: Under a night, the next two nights are listed with their verses and their day. A tap opens one, also when its moon is in the next month.

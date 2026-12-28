@@ -1,10 +1,13 @@
 package io.github.noussour.anis.ui.khatma;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -95,6 +98,66 @@ public class KhatmasActivityTest {
                 assertEquals(2, list.getAdapter().getCount());
             });
         }
+    }
+
+    /** AC-011-1: the sky leaves room for a long list, and nothing moves above a short one. */
+    @Test
+    public void theSkyScrollsAwayWithALongListOnly() throws Exception {
+        create("Ramadan 1448");
+        create("Ramadan 1449");
+        assertEquals(0, topOfTheSkyAfterADrag());
+        for (int year = 1450; year < 1465; year++) {
+            create("Ramadan " + year);
+        }
+        assertTrue(topOfTheSkyAfterADrag() < 0);
+    }
+
+    private void create(String name) throws Exception {
+        int last = app.quran().mushaf().last();
+        app.khatmas()
+                .create(
+                        user,
+                        new KhatmaDraft(
+                                name,
+                                KhatmaKind.TARAWIH,
+                                0,
+                                LocalDate.of(2027, 2, 7),
+                                29,
+                                8,
+                                0,
+                                last,
+                                ""));
+    }
+
+    /** A finger moves up over the list. */
+    private int topOfTheSkyAfterADrag() throws Exception {
+        int[] top = new int[1];
+        try (ActivityScenario<KhatmasActivity> screen =
+                ActivityScenario.launch(new Intent(app, KhatmasActivity.class))) {
+            waitForWork();
+            screen.onActivity(activity -> {
+                View list = activity.findViewById(R.id.khatmas);
+                int[] place = new int[2];
+                list.getLocationInWindow(place);
+                View window = activity.getWindow().getDecorView();
+                float x = place[0] + list.getWidth() / 2f;
+                float y = place[1] + 60;
+                long start = SystemClock.uptimeMillis();
+                touch(window, start, MotionEvent.ACTION_DOWN, x, y);
+                for (int moved = 20; moved <= 200; moved += 20) {
+                    touch(window, start, MotionEvent.ACTION_MOVE, x, y - moved);
+                }
+                touch(window, start, MotionEvent.ACTION_CANCEL, x, y - 200);
+                top[0] = activity.findViewById(R.id.hero_bar).getTop();
+            });
+        }
+        return top[0];
+    }
+
+    private static void touch(View window, long start, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x, y, 0);
+        window.dispatchTouchEvent(event);
+        event.recycle();
     }
 
     private void waitForWork() throws Exception {

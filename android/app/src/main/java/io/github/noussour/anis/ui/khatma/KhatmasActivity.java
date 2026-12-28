@@ -15,6 +15,7 @@ import android.widget.AdapterView;
 import android.widget.ListView;
 import androidx.annotation.Nullable;
 import androidx.core.os.BundleCompat;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
@@ -107,6 +108,8 @@ public class KhatmasActivity extends MemberScreen {
             opened = 0;
         }
         views.khatmas.setAdapter(adapter);
+        views.khatmas.addOnLayoutChangeListener(
+                (list, l, t, r, b, oldL, oldT, oldR, oldB) -> list.post(this::letSkyScroll));
         views.khatmas.setOnItemClickListener((list, row, position, id) -> {
             if (beside == null) {
                 KhatmaActivity.open(this, id);
@@ -374,6 +377,30 @@ public class KhatmasActivity extends MemberScreen {
         views.clear.setVisibility(filtered ? View.VISIBLE : View.GONE);
         if (beside != null) {
             showDetail(khatmas);
+        }
+    }
+
+    /** The sky leaves with a list that is longer than its place, and stays above a short one. */
+    private void letSkyScroll() {
+        ListView list = views.khatmas;
+        int rows = list.getChildCount();
+        boolean isLong = rows < list.getCount();
+        if (!isLong && rows > 0) {
+            int content = list.getChildAt(rows - 1).getBottom() - list.getChildAt(0).getTop();
+            int above = views.hero.getHeight() + ((View) list.getParent()).getTop();
+            isLong =
+                    content + list.getPaddingTop() + list.getPaddingBottom()
+                            > views.listPage.getHeight() - above;
+        }
+        AppBarLayout.LayoutParams sky = (AppBarLayout.LayoutParams) views.hero.getLayoutParams();
+        int flags =
+                isLong
+                        ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                        : AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL;
+        if (sky.getScrollFlags() != flags) {
+            sky.setScrollFlags(flags);
+            views.hero.setLayoutParams(sky);
+            views.heroBar.setExpanded(true, false);
         }
     }
 

@@ -37,354 +37,371 @@
                 app:icon="@drawable/ic_plus" />
         </io.github.noussour.anis.ui.sky.NightScene>
 
-        <LinearLayout
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/list_page"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical">
+            android:layout_height="match_parent">
 
-            <!-- The active khatma in progress, above the search and the rest of the list. -->
-            <io.github.noussour.anis.ui.sky.NightScene
-                android:id="@+id/hero"
+            <!-- The active khatma in progress. It scrolls away with a long list, and the search stays. -->
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/hero_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-                app:stars="false"
-                tools:visibility="visible">
+                android:background="@null"
+                app:elevation="0dp"
+                app:liftOnScroll="false">
+
+                <io.github.noussour.anis.ui.sky.NightScene
+                    android:id="@+id/hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:stars="false"
+                    tools:visibility="visible">
+
+                    <io.github.noussour.anis.ui.Column
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:maxWidth="@dimen/width_readable"
+                        android:paddingHorizontal="@dimen/space_5"
+                        android:paddingTop="@dimen/space_4">
+
+                        <LinearLayout
+                            android:id="@+id/hero_info"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingVertical="@dimen/space_1">
+
+                            <com.google.android.material.progressindicator.CircularProgressIndicator
+                                android:id="@+id/hero_progress"
+                                style="@style/Widget.Anis.Ring"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no"
+                                app:indicatorColor="@color/anis_sky_accent"
+                                app:indicatorSize="64dp"
+                                app:trackColor="@color/anis_sky_line"
+                                tools:progress="14" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/space_4"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/hero_label"
+                                    style="@style/Widget.Anis.Text.Sky.Label"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAlignment="viewStart"
+                                    tools:text="@string/night_of" />
+
+                                <TextView
+                                    android:id="@+id/hero_name"
+                                    style="@style/Widget.Anis.Text.Sky.Title"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_1"
+                                    android:textAlignment="viewStart"
+                                    tools:text="@string/khatma_default_name" />
+
+                                <TextView
+                                    android:id="@+id/hero_range"
+                                    style="@style/Widget.Anis.Text.Sky"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_1"
+                                    android:textAlignment="viewStart"
+                                    tools:text="@string/place" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <io.github.noussour.anis.ui.Column
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:maxWidth="@dimen/width_button">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/hero_pray"
+                                style="@style/Widget.Anis.Button.Accent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/home_pray"
+                                app:icon="@drawable/ic_arch" />
+                        </io.github.noussour.anis.ui.Column>
+                    </io.github.noussour.anis.ui.Column>
+                </io.github.noussour.anis.ui.sky.NightScene>
+            </com.google.android.material.appbar.AppBarLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
                 <io.github.noussour.anis.ui.Column
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:maxWidth="@dimen/width_readable"
-                    android:paddingHorizontal="@dimen/space_5"
-                    android:paddingTop="@dimen/space_4">
+                    android:maxWidth="@dimen/width_readable">
 
                     <LinearLayout
-                        android:id="@+id/hero_info"
+                        android:id="@+id/tools"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:baselineAligned="false"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingVertical="@dimen/space_1">
+                        android:paddingHorizontal="@dimen/space_5"
+                        android:paddingVertical="@dimen/space_3">
 
-                        <com.google.android.material.progressindicator.CircularProgressIndicator
-                            android:id="@+id/hero_progress"
-                            style="@style/Widget.Anis.Ring"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:importantForAccessibility="no"
-                            app:indicatorColor="@color/anis_sky_accent"
-                            app:indicatorSize="64dp"
-                            app:trackColor="@color/anis_sky_line"
-                            tools:progress="14" />
-
-                        <LinearLayout
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/search_layout"
+                            style="@style/Widget.Anis.Search"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_4"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_weight="1">
 
-                            <TextView
-                                android:id="@+id/hero_label"
-                                style="@style/Widget.Anis.Text.Sky.Label"
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/search"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textAlignment="viewStart"
-                                tools:text="@string/night_of" />
+                                android:ellipsize="end"
+                                android:hint="@string/khatmas_search"
+                                android:imeOptions="actionSearch"
+                                android:importantForAutofill="no"
+                                android:inputType="text" />
+                        </com.google.android.material.textfield.TextInputLayout>
 
-                            <TextView
-                                android:id="@+id/hero_name"
-                                style="@style/Widget.Anis.Text.Sky.Title"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1"
-                                android:textAlignment="viewStart"
-                                tools:text="@string/khatma_default_name" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/filter"
+                            style="@style/Widget.Anis.Button.Icon"
+                            android:layout_width="@dimen/size_touch"
+                            android:layout_height="@dimen/size_touch"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:checkable="true"
+                            android:contentDescription="@string/khatmas_filter"
+                            app:icon="@drawable/ic_filter" />
 
-                            <TextView
-                                android:id="@+id/hero_range"
-                                style="@style/Widget.Anis.Text.Sky"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1"
-                                android:textAlignment="viewStart"
-                                tools:text="@string/place" />
-                        </LinearLayout>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/create"
+                            style="@style/Widget.Anis.Button.Step"
+                            android:layout_width="@dimen/size_touch"
+                            android:layout_height="@dimen/size_touch"
+                            android:contentDescription="@string/khatmas_new"
+                            app:icon="@drawable/ic_plus" />
                     </LinearLayout>
 
-                    <io.github.noussour.anis.ui.Column
+                    <!-- Scrolls when very large text makes it higher than the screen. -->
+                    <ScrollView
+                        android:id="@+id/filters"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center_horizontal"
-                        android:layout_marginTop="@dimen/space_4"
-                        android:maxWidth="@dimen/width_button">
+                        android:visibility="gone"
+                        tools:visibility="visible">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/hero_pray"
-                            style="@style/Widget.Anis.Button.Accent"
+                        <GridLayout
+                            android:id="@+id/filter_grid"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/home_pray"
-                            app:icon="@drawable/ic_arch" />
-                    </io.github.noussour.anis.ui.Column>
+                            android:columnCount="2"
+                            android:paddingHorizontal="@dimen/space_3"
+                            android:paddingTop="@dimen/space_2"
+                            android:paddingBottom="@dimen/space_3">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill"
+                                android:layout_margin="@dimen/space_1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Widget.Anis.Text.Caption"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:labelFor="@id/type"
+                                    android:text="@string/filter_type" />
+
+                                <Spinner
+                                    android:id="@+id/type"
+                                    style="@style/Widget.Anis.Spinner"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_1" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill"
+                                android:layout_margin="@dimen/space_1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Widget.Anis.Text.Caption"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:labelFor="@id/status"
+                                    android:text="@string/filter_status" />
+
+                                <Spinner
+                                    android:id="@+id/status"
+                                    style="@style/Widget.Anis.Spinner"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_1" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/from"
+                                style="@style/Widget.Anis.Button.Quiet"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill_horizontal"
+                                android:layout_margin="@dimen/space_1"
+                                android:text="@string/filter_from"
+                                app:icon="@drawable/ic_calendar" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/to"
+                                style="@style/Widget.Anis.Button.Quiet"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill_horizontal"
+                                android:layout_margin="@dimen/space_1"
+                                android:text="@string/filter_to"
+                                app:icon="@drawable/ic_calendar" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill"
+                                android:layout_margin="@dimen/space_1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/Widget.Anis.Text.Caption"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:labelFor="@id/sort"
+                                    android:text="@string/filter_sort" />
+
+                                <Spinner
+                                    android:id="@+id/sort"
+                                    style="@style/Widget.Anis.Spinner"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_1" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/direction"
+                                style="@style/Widget.Anis.Button.Quiet"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:layout_gravity="fill_horizontal|bottom"
+                                android:layout_margin="@dimen/space_1"
+                                android:text="@string/sort_descending"
+                                app:icon="@drawable/ic_sort" />
+
+                        </GridLayout>
+                    </ScrollView>
                 </io.github.noussour.anis.ui.Column>
-            </io.github.noussour.anis.ui.sky.NightScene>
 
-            <io.github.noussour.anis.ui.Column
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:maxWidth="@dimen/width_readable">
-
-                <LinearLayout
-                    android:id="@+id/tools"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/space_5"
-                    android:paddingVertical="@dimen/space_3">
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/search_layout"
-                        style="@style/Widget.Anis.Search"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/search"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:hint="@string/khatmas_search"
-                            android:imeOptions="actionSearch"
-                            android:importantForAutofill="no"
-                            android:inputType="text" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/filter"
-                        style="@style/Widget.Anis.Button.Icon"
-                        android:layout_width="@dimen/size_touch"
-                        android:layout_height="@dimen/size_touch"
-                        android:layout_marginStart="@dimen/space_2"
-                        android:checkable="true"
-                        android:contentDescription="@string/khatmas_filter"
-                        app:icon="@drawable/ic_filter" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/create"
-                        style="@style/Widget.Anis.Button.Step"
-                        android:layout_width="@dimen/size_touch"
-                        android:layout_height="@dimen/size_touch"
-                        android:contentDescription="@string/khatmas_new"
-                        app:icon="@drawable/ic_plus" />
-                </LinearLayout>
-
-                <!-- Scrolls when very large text makes it higher than the screen. -->
-                <ScrollView
-                    android:id="@+id/filters"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <GridLayout
-                        android:id="@+id/filter_grid"
+                    <io.github.noussour.anis.ui.ReadableList
+                        android:id="@+id/khatmas"
+                        style="@style/Widget.Anis.List"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:columnCount="2"
-                        android:paddingHorizontal="@dimen/space_3"
-                        android:paddingTop="@dimen/space_2"
-                        android:paddingBottom="@dimen/space_3">
+                        android:layout_height="match_parent"
+                        android:divider="@drawable/divider_row"
+                        android:dividerHeight="@dimen/stroke_hairline"
+                        android:nestedScrollingEnabled="true"
+                        tools:listitem="@layout/item_khatma" />
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill"
-                            android:layout_margin="@dimen/space_1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Widget.Anis.Text.Caption"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:labelFor="@id/type"
-                                android:text="@string/filter_type" />
-
-                            <Spinner
-                                android:id="@+id/type"
-                                style="@style/Widget.Anis.Spinner"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill"
-                            android:layout_margin="@dimen/space_1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Widget.Anis.Text.Caption"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:labelFor="@id/status"
-                                android:text="@string/filter_status" />
-
-                            <Spinner
-                                android:id="@+id/status"
-                                style="@style/Widget.Anis.Spinner"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1" />
-                        </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/from"
-                            style="@style/Widget.Anis.Button.Quiet"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill_horizontal"
-                            android:layout_margin="@dimen/space_1"
-                            android:text="@string/filter_from"
-                            app:icon="@drawable/ic_calendar" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/to"
-                            style="@style/Widget.Anis.Button.Quiet"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill_horizontal"
-                            android:layout_margin="@dimen/space_1"
-                            android:text="@string/filter_to"
-                            app:icon="@drawable/ic_calendar" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill"
-                            android:layout_margin="@dimen/space_1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                style="@style/Widget.Anis.Text.Caption"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:labelFor="@id/sort"
-                                android:text="@string/filter_sort" />
-
-                            <Spinner
-                                android:id="@+id/sort"
-                                style="@style/Widget.Anis.Spinner"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_1" />
-                        </LinearLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/direction"
-                            style="@style/Widget.Anis.Button.Quiet"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill_horizontal|bottom"
-                            android:layout_margin="@dimen/space_1"
-                            android:text="@string/sort_descending"
-                            app:icon="@drawable/ic_sort" />
-
-                    </GridLayout>
-                </ScrollView>
-            </io.github.noussour.anis.ui.Column>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1">
-
-                <io.github.noussour.anis.ui.ReadableList
-                    android:id="@+id/khatmas"
-                    style="@style/Widget.Anis.List"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:divider="@drawable/divider_row"
-                    android:dividerHeight="@dimen/stroke_hairline"
-                    tools:listitem="@layout/item_khatma" />
-
-                <ScrollView
-                    android:id="@+id/empty"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:fillViewport="true"
-                    android:visibility="gone">
-
-                    <io.github.noussour.anis.ui.Column
+                    <ScrollView
+                        android:id="@+id/empty"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:layout_gravity="center_horizontal"
-                        android:maxWidth="@dimen/width_form"
-                        android:padding="@dimen/space_6">
+                        android:layout_height="match_parent"
+                        android:fillViewport="true"
+                        android:visibility="gone">
 
-                        <ImageView
-                            android:id="@+id/empty_art"
-                            android:layout_width="240dp"
-                            android:layout_height="200dp"
-                            android:importantForAccessibility="no"
-                            app:srcCompat="@drawable/art_empty_khatma" />
-
-                        <TextView
-                            android:id="@+id/empty_title"
-                            style="@style/Widget.Anis.Text.Heading"
+                        <io.github.noussour.anis.ui.Column
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
-                            android:text="@string/khatmas_first"
-                            android:textAlignment="center" />
+                            android:gravity="center"
+                            android:layout_gravity="center_horizontal"
+                            android:maxWidth="@dimen/width_form"
+                            android:padding="@dimen/space_6">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/empty_create"
-                            style="@style/Widget.Anis.Button.Accent"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_5"
-                            android:text="@string/khatmas_new" />
+                            <ImageView
+                                android:id="@+id/empty_art"
+                                android:layout_width="240dp"
+                                android:layout_height="200dp"
+                                android:importantForAccessibility="no"
+                                app:srcCompat="@drawable/art_empty_khatma" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/example"
-                            style="@style/Widget.Anis.Button.Quiet"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_2"
-                            android:text="@string/home_example"
-                            android:visibility="gone"
-                            app:icon="@drawable/ic_moon" />
+                            <TextView
+                                android:id="@+id/empty_title"
+                                style="@style/Widget.Anis.Text.Heading"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_4"
+                                android:text="@string/khatmas_first"
+                                android:textAlignment="center" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/clear"
-                            style="@style/Widget.Anis.Button.Quiet"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_4"
-                            android:text="@string/khatmas_clear" />
-                    </io.github.noussour.anis.ui.Column>
-                </ScrollView>
-            </FrameLayout>
-        </LinearLayout>
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/empty_create"
+                                style="@style/Widget.Anis.Button.Accent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_5"
+                                android:text="@string/khatmas_new" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/example"
+                                style="@style/Widget.Anis.Button.Quiet"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_2"
+                                android:text="@string/home_example"
+                                android:visibility="gone"
+                                app:icon="@drawable/ic_moon" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/clear"
+                                style="@style/Widget.Anis.Button.Quiet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_4"
+                                android:text="@string/khatmas_clear" />
+                        </io.github.noussour.anis.ui.Column>
+                    </ScrollView>
+                </FrameLayout>
+            </LinearLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
     </io.github.noussour.anis.ui.SceneList>
 
     <!-- What was opened in the list, in a window that has room for both. -->
