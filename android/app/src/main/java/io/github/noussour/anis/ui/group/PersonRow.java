@@ -1,15 +1,13 @@
 package io.github.noussour.anis.ui.group;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ItemPersonBinding;
 import io.github.noussour.anis.domain.Role;
 import io.github.noussour.anis.ui.Words;
 
-/** Fills the row shared by the list of groups and the list of people. */
+/** Fills the row of a person. */
 final class PersonRow {
     private PersonRow() {}
 
@@ -23,14 +21,9 @@ final class PersonRow {
         return views;
     }
 
-    /** {@code people} is 0 for a person. */
-    static void fill(ItemPersonBinding views, String name, Role role, int people) {
-        Context context = views.getRoot().getContext();
+    static void fill(ItemPersonBinding views, String name, Role role) {
         views.initial.setText(Words.initial(name));
         views.name.setText(name);
         views.role.setVisibility(role == Role.LEADER ? View.VISIBLE : View.GONE);
-        views.people.setVisibility(people == 0 ? View.GONE : View.VISIBLE);
-        views.people.setText(new Words(context).number(people));
-        views.people.setContentDescription(context.getString(R.string.group_people, people));
     }
 }

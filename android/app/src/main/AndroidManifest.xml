@@ -58,7 +58,7 @@
         <activity
             android:name=".ui.account.ProfileActivity"
             android:exported="false"
-            android:label="@string/profile_title" />
+            android:label="@string/section_profile" />
 
         <activity
             android:name=".ui.account.EditProfileActivity"
@@ -73,7 +73,7 @@
         <activity
             android:name=".ui.khatma.KhatmasActivity"
             android:exported="false"
-            android:label="@string/khatmas_title" />
+            android:label="@string/section_khatmas" />
 
         <activity
             android:name=".ui.khatma.KhatmaActivity"

@@ -97,11 +97,11 @@ struct ReaderView: View {
                 Button {
                     changesSize = true
                 } label: {
-                    IconLabel("settings.readingSize", .iconTextSize)
+                    IconLabel("reader.size", .iconTextSize)
                 }
                 .popover(isPresented: $changesSize) {
                     SizeSlider(
-                        title: "settings.readingSize", value: $preferences.readingSize, range: Preferences.readingSizes
+                        title: "reader.size", value: $preferences.readingSize, range: Preferences.readingSizes
                     )
                     .foregroundStyle(Color(.anisText))
                     .frame(minWidth: 280)
@@ -133,7 +133,11 @@ struct ReaderView: View {
             voice.stop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
-        .alert("reader.voiceRefused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
+        .alert("microphone.refused", isPresented: $isRefused) {
+            Button("action.close", role: .cancel) {}
+        } message: {
+            Text("reader.voiceRefused")
+        }
     }
 
     // MARK: Ribbon

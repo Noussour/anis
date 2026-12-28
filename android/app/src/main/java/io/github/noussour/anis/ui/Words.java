@@ -189,7 +189,8 @@ public final class Words {
     public void showRakaat(TextView view, int rakaat) {
         view.setVisibility(rakaat == 0 ? View.GONE : View.VISIBLE);
         view.setText(number(rakaat));
-        view.setContentDescription(context.getString(R.string.rakaat_count, rakaat));
+        view.setContentDescription(
+                context.getResources().getQuantityString(R.plurals.rakaat_count, rakaat, rakaat));
     }
 
     public String city(City city) {

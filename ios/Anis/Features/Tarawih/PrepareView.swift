@@ -113,6 +113,8 @@ struct PrepareView: View {
         .alert(isEveryday ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
             if isEveryday { Button("tarawih.start") { open() }.accessibilityIdentifier("tarawih.start") }
             Button("action.close", role: .cancel) {}
+        } message: {
+            if !isEveryday { Text("microphone.refusedBody") }
         }
         .alert(noticeTitle, isPresented: $explains) {
             Button("action.close", role: .cancel) {}

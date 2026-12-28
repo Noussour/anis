@@ -59,7 +59,7 @@ struct GroupsView: View {
         .navigationTitle("groups.title")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: app.changes) { await load() }
-        .nameAlert("groups.new", isPresented: $creates) { name in
+        .nameAlert("groups.new", action: "group.create", isPresented: $creates) { name in
             guard let user = app.account?.id else { return }
             _ = try await app.write { try $0.groups.create(named: name, by: user) }
         }
@@ -167,7 +167,7 @@ struct GroupView: View {
                             Button {
                                 question = .remove(person)
                             } label: {
-                                IconLabel("group.remove", .iconTrash)
+                                IconLabel("action.remove", .iconTrash)
                             }
                             .tint(Color(.anisDanger))
                         }
@@ -199,9 +199,9 @@ struct GroupView: View {
         ) { question in
             Button(verb(question), role: question.isHandOver ? nil : .destructive) { Task { await answer(question) } }
         } message: {
-            if case .delete = $0 { Text("group.deleteBody") }
+            Text(consequence($0))
         }
-        .nameAlert("group.rename", isPresented: $renames) { name in
+        .nameAlert("group.rename", action: "action.save", isPresented: $renames) { name in
             guard let user = app.account?.id else { return }
             try await app.write { try $0.groups.rename(id, to: name, by: user) }
         }
@@ -251,7 +251,7 @@ struct GroupView: View {
                 Button(role: .destructive) {
                     question = .delete
                 } label: {
-                    IconLabel("action.delete", .iconTrash)
+                    IconLabel("group.delete", .iconTrash)
                 }
             } else {
                 Button(role: .destructive) {
@@ -275,9 +275,19 @@ struct GroupView: View {
         }
     }
 
+    private func consequence(_ question: Question) -> LocalizedStringKey {
+        switch question {
+        case .remove: "group.removeBody"
+        case .handOver: "group.handOverBody"
+        case .leave: "group.leaveBody"
+        case .delete: "group.deleteBody"
+        }
+    }
+
     private func verb(_ question: Question) -> LocalizedStringKey {
         switch question {
-        case .remove: "group.remove"
+        // One word: the system cuts a longer one in two at the largest text size.
+        case .remove: "action.remove"
         case .handOver: "group.handOver"
         case .leave: "group.leave"
         case .delete: "action.delete"
@@ -353,16 +363,18 @@ private struct AddMemberView: View {
 }
 
 extension View {
-    /// Asks for one name in a system alert.
+    /// Asks for the name of a group in a system alert.
     fileprivate func nameAlert(
-        _ title: LocalizedStringKey, isPresented: Binding<Bool>, save: @escaping (String) async throws -> Void
+        _ title: LocalizedStringKey, action: LocalizedStringKey, isPresented: Binding<Bool>,
+        save: @escaping (String) async throws -> Void
     ) -> some View {
-        modifier(NameAlert(title: title, isPresented: isPresented, save: save))
+        modifier(NameAlert(title: title, action: action, isPresented: isPresented, save: save))
     }
 }
 
 private struct NameAlert: ViewModifier {
     let title: LocalizedStringKey
+    let action: LocalizedStringKey
     @Binding var isPresented: Bool
     let save: (String) async throws -> Void
     @State private var name = ""
@@ -371,8 +383,8 @@ private struct NameAlert: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(title, isPresented: $isPresented) {
-                TextField("account.name", text: $name)
-                Button("action.save") {
+                TextField("group.name", text: $name)
+                Button(action) {
                     let name = name
                     self.name = ""
                     Task {

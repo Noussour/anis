@@ -59,9 +59,10 @@ test-ios-screens: quran voice ## Use the iPhone app like a person, in a Simulato
 test-android: quran voice ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest
 
-check: ## Fail when a generated file is stale
+check: ## Fail when a generated file is stale or the two apps use different words
 	@python3 scripts/build_design.py --check
 	@python3 scripts/build_fixtures.py --check
+	@python3 scripts/check_wording.py
 
 lint: lint-ios lint-android ## Android Lint, Java format and Swift format
 

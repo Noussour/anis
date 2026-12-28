@@ -292,7 +292,10 @@ public class KhatmaFormActivity extends MemberScreen {
 
     private void showDate(LocalDate date) {
         firstEvening = date;
-        views.firstEvening.setText(new Words(this).day(date));
+        String day = new Words(this).day(date);
+        views.firstEvening.setText(day);
+        views.firstEvening.setContentDescription(
+                getString(R.string.two_facts, getString(R.string.khatma_first_evening), day));
     }
 
     private void submit() {
