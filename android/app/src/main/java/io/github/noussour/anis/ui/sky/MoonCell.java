@@ -18,6 +18,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.Schedule.State;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Words;
 
 /**
@@ -27,7 +28,13 @@ import io.github.noussour.anis.ui.Words;
 @SuppressLint("ViewConstructor") // Only made in code, one for each night.
 public final class MoonCell extends AppCompatTextView {
     private static final float MOON = 34;
+    private static final float LARGEST_MOON = 80;
+
+    /** Above the night, where larger moons would push it out of a window that is not high. */
+    private static final float LARGEST_MOON_ABOVE = 44;
+
     private static final float RING_GAP = 5;
+    private static final float EDGE = 4;
 
     private final MoonPainter painter = new MoonPainter();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -35,11 +42,17 @@ public final class MoonCell extends AppCompatTextView {
     private final Drawable tick;
     private final State state;
     private final double phase;
+    private final float largest;
 
-    public MoonCell(Context context, KhatmaKind kind, int night, State state, Moon moon) {
+    /** It grows with its column, so a month fills the sky of a tablet too. */
+    private float moon = sp(MOON);
+
+    public MoonCell(
+            Context context, KhatmaKind kind, int night, State state, Moon moon, boolean beside) {
         super(context);
         this.state = state;
         phase = moon.phase();
+        largest = beside || Room.isHigh(context) ? LARGEST_MOON : LARGEST_MOON_ABOVE;
         tick = AppCompatResources.getDrawable(context, R.drawable.ic_check).mutate();
         tick.setTint(context.getColor(R.color.anis_on_sky_accent));
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Anis_Caption);
@@ -48,13 +61,23 @@ public final class MoonCell extends AppCompatTextView {
         setText(new Words(context).number(night));
         setGravity(Gravity.CENTER_HORIZONTAL);
         setTextAlignment(TEXT_ALIGNMENT_GRAVITY);
-        int edge = Math.round(dp(4));
-        setPadding(0, Math.round(edge + ring() + dp(2)), 0, edge);
         setContentDescription(
                 context.getString(
                         R.string.two_facts,
                         new Words(context).part(kind, night),
                         context.getString(name(kind, state))));
+    }
+
+    @Override
+    protected void onMeasure(int widthSpec, int heightSpec) {
+        float room = MeasureSpec.getSize(widthSpec) - dp(2 * (RING_GAP + EDGE));
+        moon = Math.max(sp(MOON), Math.min(room, sp(largest)));
+        int edge = Math.round(dp(EDGE));
+        int top = Math.round(edge + ring() + dp(2));
+        if (top != getPaddingTop()) {
+            setPadding(0, top, 0, edge);
+        }
+        super.onMeasure(widthSpec, heightSpec);
     }
 
     /** What a screen reader says, and the title of a part without verses. */
@@ -78,8 +101,8 @@ public final class MoonCell extends AppCompatTextView {
             canvas.drawRoundRect(0, 0, getWidth(), getHeight(), corner, corner, paint);
         }
         float x = getWidth() / 2f;
-        float y = dp(4) + ring() / 2;
-        float radius = sp(MOON) / 2;
+        float y = dp(EDGE) + ring() / 2;
+        float radius = moon / 2;
         if (state == State.MISSED || state == State.FREE) {
             stroke(R.color.anis_on_sky_muted, 1.5f);
             paint.setPathEffect(dashes);
@@ -101,7 +124,7 @@ public final class MoonCell extends AppCompatTextView {
 
     private void drawTick(Canvas canvas, float x, float y, float radius) {
         boolean rightToLeft = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        float badge = dp(8);
+        float badge = dp(8) + (moon - sp(MOON)) / 10;
         float badgeX = x + (rightToLeft ? -radius : radius) * 0.85f;
         float badgeY = y + radius * 0.85f;
         paint.setStyle(Paint.Style.FILL);
@@ -109,7 +132,7 @@ public final class MoonCell extends AppCompatTextView {
         canvas.drawCircle(badgeX, badgeY, badge + dp(1.5f), paint);
         paint.setColor(colour(R.color.anis_sky_accent));
         canvas.drawCircle(badgeX, badgeY, badge, paint);
-        int half = Math.round(dp(5.5f));
+        int half = Math.round(badge * 0.7f);
         tick.setBounds(
                 Math.round(badgeX) - half,
                 Math.round(badgeY) - half,
@@ -125,7 +148,7 @@ public final class MoonCell extends AppCompatTextView {
     }
 
     private float ring() {
-        return sp(MOON) + dp(2 * RING_GAP);
+        return moon + dp(2 * RING_GAP);
     }
 
     private int colour(int resource) {

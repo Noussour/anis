@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.khatma;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -20,6 +21,7 @@ import io.github.noussour.anis.domain.Progress;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.LargeText;
+import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.sky.MoonCell;
@@ -37,6 +39,11 @@ final class KhatmaPane {
 
     /** A longer plan is shown one month at a time, so what was chosen stays close to its moon. */
     private static final int MONTH = 30;
+
+    /** A week in a row beside the night, and three rows of ten above it in a wide window. */
+    private static final int WEEK = 7;
+
+    private static final int TEN = 10;
 
     /** Enough to see what comes. The moons show the others. */
     private static final int AFTER = 2;
@@ -70,6 +77,11 @@ final class KhatmaPane {
         this.onChanged = onChanged;
         LargeText.stack(views.facts);
         LargeText.stack(views.night);
+        Context room = views.getRoot().getContext(); // Beside a list, only what the list leaves.
+        if (!Room.isLow(room)) {
+            boolean high = Room.isTall(room) || views.panes.isBeside();
+            views.nights.setMaxColumns(high ? WEEK : TEN);
+        }
         views.toolbar.setOnMenuItemClickListener(this::onAction);
         views.pray.setOnClickListener(view -> PrepareActivity.open(screen, khatmaId));
         views.earlier.setOnClickListener(view -> showMonth(first - MONTH));
@@ -211,7 +223,8 @@ final class KhatmaPane {
                             state.khatma().kind(),
                             entry.night(),
                             entry.state(),
-                            moon);
+                            moon,
+                            views.panes.isBeside());
             cell.setSelected(entry.night() == chosen);
             cell.setOnClickListener(view -> choose(entry.night()));
             views.nights.addView(cell);

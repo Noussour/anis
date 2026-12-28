@@ -1,6 +1,7 @@
 package io.github.noussour.anis.ui.khatma;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Intent;
@@ -22,6 +23,7 @@ import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.annotation.Config;
 
 /** Tests of the khatma screen on a real database. */
 @RunWith(AndroidJUnit4.class)
@@ -40,6 +42,37 @@ public class KhatmaActivityTest {
                                 "correct horse".toCharArray(),
                                 "16",
                                 School.MALIKI);
+    }
+
+    /** AC-012-2: a week in a row on a tablet, and moons larger than on a phone. */
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-land-mdpi")
+    public void moonsFillTheSkyOfATablet() throws Exception {
+        long khatma =
+                app.khatmas()
+                        .create(
+                                user,
+                                new KhatmaDraft(
+                                        "Ramadan",
+                                        KhatmaKind.TARAWIH,
+                                        0,
+                                        LocalDate.of(2027, 2, 7),
+                                        29,
+                                        8,
+                                        0,
+                                        app.quran().mushaf().last(),
+                                        ""));
+        try (ActivityScenario<KhatmaActivity> screen =
+                ActivityScenario.launch(
+                        new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma))) {
+            waitForWork();
+            screen.onActivity(activity -> {
+                ViewGroup moons = activity.findViewById(R.id.nights);
+                assertEquals(moons.getChildAt(0).getTop(), moons.getChildAt(6).getTop());
+                assertTrue(moons.getChildAt(7).getTop() > moons.getChildAt(6).getTop());
+                assertTrue(moons.getHeight() > activity.getWindow().getDecorView().getHeight() / 2);
+            });
+        }
     }
 
     /**

@@ -33,6 +33,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A18 Khatma next nights.** AC-012-1: "Log it" beside the night, and the next two nights listed under it with their verses and day. Drawn in Docker, not yet seen on a phone
 - [x] **A19 Khatmas hero header.** AC-011-1: active khatma in the night sky at the top of the list with its gold action, remaining khatmas below. Drawn in Docker, not yet seen on a phone
 - [x] **A20 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Drawn in Docker, not yet seen on a phone
+- [x] **A21 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Drawn in Docker, not yet seen on a tablet
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
@@ -52,9 +53,10 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I12 One scene on its side.** The night fills the window, with a panel for lists, forms and details. Tried in the Simulator on a large iPhone, not on an iPad
 - [x] **I13 The sky follows the prayer.** AC-081-7: dawn, day, dusk and night on home. Tried in the Simulator
 - [x] **I14 Before a prayer, one view.** AC-050-3 and AC-050-4: the distance under the text, then the surahs, then the notice. Tried in the Simulator
-- [x] **I15 Khatma next nights.** AC-012-1: "Log it" beside the night, and the next two nights listed under it with their verses and day. Built and verified with AnisCore tests
-- [x] **I16 Khatmas hero header.** AC-011-1: active khatma in the night sky at the top of the list with its gold action, remaining khatmas below. Built and verified with AnisCore tests
-- [x] **I17 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Built and verified with AnisCore tests
+- [x] **I15 Khatma next nights.** AC-012-1: "Log it" beside the night, and the next two nights listed under it with their verses and day. Tried in the Simulator
+- [x] **I16 Khatmas hero header.** AC-011-1: active khatma in the night sky at the top of the list with its gold action, remaining khatmas below. Tried in the Simulator
+- [x] **I17 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Tried in the Simulator
+- [x] **I18 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Tried in the Simulator on a 13-inch iPad, both ways
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

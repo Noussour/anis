@@ -118,6 +118,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-012 (Must, both) Details.** The app shall show each night's start, stop and pages, each rak'a's stop, and what was really recited.
 - AC-012-1: Under a night, the next two nights are listed with their verses and their day. A tap opens one, also when its moon is in the next month.
+- AC-012-2: In a wide window the moons stand seven in a row beside the night, or ten in a row above it, and grow with the room.
 
 **FR-013 (Must, both) Edit.** When the number of nights, the rak'at or the dates change, the app shall recalculate only the nights not yet recited. The kind can change until something is logged.
 

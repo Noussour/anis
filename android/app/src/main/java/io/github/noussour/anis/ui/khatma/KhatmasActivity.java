@@ -4,6 +4,7 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.Editable;
@@ -32,6 +33,7 @@ import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.account.SignUpActivity;
+import io.github.noussour.anis.ui.sky.SkyEdge;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import java.time.LocalDate;
 import java.util.List;
@@ -380,9 +382,11 @@ public class KhatmasActivity extends MemberScreen {
         boolean visible = current != null;
         views.hero.setVisibility(visible ? View.VISIBLE : View.GONE);
         if (!views.list.isBeside()) {
-            views.getRoot()
-                    .setBackgroundColor(
-                            getColor(visible ? R.color.anis_sky : R.color.anis_background));
+            View page = views.getRoot();
+            page.setBackground(
+                    visible
+                            ? new SkyEdge(page)
+                            : new ColorDrawable(getColor(R.color.anis_background)));
             statusBarOnSky(visible);
         }
         if (!visible) {

@@ -41,6 +41,7 @@ struct GroupsView: View {
                     }
                     .listStyle(.plain)
                     .anisBackground()
+                    .fitsRows(isBeside)
                 } picture: {
                     Image(.artGroupKhatma).resizable().scaledToFit().frame(height: 160).starry(170)
                 }

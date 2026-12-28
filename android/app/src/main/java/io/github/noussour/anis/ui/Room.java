@@ -30,6 +30,9 @@ public final class Room {
     /** Height that leaves empty space under the parts of a phone screen. */
     private static final int TALL = 1000;
 
+    /** A month of moons leaves room for the town from here. */
+    private static final int HIGH = 900;
+
     private Room() {}
 
     public static boolean isLow(Context context) {
@@ -43,6 +46,10 @@ public final class Room {
         return size.screenWidthDp >= least
                 && size.screenWidthDp > size.screenHeightDp
                 && !LargeText.isOn(context);
+    }
+
+    public static boolean isHigh(Context context) {
+        return size(context).screenHeightDp >= HIGH;
     }
 
     public static boolean isTall(Context context) {
