@@ -47,6 +47,7 @@ struct PrayerView: View {
             if !(content?.night ?? night).isAnywhere {
                 ProgressLine(value: move?.progress ?? 0)
                     .accessibilityLabel(draft.kind == .tarawih ? "rakaa.progress" : "reading.progress")
+                    .accessibilityIdentifier("tarawih.progress")
                     .padding(.horizontal, Space.x5)
                     .padding(.bottom, Space.x4)
             }
@@ -67,7 +68,8 @@ struct PrayerView: View {
             }
         }
         .background(Color(.anisPrayerBackground))
-        .preferredColorScheme(.dark)
+        // Only here: `preferredColorScheme` would keep the next screens and the clock dark after the prayer.
+        .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .task(id: night) { await load() }

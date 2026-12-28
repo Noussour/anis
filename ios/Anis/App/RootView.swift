@@ -12,7 +12,7 @@ struct RootView: View {
                 WelcomeView { preferences.welcomeSeen = true }
             }
         }
-        .animation(.easeInOut(duration: Motion.calm.seconds), value: preferences.welcomeSeen)
+        .motion(Motion.calm, value: preferences.welcomeSeen)
     }
 }
 

@@ -212,7 +212,7 @@ struct GroupView: View {
     private func canManage(_ person: Member) -> Bool { group?.leads == true && person.id != app.account?.id }
 
     private func row(_ person: Member) -> some View {
-        HStack(spacing: Space.x4) {
+        RowOrColumn {
             InitialBadge(name: person.name)
             Text(verbatim: person.name)
             Spacer(minLength: 0)

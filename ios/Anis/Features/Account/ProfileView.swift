@@ -59,6 +59,7 @@ struct ProfileView: View {
                 .rowStyle()
             }
         }
+        .labelStyle(MenuLabelStyle())
         .anisBackground()
     }
 
@@ -66,11 +67,15 @@ struct ProfileView: View {
         NavigationLink {
             EditProfileView(account: account)
         } label: {
-            HStack(spacing: Space.x4) {
+            RowOrColumn {
                 InitialBadge(name: account.name)
                 VStack(alignment: .leading, spacing: Space.x1) {
                     Text(verbatim: account.name).anisText(.heading)
-                    Text(verbatim: account.email).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+                    Text(verbatim: account.email)
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
             }
             .padding(.vertical, Space.x2)

@@ -19,8 +19,9 @@ final class JourneyTests: XCTestCase {
 
     /// FR-058, AC-050-2: without the microphone, the prayer starts with touches.
     func testAnEverydayPrayerWithoutTheMicrophone() {
+        // Before the app opens, because the system closes an open app that loses a permission.
+        XCUIApplication().resetAuthorizationStatus(for: .microphone)
         let phone = Phone()
-        phone.app.resetAuthorizationStatus(for: .microphone)
         phone.start()
         phone.tap("home.pray")
         phone.tap("tarawih.start")

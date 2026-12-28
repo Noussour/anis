@@ -140,9 +140,12 @@ struct PrayerRows: View {
                     let isNext = prayer == next.prayer && start == next.start
                     HStack(spacing: Space.x4) {
                         Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
-                        Text(prayer.name).anisText(isNext ? .heading : .body)
-                        Spacer(minLength: 0)
-                        Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        RowOrColumn(spacing: 0) {
+                            Text(prayer.name).anisText(isNext ? .heading : .body)
+                            Spacer(minLength: 0)
+                            Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
                     .frame(minHeight: pane.lineHeight)
@@ -182,6 +185,7 @@ private struct ReminderRow: View {
             }
             Line()
         }
+        .motion(Motion.calm, value: preferences.reminds)
         .tint(Color(.anisPrimary))
         .alert("reminder.blocked", isPresented: $isBlocked) {
             Button("reminder.openSettings") {

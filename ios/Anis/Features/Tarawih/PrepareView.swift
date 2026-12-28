@@ -47,7 +47,7 @@ struct PrepareView: View {
                     }
                 }
                 if !isEveryday {
-                    HStack(alignment: .top, spacing: Space.x2) {
+                    RowOrColumn(alignment: .top, spacing: Space.x2) {
                         choice(.tap, "advance.tap", .iconTap)
                         choice(.scroll, "advance.scroll", .iconScroll)
                         choice(.voice, "advance.voice", .iconVoice)
@@ -68,7 +68,7 @@ struct PrepareView: View {
                         .foregroundStyle(Color(.anisTextMuted))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                HStack(spacing: Space.x6) {
+                RowOrColumn(spacing: Space.x6) {
                     TouchZones(moves: !isEveryday && preferences.advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
                         if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
@@ -81,6 +81,7 @@ struct PrepareView: View {
             .padding(.horizontal, Space.x5)
             .padding(.top, Space.x3)
             .padding(.bottom, Space.x5)
+            .motion(Motion.calm, value: [isReading, preferences.advance == .scroll])
             .readable()
         } footer: {
             Button {
@@ -180,7 +181,7 @@ struct PrepareView: View {
     }
 
     private var speed: some View {
-        HStack(spacing: Space.x4) {
+        RowOrColumn {
             IconLabel("advance.speed", .iconScroll).anisText(.label)
             Slider(
                 value: Binding {
@@ -293,6 +294,7 @@ private struct Preview: View {
 /// The screen as two halves: what a tap does on each of them.
 private struct TouchZones: View {
     let moves: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -303,7 +305,8 @@ private struct TouchZones: View {
                 .foregroundStyle(Color(.anisText))
                 .background(Color(.anisSurfaceTint))
         }
-        .frame(width: 104, height: 168)
+        // Large words need the whole width.
+        .frame(width: typeSize.isAccessibilitySize ? nil : 104, height: typeSize.isAccessibilitySize ? nil : 168)
         .clipShape(.rect(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color(.anisOutlineStrong), lineWidth: 2) }
         .accessibilityElement(children: .combine)
@@ -314,6 +317,7 @@ private struct TouchZones: View {
             Image(icon).rotationEffect(.degrees(isTurned ? 180 : 0))
             Text(title).anisText(.caption).minimumScaleFactor(0.6).lineLimit(1)
         }
+        .padding(.vertical, typeSize.isAccessibilitySize ? Space.x3 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

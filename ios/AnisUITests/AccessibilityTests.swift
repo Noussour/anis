@@ -79,7 +79,7 @@ final class AccessibilityTests: XCTestCase {
         let bars = [phone.app.navigationBars.firstMatch, phone.app.tabBars.firstMatch].filter(\.exists).map(\.frame)
         let moons = phone.frames(of: "moon.")
         try phone.app.performAccessibilityAudit { issue in
-            let reason = Self.reasonToIgnore(issue, on: screen, bars: bars, moons: moons)
+            let reason = Self.reasonToIgnore(issue, on: screen, of: phone, bars: bars, moons: moons)
             if let reason { print("Ignored on \(screen): \(issue.compactDescription). \(reason)") }
             return reason != nil
         }
@@ -87,7 +87,7 @@ final class AccessibilityTests: XCTestCase {
 
     /// The colours themselves are checked by `make check`, for every pair of text and background (QR-002).
     private static func reasonToIgnore(
-        _ issue: XCUIAccessibilityAuditIssue, on screen: String, bars: [CGRect], moons: [CGRect]
+        _ issue: XCUIAccessibilityAuditIssue, on screen: String, of phone: Phone, bars: [CGRect], moons: [CGRect]
     ) -> String? {
         guard let element = issue.element else {
             return issue.auditType == .contrast || issue.auditType == .dynamicType
@@ -103,6 +103,9 @@ final class AccessibilityTests: XCTestCase {
             if moons.contains(where: { $0.intersects(frame) }) {
                 return "The dark side of the moon is measured, not the number under it."
             }
+            if screen == "summary", !phone["summary.save"].isEnabled, frame.intersects(phone["summary.save"].frame) {
+                return "The button cannot be used yet, and WCAG 1.4.3 leaves out what is disabled."
+            }
             if element.identifier == "tarawih.preview" {
                 return "The preview cuts its second line, and only the edge of the letters is measured."
             }
@@ -113,9 +116,11 @@ final class AccessibilityTests: XCTestCase {
             if element.identifier.hasPrefix("verse.") || element.identifier.hasPrefix("prayer.") {
                 return "The Quran text has a size of its own (FR-042)."
             }
-            if ["home", "khatma", "prayers"].contains(screen), kind == .staticText {
+            if ["home", "khatmas.hero", "khatma", "prayers", "summary"].contains(screen), kind == .staticText {
                 return "With large text these rows put their words one under the other, and the audit loses them."
             }
+        case .hitRegion:
+            if element.identifier == "tarawih.progress" { return "A line that shows progress. Nobody touches it." }
         default: break
         }
         return nil

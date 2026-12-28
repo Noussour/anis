@@ -3,6 +3,7 @@ import SwiftUI
 struct WelcomeView: View {
     let start: () -> Void
     @State private var logsIn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { geometry in
@@ -16,12 +17,13 @@ struct WelcomeView: View {
                             buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
                         }
                     } else {
-                        title(moon: 150)
+                        title(moon: typeSize.isAccessibilitySize ? 96 : 150)
                     }
                 }
                 .padding(Space.x6)
                 .frame(maxWidth: .infinity)
-                .containerRelativeFrame(.vertical) { height, _ in isShort ? height : height * 0.8 }
+                // Very large words are higher than the window, and scroll.
+                .modifier(Centred(part: typeSize.isAccessibilitySize ? nil : isShort ? 1 : 0.8))
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -66,5 +68,14 @@ struct WelcomeView: View {
             .foregroundStyle(quiet)
             .accessibilityIdentifier("welcome.logIn")
         }
+    }
+}
+
+/// In the middle of this part of the window.
+private struct Centred: ViewModifier {
+    let part: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let part { content.containerRelativeFrame(.vertical) { height, _ in height * part } } else { content }
     }
 }

@@ -233,11 +233,20 @@ private struct TarawihCard: View {
 private struct Tools<Tiles: View>: View {
     @ViewBuilder let tiles: Tiles
     @Environment(\.pane) private var pane
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) { tiles }
-            LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) { tiles }
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.x3) { tiles }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 0) { tiles }
+                    LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) {
+                        tiles
+                    }
+                }
+            }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Space.x3)

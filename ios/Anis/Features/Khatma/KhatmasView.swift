@@ -4,6 +4,8 @@ import SwiftUI
 struct KhatmasView: View {
     @Environment(AppModel.self) private var app
     @State private var khatmas: [Khatma]?
+    /// Known after a search without any condition. While a search is being cleared, an empty list says nothing yet.
+    @State private var hasNone = false
     @State private var current: KhatmaPlan?
     @State private var filter = KhatmaFilter()
     @State private var creates = false
@@ -22,7 +24,7 @@ struct KhatmasView: View {
             if app.account == nil {
                 NavigationStack { guest.navigationTitle("tab.khatmas") }
             } else if let khatmas {
-                if khatmas.isEmpty, !filter.hasConditions, filter.text.isEmpty {
+                if hasNone {
                     NavigationStack { empty.navigationTitle("tab.khatmas") }
                 } else {
                     listAndDetail(khatmas)
@@ -160,7 +162,11 @@ struct KhatmasView: View {
             return
         }
         let filter = filter
-        khatmas = (try? await app.read { try $0.khatmas.list(for: user, matching: filter) }) ?? []
+        let found = (try? await app.read { try $0.khatmas.list(for: user, matching: filter) }) ?? []
+        // A newer search is already on its way.
+        guard !Task.isCancelled else { return }
+        khatmas = found
+        hasNone = found.isEmpty && !filter.hasConditions && filter.text.isEmpty
         current = isFiltered ? nil : try? await app.currentPlan()
     }
 }

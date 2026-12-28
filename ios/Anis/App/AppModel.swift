@@ -34,7 +34,7 @@ enum Launch {
 @Observable
 final class AppModel {
     let library: Library
-    private let drafts = PrayerDraftStore()
+    private let drafts = PrayerDraftStore(Storage.defaults)
     private(set) var account: Account?
     /// A screen reloads when this changes: `.task(id: app.changes)`.
     private(set) var changes = 0

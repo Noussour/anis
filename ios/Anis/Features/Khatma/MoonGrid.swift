@@ -14,6 +14,8 @@ struct MoonGrid: View {
     @Environment(\.locale) private var locale
     /// Seven fit on a phone of the usual size, so what is under them is seen without scrolling.
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 48
+    /// The largest number still fits under its moon.
+    private static let widest: CGFloat = 80
 
     @Environment(\.pane) private var pane
     @State private var room: CGFloat = 0
@@ -21,7 +23,7 @@ struct MoonGrid: View {
     /// A week in a row beside the night, and three rows of ten above it in a wide window. The moons grow with their
     /// column, so a month fills the sky of an iPad too.
     private var columns: Int {
-        let fitting = max(1, Int((room + Space.x1) / (width + Space.x1)))
+        let fitting = max(1, Int((room + Space.x1) / (min(width, Self.widest) + Space.x1)))
         if pane.isShort { return fitting }
         return min(fitting, pane.isBeside || (pane.height ?? 0) >= 1000 ? 7 : 10)
     }
@@ -97,7 +99,7 @@ private struct MoonCell: View {
     @ScaledMetric(relativeTo: .footnote) private var smallest: CGFloat = 34
     @ScaledMetric(relativeTo: .footnote) private var largest: CGFloat = 80
 
-    private var side: CGFloat { max(smallest, min(room - 18, largest)) }
+    private var side: CGFloat { max(min(smallest, room - 10), min(room - 18, largest)) }
 
     var body: some View {
         VStack(spacing: 2) {
@@ -153,6 +155,7 @@ struct ArchRow: View {
     @Environment(AppModel.self) private var app
     @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 64
+    @ScaledMetric(relativeTo: .footnote) private var arch: CGFloat = 40
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: width), spacing: Space.x2, alignment: .top)], spacing: Space.x4)
@@ -162,8 +165,9 @@ struct ArchRow: View {
                     Text(index + 1, format: .number)
                         .anisText(.label)
                         .foregroundStyle(Color(.anisText))
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .padding(.top, Space.x3)
-                        .frame(width: 40, height: 50)
+                        .frame(width: min(arch, 60), height: min(arch, 60) * 1.25)
                         .background(Color(.anisSurfaceTint), in: Arch())
                     Text(stop(index, end))
                         .anisText(.caption)

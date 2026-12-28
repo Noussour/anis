@@ -116,21 +116,48 @@ struct IconLabel: View {
     }
 }
 
+// MARK: Motion
+
+extension View {
+    /// Shows a change of `value` instead of jumping to it. Nothing moves when the person asked for less motion.
+    func motion(_ duration: Duration, value: some Equatable) -> some View {
+        modifier(CalmMotion(duration: duration, value: value))
+    }
+}
+
+private struct CalmMotion<Value: Equatable>: ViewModifier {
+    let duration: Duration
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    func body(content: Content) -> some View {
+        content.animation(reducesMotion ? nil : .easeInOut(duration: duration.seconds), value: value)
+    }
+}
+
 // MARK: Buttons
 
 /// The one gold action of a screen: what to do now.
 struct AccentButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Round ends for one line of words. Two lines keep the same corners, so that the words stay inside.
+    private var shape: some Shape { .rect(cornerRadius: (Size.touch + Space.x2) / 2) }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.heading)
             .foregroundStyle(Color(.anisOnAccent))
-            .padding(.horizontal, Space.x6)
+            .multilineTextAlignment(.center)
+            .labelStyle(ButtonLabelStyle())
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Space.x4 : Space.x6)
+            .padding(.vertical, Space.x1)
             .frame(maxWidth: Room.button, minHeight: Size.touch + Space.x2)
-            .background(Color(.anisSkyAccent), in: .capsule)
+            .background(Color(.anisSkyAccent), in: shape)
             .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(shape)
             .hoverEffect(.lift)
             .frame(maxWidth: .infinity)
     }
@@ -140,17 +167,40 @@ struct AccentButtonStyle: ButtonStyle {
 struct QuietButtonStyle: ButtonStyle {
     var onSky = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var shape: some Shape { .rect(cornerRadius: Size.touch / 2) }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.label)
             .foregroundStyle(onSky ? Color(.anisOnSky) : Color(.anisText))
-            .padding(.horizontal, Space.x5)
+            .multilineTextAlignment(.center)
+            .labelStyle(ButtonLabelStyle())
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Space.x4 : Space.x5)
+            .padding(.vertical, Space.x1)
             .frame(minHeight: Size.touch)
-            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .capsule)
+            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: shape)
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(shape)
             .hoverEffect(.lift)
+    }
+}
+
+/// The picture beside the words, or above them when they need the whole width. Without it, a list moves the two apart.
+private struct ButtonLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x2) {
+                configuration.icon
+                configuration.title.lineLimit(1)
+            }
+            VStack(spacing: 0) {
+                configuration.icon
+                configuration.title
+            }
+        }
     }
 }
 
@@ -168,6 +218,7 @@ struct TileLabel: View {
     let title: LocalizedStringKey
     let icon: ImageResource
     var isSelected = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ title: LocalizedStringKey, _ icon: ImageResource, isSelected: Bool = false) {
         self.title = title
@@ -176,7 +227,10 @@ struct TileLabel: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.x2) {
+        // Large words need the whole width, so they go beside the picture.
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(HStackLayout(spacing: Space.x4)) : AnyLayout(VStackLayout(spacing: Space.x2))
+        layout {
             Image(icon)
                 .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
                 .frame(width: 60, height: 60)
@@ -184,11 +238,12 @@ struct TileLabel: View {
             Text(title)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisText))
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLarge ? .leading : .center)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
         .contentShape(.rect)
         .hoverEffect()
+        .motion(Motion.quick, value: isSelected)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -234,6 +289,13 @@ nonisolated struct EightPointStar: Shape {
 
 struct StarBadge: View {
     let number: Int
+
+    // The name beside it needs the room more.
+    var body: some View { Star(number: number).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+private struct Star: View {
+    let number: Int
     @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 44
 
     var body: some View {
@@ -247,6 +309,13 @@ struct StarBadge: View {
 
 /// First letter of a person's name. There is no photo of anyone in the app.
 struct InitialBadge: View {
+    let name: String
+
+    // The name beside it needs the room more.
+    var body: some View { Initial(name: name).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+private struct Initial: View {
     let name: String
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 44
 
@@ -328,6 +397,7 @@ struct EmptyScreen<Actions: View>: View {
                 .anisText(.heading)
                 .foregroundStyle(Color(.anisText))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             actions
         }
         .frame(maxWidth: .infinity)
@@ -369,6 +439,7 @@ struct AnisForm<Content: View>: View {
         Form {
             Group { content }.rowStyle()
         }
+        .labelStyle(MenuLabelStyle())
         .anisText(.body)
         .foregroundStyle(Color(.anisText))
         .anisBackground()

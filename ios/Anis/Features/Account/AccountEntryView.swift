@@ -108,6 +108,7 @@ struct AccountEntryView: View {
             } picture: {
                 badge.padding(Space.x4).starry(150)
             }
+            .motion(Motion.calm, value: mode)
             .submitLabel(.done)
             .onSubmit(submit)
             .navigationTitle(mode == .signUp ? "account.signUp" : "account.logIn")
