@@ -4,6 +4,7 @@ import SwiftUI
 struct KhatmasView: View {
     @Environment(AppModel.self) private var app
     @State private var khatmas: [Khatma]?
+    @State private var current: KhatmaPlan?
     @State private var filter = KhatmaFilter()
     @State private var creates = false
     @State private var filters = false
@@ -14,6 +15,7 @@ struct KhatmasView: View {
 
     /// The khatma is beside the list.
     private var isSplit: Bool { width == .regular && height != .compact }
+    private var isFiltered: Bool { filter.hasConditions || !filter.text.isEmpty }
 
     var body: some View {
         Group {
@@ -79,14 +81,16 @@ struct KhatmasView: View {
     }
 
     private func list(_ khatmas: [Khatma]) -> some View {
-        SceneList { isBeside in
+        let hero = !isSplit && !isFiltered ? current.flatMap { $0.khatma.isExample ? nil : $0 } : nil
+        return SceneList { isBeside in
             if isBeside {
                 VStack(spacing: 0) {
                     SearchField(prompt: "khatmas.search", text: $filter.text)
-                    rows(khatmas)
+                    rows(khatmas, hero: nil)
                 }
             } else {
-                rows(khatmas).searchable(text: $filter.text, prompt: "khatmas.search")
+                rows(khatmas, hero: hero)
+                    .searchable(text: $filter.text, prompt: "khatmas.search")
             }
         } picture: {
             VStack(spacing: Space.x4) {
@@ -120,13 +124,22 @@ struct KhatmasView: View {
         }
     }
 
-    private func rows(_ khatmas: [Khatma]) -> some View {
-        List(khatmas, selection: $selection) { khatma in
-            NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
-                .plainRowStyle(isSelected: isSplit && khatma.id == selection)
+    private func rows(_ khatmas: [Khatma], hero: KhatmaPlan?) -> some View {
+        let rest = hero.map { plan in khatmas.filter { $0.id != plan.khatma.id } } ?? khatmas
+        return List(selection: $selection) {
+            if let hero {
+                KhatmaHero(plan: hero) { selection = hero.khatma.id }
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+            ForEach(rest) { khatma in
+                NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                    .plainRowStyle(isSelected: isSplit && khatma.id == selection)
+            }
         }
         .listStyle(.plain)
-        .anisBackground()
+        .modifier(HeroBar(active: hero != nil))
         .overlay {
             if khatmas.isEmpty {
                 ContentUnavailableView {
@@ -141,10 +154,96 @@ struct KhatmasView: View {
     private func load() async {
         guard let user = app.account?.id else {
             khatmas = nil
+            current = nil
             return
         }
         let filter = filter
         khatmas = (try? await app.read { try $0.khatmas.list(for: user, matching: filter) }) ?? []
+        current = isFiltered ? nil : try? await app.currentPlan()
+    }
+}
+
+private struct HeroBar: ViewModifier {
+    let active: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if active {
+            content.readableRows().scrollContentBackground(.hidden).skyScreen()
+        } else {
+            content.anisBackground()
+        }
+    }
+}
+
+/// The active khatma in a night sky at the top of the list (AC-011-1).
+private struct KhatmaHero: View {
+    let plan: KhatmaPlan
+    let open: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    private var next: Schedule.Entry? { plan.schedule.next }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.x4) {
+            Button(action: open) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Space.x4) { header }
+                    VStack(alignment: .leading, spacing: Space.x3) { header }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            if let verses = next?.verses, !verses.isEmpty {
+                Button {
+                    app.pray(plan)
+                } label: {
+                    IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
+                }
+                .buttonStyle(.accent)
+                .frame(maxWidth: Room.button)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .readable()
+        .padding(.horizontal, Space.x5)
+        .padding(.top, Space.x3)
+        .onSky()
+    }
+
+    @ViewBuilder private var header: some View {
+        ProgressRing(
+            percent: plan.khatma.percent, side: 64, track: Color(.anisSkyLine), fill: Color(.anisSkyAccent))
+        VStack(alignment: .leading, spacing: Space.x1) {
+            label
+                .anisText(.label)
+                .foregroundStyle(Color(.anisOnSkyMuted))
+            Text(verbatim: plan.khatma.draft.name)
+                .anisText(.title)
+                .foregroundStyle(Color(.anisOnSky))
+            subtitle
+                .anisText(.body)
+                .foregroundStyle(Color(.anisOnSky))
+        }
+    }
+
+    private var label: Text {
+        if let next {
+            return Text("khatma.active") + Text(verbatim: " · ") + Text(plan.place(next.night))
+        }
+        return Text("khatma.active")
+    }
+
+    private var subtitle: Text {
+        if let next {
+            if let verses = next.verses, !verses.isEmpty {
+                return Text(verbatim: app.index.range(verses, in: locale))
+            }
+            return Text(plan.khatma.draft.kind.name(of: next.state))
+        }
+        return Text(plan.khatma.draft.kind == .daily ? "khatma.over.daily" : "khatma.over")
     }
 }
 

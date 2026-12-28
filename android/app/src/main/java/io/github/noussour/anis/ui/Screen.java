@@ -111,8 +111,18 @@ public abstract class Screen extends AppCompatActivity {
 
     /** The sky is dark in both themes, so the clock and the battery are always light on it. */
     protected final void darkenStatusBar() {
+        statusBarOnSky(true);
+    }
+
+    /** Switches the status bar icons for a dark sky or the screen's own theme. */
+    protected final void statusBarOnSky(boolean onSky) {
+        boolean light =
+                !onSky
+                        && (getResources().getConfiguration().uiMode
+                                        & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                                != android.content.res.Configuration.UI_MODE_NIGHT_YES;
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(false);
+                .setAppearanceLightStatusBars(light);
     }
 
     /** Puts the night behind a list or a form that has a picture beside it. */

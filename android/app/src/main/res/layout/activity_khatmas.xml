@@ -42,10 +42,104 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
+            <!-- The active khatma in progress, above the search and the rest of the list. -->
+            <io.github.noussour.anis.ui.sky.NightScene
+                android:id="@+id/hero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:stars="false"
+                tools:visibility="visible">
+
+                <io.github.noussour.anis.ui.Column
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:maxWidth="@dimen/width_readable"
+                    android:paddingHorizontal="@dimen/space_5"
+                    android:paddingTop="@dimen/space_4">
+
+                    <LinearLayout
+                        android:id="@+id/hero_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="@dimen/space_1">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/hero_progress"
+                            style="@style/Widget.Anis.Ring"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            app:indicatorColor="@color/anis_sky_accent"
+                            app:indicatorSize="64dp"
+                            app:trackColor="@color/anis_sky_line"
+                            tools:progress="14" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_4"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/hero_label"
+                                style="@style/Widget.Anis.Text.Sky.Label"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAlignment="viewStart"
+                                tools:text="@string/night_of" />
+
+                            <TextView
+                                android:id="@+id/hero_name"
+                                style="@style/Widget.Anis.Text.Sky.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:textAlignment="viewStart"
+                                tools:text="@string/khatma_default_name" />
+
+                            <TextView
+                                android:id="@+id/hero_range"
+                                style="@style/Widget.Anis.Text.Sky"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:textAlignment="viewStart"
+                                tools:text="@string/place" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <io.github.noussour.anis.ui.Column
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:maxWidth="@dimen/width_button">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/hero_pray"
+                            style="@style/Widget.Anis.Button.Accent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_pray"
+                            app:icon="@drawable/ic_arch" />
+                    </io.github.noussour.anis.ui.Column>
+                </io.github.noussour.anis.ui.Column>
+            </io.github.noussour.anis.ui.sky.NightScene>
+
             <io.github.noussour.anis.ui.Column
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:background="@color/anis_background"
                 android:maxWidth="@dimen/width_readable">
 
                 <LinearLayout
@@ -221,7 +315,8 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:background="@color/anis_background">
 
                 <io.github.noussour.anis.ui.ReadableList
                     android:id="@+id/khatmas"

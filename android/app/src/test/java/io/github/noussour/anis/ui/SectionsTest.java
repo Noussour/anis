@@ -269,12 +269,15 @@ public class SectionsTest {
     public void anOpenSectionForgetsTheLastAccount() throws Exception {
         logInWithKhatmas(3);
         try (ActivityScenario<KhatmasActivity> screen = open(KhatmasActivity.class)) {
-            assertEquals(3, rows(screen));
+            screen.onActivity(activity ->
+                    assertEquals(View.VISIBLE, activity.findViewById(R.id.hero).getVisibility()));
+            assertEquals(2, rows(screen));
             screen.moveToState(Lifecycle.State.CREATED);
             app.accounts().logOut();
             screen.moveToState(Lifecycle.State.RESUMED);
             waitForWork();
             screen.onActivity(activity -> {
+                assertEquals(View.GONE, activity.findViewById(R.id.hero).getVisibility());
                 assertEquals(View.GONE, activity.findViewById(R.id.khatmas).getVisibility());
                 activity.<TextView>findViewById(R.id.search).setText("Test");
             });

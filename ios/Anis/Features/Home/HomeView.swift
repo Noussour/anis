@@ -329,7 +329,7 @@ private struct PrayerRow: View {
 
 extension KhatmaPlan {
     /// "Night 3 of 29", or "Day 3 of 30".
-    fileprivate func place(_ number: Int) -> LocalizedStringKey {
+    func place(_ number: Int) -> LocalizedStringKey {
         let nights = khatma.draft.nights
         return khatma.draft.kind == .daily ? "day.of \(number) \(nights)" : "night.of \(number) \(nights)"
     }
