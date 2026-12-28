@@ -97,6 +97,7 @@ The light APK is the release build: about 50 MB instead of 120, for 64-bit phone
 ## Known traps
 
 - `VoiceService` needs a real phone: the speech library has no version for the computer that runs the tests. `VoiceFollower` takes the recognizer as an interface, so the rest can be tested.
+- Regular expressions are not the same on a phone and in the tests. Android refuses `Pattern.UNICODE_CHARACTER_CLASS` and stops the app, and its `\d` and `\s` always accept every language. Write `\p{Nd}` and `\p{Z}` when it matters.
 - `VoiceService` calls the library through Java objects that C++ reads by name. `proguard-rules.pro` keeps them.
 - A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
 - `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.
