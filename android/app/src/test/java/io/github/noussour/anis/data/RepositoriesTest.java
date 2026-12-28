@@ -351,6 +351,29 @@ public class RepositoriesTest {
                 () -> khatmas.logNight(sara, prayed, 31, 40, null, List.of()));
     }
 
+    /** AC-015-2. */
+    @Test
+    public void aDeletedNightGivesItsVersesBack() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 1, 100, null, List.of(50, 100));
+        khatmas.logNight(sara, id, 2, 200, 40, List.of(150, 200));
+        khatmas.logNight(sara, id, 3, LAST, null, List.of());
+        assertEquals(Khatma.Status.FINISHED, khatmas.find(sara, id).status());
+        khatmas.deleteNight(sara, id, 2);
+        assertEquals(
+                List.of(new NightLog(1, 0, 100, null), new NightLog(3, 100, LAST, null)),
+                khatmas.logs(sara, id));
+        assertEquals(List.of(), khatmas.rakaaEnds(sara, id, 2));
+        assertEquals(List.of(50, 100), khatmas.rakaaEnds(sara, id, 1));
+        khatmas.deleteNight(sara, id, 3);
+        assertEquals(100, khatmas.find(sara, id).position());
+        assertEquals(Khatma.Status.ACTIVE, khatmas.find(sara, id).status());
+        long stranger = signUp("Omar", "omar@example.org");
+        assertRefused(() -> khatmas.deleteNight(stranger, id, 1));
+        assertEquals(1, khatmas.logs(sara, id).size());
+    }
+
     /** FR-017. */
     @Test
     public void finishesWithTheLastVerse() throws Exception {

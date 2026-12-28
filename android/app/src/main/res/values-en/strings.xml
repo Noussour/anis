@@ -165,6 +165,9 @@
     <string name="night_verse">Verse</string>
     <string name="night_minutes">Duration</string>
     <string name="night_saved">Saved</string>
+    <string name="night_deleted">Deleted</string>
+    <string name="night_delete_title">Delete what you logged?</string>
+    <string name="night_delete_body">The plan is calculated again.</string>
     <string name="rakaa">Rak’a %1$d</string>
 
     <!-- Groups -->
@@ -296,6 +299,8 @@
     <string name="summary_discard">Do not save</string>
     <string name="summary_discard_title">Leave without saving?</string>
     <string name="summary_discard_body">Your plan stays as it was.</string>
+    <string name="summary_gone_title">This khatma is no longer there</string>
+    <string name="summary_gone_body">It was deleted, or this account is no longer in its group. This prayer cannot be saved.</string>
     <string name="summary_guest">From the example plan, so it is not saved.</string>
     <string name="summary_done">Finish</string>
     <string name="prayer_forward">Move on</string>

@@ -13,6 +13,7 @@ struct SummaryView: View {
     @State private var verse: Int
     @State private var minutes: Int
     @State private var asksToDiscard = false
+    @State private var isGone = false
     @State private var failed = false
     /// What the person says about each surah: by heart or not.
     @State private var byHeart: [Int: Bool] = [:]
@@ -91,6 +92,12 @@ struct SummaryView: View {
         }
         .task { await load() }
         .failureAlert($failed)
+        // Nothing can be saved in a khatma that was deleted.
+        .alert("summary.gone", isPresented: $isGone) {
+            Button("action.close", role: .cancel, action: close)
+        } message: {
+            Text("summary.goneBody")
+        }
     }
 
     /// Verses that the person chose belong to no khatma, so there is nothing to confirm.
@@ -216,7 +223,7 @@ struct SummaryView: View {
         guard let khatma = draft.khatmaID else { return }
         do {
             guard let found = try await app.plan(of: khatma) else {
-                close()  // Nothing can be saved in a khatma that was deleted.
+                isGone = true
                 return
             }
             let limits = NightLimits(of: draft.nightNumber, khatma: found.khatma, logs: found.logs)
