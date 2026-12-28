@@ -92,6 +92,12 @@ public final class Words {
         return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
     }
 
+    /** Day of the week and of the month, short. */
+    public String shortDay(LocalDate date) {
+        String pattern = DateFormat.getBestDateTimePattern(locale(), "EEEd");
+        return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
+    }
+
     public String time(LocalTime time) {
         return DateTimeFormatter.ofPattern(
                         DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", locale())

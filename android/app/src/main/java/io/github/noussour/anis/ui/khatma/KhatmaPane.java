@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
+import io.github.noussour.anis.databinding.ItemNightAfterBinding;
 import io.github.noussour.anis.databinding.ItemProgressBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Khatma;
@@ -37,6 +38,9 @@ final class KhatmaPane {
     /** A longer plan is shown one month at a time, so what was chosen stays close to its moon. */
     private static final int MONTH = 30;
 
+    /** Enough to see what comes. The moons show the others. */
+    private static final int AFTER = 2;
+
     private final Screen screen;
     private final App app;
     private final ActivityKhatmaBinding views;
@@ -65,6 +69,7 @@ final class KhatmaPane {
         this.onGone = onGone;
         this.onChanged = onChanged;
         LargeText.stack(views.facts);
+        LargeText.stack(views.night);
         views.toolbar.setOnMenuItemClickListener(this::onAction);
         views.pray.setOnClickListener(view -> PrepareActivity.open(screen, khatmaId));
         views.earlier.setOnClickListener(view -> showMonth(first - MONTH));
@@ -250,6 +255,7 @@ final class KhatmaPane {
         views.log.setIconResource(recited ? R.drawable.ic_edit : R.drawable.ic_check);
         boolean canPray = active && entry.state() == Schedule.State.NEXT && !nothing;
         views.pray.setVisibility(canPray ? View.VISIBLE : View.GONE);
+        showAfter(night);
         showRakaat(nothing ? List.of() : verses.rakaaEnds());
         if (recited) {
             screen.load(
@@ -260,6 +266,43 @@ final class KhatmaPane {
                         }
                     });
         }
+    }
+
+    /** What comes after the chosen night. A tap chooses it, like its moon. */
+    private void showAfter(int night) {
+        Words words = new Words(screen);
+        views.nightsAfter.removeAllViews();
+        for (Schedule.Entry entry : state.schedule().nights().subList(night, nightsShown(night))) {
+            if (entry.verses() == null || entry.verses().isEmpty()) {
+                continue;
+            }
+            ItemNightAfterBinding row =
+                    ItemNightAfterBinding.inflate(
+                            LayoutInflater.from(views.getRoot().getContext()),
+                            views.nightsAfter,
+                            true);
+            LargeText.stack(row.getRoot());
+            row.number.setText(words.number(entry.night()));
+            row.range.setText(words.range(state.index(), entry.verses()));
+            row.day.setText(words.shortDay(state.dateOf(entry.night())));
+            row.getRoot().setOnClickListener(view -> open(entry.night()));
+        }
+        boolean any = views.nightsAfter.getChildCount() > 0;
+        views.after.setVisibility(any ? View.VISIBLE : View.GONE);
+    }
+
+    private int nightsShown(int night) {
+        return Math.min(night + AFTER, state.schedule().nights().size());
+    }
+
+    /** Also when its moon is in another month. */
+    private void open(int night) {
+        chosen = night;
+        int monthStart = night - (night - 1) % MONTH;
+        if (monthStart != first) {
+            showMonth(monthStart);
+        }
+        choose(night);
     }
 
     private void showMinutes(int night) {

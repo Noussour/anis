@@ -116,6 +116,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-011 (Must, both) List.** The app shall list the person's khatmas with name, type, status, dates and progress. An empty list explains what a khatma is and offers to create one.
 
 **FR-012 (Must, both) Details.** The app shall show each night's start, stop and pages, each rak'a's stop, and what was really recited.
+- AC-012-1: Under a night, the next two nights are listed with their verses and their day. A tap opens one, also when its moon is in the next month.
 
 **FR-013 (Must, both) Edit.** When the number of nights, the rak'at or the dates change, the app shall recalculate only the nights not yet recited. The kind can change until something is logged.
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the nights that come after the chosen one. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/size_touch"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/number"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="28sp"
+        tools:text="6" />
+
+    <TextView
+        android:id="@+id/range"
+        style="@style/Widget.Anis.Text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_2"
+        android:layout_weight="1"
+        tools:text="@string/place" />
+
+    <TextView
+        android:id="@+id/day"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        tools:text="Fri 12" />
+</LinearLayout>

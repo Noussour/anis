@@ -311,6 +311,7 @@
     <string name="less">%1$s: أقل</string>
     <string name="more">%1$s: أكثر</string>
     <string name="night_log">تسجيل</string>
+    <string name="nights_after">بعد ذلك</string>
     <string name="night_state_missed">دون تسجيل</string>
     <string name="night_state_later">لاحقًا</string>
     <string name="khatma_load">%1$s كل ليلة</string>

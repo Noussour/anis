@@ -310,6 +310,7 @@
     <string name="less">Less: %1$s</string>
     <string name="more">More: %1$s</string>
     <string name="night_log">Log it</string>
+    <string name="nights_after">After that</string>
     <string name="night_state_missed">Not logged</string>
     <string name="night_state_later">Later</string>
     <string name="khatma_load">%1$s each night</string>
