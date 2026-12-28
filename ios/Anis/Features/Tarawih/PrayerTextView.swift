@@ -343,6 +343,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
 
     private func report() {
         guard let pages, let pageView else { return }
+        // For the screen tests, which never read the text.
+        pageView.accessibilityIdentifier = "prayer.\(shown).\(pageView.firstLine)"
         let page = pageView.page.page
         let letter = place.map { Int($0) } ?? firstLetter
         let row =
@@ -385,6 +387,7 @@ struct StopMark: View {
         .frame(height: StopMark.height)
         .accessibilityElement()
         .accessibilityLabel(Text("rakaa.end \(rakaa)"))
+        .accessibilityIdentifier("mark.\(rakaa)")
     }
 
     private var line: some View { Color(.anisSkyAccent).frame(height: 3) }

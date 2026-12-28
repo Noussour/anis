@@ -92,6 +92,7 @@ struct QuranView: View {
                 page == nil
             {
                 ContentUnavailableView { IconLabel("search.nothing", .iconSearch) }
+                    .accessibilityIdentifier("search.nothing")
             }
         }
     }
@@ -117,17 +118,9 @@ struct QuranView: View {
 
     private func row(_ surah: Surah) -> some View {
         NavigationLink(value: Place.surah(surah.number)) {
-            HStack(spacing: Space.x4) {
-                StarBadge(number: surah.number)
-                Text(verbatim: surah.name(in: locale)).anisText(.heading).foregroundStyle(Color(.anisText))
-                Spacer(minLength: 0)
-                Text(surah.page, format: .number)
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisTextMuted))
-                    .accessibilityLabel(Text("quran.page \(surah.page)"))
-            }
-            .accessibilityElement(children: .combine)
+            SurahRow(surah: surah).accessibilityElement(children: .combine)
         }
+        .accessibilityIdentifier("surah.\(surah.number)")
         .plainRowStyle(isSelected: isShown(.surah(surah.number)))
     }
 
@@ -145,6 +138,7 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
+            .accessibilityIdentifier("page.\(page)")
             .plainRowStyle(isSelected: isShown(.page(page)))
         }
         if let verse = app.index.verse(at: text) {
@@ -156,6 +150,7 @@ struct QuranView: View {
                 }
                 .foregroundStyle(Color(.anisText))
             }
+            .accessibilityIdentifier("verse.\(verse)")
             .plainRowStyle(isSelected: isShown(.verse(verse)))
         }
         ForEach(app.index.surahs(matching: text), content: row)
@@ -169,6 +164,7 @@ struct QuranView: View {
                         .foregroundStyle(Color(.anisTextMuted))
                 }
             }
+            .accessibilityIdentifier("verse.\(verse.id)")
             .plainRowStyle(isSelected: isShown(.verse(verse.id)))
         }
     }
@@ -183,5 +179,43 @@ struct QuranView: View {
         guard (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
         let verses = (try? await app.read { try $0.quran.search(text, limit: Self.limit) }) ?? []
         if !Task.isCancelled { found = verses }
+    }
+}
+
+private struct SurahRow: View {
+    let surah: Surah
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            // The name has a line of its own.
+            VStack(alignment: .leading, spacing: Space.x2) {
+                HStack {
+                    StarBadge(number: surah.number)
+                    Spacer()
+                    page
+                }
+                name.lineLimit(1).minimumScaleFactor(0.5)
+            }
+        } else {
+            HStack(spacing: Space.x4) {
+                StarBadge(number: surah.number)
+                name
+                Spacer(minLength: 0)
+                page
+            }
+        }
+    }
+
+    private var name: some View {
+        Text(verbatim: surah.name(in: locale)).anisText(.heading).foregroundStyle(Color(.anisText))
+    }
+
+    private var page: some View {
+        Text(surah.page, format: .number)
+            .anisText(.label)
+            .foregroundStyle(Color(.anisTextMuted))
+            .accessibilityLabel(Text("quran.page \(surah.page)"))
     }
 }

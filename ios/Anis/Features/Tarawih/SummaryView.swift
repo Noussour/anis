@@ -15,6 +15,7 @@ struct SummaryView: View {
     @State private var asksToDiscard = false
     @State private var isGone = false
     @State private var failed = false
+    @ScaledMetric(relativeTo: .title3) private var arch: CGFloat = 52
     /// What the person says about each surah: by heart or not.
     @State private var byHeart: [Int: Bool] = [:]
     @Environment(\.locale) private var locale
@@ -50,7 +51,9 @@ struct SummaryView: View {
         } footer: {
             VStack(spacing: Space.x2) {
                 if draft.khatmaID == nil {
-                    Button("action.done") { Task { await finish() } }.buttonStyle(.accent)
+                    Button("action.done") { Task { await finish() } }
+                        .buttonStyle(.accent)
+                        .accessibilityIdentifier("summary.done")
                 } else {
                     Button {
                         Task { await save() }
@@ -59,12 +62,13 @@ struct SummaryView: View {
                     }
                     .buttonStyle(.accent)
                     .disabled(draft.kind == .tarawih && rakaat == 0 || plan == nil)
+                    .accessibilityIdentifier("summary.save")
                 }
                 Button {
                     goBack()
                 } label: {
                     IconLabel("summary.back", .iconQuran)
-                }.buttonStyle(.quiet)
+                }.buttonStyle(.quiet).accessibilityIdentifier("summary.back")
             }
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
@@ -143,7 +147,7 @@ struct SummaryView: View {
             ForEach(surahs) { surah in
                 VStack(spacing: Space.x3) {
                     Text(verbatim: surah.name(in: locale)).anisText(.heading)
-                    HStack(spacing: Space.x3) {
+                    RowOrColumn(spacing: Space.x3) {
                         answer(surah, true, "recall.byHeart")
                         answer(surah, false, "recall.withText")
                     }
@@ -177,7 +181,9 @@ struct SummaryView: View {
     private var arches: some View {
         VStack(spacing: Space.x4) {
             Text("night.rakaat \(rakaat)").anisText(.title).contentTransition(.numericText())
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: Space.x2)], spacing: Space.x3) {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: min(arch, 76) + Space.x1), spacing: Space.x2)], spacing: Space.x3
+            ) {
                 ForEach(1...text.rakaat, id: \.self) { number in
                     let isDone = number <= rakaat
                     Button {
@@ -187,17 +193,20 @@ struct SummaryView: View {
                     } label: {
                         Text(number, format: .number)
                             .anisText(.heading)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .foregroundStyle(isDone ? Color(.anisOnAccent) : Color(.anisTextMuted))
                             .padding(.top, Space.x3)
-                            .frame(width: 52, height: 64)
+                            .frame(width: min(arch, 76), height: min(arch, 76) + 12)
                             .background(isDone ? Color(.anisAccent) : Color(.anisSurfaceTint), in: Arch())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("rakaa.number \(number)"))
                     .accessibilityAddTraits(isDone ? .isSelected : [])
+                    .accessibilityIdentifier("summary.rakaa.\(number)")
                 }
             }
         }
+        .motion(Motion.quick, value: rakaat)
         .sensoryFeedback(.selection, trigger: rakaat)
     }
 

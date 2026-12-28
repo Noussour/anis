@@ -86,6 +86,7 @@ struct PrayerVerses: View {
                     .anisText(.label)
                     .foregroundStyle(Color(.anisOnPrimary))
                     .padding(.top, Space.x1)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 32, height: 40)
                     .background(Color(.anisPrimary), in: Arch())
                     .accessibilityLabel(Text("rakaa.number \(index + 1)"))

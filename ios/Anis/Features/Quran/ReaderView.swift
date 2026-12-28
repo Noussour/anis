@@ -411,6 +411,7 @@ private struct MushafPage: View {
                     .anisText(.caption)
                     .foregroundStyle(Color(.anisTextMuted))
                     .accessibilityLabel(Text("quran.page \(page)"))
+                    .accessibilityIdentifier("reader.page.\(page)")
             }
             // Long lines are hard to follow, whatever the size of the letters.
             .frame(maxWidth: max(Room.readable, preferences.readingSize * 24))
@@ -430,7 +431,8 @@ private struct MushafPage: View {
     private func title(_ surah: Surah) -> some View {
         HStack(spacing: Space.x3) {
             Line()
-            Text(verbatim: surah.name(in: locale)).anisText(.heading).fixedSize()
+            Text(verbatim: surah.name(in: locale)).anisText(.heading).lineLimit(1).minimumScaleFactor(0.5)
+                .layoutPriority(1)
             Line()
         }
         .foregroundStyle(Color(.anisAccentText))

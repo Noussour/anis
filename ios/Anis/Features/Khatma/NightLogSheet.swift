@@ -50,8 +50,10 @@ struct NightLogSheet: View {
                 IconLabel("action.delete", .iconTrash)
             }
             .foregroundStyle(Color(.anisDanger))
+            .accessibilityIdentifier("night.delete")
             .confirmationDialog("night.delete", isPresented: $asksToDelete, titleVisibility: .visible) {
                 Button("action.delete", role: .destructive) { Task { await delete() } }
+                    .accessibilityIdentifier("night.deleteNow")
             } message: {
                 Text("night.deleteBody")
             }
@@ -86,16 +88,30 @@ struct NightLogSheet: View {
 
 struct MinutesStepper: View {
     @Binding var minutes: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Stepper(value: $minutes, in: NightLimits.minutes, step: 5) {
-            Label {
-                if minutes == 0 { Text("night.minutes") } else { Countdown(seconds: Double(minutes * 60)) }
-            } icon: {
-                Image(.iconClock)
+        if typeSize.isAccessibilitySize {
+            // The buttons under the word, which needs the whole width.
+            VStack(alignment: .leading, spacing: Space.x3) {
+                label.accessibilityHidden(true)
+                stepper.labelsHidden()
             }
-            .anisText(.body)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            stepper
         }
+    }
+
+    private var stepper: some View { Stepper(value: $minutes, in: NightLimits.minutes, step: 5) { label } }
+
+    private var label: some View {
+        Label {
+            if minutes == 0 { Text("night.minutes") } else { Countdown(seconds: Double(minutes * 60)) }
+        } icon: {
+            Image(.iconClock)
+        }
+        .anisText(.body)
     }
 }
 
@@ -175,6 +191,7 @@ private struct SaveToolbar: ViewModifier {
                     IconLabel("action.save", .iconCheck)
                 }
                 .disabled(!canSave || isSaving)
+                .accessibilityIdentifier("form.save")
             }
         }
         .interactiveDismissDisabled(isSaving)

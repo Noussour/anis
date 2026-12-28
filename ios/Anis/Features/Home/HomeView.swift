@@ -32,7 +32,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     VStack(spacing: 0) {
                         if case .ready(let today) = state, app.waitingDraft == nil { second(today, prayer) }
-                        ContinueRow { reads = true }
+                        ContinueRow { reads = true }.accessibilityIdentifier("home.read")
                         Line()
                         HomePrayers()
                     }
@@ -67,7 +67,7 @@ struct HomeView: View {
                 PrayerRow(prayer: prayer, memory: today.memory)
                 Line()
             } else if !plan.khatma.isExample {
-                KhatmaRow(plan: plan) { createsKhatma = true }
+                KhatmaRow(plan: plan) { createsKhatma = true }.accessibilityIdentifier("home.khatma")
                 Line()
             }
         }
@@ -81,18 +81,21 @@ struct HomeView: View {
                 } label: {
                     TileLabel("home.known", .iconCheck)
                 }
+                .accessibilityIdentifier("home.known")
             }
             NavigationLink {
                 QiblaView()
             } label: {
                 TileLabel("qibla.title", .iconKaaba)
             }
+            .accessibilityIdentifier("home.qibla")
             if case .ready(let today) = state, let plan = today.plan, !plan.khatma.isExample {
                 NavigationLink {
                     KhatmaView(id: plan.khatma.id)
                 } label: {
                     TileLabel("home.month", .iconMoon)
                 }
+                .accessibilityIdentifier("home.month")
             }
             if app.account != nil {
                 NavigationLink {
@@ -100,6 +103,7 @@ struct HomeView: View {
                 } label: {
                     TileLabel("groups.title", .iconGroup)
                 }
+                .accessibilityIdentifier("home.groups")
             }
         }
     }
@@ -165,7 +169,9 @@ private struct Sky: View {
     private func waiting(_ draft: PrayerDraft) -> some View {
         VStack(spacing: Space.x5) {
             Text(draft.kind == .daily ? "home.waiting.daily" : "home.waiting").skyTitle()
-            Button("home.confirm") { app.tarawih = .confirm(draft) }.buttonStyle(.accent)
+            Button("home.confirm") { app.tarawih = .confirm(draft) }
+                .buttonStyle(.accent)
+                .accessibilityIdentifier("home.confirm")
         }
     }
 }
@@ -191,6 +197,7 @@ private struct PrayerCard: View {
                 IconLabel("verses.pray", .iconArch)
             }
             .buttonStyle(.accent)
+            .accessibilityIdentifier("home.pray")
             .padding(.top, Space.x2)
         }
     }
@@ -217,6 +224,7 @@ private struct TarawihCard: View {
                 IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
             }
             .buttonStyle(.accent)
+            .accessibilityIdentifier("home.tonight")
             .padding(.top, Space.x2)
         }
     }
@@ -225,11 +233,20 @@ private struct TarawihCard: View {
 private struct Tools<Tiles: View>: View {
     @ViewBuilder let tiles: Tiles
     @Environment(\.pane) private var pane
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) { tiles }
-            LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) { tiles }
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.x3) { tiles }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 0) { tiles }
+                    LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) {
+                        tiles
+                    }
+                }
+            }
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Space.x3)

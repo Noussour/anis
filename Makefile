@@ -3,10 +3,10 @@
 MAKEFLAGS += --no-print-directory
 
 GRADLE := docker compose run --rm android ./gradlew
-SWIFT_FILES := ios/Anis ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
+SWIFT_FILES := ios/Anis ios/AnisUITests ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
-        test test-shared test-ios test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset
+        test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -52,6 +52,9 @@ test-shared: ## SQL and planner reference tests
 
 test-ios: quran ## Swift tests, on the Mac
 	@swift test --quiet --package-path ios/AnisCore
+
+test-ios-screens: quran voice ## Use the iPhone app like a person, in a Simulator. Takes minutes
+	@scripts/ios.sh test
 
 test-android: quran voice ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest

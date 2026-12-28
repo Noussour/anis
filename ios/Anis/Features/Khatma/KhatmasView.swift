@@ -4,6 +4,8 @@ import SwiftUI
 struct KhatmasView: View {
     @Environment(AppModel.self) private var app
     @State private var khatmas: [Khatma]?
+    /// Known after a search without any condition. While a search is being cleared, an empty list says nothing yet.
+    @State private var hasNone = false
     @State private var current: KhatmaPlan?
     @State private var filter = KhatmaFilter()
     @State private var creates = false
@@ -22,7 +24,7 @@ struct KhatmasView: View {
             if app.account == nil {
                 NavigationStack { guest.navigationTitle("tab.khatmas") }
             } else if let khatmas {
-                if khatmas.isEmpty, !filter.hasConditions, filter.text.isEmpty {
+                if hasNone {
                     NavigationStack { empty.navigationTitle("tab.khatmas") }
                 } else {
                     listAndDetail(khatmas)
@@ -44,12 +46,12 @@ struct KhatmasView: View {
 
     private var guest: some View {
         EmptyScreen(art: .artEmptyKhatma, title: "khatmas.first") {
-            Button("account.signUp") { signsUp = true }.buttonStyle(.accent)
+            Button("account.signUp") { signsUp = true }.buttonStyle(.accent).accessibilityIdentifier("khatmas.signUp")
             NavigationLink {
                 KhatmaView(id: nil)
             } label: {
                 IconLabel("home.example", .iconMoon)
-            }.buttonStyle(.quiet)
+            }.buttonStyle(.quiet).accessibilityIdentifier("khatmas.example")
         }
     }
 
@@ -59,7 +61,7 @@ struct KhatmasView: View {
                 creates = true
             } label: {
                 IconLabel("khatmas.new", .iconPlus)
-            }.buttonStyle(.accent)
+            }.buttonStyle(.accent).accessibilityIdentifier("khatmas.create")
         }
     }
 
@@ -120,6 +122,7 @@ struct KhatmasView: View {
                 } label: {
                     IconLabel("khatmas.new", .iconPlus)
                 }
+                .accessibilityIdentifier("khatmas.create")
             }
         }
     }
@@ -135,6 +138,7 @@ struct KhatmasView: View {
             }
             ForEach(rest) { khatma in
                 NavigationLink(value: khatma.id) { KhatmaRow(khatma: khatma) }
+                    .accessibilityIdentifier("khatmas.row")
                     .plainRowStyle(isSelected: isSplit && khatma.id == selection)
             }
         }
@@ -158,7 +162,11 @@ struct KhatmasView: View {
             return
         }
         let filter = filter
-        khatmas = (try? await app.read { try $0.khatmas.list(for: user, matching: filter) }) ?? []
+        let found = (try? await app.read { try $0.khatmas.list(for: user, matching: filter) }) ?? []
+        // A newer search is already on its way.
+        guard !Task.isCancelled else { return }
+        khatmas = found
+        hasNone = found.isEmpty && !filter.hasConditions && filter.text.isEmpty
         current = isFiltered ? nil : try? await app.currentPlan()
     }
 }
@@ -196,6 +204,7 @@ private struct KhatmaHero: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("khatmas.hero")
             if let verses = next?.verses, !verses.isEmpty {
                 Button {
                     app.pray(plan)
@@ -203,6 +212,7 @@ private struct KhatmaHero: View {
                     IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
                 }
                 .buttonStyle(.accent)
+                .accessibilityIdentifier("khatmas.pray")
                 .frame(maxWidth: Room.button)
                 .frame(maxWidth: .infinity)
             }

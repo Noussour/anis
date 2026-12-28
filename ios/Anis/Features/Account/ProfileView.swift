@@ -44,6 +44,7 @@ struct ProfileView: View {
                 } label: {
                     IconLabel("settings.title", .iconSettings)
                 }
+                .accessibilityIdentifier("profile.settings")
             }
             .rowStyle()
             if app.account != nil {
@@ -53,10 +54,12 @@ struct ProfileView: View {
                     } label: {
                         IconLabel("account.logOut", .iconLogout)
                     }
+                    .accessibilityIdentifier("profile.logOut")
                 }
                 .rowStyle()
             }
         }
+        .labelStyle(MenuLabelStyle())
         .anisBackground()
     }
 
@@ -64,16 +67,21 @@ struct ProfileView: View {
         NavigationLink {
             EditProfileView(account: account)
         } label: {
-            HStack(spacing: Space.x4) {
+            RowOrColumn {
                 InitialBadge(name: account.name)
                 VStack(alignment: .leading, spacing: Space.x1) {
                     Text(verbatim: account.name).anisText(.heading)
-                    Text(verbatim: account.email).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+                    Text(verbatim: account.email)
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
             }
             .padding(.vertical, Space.x2)
         }
         .accessibilityHint("action.edit")
+        .accessibilityIdentifier("profile.person")
     }
 
     private func personOnSky(_ account: Account) -> some View {
@@ -95,8 +103,8 @@ struct ProfileView: View {
         VStack(spacing: Space.x4) {
             Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 220, maxHeight: 180).accessibilityHidden(
                 true)
-            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent)
-            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet)
+            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent).accessibilityIdentifier("profile.signUp")
+            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet).accessibilityIdentifier("profile.logIn")
         }
         .frame(maxWidth: .infinity)
     }
