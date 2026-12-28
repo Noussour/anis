@@ -411,6 +411,7 @@ private struct MushafPage: View {
                     .anisText(.caption)
                     .foregroundStyle(Color(.anisTextMuted))
                     .accessibilityLabel(Text("quran.page \(page)"))
+                    .accessibilityIdentifier("reader.page.\(page)")
             }
             // Long lines are hard to follow, whatever the size of the letters.
             .frame(maxWidth: max(Room.readable, preferences.readingSize * 24))

@@ -49,17 +49,22 @@ struct WelcomeView: View {
                 .anisText(.display)
                 .foregroundStyle(Color(.anisOnSky))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
     }
 
     private func buttons(_ quiet: Color) -> some View {
         VStack(spacing: Space.x3) {
-            Button("welcome.start", action: start).buttonStyle(.accent)
-            Button("welcome.logIn") { logsIn = true }
-                .anisText(.label)
-                .foregroundStyle(quiet)
-                .frame(minHeight: Size.touch)
+            Button("welcome.start", action: start).buttonStyle(.accent).accessibilityIdentifier("welcome.start")
+            Button {
+                logsIn = true
+            } label: {
+                // Inside the button, or only the words could be tapped.
+                Text("welcome.logIn").anisText(.label).frame(minHeight: Size.touch).contentShape(.rect)
+            }
+            .foregroundStyle(quiet)
+            .accessibilityIdentifier("welcome.logIn")
         }
     }
 }

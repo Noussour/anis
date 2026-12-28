@@ -44,7 +44,7 @@ final class Preferences {
 
     @ObservationIgnored private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = Storage.defaults) {
         self.defaults = defaults
         defaults.register(defaults: [
             "readingSize": Double(Size.mushafReading), "tarawihSize": Double(Size.mushafTarawih), "speed": 4,

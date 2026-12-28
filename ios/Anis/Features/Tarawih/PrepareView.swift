@@ -90,6 +90,7 @@ struct PrepareView: View {
             }
             .buttonStyle(.accent)
             .disabled(night == nil)
+            .accessibilityIdentifier("tarawih.start")
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
@@ -109,7 +110,7 @@ struct PrepareView: View {
         }
         .task(id: firstShown) { await load() }
         .alert(isEveryday ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
-            if isEveryday { Button("tarawih.start") { open() } }
+            if isEveryday { Button("tarawih.start") { open() }.accessibilityIdentifier("tarawih.start") }
             Button("action.close", role: .cancel) {}
         }
         .alert(noticeTitle, isPresented: $explains) {
@@ -145,7 +146,9 @@ struct PrepareView: View {
     private var preview: some View {
         Preview(
             text: firstVerse?.drawable ?? "", size: preferences.tarawihSize,
-            settledSize: settledSize ?? preferences.tarawihSize)
+            settledSize: settledSize ?? preferences.tarawihSize
+        )
+        .accessibilityIdentifier("tarawih.preview")
     }
 
     private func distance(size: Binding<Double>) -> some View {
@@ -167,6 +170,7 @@ struct PrepareView: View {
             }
             .tint(Color(.anisPrimary))
             .accessibilityValue(Text("tarawih.distance \(text)"))
+            .accessibilityIdentifier("tarawih.size")
             Text(verbatim: text)
                 .anisText(.label)
                 .monospacedDigit()
@@ -214,6 +218,7 @@ struct PrepareView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("tarawih.notice")
     }
 
     private func choose(_ advance: Preferences.Advance) async {

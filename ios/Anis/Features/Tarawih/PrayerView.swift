@@ -37,6 +37,7 @@ struct PrayerView: View {
                 .keyboardShortcut(.cancelAction)
                 .hoverEffect()
                 .accessibilityLabel("tarawih.finish")
+                .accessibilityIdentifier("tarawih.finish")
                 Spacer()
                 if let move { place(move.page) }
             }
@@ -106,6 +107,7 @@ struct PrayerView: View {
                 }
                 .accessibilityElement()
                 .accessibilityLabel(Text("rakaa.of \(page.rakaa) \(draft.night.rakaaEnds.count)"))
+                .accessibilityIdentifier("tarawih.rakaa.\(page.rakaa)")
             }
         }
         .anisText(.label)

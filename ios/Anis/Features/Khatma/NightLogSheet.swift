@@ -50,8 +50,10 @@ struct NightLogSheet: View {
                 IconLabel("action.delete", .iconTrash)
             }
             .foregroundStyle(Color(.anisDanger))
+            .accessibilityIdentifier("night.delete")
             .confirmationDialog("night.delete", isPresented: $asksToDelete, titleVisibility: .visible) {
                 Button("action.delete", role: .destructive) { Task { await delete() } }
+                    .accessibilityIdentifier("night.deleteNow")
             } message: {
                 Text("night.deleteBody")
             }
@@ -175,6 +177,7 @@ private struct SaveToolbar: ViewModifier {
                     IconLabel("action.save", .iconCheck)
                 }
                 .disabled(!canSave || isSaving)
+                .accessibilityIdentifier("form.save")
             }
         }
         .interactiveDismissDisabled(isSaving)

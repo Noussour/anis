@@ -122,6 +122,7 @@ private struct MoonCell: View {
         .accessibilityLabel(Text(kind.part(night)))
         .accessibilityValue(Text(kind.name(of: state)))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("moon.\(night).\(state.rawValue)")
     }
 
     @ViewBuilder private var moon: some View {

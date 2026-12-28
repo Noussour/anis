@@ -101,6 +101,7 @@ struct KhatmaForm: View {
                         TileLabel(kind.name, kind.icon, isSelected: draft.kind == kind)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("form.kind.\(kind.rawValue)")
                 }
             }
             .listRowBackground(Color.clear)

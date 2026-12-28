@@ -35,16 +35,19 @@ struct AccountEntryView: View {
                         if mode == .signUp {
                             FormField("account.name", .iconProfile, text: $name, problem: problems[.name])
                                 .textContentType(.name)
+                                .accessibilityIdentifier("account.name")
                         }
                         FormField("account.email", .iconMail, text: $email, problem: problems[.email])
                             .textContentType(.username)
                             .keyboardType(.emailAddress)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
+                            .accessibilityIdentifier("account.email")
                         FormField(
                             "account.password", .iconKey, text: $password, problem: problems[.password], isSecret: true
                         )
                         .textContentType(mode == .signUp ? .newPassword : .password)
+                        .accessibilityIdentifier("account.password")
                         if mode == .signUp {
                             FormField(
                                 "account.passwordAgain", .iconKey, text: $confirmation,
@@ -52,6 +55,7 @@ struct AccountEntryView: View {
                                 isSecret: true
                             )
                             .textContentType(.newPassword)
+                            .accessibilityIdentifier("account.passwordAgain")
                         }
                         if isWrong {
                             Label {
@@ -61,6 +65,7 @@ struct AccountEntryView: View {
                             }
                             .anisText(.caption)
                             .foregroundStyle(Color(.anisDanger))
+                            .accessibilityIdentifier("account.wrong")
                         }
                     } header: {
                         if !isBeside { badge.padding(.vertical, Space.x6) }
@@ -85,6 +90,7 @@ struct AccountEntryView: View {
                         }
                         .buttonStyle(.accent)
                         .disabled(isWorking)
+                        .accessibilityIdentifier("account.submit")
                         Button(mode == .signUp ? "account.haveOne" : "account.signUp") {
                             mode = mode == .signUp ? .logIn : .signUp
                             problems = [:]

@@ -50,7 +50,9 @@ struct SummaryView: View {
         } footer: {
             VStack(spacing: Space.x2) {
                 if draft.khatmaID == nil {
-                    Button("action.done") { Task { await finish() } }.buttonStyle(.accent)
+                    Button("action.done") { Task { await finish() } }
+                        .buttonStyle(.accent)
+                        .accessibilityIdentifier("summary.done")
                 } else {
                     Button {
                         Task { await save() }
@@ -59,12 +61,13 @@ struct SummaryView: View {
                     }
                     .buttonStyle(.accent)
                     .disabled(draft.kind == .tarawih && rakaat == 0 || plan == nil)
+                    .accessibilityIdentifier("summary.save")
                 }
                 Button {
                     goBack()
                 } label: {
                     IconLabel("summary.back", .iconQuran)
-                }.buttonStyle(.quiet)
+                }.buttonStyle(.quiet).accessibilityIdentifier("summary.back")
             }
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
@@ -195,6 +198,7 @@ struct SummaryView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("rakaa.number \(number)"))
                     .accessibilityAddTraits(isDone ? .isSelected : [])
+                    .accessibilityIdentifier("summary.rakaa.\(number)")
                 }
             }
         }

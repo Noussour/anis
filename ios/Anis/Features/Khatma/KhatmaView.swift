@@ -72,6 +72,7 @@ struct KhatmaView: View {
                     IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
                 }
                 .buttonStyle(.accent)
+                .accessibilityIdentifier("khatma.pray")
                 .padding(.horizontal, Space.x5)
                 .padding(.vertical, Space.x3)
                 .ground()
@@ -277,6 +278,7 @@ private struct NightDetails: View {
                 entry.state == .recited ? IconLabel("action.edit", .iconEdit) : IconLabel("night.log", .iconCheck)
             }
             .buttonStyle(.quiet)
+            .accessibilityIdentifier("night.log")
         }
     }
 
@@ -320,6 +322,7 @@ private struct NightsAfter: View {
                         row(night, verses)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("night.after.\(night)")
                 }
             }
         }
