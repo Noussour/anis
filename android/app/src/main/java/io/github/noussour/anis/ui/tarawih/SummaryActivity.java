@@ -243,7 +243,8 @@ public class SummaryActivity extends Screen {
     }
 
     private void colourArches() {
-        views.rakaatCount.setText(getString(R.string.rakaat_count, rakaat));
+        views.rakaatCount.setText(
+                getResources().getQuantityString(R.plurals.rakaat_count, rakaat, rakaat));
         for (int i = 0; i < views.arches.getChildCount(); i++) {
             views.arches.getChildAt(i).setSelected(i < rakaat);
         }

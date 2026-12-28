@@ -149,7 +149,7 @@ struct KhatmasView: View {
                 ContentUnavailableView {
                     IconLabel("search.nothing", .iconSearch)
                 } actions: {
-                    Button("filter.clear") { filter = KhatmaFilter() }.buttonStyle(.quiet)
+                    Button("khatmas.clear") { filter = KhatmaFilter() }.buttonStyle(.quiet)
                 }
             }
         }
@@ -314,8 +314,8 @@ private struct KhatmaFilterSheet: View {
                 Section {
                     Picker(selection: $filter.inGroup) {
                         Text("filter.any").tag(Bool?.none)
-                        Text("khatma.alone").tag(Bool?.some(false))
-                        Text("khatma.group").tag(Bool?.some(true))
+                        Text("type.alone").tag(Bool?.some(false))
+                        Text("type.group").tag(Bool?.some(true))
                     } label: {
                         IconLabel("filter.type", .iconGroup)
                     }

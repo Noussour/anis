@@ -427,6 +427,8 @@ extension View {
     func failureAlert(_ isPresented: Binding<Bool>) -> some View {
         alert("failure.action", isPresented: isPresented) {
             Button("action.close", role: .cancel) {}
+        } message: {
+            Text("failure.actionBody")
         }
     }
 }

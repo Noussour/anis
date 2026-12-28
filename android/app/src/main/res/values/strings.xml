@@ -61,9 +61,9 @@
     <string name="login_title">تسجيل الدخول</string>
     <string name="login_action">تسجيل الدخول</string>
     <string name="login_wrong">البريد أو كلمة السرّ غير صحيحة</string>
-    <string name="login_no_account">إنشاء حساب جديد</string>
+    <string name="login_no_account">إنشاء حساب</string>
     <string name="login_done">أهلًا %1$s</string>
-    <string name="sign_up_title">حساب جديد</string>
+    <string name="sign_up_title">إنشاء حساب</string>
     <string name="sign_up_body">يبقى على هذا الجهاز. لا يمكن استعادة كلمة السرّ.</string>
     <string name="sign_up_action">إنشاء حساب</string>
     <string name="sign_up_done">أُنشئ حسابك</string>
@@ -82,7 +82,6 @@
     <string name="school_hanbali">حنبلي</string>
 
     <!-- Profile -->
-    <string name="profile_title">حسابي</string>
     <string name="profile_edit">معلوماتي</string>
     <string name="profile_password">تغيير كلمة السرّ</string>
     <string name="profile_logout">تسجيل الخروج</string>
@@ -108,7 +107,6 @@
     <string name="plan_title">خطة الختم</string>
 
     <!-- Khatmas -->
-    <string name="khatmas_title">ختماتي</string>
     <string name="khatmas_new">ختمة جديدة</string>
     <string name="khatmas_clear">مسح البحث والتصفية</string>
     <string name="khatmas_search">الاسم أو التاريخ أو العضو</string>
@@ -175,14 +173,15 @@
     <string name="groups_title">المجموعات</string>
     <string name="groups_new">مجموعة جديدة</string>
     <string name="groups_empty_title">اختموا معًا</string>
-    <string name="group_people">الأشخاص: %1$d</string>
     <string name="group_role_leader">أنت قائدها</string>
     <string name="group_role_member">عضو</string>
     <plurals name="group_members">
+        <item quantity="zero">لا أعضاء</item>
         <item quantity="one">عضو واحد</item>
         <item quantity="two">عضوان</item>
         <item quantity="few">%1$d أعضاء</item>
-        <item quantity="other">%1$d عضوًا</item>
+        <item quantity="many">%1$d عضوًا</item>
+        <item quantity="other">%1$d عضو</item>
     </plurals>
     <string name="group_more_members">\u200E+%1$d</string>
     <string name="group_name">اسم المجموعة</string>
@@ -226,7 +225,7 @@
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="language_system">مثل الجهاز</string>
-    <string name="settings_reading_size">حجم خطّ المصحف</string>
+    <string name="settings_reading_size">حجم نصّ المصحف</string>
     <string name="settings_about">عن أنيس</string>
     <string name="settings_about_rulings">أنيس مساعد على القراءة، ولا يعطي حكمًا شرعيًّا.</string>
 
@@ -305,10 +304,17 @@
     <string name="summary_gone_title">لم تعد هذه الختمة موجودة</string>
     <string name="summary_gone_body">حُذفت، أو لم يعد هذا الحساب في مجموعتها. لا يمكن حفظ هذه الصلاة.</string>
     <string name="summary_guest">هذه من الخطة المثال، فلا تُحفظ.</string>
-    <string name="summary_done">إنهاء</string>
+    <string name="summary_done">تم</string>
     <string name="prayer_forward">تقدّم</string>
     <string name="prayer_back">رجوع</string>
-    <string name="rakaat_count">الركعات: %1$d</string>
+    <plurals name="rakaat_count">
+        <item quantity="zero">لا ركعات</item>
+        <item quantity="one">ركعة واحدة</item>
+        <item quantity="two">ركعتان</item>
+        <item quantity="few">%1$d ركعات</item>
+        <item quantity="many">%1$d ركعة</item>
+        <item quantity="other">%1$d ركعة</item>
+    </plurals>
     <string name="home_read">اقرأ</string>
     <string name="home_continue">تابع</string>
     <string name="home_stopped">حيث توقفت · الصفحة %1$d</string>
@@ -341,6 +347,7 @@
         <item quantity="many">%1$d صفحة تقريبًا كل يوم</item>
         <item quantity="other">%1$d صفحة تقريبًا كل يوم</item>
     </plurals>
+    <string name="khatma_first_evening">البداية</string>
     <plurals name="khatma_pages">
         <item quantity="zero">أقل من صفحة كل ليلة</item>
         <item quantity="one">صفحة تقريبًا كل ليلة</item>

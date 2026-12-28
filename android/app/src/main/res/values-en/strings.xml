@@ -62,7 +62,7 @@
     <string name="login_wrong">The email or the password is not right</string>
     <string name="login_no_account">Create an account</string>
     <string name="login_done">Welcome, %1$s</string>
-    <string name="sign_up_title">New account</string>
+    <string name="sign_up_title">Create an account</string>
     <string name="sign_up_body">Stays on this device. The password cannot be recovered.</string>
     <string name="sign_up_action">Create an account</string>
     <string name="sign_up_done">Your account is ready</string>
@@ -81,7 +81,6 @@
     <string name="school_hanbali">Hanbali</string>
 
     <!-- Profile -->
-    <string name="profile_title">My account</string>
     <string name="profile_edit">My details</string>
     <string name="profile_password">Change the password</string>
     <string name="profile_logout">Log out</string>
@@ -107,7 +106,6 @@
     <string name="plan_title">Khatma plan</string>
 
     <!-- Khatmas -->
-    <string name="khatmas_title">My khatmas</string>
     <string name="khatmas_new">New khatma</string>
     <string name="khatmas_clear">Clear search and filters</string>
     <string name="khatmas_search">Name, date or member</string>
@@ -174,7 +172,6 @@
     <string name="groups_title">Groups</string>
     <string name="groups_new">New group</string>
     <string name="groups_empty_title">Finish a khatma together</string>
-    <string name="group_people">People: %1$d</string>
     <string name="group_role_leader">You lead it</string>
     <string name="group_role_member">Member</string>
     <plurals name="group_members">
@@ -302,10 +299,13 @@
     <string name="summary_gone_title">This khatma is no longer there</string>
     <string name="summary_gone_body">It was deleted, or this account is no longer in its group. This prayer cannot be saved.</string>
     <string name="summary_guest">From the example plan, so it is not saved.</string>
-    <string name="summary_done">Finish</string>
+    <string name="summary_done">Done</string>
     <string name="prayer_forward">Move on</string>
     <string name="prayer_back">Go back</string>
-    <string name="rakaat_count">Rak’at: %1$d</string>
+    <plurals name="rakaat_count">
+        <item quantity="one">%1$d rak’a</item>
+        <item quantity="other">%1$d rak’at</item>
+    </plurals>
     <string name="home_read">Read</string>
     <string name="home_continue">Continue</string>
     <string name="home_stopped">Where you stopped · page %1$d</string>
@@ -334,6 +334,7 @@
         <item quantity="one">About %1$d page each day</item>
         <item quantity="other">About %1$d pages each day</item>
     </plurals>
+    <string name="khatma_first_evening">Starts on</string>
     <plurals name="khatma_pages">
         <item quantity="one">About %1$d page each night</item>
         <item quantity="other">About %1$d pages each night</item>
@@ -350,7 +351,7 @@
     <string name="prayers_about">The times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
     <string name="qibla_north">N</string>
     <string name="qibla_calibrate">Move the device in a figure 8</string>
-    <string name="search_nothing">Nothing found</string>
+    <string name="search_nothing">No results</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
 
