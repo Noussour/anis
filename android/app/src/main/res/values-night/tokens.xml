@@ -4,6 +4,7 @@
     <color name="anis_background">#161026</color>
     <color name="anis_surface">#221938</color>
     <color name="anis_surface_tint">#30254C</color>
+    <color name="anis_verse_here">#463868</color>
     <color name="anis_outline">#463868</color>
     <color name="anis_outline_strong">#8573BD</color>
     <color name="anis_text">#F8F3E8</color>

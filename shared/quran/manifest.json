@@ -15,6 +15,11 @@
       "name": "warsh.10.ttf",
       "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/warsh/font/warsh.10.ttf",
       "sha256": "e6347a1b4cf0ca32e9cb187a7db8c9ecee0d5e384269ca6a943373a34ff747fb"
+    },
+    {
+      "name": "qaloon.10.ttf",
+      "url": "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/qaloon/font/qaloon.10.ttf",
+      "sha256": "95e7f9268fd4ab9f8b79d2ed3827e0c8a78f80195c02c6cbadb97c90d837b1e3"
     }
   ],
   "textSha256": "6f5599618896507bbd951168bf843068d06852583e391685b4abad73fbb96c8f",

@@ -6,7 +6,7 @@ This document overrides every other one. Its goal is simple: never show a wrong 
 
 1. **Never write Quran text by hand or from memory.** Not in code, tests, screenshots, mockups, documents or commit messages. This applies to people and to AI agents.
 2. **Never change the text.** No correction, no Unicode normalisation, no removed sign, no colour applied inside a word. A normalised copy exists for search only and is never displayed.
-3. **Never show the text in another font.** The text and the font come from the same Complex and are made for each other. If the font fails to load, show an explanation instead of the text.
+3. **Never show the text in another font** than the two of the Complex described below, chosen word by word by one tested rule. If a font fails to load, show an explanation instead of the text.
 4. **Never show unverified text.** The digest is checked at build time and on the phone.
 5. **Never use Hafs verse numbers with Warsh.** They differ in 50 surahs.
 6. **Never quote a hadith or a ruling** without its source, its grading, and the approval of a reviewer.
@@ -14,21 +14,36 @@ This document overrides every other one. Its goal is simple: never show a wrong 
 
 ## How the phone draws the text
 
-A correct text can still be drawn wrong. We found two such mistakes and fixed them on both phones:
+A correct text can still be drawn wrong. We found three such mistakes and fixed them:
 
 - **Displaced and missing signs.** The font expects the signs of a letter in the order of the source. Every text engine sorts them first, as Unicode asks, and merges a letter with its hamza or its madda. This changed 1,062 different words, in 2,057 verses. Some signs moved only a little, but others landed on the wrong letter: in a lam-alef, the madda and the vowel changed places. A ya with a hamza lost its two dots. An invisible mark between the two signs keeps them as written. It is added while drawing only: the stored text does not change. `Verse.drawable` holds the rule, once in each app.
 - **Cut words.** At tarawih sizes, a word wider than the screen was split between two lines. It is now drawn smaller, on one line. `QuranTextViewTest` checks one verse in five on Android. The iPhone has no such test.
+- **Lines wider than the screen, on Android 15 and later.** The system started to break lines by the drawn width of the letters, and the long tails of this font confuse it. At the largest tarawih size, two words could share a line made for one, and the second was off the screen. `QuranTextView` turns this off ([source](https://developer.android.com/reference/android/widget/TextView#setUseBoundsForWidth(boolean))). It also draws the tails into the margin, where a text view would cut them. `QuranTextViewTest` checks both. Look at it on a real phone.
 
 **The mark is U+061C.** Do not replace it without running the tests on both phones. We tried two others with a first, shorter rule: with U+034F, 169 verses stay wrong on Android, and with U+200F, 1,104 become wrong, because Android 12 and later cut a word there ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-15.0.0_r1/libs/minikin/LayoutUtils.cpp)). Android 8.0 is the only exception. It would take U+061C from another font ([source](https://android.googlesource.com/platform/frameworks/minikin/+/refs/tags/android-8.0.0_r1/libs/minikin/FontCollection.cpp)), so it gets U+200F, which it does not cut. This comes from reading its code: no test runs that version.
 
-**How it is checked.** `make drawing` lays out the 6,214 verses with HarfBuzz, once without any sorting or merging, which is what the font expects, and once as a phone does, with the mark. Every glyph must have the same place. It writes the result as digests in `shared/fixtures/drawing.json`. `QuranDrawingTest` on Android and `QuranFontTests` on iPhone then lay out every verse with the engine of the phone and must get the same glyphs.
+**How it is checked.** `make drawing` lays out the 6,214 verses with HarfBuzz and both fonts, once without any sorting or merging, which is what the font expects, and once as a phone does, with the mark. Every glyph must have the same place. It writes the result as digests in `shared/fixtures/drawing.json`. `QuranDrawingTest` on Android and `QuranFontTests` on iPhone then lay out every verse with the engine of the phone and must get the same glyphs.
 
-**The printed page to compare with** is the Warsh mushaf of the Complex, which has the same 604 pages ([scan](https://archive.org/details/mushaf-warsh-604)). We compared at least one word of most kinds of correction with it. Other Warsh editions use other dots and other verse numbers.
+**The printed page to compare with** is the Warsh mushaf of the Complex, which has the same 604 pages ([scan](https://archive.org/details/mushaf-warsh-604)). We compared at least one word of most kinds of correction with it. Its dots of fa, qaf and last nun differ from ours on purpose, see below. Other Warsh editions use other dots and other verse numbers.
+
+## The dots of fa, qaf and nun
+
+The Warsh print of the Complex uses the dots of the Maghreb: fa has one dot below, qaf one dot above, and fa, qaf and nun have none at the end of a word ([explanation of the print](http://alamralateeq.blogspot.com/2016/11/blog-post_29.html)). Readers used to the dots of the Mashriq stumble on them. Both ways are old and documented: one dot above fa and two above qaf in the Mashriq, one below fa and one above qaf in the Maghreb ([al-Awfi](https://shamela.ws/book/5465/5)). A Warsh mushaf printed in Algeria has the usual dots on fa and qaf ([description](https://mtafsir.net/threads/12025/)). We found no scholar who comments on showing a Warsh text with the usual dots on a phone, so this is a question for the Warsh specialist.
+
+**So the app shows the usual dots, and the text does not change.** The stored letters are the same in both ways of writing. Only the drawing differs:
+
+- The font of the **Warsh print** draws the text.
+- The font of the **Qaloon print**, by the same Complex, draws the words with a fa, a qaf or a nun as the last letter: 27,685 words. Qaloon and Warsh both transmit from Nafi', and the two prints share their signs. The licence forbids editing a font, so we do not add dots ourselves.
+
+`Verse.usualDots` holds the rule, once in each app. Do not use the Qaloon font for the whole text: we compared the 22,929 different words, and in others it changes signs of Warsh. For example, in verse 2267 of the file the small ya is lost, and in verse 4214 an eased hamza becomes a full one. For the words that it does draw, we compared every shape and every group of signs by eye, and only the dots differ.
+
+One nun keeps no dot: the letter alone that opens surah 68. In the Qaloon font its signs touch each other.
+
+Fonts of other readings (ad-Duri, as-Susi, al-Bazzi, Qunbul, Shu'ba, Hafs) were tried too. Their stop signs and their damma are those of another print.
 
 **These are not mistakes.** The print of the Complex has them too:
 
-- Fa has one dot below, and qaf one dot above.
-- Ya, nun, fa and qaf have no dots at the end of a word ([explanation of the print](http://alamralateeq.blogspot.com/2016/11/blog-post_29.html)).
+- Ya has no dots at the end of a word. The Hafs print of the Complex does the same.
 - The hamza of some words stands beside the alef, and a small alef may cross the lam.
 
 This does not replace a specialist looking at real phones.
@@ -38,6 +53,7 @@ This does not replace a specialist looking at real phones.
 | | |
 |---|---|
 | Edition | King Fahd Glorious Quran Printing Complex, Warsh from Nafi', data version 10 |
+| Fonts | Warsh and Qaloon, version 10, by the same Complex |
 | Fetched from | The commit pinned in [`shared/quran/manifest.json`](../shared/quran/manifest.json), a public copy of the Complex's developer files |
 | Protection | SHA-256 of each file, then a digest of the 6,214 verses |
 | Expected | 114 surahs, 604 pages, 434 division signs, 11 prostration signs |
@@ -51,7 +67,7 @@ This does not replace a specialist looking at real phones.
 
 ## Reading from a screen during prayer
 
-Anis is for **voluntary prayers only**, such as tarawih. This table is for the team. It is not a text for the app.
+Tarawih mode is for **voluntary prayers**. The everyday prayer (FR-058) names the prayer of the hour, so it is used in obligatory prayers too. There the app says that scholars differ and never says that a prayer is allowed. This table is for the team. It is not a text for the app.
 
 | School | Voluntary prayer | Obligatory prayer |
 |---|---|---|
@@ -67,7 +83,8 @@ Consequences for the app:
 
 - Everything is ready before the opening takbir. Nothing invites the person to open the app during prayer.
 - During prayer: no sound, vibration, colour or message about a mistake. Being prompted from outside the prayer invalidates it for Hanafis ([Dar al-Ifta 8481](https://www.dar-alifta.org/ar/fatwa/details/21604/)).
-- We found **no fatwa about an app that listens and scrolls**. This is an open question for a scholar, not something we decide.
+- The band shows the verse that is being recited. It never says that a word is right or wrong.
+- We found **no fatwa about an app that listens and moves the text**. This is an open question for a scholar, not something we decide.
 
 ## Other facts the app depends on
 
@@ -95,11 +112,22 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 
 | Content | Reviewer | State |
 |---|---|---|
-| Quran text, signs and rendering | Warsh specialist | To do |
-| Notice before tarawih mode, planner wording | Scholar, Maliki fiqh first | To do |
+| Quran text, signs and rendering, with the usual dots | Warsh specialist | To do |
+| Notices before tarawih mode and before an everyday prayer, planner wording | Scholar, Maliki fiqh first | To do |
+| Everyday prayer: the surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
 
 Draft of the notice, **not approved**:
 
 > Scholars differ on reading from a mushaf or a screen during prayer. This mode is for voluntary prayers such as tarawih. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
+
+Draft of the notice before an everyday prayer, **not approved**:
+
+> Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
+
+Drafts of the two lines before an everyday prayer, **not approved**:
+
+> Al-Fatiha is recited in every rak'a. The text stays on the surah that follows it.
+
+> Dhuhr and Asr are recited quietly, and the phone may not hear it. Touch the lower half of the screen to go on.

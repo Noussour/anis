@@ -23,8 +23,9 @@
         android:layout_weight="1"
         android:visibility="invisible">
 
-        <!-- A window on the text, exactly as it will look. A text that is taller is cut. -->
+        <!-- A window on the text, exactly as it will look. It is as high as the first line. -->
         <FrameLayout
+            android:id="@+id/preview"
             android:layout_width="match_parent"
             android:layout_height="@dimen/preview"
             android:background="@color/anis_prayer_background"
@@ -44,26 +45,81 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:maxWidth="@dimen/width_readable"
-            android:padding="@dimen/space_5">
+            android:paddingHorizontal="@dimen/space_5"
+            android:paddingTop="@dimen/space_2"
+            android:paddingBottom="@dimen/space_5">
 
-            <TextView
-                android:id="@+id/distance"
-                style="@style/Widget.Anis.Text.Fact"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:textAppearance="@style/TextAppearance.Anis.Heading"
-                android:textColor="@color/anis_text"
-                app:drawableStartCompat="@drawable/ic_distance"
-                app:drawableTint="@color/anis_text"
-                tools:text="@string/tarawih_distance" />
-
-            <com.google.android.material.slider.Slider
-                android:id="@+id/size"
-                style="@style/Widget.Anis.Slider"
+            <!-- Right under the text, because the text shows what it does. -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:contentDescription="@string/tarawih_size" />
+                android:layout_marginBottom="@dimen/space_2"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_distance"
+                    app:tint="@color/anis_text" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/size"
+                    style="@style/Widget.Anis.Slider"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/tarawih_size" />
+
+                <TextView
+                    android:id="@+id/distance"
+                    style="@style/Widget.Anis.Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="1.0 m" />
+            </LinearLayout>
+
+            <!-- Only outside a khatma: a prayer, or a reading from any place. -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_4"
+                android:visibility="gone"
+                app:selectionRequired="true"
+                app:singleSelection="true"
+                tools:visibility="visible">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mode_prayer"
+                    style="@style/Widget.Anis.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/pray_mode_prayer" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mode_place"
+                    style="@style/Widget.Anis.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/pray_mode_place" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <io.github.noussour.anis.ui.tarawih.PrayerVerses
+                android:id="@+id/verses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <io.github.noussour.anis.ui.khatma.VersePicker
+                android:id="@+id/start_verse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_4"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/advance"
@@ -98,6 +154,14 @@
                     app:icon="@drawable/ic_voice" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/any_verse"
+                style="@style/Widget.Anis.Text.Note"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/pray_any_verse"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_info" />
+
             <LinearLayout
                 android:id="@+id/speed_row"
                 android:layout_width="match_parent"
@@ -127,10 +191,27 @@
                     android:contentDescription="@string/advance_speed" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/notice"
+                style="@style/Widget.Anis.Text.Explained"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/tarawih_voluntary" />
+
+            <!-- Only for an everyday prayer. -->
+            <TextView
+                android:id="@+id/fatiha"
+                style="@style/Widget.Anis.Text.Note"
+                android:text="@string/pray_fatiha"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_info"
+                tools:visibility="visible" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_6"
+                android:layout_marginTop="@dimen/space_4"
                 android:baselineAligned="false"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
@@ -185,14 +266,6 @@
                         app:drawableStartCompat="@drawable/ic_close" />
                 </LinearLayout>
             </LinearLayout>
-
-            <TextView
-                android:id="@+id/notice"
-                style="@style/Widget.Anis.Text.Explained"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:text="@string/tarawih_voluntary" />
         </io.github.noussour.anis.ui.Column>
 
         <FrameLayout

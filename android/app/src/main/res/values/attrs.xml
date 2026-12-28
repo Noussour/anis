@@ -39,5 +39,11 @@
     <declare-styleable name="TwoPanes">
         <!-- Only a low window has no room for one part under the other. -->
         <attr name="onlyWhenLow" format="boolean" />
+        <!-- Side by side, the night behind the two parts has a town. A high window always has one. -->
+        <attr name="wideTown" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="SceneList">
+        <!-- A large window shows what was opened beside the list, instead of a picture. -->
+        <attr name="hasDetail" format="boolean" />
     </declare-styleable>
 </resources>

@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Tarawih mode measures how loud the voice is. No sound is stored or sent. -->
+    <!-- Follows the person who recites, in the reader and during prayer. No sound is stored or sent. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature
@@ -58,7 +58,7 @@
         <activity
             android:name=".ui.account.ProfileActivity"
             android:exported="false"
-            android:label="@string/profile_title" />
+            android:label="@string/section_profile" />
 
         <activity
             android:name=".ui.account.EditProfileActivity"
@@ -73,7 +73,7 @@
         <activity
             android:name=".ui.khatma.KhatmasActivity"
             android:exported="false"
-            android:label="@string/khatmas_title" />
+            android:label="@string/section_khatmas" />
 
         <activity
             android:name=".ui.khatma.KhatmaActivity"
@@ -134,6 +134,11 @@
             android:label="@string/tarawih_title" />
 
         <activity
+            android:name=".ui.tarawih.KnownSurahsActivity"
+            android:exported="false"
+            android:label="@string/pray_known" />
+
+        <activity
             android:name=".ui.tarawih.TarawihActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="false"
@@ -146,9 +151,9 @@
             android:exported="false"
             android:label="@string/summary_title" />
 
-        <!-- Bound by the tarawih screen only, so it stops with it. -->
+        <!-- Bound only by a screen that follows the voice, so it stops with it. -->
         <service
-            android:name=".ui.tarawih.VoiceService"
+            android:name=".ui.voice.VoiceService"
             android:exported="false" />
 
         <!-- Not exported: only the system and Anis itself reach it. -->

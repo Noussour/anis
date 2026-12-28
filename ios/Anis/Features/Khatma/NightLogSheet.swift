@@ -10,6 +10,7 @@ struct NightLogSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var verse: Int
     @State private var minutes: Int
+    @State private var asksToDelete = false
     @State private var failed = false
 
     private let limits: NightLimits
@@ -19,8 +20,7 @@ struct NightLogSheet: View {
         self.night = night
         limits = NightLimits(of: night, khatma: plan.khatma, logs: plan.logs)
         let log = plan.log(ofNight: night)
-        let planned = log?.end ?? plan.schedule.nights[night - 1].verses?.end ?? limits.end
-        verse = planned.clamped(to: min(limits.start + 1, limits.end)...limits.end)
+        verse = limits.proposal(logged: log?.end, planned: plan.schedule.nights[night - 1].verses?.end)
         minutes = log?.minutes ?? 0
     }
 
@@ -31,7 +31,9 @@ struct NightLogSheet: View {
                     VersePicker(index: app.index, range: min(limits.start + 1, limits.end)...limits.end, verse: $verse)
                 }
                 MinutesStepper(minutes: $minutes)
+                if plan.log(ofNight: night) != nil { deletion }
             }
+            .listSectionSpacing(Space.x3)  // The last row is whole in the medium sheet.
             .navigationTitle("night.where")
             .navigationBarTitleDisplayMode(.inline)
             .saveToolbar { await save() }
@@ -40,12 +42,42 @@ struct NightLogSheet: View {
         .failureAlert($failed)
     }
 
+    private var deletion: some View {
+        Section {
+            Button(role: .destructive) {
+                asksToDelete = true
+            } label: {
+                IconLabel("action.delete", .iconTrash)
+            }
+            .foregroundStyle(Color(.anisDanger))
+            .accessibilityIdentifier("night.delete")
+            .confirmationDialog("night.delete", isPresented: $asksToDelete, titleVisibility: .visible) {
+                Button("action.delete", role: .destructive) { Task { await delete() } }
+                    .accessibilityIdentifier("night.deleteNow")
+            } message: {
+                Text("night.deleteBody")
+            }
+        }
+    }
+
+    private func delete() async {
+        guard let user = app.account?.id else { return }
+        let (khatma, night) = (plan.khatma.id, night)
+        do {
+            try await app.write { try $0.khatmas.deleteNight(night, of: khatma, by: user) }
+            dismiss()
+        } catch {
+            failed = true
+        }
+    }
+
     private func save() async {
         guard let user = app.account?.id else { return }
         let (khatma, night, verse, minutes) = (plan.khatma.id, night, verse, minutes)
         do {
             try await app.write {
-                try $0.khatmas.logNight(night, of: khatma, by: user, end: verse, minutes: minutes == 0 ? nil : minutes)
+                try $0.khatmas.correctNight(
+                    night, of: khatma, by: user, end: verse, minutes: minutes == 0 ? nil : minutes)
             }
             dismiss()
         } catch {
@@ -56,16 +88,30 @@ struct NightLogSheet: View {
 
 struct MinutesStepper: View {
     @Binding var minutes: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Stepper(value: $minutes, in: NightLimits.minutes, step: 5) {
-            Label {
-                if minutes == 0 { Text("night.minutes") } else { Countdown(seconds: Double(minutes * 60)) }
-            } icon: {
-                Image(.iconClock)
+        if typeSize.isAccessibilitySize {
+            // The buttons under the word, which needs the whole width.
+            VStack(alignment: .leading, spacing: Space.x3) {
+                label.accessibilityHidden(true)
+                stepper.labelsHidden()
             }
-            .anisText(.body)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            stepper
         }
+    }
+
+    private var stepper: some View { Stepper(value: $minutes, in: NightLimits.minutes, step: 5) { label } }
+
+    private var label: some View {
+        Label {
+            if minutes == 0 { Text("night.minutes") } else { Countdown(seconds: Double(minutes * 60)) }
+        } icon: {
+            Image(.iconClock)
+        }
+        .anisText(.body)
     }
 }
 
@@ -75,6 +121,8 @@ struct VersePicker: View {
     /// Verses that may be chosen, by their place in the mushaf.
     let range: ClosedRange<Int>
     @Binding var verse: Int
+    /// Which end of a surah is proposed when the person changes it.
+    var opensAtEnd = true
 
     @Environment(\.locale) private var locale
 
@@ -104,7 +152,8 @@ struct VersePicker: View {
         Binding {
             index.surah(ofVerse: verse).number
         } set: { number in
-            verse = index.surahs[number - 1].end.clamped(to: range)
+            let surah = index.surahs[number - 1]
+            verse = (opensAtEnd ? surah.end : surah.firstVerse).clamped(to: range)
         }
     }
 }
@@ -142,6 +191,7 @@ private struct SaveToolbar: ViewModifier {
                     IconLabel("action.save", .iconCheck)
                 }
                 .disabled(!canSave || isSaving)
+                .accessibilityIdentifier("form.save")
             }
         }
         .interactiveDismissDisabled(isSaving)

@@ -7,6 +7,9 @@
 | Quran text and font, Warsh, King Fahd Glorious Quran Printing Complex | Data 10 | **Not confirmed.** Downloaded at build time, not in this repository. See [docs/religious-content.md](docs/religious-content.md) | Both |
 | [Readex Pro](https://github.com/ThomasJockin/readexpro) | Static files in `shared/design/fonts` | SIL Open Font License 1.1, copy in `shared/design/fonts/OFL.txt` | Both |
 | [GRDB](https://github.com/groue/GRDB.swift) | 7.12.1 | MIT | iPhone |
+| [quran-asr-small](https://huggingface.co/Abdou/quran-asr-small), speech model | [`shared/voice/manifest.json`](shared/voice/manifest.json) | MIT. Downloaded at build time | Both |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 2.0.4 | Apache-2.0. Downloaded at build time | Both |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | Inside or beside sherpa-onnx | MIT | Both |
 | AndroidX and Material Components | [`libs.versions.toml`](android/gradle/libs.versions.toml) | Apache-2.0 | Android |
 
 ## For development only
@@ -23,9 +26,9 @@
 
 The logo, icons and illustrations in `shared/design` were made for Anis.
 
-## Planned, not included
+## Never included
 
-| Item | Licence | Effect |
+| Item | Licence | Why |
 |---|---|---|
 | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0 | A distributed app that contains it must be AGPL-3.0 as a whole |
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | Apache-2.0 | None |
+| [Warsh recordings](https://huggingface.co/datasets/TalqinApp/warsh-recitations) | Rights of the reciters | Used on one computer to measure the voice following |

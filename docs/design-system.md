@@ -2,7 +2,7 @@
 
 **Direction: the month as a sky.** The anchor is one real object: the moon of Ramadan over an Algerian town. Flat shapes, like cut paper. No decoration that says nothing.
 
-**Signature:** a khatma is 29 moons. Each one has the real phase of its evening, and a gold tick when the night is recited. This is the only bold element. Everything else stays quiet.
+**Signature:** a khatma is a sky of moons, 29 for tarawih, 30 at a time for a longer plan. Each one has the real phase of its evening, and a gold tick when the night or the day is recited. This is the only bold element. Everything else stays quiet.
 
 **No design decision without a source.** A new screen, colour or component starts from evidence: platform guidance, a study, or what a real app does and what its reviews say. Write the source here. An opinion counts as an opinion.
 
@@ -16,23 +16,39 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 
 - Keep free space around it equal to a quarter of its width. Never below 24 px.
 - Never rotate it, outline it, recolour it or put it on a photo.
+- `mark.svg` has light pages: put it on the night of the icon, never on a light ground.
 - Files: `brand/icon.svg` (app icon), `brand/mark.svg` (symbol alone), `brand/banner.svg` (README).
 
 ## What the evidence says
 
 | Rule in Anis | Why |
 |---|---|
-| Home answers one question: where do I stand tonight? One action | Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
+| Home answers one question: what do I recite in this prayer? One gold button. The khatma is a quiet line below, and takes the first place only in a night of tarawih | Most people here pray daily and few read a portion daily ([problem.md](problem.md)). [Apple on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons): the prominent style is for the most likely action. Reviews of prayer apps complain first about ads and too many features ([roundup](https://unstar.app/blog/muslim-pro-quran-majeed-athan-pillars-tarteel-quran-prayer-apps-ranked-2026), opinion) |
 | Show, then name. No sentence that repeats a picture or a title | People read about 20% of the words of a page ([NN/g](https://www.nngroup.com/articles/how-little-do-users-read/)) |
 | An icon has a word next to it, except for the few that everyone knows | [NN/g on icons](https://www.nngroup.com/articles/icon-usability/), [Apple on tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
 | Details wait behind one tap, never two | [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) |
 | No gradient, glow, or card around everything. Space and thin lines separate | The usual signs of a generated interface ([list](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design), opinion) |
 | Dark by default, with larger and heavier text, and a light theme | Small text on a dark screen is harder to read ([NN/g](https://www.nngroup.com/articles/dark-mode/)) |
 | The moon shows the date, never the progress | It shrinks after night 15, which would look like losing ground |
+| The sky of home follows the prayer: first light at Fajr, a sun from sunrise, a pink line after sunset, the night from Isha. Only home does it, and the other skies stay at night | Home names the prayer of this hour, and the picture says the same. The background of [Apple Weather](https://www.macrumors.com/guide/ios-15-weather-app) changes through the day and the night, and [Simple Salah Times](https://mwm.ai/apps/simple-salah-times/6760982824) has a sky for each prayer. We found no study and no review about it, so this is an opinion |
+| At Maghrib the sun is not drawn | The time starts when it has set |
+| Before a prayer, everything to choose is in one view, and hints come last | People spend 57% of their viewing time on the first screen of a web page ([NN/g](https://www.nngroup.com/articles/scrolling-and-attention/)). The notice that scholars differ was there, and it must be seen before the start |
+| The slider for the distance touches the text it changes. The window on the text grows only when the finger leaves the slider | Things that are close are seen as belonging together ([NN/g](https://www.nngroup.com/articles/chunking/)). A slider that moves under the finger is hard to hold (opinion) |
 | The moon is never mirrored in Arabic. The order of the nights is | [Apple on right to left](https://developer.apple.com/design/human-interface-guidelines/right-to-left) |
 | No streak, no ranking. A missed night is a quiet outline, never red | Users call streaks discouraging after an illness ([Quranly](https://apps.apple.com/ca/app/quranly/id1559233786) reviews) |
 | The day is an arc, with the name and the time of every prayer | The arc alone is hard to read ([Helios](https://apps.apple.com/us/app/helios-golden-hour-forecast/id1260649184) reviews) |
 | The qibla dial disappears when the compass is not accurate | A [study of 25 apps](https://ijps.um.edu.my/index.php/fiqh/article/download/61089/18534/173953) found 32% off by 3° or more |
+| The first choice of a new khatma is its kind, as two pictures: every day or tarawih. The words and the fields follow it | [Werd](https://play.google.com/store/apps/details?id=com.werd.app) and [Quran Habit](https://apps.apple.com/app/id6760786830) also keep a Ramadan khatma apart from the others |
+| Five usual lengths, a week, 1, 3 and 6 months, a year, then any number of days | [Quran Khatam Planner](https://apps.garmin.com/apps/83846475-28aa-4f49-ab49-720698c67245) offers fixed plans of 7 to 365 days beside any number. A chip is made for [one choice in a small set](https://m2.material.io/components/chips) |
+| A plan of more than 30 parts shows 30 moons at a time, with two arrows, and opens at today | The day that was chosen stays close to its moon. A [date picker](https://m1.material.io/components/pickers.html) also goes one month at a time |
+| Under a chosen night, the next two nights are listed with their verses and their day, and "Log it" stands beside the night | Seeing what comes next avoids tapping moons one by one ([NN/g on recognition rather than recall](https://www.nngroup.com/articles/recognition-and-recall/)), and keeping the logging button next to the night uses the room without pushing the list off screen ([NN/g on scrolling](https://www.nngroup.com/articles/scrolling-and-attention/)) |
+| In the khatmas list, the active khatma stands at the top in a night sky with its gold button, and the others follow below | Gives one prominent action to the ongoing plan ([Apple on buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)) and puts the primary task above the fold while keeping finished or paused plans one glance away ([NN/g on progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/)) |
+| In the groups list, the group illustration stands above the rows and each row shows the role, member count and overlapping member initial badges | Member initials let a person recognize who is in a group at a glance rather than recalling it ([NN/g on recognition rather than recall](https://www.nngroup.com/articles/recognition-and-recall/)). Anchoring a short list with the existing group illustration keeps visual consistency with the empty and wide layouts (opinion) |
+| After missed days, a daily khatma says its pages each day, not a percentage | In the test story of a year, the percentage passes 10,000 near the end |
+| An everyday prayer starts from home and from the prayer times. The prayer is named and two surahs are there, so one tap is enough | [Apple on entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data): choosing in a list is easier than typing, and good default values leave less to do. All the reasons are in [everyday-prayer.md](everyday-prayer.md) |
+| Two views of one screen, a prayer or a reading from any place, share one control at the top | [Apple on segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls), [Material on segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines) |
+| After an everyday prayer, one question for each surah, which can be left without an answer | The person alone knows if they looked at the text ([everyday-prayer.md](everyday-prayer.md)) |
+| Two wheels to choose where the verses start, two for where they stop. Another surah is proposed whole | The same wheels as after a prayer, so there is nothing new to learn |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.
@@ -46,18 +62,20 @@ Use the role, never the palette and never a hex value.
 | `background` | Screen | `#f8f5fc` | `#161026` |
 | `surface` | Fields, sheets, bars | `#ffffff` | `#221938` |
 | `surface-tint` | Selected row, quiet button | `#f0e9fe` | `#30254c` |
+| `verse-here` | Behind the verse recited, touched or opened in the reader | `#dacdfc` | `#463868` |
 | `text`, `text-muted` | Main and secondary text | `#1d1433`, `#5a4b85` | `#f8f3e8`, `#c6bcdb` |
 | `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
-| `accent` | **Tonight, now or done** | `#eeb52f` | `#f7c548` |
+| `accent` | **Today, now or done** | `#eeb52f` | `#f7c548` |
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
 | `danger` | Error, deletion | | |
 | `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
+| `sky-dawn-*`, `sky-day-*`, `sky-dusk-*` | The sky of home outside the night, same in both themes | `#35297a`, `#4b3aa8`, `#43216b` | the same |
 | `prayer-*` | Tarawih mode, same in both themes | `#0c0816` | `#0c0816` |
 
 - **Flat colours only.** The build has no gradient to offer.
-- **Gold has one meaning:** tonight, now, or done. The main button of a screen is gold because it is what to do now.
+- **Gold has one meaning:** today or tonight, now, or done. The main button of a screen is gold because it is what to do now.
 - Colour never carries meaning alone: a recited night also has a tick.
-- The build stops when text falls under 4.5:1, a control edge under 3:1, or text on the sky and in tarawih mode under 7:1.
+- The build stops when text falls under 4.5:1, a control edge under 3:1, or text on any sky and in tarawih mode under 7:1.
 
 ## Type
 
@@ -86,16 +104,17 @@ Quran text: **only** the Complex's Warsh font. The person sets the size.
 
 - Space: steps of 4 (`space-1` = 4 to `space-12` = 48). Screen margin 20.
 - Radius: `control` 14 for fields, `card` 22 for the picture of the touch zones, `pill` for buttons.
-- Lists are rows with a thin line, not a stack of cards. No shadow.
-- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion".
+- Lists are rows with a thin line, not a stack of cards. No shadow. Icons, words and lines of every row start at the screen margin.
+- Motion: `quick` 150 ms for feedback, `calm` 320 ms for a change of screen. Nothing loops. Tarawih mode has no decorative motion. Respect "reduce motion": on iPhone, `.motion(_:value:)` does.
+- Motion between screens, on Android: the main sections fade in place (`quick`), because they are beside each other ([Material, fade through](https://github.com/material-components/material-components-android/blob/master/docs/theming/Motion.md)). A detail rises a little over its list (`calm`) and goes back faster (`quick`). It moves up, not sideways: the system plays it and does not know the direction of the app's language. Tarawih mode appears at once.
 
 ## Our own images
 
 | Kind | Files | Rule |
 |---|---|---|
 | Icons | `design/icons` | 24 × 24, stroke 1.75, round ends. Coloured by the app |
-| Night scene | `illustrations/stars`, `hills`, `town`, `town-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen |
-| Illustrations | `illustrations/empty-khatma`, `group-khatma` | One per empty screen. No people, no Quran text |
+| Night scene | `illustrations/stars`, `hills`, `town`, `town-lights`, `town-wide`, `town-wide-lights` | Layers. `hills` takes `sky-shape`, `town` takes `background`, so the scene flows into the screen. The wide town is for a scene behind a whole window |
+| Illustrations | `illustrations/empty-khatma`, `group-khatma`, `mushaf` | One per empty screen, and beside a list or a form in a wide window. No people, no Quran text |
 | Moon, arch, day arc, qibla dial | Drawn in code | They show data. The arch is one rak'a |
 | Star badge | Drawn in code | Eight points. Only around surah numbers |
 
@@ -111,7 +130,8 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Night scene | `ui/sky/NightScene` | `NightScene` |
 | Moon, moons of a khatma | `ui/sky/MoonView`, `MoonCell` in an `EvenGrid` | `MoonView`, `MoonGrid` |
 | Prayers of the day, qibla | `ui/sky/DayArc`, `QiblaDial` | `DayArc`, `QiblaDial` |
-| A number with − and + | `ui/StepperView` | `Stepper` |
+| A number with − and +. Holding a button goes on | `ui/StepperView` | `Stepper` |
+| One of a few usual values | `Widget.Anis.Chip` | The lengths in `KhatmaForm` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
@@ -126,8 +146,15 @@ Each app keeps its platform's own habits: Material dialogs, toasts and Back on A
 ## Tarawih screen
 
 - `prayer-background`, `prayer-text`, nothing else bright. Contrast above 7:1.
-- Text in the middle, stop mark, a small cross and the rak'a number in the corners. No bar, no clock.
-- Lower half of the screen moves on, upper half goes back or stops the scrolling. A hint about it belongs to the screen before the prayer, never to this one.
+- Text in the middle, stop mark, a small cross, the page and the rak'a number in the corners, and one bar. No clock. An everyday prayer has no rak'a number, because nobody counts the ones without a surah.
+- **Pages of the mushaf, with a scroll inside a long one.** The pages are those of the mushaf, so a verse has the same place as in the printed book. At a size made for a distance, one page is longer than the screen. It scrolls until its last line, then the next page comes from the left, in 320 ms. There is no movement when the phone asks for less motion. Studies prefer pages to one long scroll ([Sanchez and Wiley, 2009](https://quartz-digitalbrain.pages.dev/To-scroll-or-not-to-scroll.pdf), [a Norwegian study, 2022](https://link.springer.com/article/10.1007/s11145-022-10328-9)), so the scroll never crosses the end of a page.
+- **The line being recited stays in the upper third**, with the next ones always visible below it. The people who run teleprompters say that most speakers want it there ([Creative COW](https://creativecow.net/?p=837620)). This is experience, not a study. The text moves by whole lines and rests between two of them, so no line is cut at the top.
+- **The bar** under the corners says how much of the rak'a is recited. It is as thick as `space-2`, to be seen from a distance without reading, and uses `prayer-dim` on `prayer-here`, so it is never brighter than the text. A progress bar that knows the length [fills from the leading side](https://developer.apple.com/design/human-interface-guidelines/progress-indicators). Here that is always the right, like a line of the text. It is full where the gold mark is.
+- **The next words** are small and quiet at the bottom left of the end of a page, so the voice never waits for the next one. Manuscripts do the same with a [catchword](https://www.nlm.nih.gov/hmd/arabic/glossary.html). There is none where a rak'a ends, because the person stops there.
+- **The verse being recited** has a band of `prayer-here` behind it, never a colour on its letters. Marking the sentence being read helps readers to feel focused, without a measured effect on understanding ([Visible Language](https://journals.uc.edu/index.php/vl/article/download/8818/7090/13184)). With taps, nobody knows the verse, so there is no band.
+- **One ribbon keeps the place**, as in a paper mushaf. It hangs in the margin beside the line where its verse starts, in `accent-text`, so no letter changes. Touch a verse and press "I stopped here", or simply read on: it follows after 5 seconds on the next verses. It does not follow someone who looks up another surah, because that is how places get lost in other apps: reviewers of [iQuran](https://apps.apple.com/gb/app/id285944183) dislike an app that returns to a page they only looked at, and users of [Quran.com](https://feedback.quran.com/bugs/p/reading-bookmark-bug-for-surah-15) and [Al Quran by Greentech](https://feedback.gtaf.org/board/p/last-read-ayat-not-correct) report a last place that is old or wrong. "Continue" scrolls to the verse itself, not only to its page, which [Quran.com users asked for](https://feedback.quran.com/mobile-app/p/reading-interrupted-due-to-faulty-scroll). The words avoid "علامة الوقف", the name of the pause signs in the text.
+- **The reader** follows the voice with the same band, in `verse-here`, after a tap on the microphone at the top. [Tarteel](https://apps.apple.com/us/app/-/id1391009396), the best known app of this kind, also has a microphone in the reader and marks the verse being recited. While it listens, the icon is on a full circle, so the state does not depend on a colour alone. Until the first words are found, a line at the bottom says that any verse of the Quran works. A verse far away opens at once, because an animation over hundreds of pages would say nothing. The text rests while the recited line is well inside the screen, then puts it in the upper third.
+- Lower half of the screen moves on by a screen, upper half goes back or stops the pace. A swipe to the side turns the whole page. A hint about it belongs to the screen before the prayer, never to this one.
 - It works in both orientations. Long lines help: about 13 characters or more on a line ([Atilgan and others, 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7720185)).
 
 ## Every screen size
@@ -138,14 +165,16 @@ A layout follows the room of its window, never the name of the device or how it 
 |---|---|---|
 | Width under 600 | One column. Sections at the bottom | Compact width, a phone held upright |
 | Width 600 or more | Android: the sections move to the side, where the text starts. iPad: the system tab bar | Android asks for [no bottom bar on large screens](https://developer.android.com/develop/ui/views/layout/build-responsive-navigation). Apple prefers a [tab bar on iPad](https://developer.apple.com/design/human-interface-guidelines/tab-bars) |
-| Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
-| Height under 480 | The same from a width of 520. No town, no stars, a small moon. The filters take two lines | Almost every phone on its side is that low. A picture never takes the place of a control |
+| Wider than high, and 600 or more | Two parts side by side: the sky and the night, the arc and the times, the text and its size, the rak'at and the last verse. Each scrolls alone. One night fills the window from edge to edge: the first part is in its sky, and the second one is a panel in front of it. A list, a form or an empty screen gets the panel, with its picture in the sky. The main button stays under the second part | [Supporting pane](https://developer.android.com/develop/ui/views/layout/canonical-layouts) |
+| Height under 480 | The same from a width of 520. Lower rows, a smaller moon, a town of a fifth of the height, no title on home, and no list beside its detail. The filters take two lines | [Almost every phone on its side is that low](https://developer.android.com/develop/ui/views/layout/use-window-size-classes), and a screen that does not scroll upright [should not scroll on its side](https://developer.android.com/design/ui/mobile/guides/layout-and-content/postures-and-orientation) |
 | Width 840 or more, on Android. The regular size on iPad | A list keeps what was opened beside it: khatmas, surahs | [List and detail](https://developer.apple.com/design/human-interface-guidelines/split-views): show one more level when there is room |
+| Height under 740 between the bars, on iPhone | The sky of home is only as high as its content, with a smaller moon | The four shortcuts must stay above the tab bar on a phone of the usual size |
 | Height 1000 or more, or a wide tablet | Home shows the six times of the day, not only the next one | Room is used for content, not for larger pictures |
+| Wide, and not low | The moons of a khatma stand seven in a row beside the night, or ten in a row above it. They grow up to 80, or up to 44 above a night in a window lower than 900, where larger ones would hide its facts. A panel is as high as its rows, and an empty list has no panel. Two short parts meet in the middle of the window | Seen on our own drawings of a tablet: rows of eleven small moons left two thirds of the sky empty (opinion). Android asks to [take advantage of a large screen](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2) |
 | Largest text sizes | The two parts are always one under the other | A half column would cut the words |
 
-- **Widest line** 672, the readable width of iPadOS. Lists, forms and the reader stop there and stay in the middle. **Widest button** 480. [Android asks for the same](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality): no button or field as wide as a tablet.
-- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched.
+- **Widest line** 672, the readable width of iPadOS. Lists, forms and the reader stop there and stay in the middle. **Widest button** 480. [Android asks for the same](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality/tier-2): no button or field as wide as a tablet.
+- **The sky** grows with the window until 176 for the town, then repeats, mirrored, beside itself. It is never stretched. Behind a whole window it is `town-wide`, with the colour `sky-ground` in both themes, so that a light panel does not melt into it. The moons of a khatma fill their side, so there the sky has a town only from a height of 900.
 - **The mushaf** shows two facing pages on iPad when each has at least 400 and 14 letters of its size. The odd page is on the right, as in the printed book. The Android reader is one continuous list, so it keeps one column.
 - **iPhone Duo.** Half folded, each part of a screen stays on its own side of the fold, and the prayer text stays in one half ([Apple, designing for iPhone Duo](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)). Closing the phone keeps what was open.
 - **Android foldables** follow the same rule, with the position of the hinge from `androidx.window`. Folded like a book, the two parts of a screen, or a list and its detail from a width of 600, have one side each. Folded like a laptop, the first part is above the hinge and the controls below it. The prayer text stays in the upper half, or in the right one, where its lines start. Android asks to [keep controls and text off the fold](https://developer.android.com/develop/ui/compose/layouts/adaptive/foldables/learn-about-foldables). Forms and lists that scroll through a lying hinge stay as they are, and so do forms in the middle of a book.
@@ -155,7 +184,7 @@ A layout follows the room of its window, never the name of the device or how it 
 ## Every screen, before it is done
 
 - [ ] Arabic first: reading order, arrows and progress go from right to left
-- [ ] Dark, then light, 200% text, small phone. No word is cut in two: on Android, `LargeText.stack` puts a row in a column
+- [ ] Dark, then light, 200% text, small phone. No word is cut in two: `LargeText.stack` (Android) and `RowOrColumn` (iPhone) put a row in a column. `LargeTextTest` checks it on Android
 - [ ] Phone on its side, tablet both ways, unfolded and half folded phone. `make android-screens` draws them
 - [ ] Touch targets of 48, name for the screen reader
 - [ ] Loading, empty, error and long-text states

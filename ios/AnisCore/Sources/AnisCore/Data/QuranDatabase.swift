@@ -15,19 +15,40 @@ public struct Verse: Codable, Equatable, FetchableRecord, Identifiable, Sendable
         return Self.sorted.stringByReplacingMatches(in: text, range: range, withTemplate: "\u{061C}")
     }
 
+    /// The words of a `drawable` text that the font of the Warsh print writes with the dots of the Maghreb. The font of
+    /// the Qaloon print has the same letters and signs with the usual dots, so it draws them. See
+    /// docs/religious-content.md.
+    public static func usualDots(in drawable: String) -> [NSRange] {
+        let whole = NSRange(location: 0, length: drawable.utf16.count)
+        return usualDots.matches(in: drawable, range: whole).map(\.range)
+    }
+
+    /// A word with a fa, a qaf, or a nun as its last letter. A nun alone keeps the first font: in the other one, its
+    /// signs touch each other. The same rule as in scripts/build_drawing.py and in the Android app.
+    private static let usualDots: NSRegularExpression = {
+        let letter = #"\u0621-\u063A\u0641-\u064A\u06D2"#
+        let end = #"[^ \u00A0\#(letter)]*"#
+        return rule(
+            #"[^ \u00A0]*(?:[\u0641\u0642][^ \u00A0]*|[\#(letter)]\#(end)\u0646\#(end)(?=[ \u00A0]|$))"#)
+    }()
+
+    private static func rule(_ pattern: String) -> NSRegularExpression {
+        guard let expression = try? NSRegularExpression(pattern: pattern) else {
+            fatalError("A rule for the letters of the Quran is not valid")
+        }
+        return expression
+    }
+
     /// Between two signs that a text engine would sort or merge. The same rule as in scripts/build_drawing.py and in the
     /// Android app.
     private static let sorted: NSRegularExpression = {
-        let rule = [
+        let rules = [
             #"(?<=[\u06DF\u06EA\u06EC\u06D6\u0653])(?=[\u064E-\u0650\u0652\u0670])"#,
             #"(?<=[\u064A\u0652\u0653\u0670])(?=\u0654)"#,
             #"(?<=[\u0627\u0670])(?=\u0653)"#,
             #"(?<=[\u064F\u0650])(?=[\u06E7\u06E8])"#,
         ]
-        guard let expression = try? NSRegularExpression(pattern: rule.joined(separator: "|")) else {
-            fatalError("The rule for the signs of the Quran is not valid")
-        }
-        return expression
+        return rule(rules.joined(separator: "|"))
     }()
 }
 

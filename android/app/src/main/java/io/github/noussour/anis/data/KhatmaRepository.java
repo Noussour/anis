@@ -8,6 +8,7 @@ import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaForm;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
@@ -111,15 +112,20 @@ public final class KhatmaRepository {
         return db.insertOrThrow(TABLE, null, values);
     }
 
-    /** Changes everything but the owner. Nights already recited stay as they are. */
+    /**
+     * Changes everything but the owner. Nights already recited stay as they are, and then the kind
+     * and the start do too.
+     */
     public void update(long userId, long khatmaId, KhatmaDraft draft) {
         ContentValues values = values(draft);
         SQLiteDatabase db = database.getWritableDatabase();
         db.beginTransaction();
         try {
             List<NightLog> logs = everyonesLogs(userId, khatmaId);
-            boolean movesStart = draft.start() != find(userId, khatmaId).start();
-            if (!KhatmaForm.check(draft, false, logs).isEmpty() || movesStart && !logs.isEmpty()) {
+            Khatma old = find(userId, khatmaId);
+            boolean isFixed = draft.start() != old.start() || draft.kind() != old.kind();
+            if (!KhatmaForm.check(draft, false, logs, old.nights()).isEmpty()
+                    || isFixed && !logs.isEmpty()) {
                 throw new IllegalArgumentException("nights already recited do not fit");
             }
             db.update(TABLE, values, "id = ?", Sql.arguments(khatmaId));
@@ -218,8 +224,9 @@ public final class KhatmaRepository {
                 throw new SecurityException("not a khatma of this person");
             }
             NightForm limits = NightForm.of(khatma, logs(userId, khatmaId), night);
-            if (limits.checkEnd(end) != null) {
-                throw new IllegalArgumentException("verse " + end + " is outside " + limits);
+            if (night < 1 || night > khatma.kind().lastNight() || limits.checkEnd(end) != null) {
+                throw new IllegalArgumentException(
+                        "night " + night + ", verse " + end + " is outside " + limits);
             }
             db.delete(
                     NIGHT_LOG,
@@ -249,6 +256,13 @@ public final class KhatmaRepository {
                     "khatma_id = ? AND user_id = ? AND night = (SELECT MIN(night) FROM night_log"
                             + " WHERE khatma_id = ? AND user_id = ? AND night > ?)",
                     Sql.arguments(khatmaId, userId, khatmaId, userId, night));
+            // A rak'a that now ends before its night starts belongs to the night before.
+            db.delete(
+                    "rakaa_log",
+                    "night_log_id IN (SELECT id FROM night_log WHERE khatma_id = ? AND user_id = ?)"
+                            + " AND end_verse <= (SELECT start_verse FROM night_log"
+                            + " WHERE id = rakaa_log.night_log_id)",
+                    Sql.arguments(khatmaId, userId));
             updateFinished(db, khatmaId);
             db.setTransactionSuccessful();
         } finally {
@@ -270,6 +284,35 @@ public final class KhatmaRepository {
             }
         }
         return ends;
+    }
+
+    /** Forgets what this person logged for one night. The next logged night then starts earlier. */
+    public void deleteNight(long userId, long khatmaId, int night) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Khatma khatma = find(userId, khatmaId);
+            if (khatma == null) {
+                throw new SecurityException("not a khatma of this person");
+            }
+            db.delete(
+                    NIGHT_LOG,
+                    "khatma_id = ? AND user_id = ? AND night = ?",
+                    Sql.arguments(khatmaId, userId, night));
+            ContentValues nextStart = new ContentValues();
+            nextStart.put(
+                    "start_verse", NightForm.of(khatma, logs(userId, khatmaId), night).start());
+            db.update(
+                    NIGHT_LOG,
+                    nextStart,
+                    "khatma_id = ? AND user_id = ? AND night = (SELECT MIN(night) FROM night_log"
+                            + " WHERE khatma_id = ? AND user_id = ? AND night > ?)",
+                    Sql.arguments(khatmaId, userId, khatmaId, userId, night));
+            updateFinished(db, khatmaId);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     /** A khatma is finished when everyone who recites it reached the last verse. */
@@ -299,6 +342,7 @@ public final class KhatmaRepository {
     private static ContentValues values(KhatmaDraft draft) {
         ContentValues values = new ContentValues();
         values.put("name", draft.name().trim());
+        values.put("kind", draft.kind().name());
         values.put("start_date", draft.firstEvening().toString());
         values.put("nights", draft.nights());
         values.put("rakaat", draft.rakaat());
@@ -316,6 +360,7 @@ public final class KhatmaRepository {
                         new Khatma(
                                 c.getLong(c.getColumnIndexOrThrow("id")),
                                 c.getString(c.getColumnIndexOrThrow("name")),
+                                KhatmaKind.valueOf(c.getString(c.getColumnIndexOrThrow("kind"))),
                                 c.getLong(c.getColumnIndexOrThrow("group_id")), // NULL reads as 0.
                                 c.getString(c.getColumnIndexOrThrow("group_name")),
                                 c.getInt(c.getColumnIndexOrThrow("editable")) == 1,

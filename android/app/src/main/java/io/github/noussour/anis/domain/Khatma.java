@@ -10,6 +10,7 @@ import java.time.LocalDate;
 public record Khatma(
         long id,
         String name,
+        KhatmaKind kind,
         long groupId,
         String groupName,
         boolean editable,

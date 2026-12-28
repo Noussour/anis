@@ -1,70 +1,140 @@
 # Voice following
 
-Release R3. Everything else must work without it.
+The text follows the recitation, on the phone, without a network. Everything else works without it: a tap always turns the page.
 
 ## Behaviour
 
-The text moves forward with the recitation. The person never touches the phone.
-
-| State | Heard | Text |
+| State | Heard | Screen |
 |---|---|---|
-| Reciting | The expected passage | Moves forward when a block is finished |
-| Al-Fatiha | Al-Fatiha | Still. Next lines ready |
+| Reciting | The expected passage | A band behind the verse being recited. A long page scrolls with it, and turns when its last word is recited |
+| Al-Fatiha, another text | Speech that does not match | Still |
 | Silent | Nothing: ruku', sujud, pause | Still. No time limit |
-| Lost | Speech that does not match | Still, next lines visible, one tap moves on |
+| Lost, or no microphone | | Still. A tap turns the page |
 
-Rules:
+Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Only "Reciting" moves the text, and only forward.
-2. Search near the last position only: about 15 words back, up to the end of the next block. Never search the whole Quran, because similar verses would jump far away.
-3. Two updates in a row must agree before a move.
-4. The first lines of the next block are visible before the current one ends. A late move costs nothing, a wrong move costs the prayer.
+1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below.
+2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters.
+3. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
+4. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
 5. No correction, sound or vibration, ever.
 6. The rak'a count is an estimate. The person confirms it after the prayer.
 
-The numbers in rules 2 and 3 are starting points to tune on recordings.
+In tarawih mode, the microphone icon is gold while words are found, so the person sees that it works before starting to pray.
 
-## Build order
+### Anywhere in the Quran
 
-1. **Tap** to move forward. Always available.
-2. **Slow scrolling** gated by voice activity. It works in every riwaya and needs no Quran model.
-3. **Following**, only if it passes the test below.
+Nobody knows where a person starts in the reader. When the heard letters are not near the last place, they are compared with all the 325,000 letters of the Quran.
+
+1. A place needs 16 letters that fit, with at most 30% of them wrong, and every other place must be clearly worse: by 15% of the letters.
+2. Three answers in a row must agree. Until then nothing moves. A verse that is in the Quran several times is therefore not placed before the words that follow it.
+3. The verses on the screen, or near the last place, get an advantage of 15%. The nearest of two similar verses wins.
+4. The words said before a recitation look like the end of An-Nahl 98 and An-Naml 30. Hearing them never moves the text. The end of what was heard can be a few letters too far, so its middle counts too. The other words of the prayer that were tried look like no verse.
+5. When the person turns the page, what was heard before is forgotten, and the search starts on the new page.
+
+Comparing with the whole Quran is a known problem, approximate string matching. The method is the one of [Myers, 1999](https://doi.org/10.1145/316542.316550), which keeps a column of the table in the bits of one number. No index and no other library is needed.
+
+Measured on 14 recordings, in a studio and in a simulated room:
+
+| The person | Cases | Found | Wrong | Half within | 90% within |
+|---|---|---|---|---|---|
+| starts on the page shown | 280 | 280 | 0 | 4.5 s | 9 s |
+| starts on another page, anywhere | 280 | 261 in 16 s | 0 | 5.5 s | 10 s |
+| goes on in another surah without a pause | 84 | 73 in 18 s | 1, three verses from the right one | 7 s | 11 s |
+| recites on, over 12,900 answers | 28 recordings | | 0 jumps to another surah | | |
+
+A reading from any place (FR-058) searches in the same way, and Al-Fatiha is one more part that never moves the text. It was tried with text only, not with sound: whole prayers of two rak'at, with the words before the recitation, Al-Fatiha, then verses from a random place of the Quran, and 5% of the letters wrong. In 130 prayers, all the 260 rak'at were found, half of them within 6 seconds and 90% within 9, and nothing moved at a wrong place.
+
+The recordings are of surahs 36 and 67 by professional reciters, so expect longer times from other people, and in surahs with many similar verses.
+
+### Al-Fatiha in an everyday prayer
+
+The passage of an everyday prayer is its two surahs (FR-058). Al-Fatiha is not in it, and is only a sign that a rak'a begins:
+
+1. It is listened for only when the heard letters are not found in the surahs. It needs 24 letters with at most 25% of them wrong, in four answers in a row.
+2. The first time, nothing moves. Heard again 20 seconds or more after the last time, it shows the next surah, if the end of the first one was missed.
+3. If the first Al-Fatiha was not heard, half of the first surah must have been recited before this counts.
+
+Tried with letters, not with sound: 320 whole prayers with 8% of the letters wrong. All of them ended on the right surah, whether everything was heard, or the end of the first surah was missed, or the first Al-Fatiha was missed, or the first surah was cut at two thirds. The second surah was never shown too early. One prayer was also played in the Simulator with the voice of a computer: Al-Fatiha, 113, silence, Al-Fatiha, 114. No person praying was recorded yet.
+
+### Another surah than the proposed one
+
+A person may change their mind after Start. The screen must then show what they recite (FR-058):
+
+1. The two proposed surahs are followed as before. While the heard letters are not found there, they are also compared with the whole Quran, with the rules of "Anywhere in the Quran". The proposed surah of the moment has the advantage of 15%, and Al-Fatiha never counts.
+2. A place inside the proposed surahs moves the text there, for example when the person recites the second one first.
+3. Any other place opens the whole Quran at that verse. From then on the voice is followed everywhere until the end of the prayer, also into the next rak'a.
+4. After the prayer, the question about each surah is for the ones that were recited, at least by half, and not for the ones that were only proposed.
+
+Tried with letters, not with sound, in 260 whole prayers with Al-Fatiha, silences and other speech:
+
+| Wrong letters | Surahs found, when one of the two is not a proposed one | Half within | 90% within | Proposed surahs left for nothing |
+|---|---|---|---|---|
+| 5% | 78 of 78 | 4 to 5.5 s | 10 s | 0 of 26 |
+| 12% | 78 of 78 | 4.5 to 6 s | 10.5 s | 0 of 26 |
+| 20% | 78 of 78 | 4 to 6.5 s | 11.5 s | 0 of 26 |
+| 28% | 78 of 78 | 6.5 to 8 s | 21 s | 0 of 26 |
+
+The text never opened at a verse that was not recited, except the second proposed surah, which the second Al-Fatiha shows until another one is heard. One prayer was also played in the Simulator with the voice of a computer: 111 was proposed, 113 was recited after Al-Fatiha, and the text opened at its third verse. No person praying was recorded yet.
 
 ## Technology
 
 | Part | Choice | Facts |
 |---|---|---|
-| Runtime | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 | Apache-2.0, streaming, Java and Swift |
-| Model | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | 26 MB, **AGPL-3.0**, published 15 December 2026, accuracy measured by its author only |
-| Backup model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT, not described as streaming, some Warsh in training |
-| Voice activity | [Silero VAD](https://github.com/snakers4/silero-vad) | MIT |
+| Runtime | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 2.0.4 with ONNX Runtime | Apache-2.0 and MIT |
+| Model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT. Trained partly on Warsh |
+| Not used | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0, which would decide the licence of the whole app. Not compared, because it writes sounds instead of letters |
 
-Rejected: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
+The model hears the last 7 seconds again every half second. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more.
 
-The model is one week old at the time of writing. Treat it as promising, not proven. Its licence affects the whole app: see [decision 0004](decisions/0004-voice-behind-a-fallback.md).
+Rejected earlier: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
 
-## Design in code
+## In code
 
-- `AudioSource`: microphone or WAV file, same interface. The Simulator's microphone is not reliable, so tests always use files.
-- `Follower`: receives sounds, returns a state and a position. It knows nothing about the screen.
-- The screen alone decides to move, from the state.
-- No audio is written to disk. Listening stops when the screen closes.
-- iPhone: compare the `measurement` audio mode with the default one, because noise reduction can cut long vowels. Watch `thermalState` and fall back to slow scrolling when it becomes serious.
+- `shared/reference/follower.py` holds the rules. `shared/fixtures/follower.json` proves that Java and Swift do the same.
+- `Follower`, `Passage`, `Letters` and `Pause` know nothing about sound or screens.
+- `PrayerFollower` joins two of them for an everyday prayer: the proposed verses, and the whole Quran.
+- `Listener` in `AnisVoice` (iPhone) and `VoiceFollower` (Android) join the model and the rules. `VoiceListener` and `VoiceService` own the microphone.
+- Nothing is written to disk. Listening stops when the screen closes, or when another app comes in front.
+- `make voice` downloads the model and the Android library, and checks their digests. They are never committed.
 
-## Go or no-go test, before 17 January 2027
+## Test without a phone
 
-1. **Record** 5 to 8 people, with written consent, two full rak'at each. Include women, a low voice, 1 and 2 metres, a fan or a television, and one repeated verse. Delete the recordings after the project.
-2. **Mark** by hand the time each block ends.
-3. **Replay** the files through the real `Follower`.
-4. **Run one hour** on the real iPhone and note battery and heat.
+```
+make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
+```
+
+It plays a file through the code of the iPhone app and prints the verse shown at each half second. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+
+## Results, 24 December 2026
+
+Seven reciters of Warsh, surahs 36 and 67, from [recordings published for research](https://huggingface.co/datasets/TalqinApp/warsh-recitations). One of them was probably in the training of the model. The true times come from an automatic alignment and are right to about one second. The two noisy rooms are simulated.
+
+| | Studio | Room: 12 dB of noise, 0.5 s of echo | Hard room: 5 dB, 0.8 s |
+|---|---|---|---|
+| Verses | 791 | 217 | 217 |
+| Time with the right verse shown | 96.5% | 92.1% | 75% |
+| Band late, half of the verses | 0.5 s | 1.1 s | |
+| Band late, 90% of the verses | 1.9 s | 2.7 s | 5.5 s |
+| Under 3 seconds late | 99.7% | 93.1% | 69% |
+| Moved more than 0.5 s early | 22, mostly in the last long sound of a verse | 12, 4 of them over 3 s | |
+
+- Reciting another surah for a whole recording: no move in 14 recordings.
+- Silence, another recitation, silence, as in ruku', sujud and Al-Fatiha: no wrong move in 56 cases, and the place found again in 0.7 to 5.2 seconds.
+- The iPhone code gives the same results as the reference on surah 67, in the studio and in the room.
+- One answer takes about 50 ms on a Mac.
+
+## Still to prove, on real phones
 
 | Measure | Pass |
 |---|---|
-| Wrong forward moves | 0 over at least 100 blocks |
-| Delay after the end of a block | 90% under 3 seconds |
+| Page turned too early | 0 over at least 100 pages |
+| Delay after the end of a page | 90% under 3 seconds |
 | Position found again after sujud | Under 10 seconds |
-| Processing | Faster than real time for one hour |
+| Battery and heat | One hour on a real iPhone and a real Android phone |
 
-How to do it: [recording guide](voice/recording-guide.md), [consent form](voice/consent.typ), [legal check](voice/legal-check.md), [marking and measuring](voice/measuring.md), [what to approve before V2](voice/before-v2.md).
+1. **Record** 6 to 8 adults, with written consent, as the [recording guide](voice/recording-guide.md) says. **Not before the [legal check](voice/legal-check.md) is answered.** The [consent form](voice/consent.typ) is a draft. Delete the recordings after the project.
+2. **Mark** by hand the time each verse ends, see [marking and measuring](voice/measuring.md).
+3. **Replay** them with `make voice-check`.
 
-These limits are ours. Zero errors in 100 blocks still leaves a real rate that may reach 3%, so tapping always remains available.
+These limits are ours. The reciters above are professionals close to a microphone, so expect less from a person two metres away. Zero errors in 100 still leaves a real rate that may reach 3%, so tapping always remains available.

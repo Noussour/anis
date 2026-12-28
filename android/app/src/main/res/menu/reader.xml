@@ -2,6 +2,16 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/ribbon"
+        android:icon="@drawable/ic_bookmark"
+        android:title="@string/reader_ribbon"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/voice"
+        android:icon="@drawable/ic_voice"
+        android:title="@string/reader_voice"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/size"
         android:icon="@drawable/ic_text_size"
         android:title="@string/reader_size"

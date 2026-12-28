@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download the pinned Warsh source, verify it, and build shared/build/{quran.db,warsh.ttf}.
+"""Download the pinned Warsh source, verify it, and build shared/build/{quran.db,warsh.ttf,qaloon.ttf}.
 
 Usage: build_quran.py [--offline]
 The Quran text is copied byte for byte. Any mismatch stops the build.
@@ -79,7 +79,8 @@ def build(manifest):
     db.execute("VACUUM")
     db.close()
     temporary.replace(target)
-    (BUILD / "warsh.ttf").write_bytes((SOURCES / "warsh.10.ttf").read_bytes())
+    for font in ("warsh", "qaloon"):
+        (BUILD / f"{font}.ttf").write_bytes((SOURCES / f"{font}.10.ttf").read_bytes())
 
     # Numbers only, no Quran text: lets the planner tests run without the source files.
     db = sqlite3.connect(target)
@@ -120,7 +121,7 @@ def check(db, rows, expected, text_sha256):
 def is_current():
     inputs = [Path(__file__), SHARED / "quran" / "manifest.json", SHARED / "db" / "quran" / "schema.sql",
               SHARED / "reference" / "search.py"]
-    outputs = [BUILD / "quran.db", BUILD / "warsh.ttf", SHARED / "spec" / "warsh-index.json"]
+    outputs = [BUILD / "quran.db", BUILD / "warsh.ttf", BUILD / "qaloon.ttf", SHARED / "spec" / "warsh-index.json"]
     return all(path.exists() for path in outputs) and max(p.stat().st_mtime for p in inputs) < outputs[0].stat().st_mtime
 
 

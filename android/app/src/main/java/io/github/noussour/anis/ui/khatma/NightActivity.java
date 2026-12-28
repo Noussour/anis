@@ -10,11 +10,12 @@ import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
+import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Words;
 import java.util.List;
 
-/** Saves what was really recited in one night: the last verse, and how long it took. */
+/** Saves what was really recited in one night or day: the last verse, and how long it took. */
 public class NightActivity extends MemberScreen {
     private static final String KHATMA_ID = "khatmaId";
     private static final String NIGHT = "night";
@@ -43,7 +44,11 @@ public class NightActivity extends MemberScreen {
         night = getIntent().getIntExtra(NIGHT, 1);
         views = ActivityNightBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
-        views.toolbar.setTitle(getString(R.string.night, night));
+        views.toolbar.inflateMenu(R.menu.night);
+        views.toolbar.setOnMenuItemClickListener(item -> {
+            askToDelete();
+            return true;
+        });
         views.minutes.setWords(new Words(this)::minutes);
         views.submit.setEnabled(false);
         views.submit.setOnClickListener(view -> submit());
@@ -73,14 +78,16 @@ public class NightActivity extends MemberScreen {
         }
         state = newState;
         KhatmaState khatma = state.khatma();
+        views.toolbar.setTitle(new Words(this).part(khatma.khatma().kind(), night));
         // Proposes what was logged, then what was planned, then where the night starts.
         Night verses = khatma.schedule().nights().get(night - 1).verses();
         NightForm limits = NightForm.of(khatma.khatma(), khatma.logs(), night);
         int proposed = verses == null ? limits.start() : verses.end();
         views.verse.show(khatma.index(), limits, proposed);
-        if (!restored) {
-            for (NightLog log : khatma.logs()) {
-                if (log.night() == night && log.minutes() != null) {
+        for (NightLog log : khatma.logs()) {
+            if (log.night() == night) {
+                views.toolbar.getMenu().findItem(R.id.delete).setVisible(true);
+                if (!restored && log.minutes() != null) {
                     views.minutes.setValue(log.minutes());
                 }
             }
@@ -109,6 +116,28 @@ public class NightActivity extends MemberScreen {
                 },
                 done -> {
                     Toast.makeText(this, R.string.night_saved, Toast.LENGTH_SHORT).show();
+                    finish();
+                });
+    }
+
+    private void askToDelete() {
+        Ask.confirm(
+                this,
+                getString(R.string.night_delete_title),
+                R.string.night_delete_body,
+                R.string.delete,
+                this::delete);
+    }
+
+    private void delete() {
+        views.submit.setEnabled(false);
+        load(
+                () -> {
+                    app.khatmas().deleteNight(userId, khatmaId, night);
+                    return true;
+                },
+                done -> {
+                    Toast.makeText(this, R.string.night_deleted, Toast.LENGTH_SHORT).show();
                     finish();
                 });
     }

@@ -22,13 +22,36 @@ struct FormTests {
 
     // AC-010-2
     @Test func refusesABadKhatma() {
-        var draft = KhatmaDraft(name: "", firstEvening: Day(number: 0), nights: 31, rakaat: 7, start: 10, target: 10)
+        var draft = KhatmaDraft(
+            name: "", kind: .tarawih, firstEvening: Day(number: 0), nights: 31, rakaat: 7, start: 10, target: 10)
         #expect(
             draft.problems() == [.name: .required, .nights: .badNights, .rakaat: .badRakaat, .range: .emptyRange])
-        draft = KhatmaDraft(name: "Ramadan", firstEvening: Day(number: 0), nights: 4, target: 300)
+        draft = KhatmaDraft(name: "Ramadan", kind: .tarawih, firstEvening: Day(number: 0), nights: 4, target: 300)
         let logs = [NightLog(night: 5, start: 0, end: 301, minutes: nil)]
         #expect(draft.problems(logs: logs) == [.nights: .nightsAlreadyRecited, .range: .rangeAlreadyRecited])
         #expect(draft.problems().isEmpty)
+    }
+
+    // FR-010: a daily khatma lasts a year at most and has no rak'at.
+    @Test func aDailyKhatmaHasItsOwnLimits() {
+        var draft = KhatmaDraft(name: "Mine", kind: .daily, firstEvening: Day(number: 0), nights: 366, target: 6214)
+        #expect(draft.problems().isEmpty)
+        draft.nights = 367
+        draft.rakaat = 8
+        #expect(draft.problems() == [.nights: .badNights, .rakaat: .badRakaat])
+        draft.change(to: .tarawih)
+        #expect(draft.problems().isEmpty)
+        #expect(draft.nights == 29)
+    }
+
+    // FR-013: the 30th night is a reserve, and must not block a change of name.
+    @Test func aReserveNightDoesNotBlockTheForm() {
+        let reserve = [NightLog(night: 30, start: 0, end: 250, minutes: nil)]
+        var draft = KhatmaDraft(
+            name: "New name", kind: .tarawih, firstEvening: Day(number: 0), nights: 29, target: 250)
+        #expect(draft.problems(logs: reserve, savedNights: 29).isEmpty)
+        draft.nights = 28
+        #expect(draft.problems(logs: reserve, savedNights: 29) == [.nights: .nightsAlreadyRecited])
     }
 
     @Test func readsBothKindsOfDigits() {

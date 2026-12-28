@@ -30,6 +30,7 @@
         <item name="colorOnError">@color/anis_on_danger</item>
         <item name="colorControlNormal">@color/anis_text_muted</item>
         <item name="android:windowBackground">@color/anis_background</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Anis.Screen</item>
         <item name="android:textDirection">@integer/text_direction</item>
         <item name="android:textAlignment">viewStart</item>
         <!-- Material components take their text from here. -->
@@ -55,6 +56,24 @@
         <item name="android:windowBackground">@color/anis_prayer_background</item>
         <item name="android:soundEffectsEnabled">false</item>
         <item name="android:hapticFeedbackEnabled">false</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Anis.Prayer</item>
+    </style>
+
+    <!-- From a list to its detail and back. The system plays these, so it also removes them for a
+         person who turned animations off. Sections.java has the change between two sections. -->
+    <style name="Animation.Anis.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+    </style>
+
+    <!-- Tarawih mode appears at once. It only stays still under the screen that comes after it. -->
+    <style name="Animation.Anis.Prayer" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
     </style>
 
     <!-- Bars -->
@@ -225,6 +244,16 @@
         <item name="drawableTint">@color/anis_text_muted</item>
     </style>
 
+    <!-- One or two sentences with an icon -->
+    <style name="Widget.Anis.Text.Note" parent="Widget.Anis.Text.Caption">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">@dimen/space_4</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingVertical">@dimen/space_3</item>
+        <item name="drawableTint">@color/anis_text_muted</item>
+    </style>
+
     <!-- One line about the app, with its icon -->
     <style name="Widget.Anis.Text.About" parent="Widget.Anis.Text">
         <item name="android:layout_width">match_parent</item>
@@ -301,6 +330,11 @@
         <item name="rippleColor">@color/anis_sky_line</item>
     </style>
 
+    <style name="Widget.Anis.Button.Icon.Sky">
+        <item name="iconTint">@color/step_icon_sky</item>
+        <item name="rippleColor">@color/anis_sky_line</item>
+    </style>
+
     <!-- A setting that is on or off -->
     <style name="Widget.Anis.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="android:drawablePadding">@dimen/space_4</item>
@@ -310,10 +344,31 @@
         <item name="drawableTint">@color/anis_text_muted</item>
     </style>
 
+    <!-- One of a few usual values -->
+    <style name="Widget.Anis.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">@dimen/radius_pill</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Anis.Caption</item>
+        <item name="android:textColor">@color/chip_text</item>
+    </style>
+
     <!-- Lowers or raises a number -->
     <style name="Widget.Anis.Button.Step" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="backgroundTint">@color/anis_surface_tint</item>
         <item name="iconTint">@color/step_icon</item>
+    </style>
+
+    <!-- One of two or three choices beside each other -->
+    <style name="Widget.Anis.Button.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/chip_background</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:minHeight">@dimen/size_touch</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="strokeWidth">0dp</item>
     </style>
 
     <!-- The wheels that choose a verse -->
@@ -331,9 +386,10 @@
         <item name="android:gravity">start|center_vertical</item>
         <item name="iconTint">@color/anis_text_muted</item>
         <item name="iconPadding">@dimen/space_4</item>
+        <item name="iconSize">@dimen/size_icon</item>
         <item name="android:minHeight">60dp</item>
-        <item name="android:paddingStart">@dimen/space_5</item>
-        <item name="android:paddingEnd">@dimen/space_5</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">@dimen/radius_card</item>

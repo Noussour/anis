@@ -92,6 +92,15 @@ public final class Settings {
         store.edit().putInt("speed", speed).apply();
     }
 
+    /** The verse where the next reading from a chosen place starts. */
+    public int startVerse() {
+        return store.getInt("startVerse", 1);
+    }
+
+    public void setStartVerse(int verse) {
+        store.edit().putInt("startVerse", verse).apply();
+    }
+
     /** Code of a wilaya in cities.json. */
     public String city() {
         return store.getString("city", PrayerSpec.DEFAULT_CITY);
@@ -102,7 +111,7 @@ public final class Settings {
     }
 
     /**
-     * First verse visible in the reader when it was closed, 0 when it was never opened. A new
+     * The verse with the ribbon, where the person stopped reading, 0 when nothing was read. A new
      * account continues where the guest was.
      */
     public int readingVerse(long userId) {

@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import androidx.annotation.Nullable;
+import androidx.core.os.BundleCompat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
@@ -33,12 +35,24 @@ import java.util.Objects;
 public class QuranActivity extends Screen {
     private static final String SEARCH = "search";
     private static final String OPENED = "opened";
+    private static final String READ = "read";
+    private static final String SHOWN = "shown";
+    private static final String PLACE = "place";
+    private static final String LISTENS = "listens";
 
     /** Enough to scroll through. A longer query finds fewer verses. */
     private static final int VERSES_SHOWN = 200;
 
     private ActivityQuranBinding views;
-    private boolean ready;
+
+    /** The search that the list answers, null before the first answer. */
+    private String shown;
+
+    /** Where the list was before the screen was created again, null once it is back there. */
+    private Parcelable place;
+
+    /** The column beside the list, null in a window that has no room for both. */
+    private Context part;
 
     /** The text beside the list, null in a window that has no room for both. */
     private ReaderPane beside;
@@ -46,10 +60,24 @@ public class QuranActivity extends Screen {
     /** Where the phone is folded like a book, null when it is flat. */
     private Rect spine;
 
+    private boolean listened;
+
     /** Something was opened beside the list. */
     private boolean opened;
 
-    private record Found(List<Object> rows, Typeface font) {}
+    /** The verse to show beside the list, 0 for the one with the ribbon. */
+    private int read;
+
+    /** The last answer, and the same when the person left the screen. */
+    private Reading reading;
+
+    private Reading left;
+
+    private record Found(
+            List<Object> rows, Typeface font, Reading reading, @Nullable String stopped) {}
+
+    /** What the reader depends on, and other screens can change. */
+    private record Reading(long userId, int verse, int size) {}
 
     /** Opens the screen with the keyboard ready. */
     public static void openSearch(Context from) {
@@ -61,20 +89,25 @@ public class QuranActivity extends Screen {
         super.onCreate(savedInstanceState);
         views = ActivityQuranBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), R.id.section_quran);
-        opened = savedInstanceState != null && savedInstanceState.getBoolean(OPENED);
+        if (savedInstanceState != null) {
+            opened = savedInstanceState.getBoolean(OPENED);
+            read = savedInstanceState.getInt(READ);
+            shown = savedInstanceState.getString(SHOWN);
+            place = BundleCompat.getParcelable(savedInstanceState, PLACE, Parcelable.class);
+        }
         spine = Fold.upright(app.fold());
         if (Room.hasListAndDetail(this, spine)) {
-            Context part = Room.putBeside(views.list, views.detail, spine);
-            ActivityReaderBinding reader =
-                    ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
-            reader.toolbar.setNavigationIcon(null);
-            beside = new ReaderPane(this, reader);
-            beside.open(0);
+            part = Room.putBeside(views.list, views.detail, spine);
+            readBeside();
+            if (savedInstanceState != null && savedInstanceState.getBoolean(LISTENS)) {
+                beside.listen();
+            }
         } else if (opened) { // The window became narrow. What was being read stays.
-            ReaderActivity.open(this, 0);
+            ReaderActivity.open(this, read);
             opened = false;
         }
         views.results.setOnItemClickListener(this::open);
+        views.goOn.setOnClickListener(view -> read(0));
         views.search.addTextChangedListener(
                 new TextWatcher() {
                     @Override
@@ -103,6 +136,20 @@ public class QuranActivity extends Screen {
         }
     }
 
+    /** Opens the text beside the list. */
+    private void readBeside() {
+        if (beside != null) {
+            beside.stopListening();
+        }
+        views.detail.removeAllViews();
+        ActivityReaderBinding reader =
+                ActivityReaderBinding.inflate(LayoutInflater.from(part), views.detail, true);
+        reader.toolbar.setNavigationIcon(null);
+        beside = new ReaderPane(this, reader);
+        beside.onRibbon(this::refresh);
+        beside.open(read);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -113,7 +160,19 @@ public class QuranActivity extends Screen {
     protected void onPause() {
         super.onPause();
         if (beside != null) {
-            beside.savePlace();
+            beside.leave();
+            read = beside.place();
+            listened = beside.isListening();
+        }
+        left = reading == null ? null : reading(reading.userId());
+    }
+
+    /** Nobody is heard while another app is shown. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (beside != null) {
+            beside.stopListening();
         }
     }
 
@@ -121,25 +180,41 @@ public class QuranActivity extends Screen {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putBoolean(OPENED, opened);
+        state.putInt(READ, read);
+        state.putBoolean(LISTENS, listened && isChangingConfigurations());
+        state.putString(SHOWN, shown);
+        state.putParcelable(PLACE, place == null ? views.results.onSaveInstanceState() : place);
     }
 
     /** Searches run one after the other, so the last answer is always the last question. */
     private void refresh() {
         String query = Fields.text(views.search).trim();
-        load(() -> new Found(find(query), QuranFont.get(this)), found -> show(found, query));
+        load(
+                () -> {
+                    Account account = app.accounts().current();
+                    Reading now = reading(account == null ? 0 : account.id());
+                    MushafIndex index = app.quran().index();
+                    String stopped =
+                            now.verse() > 0 && now.verse() <= index.verses()
+                                    ? new Words(this).place(index, now.verse())
+                                    : null;
+                    return new Found(
+                            find(query, now.verse(), stopped), QuranFont.get(this), now, stopped);
+                },
+                found -> show(found, query));
     }
 
-    private List<Object> find(String query) throws Exception {
+    private Reading reading(long userId) {
+        return new Reading(
+                userId, app.settings().readingVerse(userId), app.settings().readingSize());
+    }
+
+    private List<Object> find(String query, int last, @Nullable String stopped) throws Exception {
         MushafIndex index = app.quran().index();
-        Words words = new Words(this);
         List<Object> rows = new ArrayList<>();
         if (query.isEmpty()) {
-            Account account = app.accounts().current();
-            int last = app.settings().readingVerse(account == null ? 0 : account.id());
-            if (last > 0 && last <= index.verses()) {
-                rows.add(
-                        new QuranAdapter.Place(
-                                last, words.place(index, last), R.drawable.ic_bookmark));
+            if (stopped != null && !views.list.isBeside()) {
+                rows.add(new QuranAdapter.Place(last, stopped, R.drawable.ic_bookmark_on));
             }
             rows.addAll(index.surahs());
             return rows;
@@ -163,13 +238,31 @@ public class QuranActivity extends Screen {
     }
 
     private void show(Found found, String query) {
-        // Returning from the reader keeps the place in the list.
-        int top = ready && query.isEmpty() ? views.results.getFirstVisiblePosition() : 0;
-        ready = query.isEmpty();
+        // The same search again, after another screen for example, keeps the place in the list.
+        if (!query.equals(shown)) {
+            place = null;
+        } else if (place == null) {
+            place = views.results.onSaveInstanceState();
+        }
+        shown = query;
         views.results.setAdapter(new QuranAdapter(found.rows(), found.font()));
-        views.results.setSelection(top);
+        if (place == null) {
+            views.results.setSelection(0);
+        } else {
+            views.results.onRestoreInstanceState(place);
+            place = null;
+        }
+        views.stopped.setText(found.stopped());
+        views.stopped.setVisibility(found.stopped() == null ? View.GONE : View.VISIBLE);
+        views.goOn.setText(found.stopped() == null ? R.string.home_read : R.string.home_continue);
         views.results.setVisibility(found.rows().isEmpty() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(found.rows().isEmpty() ? View.VISIBLE : View.GONE);
+        reading = found.reading();
+        if (beside != null && left != null && !left.equals(reading)) {
+            read = 0;
+            readBeside(); // Someone logged in, read further or changed the size elsewhere.
+        }
+        left = null;
     }
 
     private void open(AdapterView<?> list, View view, int position, long id) {

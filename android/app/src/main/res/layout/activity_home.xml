@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One question: where do I stand tonight? One gold answer. -->
+<!-- One question: what do I recite in this prayer? One gold answer. -->
 <io.github.noussour.anis.ui.TwoPanes xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -48,6 +48,14 @@
                 android:layout_marginTop="@dimen/space_2"
                 android:accessibilityHeading="true"
                 tools:targetApi="28"
+                tools:text="@string/place" />
+
+            <TextView
+                android:id="@+id/surahs"
+                style="@style/Widget.Anis.Text.Sky"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
                 tools:text="@string/place" />
 
             <LinearLayout
@@ -99,13 +107,25 @@
         android:layout_gravity="center_horizontal"
         android:maxWidth="@dimen/width_readable">
 
+        <!-- The khatma, or the everyday prayer in a night of tarawih. -->
+        <include
+            android:id="@+id/second"
+            layout="@layout/view_second"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- The ribbon of the mushaf. -->
+        <include
+            android:id="@+id/reading"
+            layout="@layout/view_second" />
+
         <LinearLayout
             android:id="@+id/next_prayer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
             android:gravity="center_vertical"
-            android:minHeight="72dp"
+            android:minHeight="@dimen/size_row_high"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_5">
 
@@ -161,20 +181,21 @@
             android:layout_marginHorizontal="@dimen/space_5" />
 
         <io.github.noussour.anis.ui.EvenGrid
+            android:id="@+id/tools"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/space_3"
-            android:paddingVertical="@dimen/space_5"
+            android:paddingVertical="@dimen/space_tiles"
             app:columnMinWidth="76sp"
             app:fillRow="true"
             app:rowGap="@dimen/space_5">
 
             <io.github.noussour.anis.ui.TileView
-                android:id="@+id/reading"
+                android:id="@+id/known"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/home_read"
-                app:icon="@drawable/ic_bookmark" />
+                android:text="@string/home_known"
+                app:icon="@drawable/ic_check" />
 
             <io.github.noussour.anis.ui.TileView
                 android:id="@+id/qibla"

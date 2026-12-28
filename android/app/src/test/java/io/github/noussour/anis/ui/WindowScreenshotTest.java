@@ -10,7 +10,9 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.ui.account.LoginActivity;
 import io.github.noussour.anis.ui.account.ProfileActivity;
+import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
@@ -20,6 +22,7 @@ import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
+import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
 import io.github.noussour.anis.ui.tarawih.TarawihActivity;
@@ -55,6 +58,26 @@ public class WindowScreenshotTest extends ScreenDrawing {
         drawAll("tablet_side", "-w1280dp-h800dp-land-mdpi");
     }
 
+    /** A daily khatma has no rak'at to show in the first part. */
+    @Test
+    public void dailyKhatmaOnATablet() throws Exception {
+        long khatma = demoDailyKhatma();
+        String size = "-w1280dp-h800dp-land-mdpi";
+        Intent plan = new Intent(app, KhatmaActivity.class).putExtra("khatmaId", khatma);
+        drawIn("tablet_side", size, "daily_khatma", plan);
+        startPrayer(khatma, 9, 0);
+        Intent summary = new Intent(app, SummaryActivity.class).putExtra("userId", me());
+        drawIn("tablet_side", size, "daily_summary", summary);
+    }
+
+    @Test
+    public void listsOnATablet() throws Exception {
+        demoGroup();
+        String size = "-w1280dp-h800dp-land-mdpi";
+        drawIn("tablet_side", size, "groups_filled", new Intent(app, GroupsActivity.class));
+        drawIn("tablet_side", size, "khatmas_empty", new Intent(app, KhatmasActivity.class));
+    }
+
     /** The khatma beside the list has views with the same ids as the list. */
     @Test
     public void turningATabletKeepsTheList() throws Exception {
@@ -84,6 +107,9 @@ public class WindowScreenshotTest extends ScreenDrawing {
             new Intent(app, ProfileActivity.class),
             new Intent(app, SettingsActivity.class),
             new Intent(app, KhatmaFormActivity.class),
+            new Intent(app, LoginActivity.class),
+            new Intent(app, GroupsActivity.class),
+            new Intent(app, KnownSurahsActivity.class),
             new Intent(app, PrepareActivity.class).putExtra("khatmaId", khatma),
         };
         for (Intent screen : screens) {
@@ -105,6 +131,11 @@ public class WindowScreenshotTest extends ScreenDrawing {
         ActivityAction<Activity> bars = activity -> showBars(activity, window);
         draw(file + "_ar", screen, bars, "ar-rDZ" + qualifiers, Settings.Theme.DARK);
         draw(file + "_en", screen, bars, "en" + qualifiers, Settings.Theme.LIGHT);
+    }
+
+    /** The bars of a phone held upright. */
+    static void showPhoneBars(Activity activity) {
+        showBars(activity, "phone");
     }
 
     /** Robolectric has no bars and no camera, so a covered button would not be seen. */

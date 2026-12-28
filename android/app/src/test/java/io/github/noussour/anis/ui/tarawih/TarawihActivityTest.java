@@ -2,7 +2,7 @@ package io.github.noussour.anis.ui.tarawih;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -15,16 +15,19 @@ import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ListView;
+import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.ui.voice.VoiceFollower;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -58,7 +61,7 @@ public class TarawihActivityTest {
         app.settings().setTarawihSize(Settings.TARAWIH_SIZE_MIN);
         // Two long rak'at of the second surah, then a short one.
         Night night = new Night(100, 142, List.of(120, 140, 142));
-        app.drafts().save(new PrayerDraft(7, 3, 5, night, 0, 0, START, START));
+        app.drafts().save(new PrayerDraft(7, 3, 5, night, 0, 0, START, START, null));
     }
 
     @Test
@@ -74,10 +77,120 @@ public class TarawihActivityTest {
     @Test
     public void keepsOneDraftPerPerson() {
         PrayerDraft first = app.drafts().read(7);
-        app.drafts().save(new PrayerDraft(8, 4, 1, first.verses(), 3, 1, START, START));
+        app.drafts().save(new PrayerDraft(8, 4, 1, first.verses(), 3, 1, START, START, null));
         assertEquals(first, app.drafts().read(7));
         app.drafts().clear(8);
         assertEquals(first, app.drafts().read(7));
+    }
+
+    /** FR-058: verses in any order, and nothing chosen. */
+    @Test
+    public void keepsChosenVerses() {
+        for (List<Night.Part> rakaat :
+                List.of(
+                        List.<Night.Part>of(),
+                        List.of(new Night.Part(20, 22), new Night.Part(4, 5)))) {
+            Night night = Night.chosen(rakaat, 6214);
+            app.drafts().save(new PrayerDraft(0, 0, 0, night, 0, 0, START, START, null));
+            assertEquals(night, app.drafts().read(0).verses());
+        }
+    }
+
+    /** FR-058: an everyday prayer follows the voice, whatever the last reading did. */
+    @Test
+    public void anEverydayPrayerFollowsTheVoice() {
+        app.settings().setAdvance(Advance.TAP);
+        List<Night.Part> surahs = List.of(new Night.Part(6204, 6208), new Night.Part(6208, 6214));
+        app.drafts()
+                .save(
+                        new PrayerDraft(
+                                0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START, null));
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(activity -> {
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.voice).getVisibility());
+                assertEquals(View.GONE, activity.findViewById(R.id.rakaa).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.progress).getVisibility());
+            });
+        }
+    }
+
+    /** FR-058: a reading from a chosen place follows the voice everywhere, forward and back. */
+    @Test
+    public void opensWhereTheVoiceIs() {
+        app.settings().setAdvance(Advance.SCROLL_WITH_VOICE);
+        app.drafts()
+                .save(
+                        new PrayerDraft(
+                                0,
+                                0,
+                                0,
+                                Night.chosen(List.of(), 6214),
+                                100,
+                                0,
+                                START,
+                                START,
+                                null));
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(activity -> {
+                hear(activity, 200_000);
+            });
+            waitForText();
+            int far = app.drafts().read(0).row();
+            assertTrue("row " + far, far > 3000);
+            screen.onActivity(activity -> hear(activity, 100_000));
+            waitForText();
+            assertTrue(app.drafts().read(0).row() < far - 500);
+        }
+    }
+
+    /** FR-054: another surah than the proposed one opens where the voice is. */
+    @Test
+    public void followsAnotherSurah() {
+        List<Night.Part> surahs = List.of(new Night.Part(6204, 6208), new Night.Part(6208, 6214));
+        PrayerDraft draft =
+                new PrayerDraft(0, 0, 0, Night.chosen(surahs, 6214), 0, 0, START, START, null);
+        app.drafts().save(draft);
+        Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
+        try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
+            waitForText();
+            screen.onActivity(
+                    activity -> hear(activity, new VoiceFollower.Answer(200_000, true, true)));
+            waitForText();
+            PrayerDraft moved = app.drafts().read(0);
+            assertTrue(moved.verses().isAnywhere());
+            assertTrue(moved.isEveryday());
+            assertTrue("row " + moved.row(), moved.row() > 3000);
+            screen.onActivity(activity -> {
+                assertEquals(View.GONE, activity.findViewById(R.id.progress).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.voice).getVisibility());
+                hear(activity, new VoiceFollower.Answer(100_000, true, true));
+            });
+            waitForText();
+            assertTrue(app.drafts().read(0).row() < moved.row() - 500);
+        }
+    }
+
+    private static void hear(TarawihActivity activity, int place) {
+        hear(activity, new VoiceFollower.Answer(place, true, false));
+    }
+
+    private static void hear(TarawihActivity activity, VoiceFollower.Answer answer) {
+        ReflectionHelpers.callInstanceMethod(
+                activity, "onHeard", ClassParameter.from(VoiceFollower.Answer.class, answer));
+    }
+
+    /** QR-007: the storage may fail for a moment, and the prayer is still there. */
+    @Test
+    public void aFailureKeepsThePrayer() {
+        PrayerDraft draft = app.drafts().read(7);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> activity.onFailure(new IOException("disk")));
+        }
+        assertEquals(draft.night(), app.drafts().read(7).night());
     }
 
     /** FR-051 and FR-056. */
@@ -94,7 +207,7 @@ public class TarawihActivityTest {
         assertFalse(app.isPraying());
     }
 
-    /** FR-052: taps show every verse, in order, up to the last mark. */
+    /** FR-052: taps show every letter, in order, up to the last mark. */
     @Test
     public void tapsReachTheEndWithoutSkipping() {
         tapToTheEnd();
@@ -111,66 +224,95 @@ public class TarawihActivityTest {
         app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                int last = text.getAdapter().getCount() - 1;
-                int taps = 0;
+                PrayerTextView text = activity.findViewById(R.id.text);
                 assertEquals(0, app.drafts().read(7).rakaat());
-                while (lastFullyVisible(text) < last && taps < 200) {
-                    int seen = lastFullyVisible(text);
+                int taps = 0;
+                int first = -1;
+                int end = -1;
+                while (text.firstLetter() != first || text.endLetter() != end) {
+                    first = text.firstLetter();
+                    end = text.endLetter();
                     tap(activity, 0.9f);
                     taps++;
-                    assertTrue(
-                            "tap " + taps + " skipped a row",
-                            text.getFirstVisiblePosition() <= seen + 1);
+                    assertEquals("one page at a time", 1, text.getChildCount());
+                    assertTrue("tap " + taps + " skipped", text.firstLetter() <= end);
+                    assertTrue("tap " + taps + " went back", text.firstLetter() >= first);
                 }
-                assertTrue("the end was not reached", taps < 200);
+                assertTrue(taps > 10);
                 activity.getOnBackPressedDispatcher().onBackPressed();
                 assertEquals(3, app.drafts().read(7).rakaat());
             });
         }
     }
 
+    /** A tap moves by a screen, and a swipe by a whole page of the mushaf. */
     @Test
-    public void theUpperHalfGoesBack() {
+    public void movesBothWays() {
         app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
+                PrayerTextView text = activity.findViewById(R.id.text);
+                String page = pageOf(activity);
+                int first = text.firstLetter();
                 tap(activity, 0.9f);
-                tap(activity, 0.9f);
-                int before = place(text);
+                int second = text.firstLetter();
+                assertTrue(second > first);
+                assertEquals("still the same page", page, pageOf(activity));
                 tap(activity, 0.1f);
-                assertTrue(place(text) < before);
+                assertEquals(first, text.firstLetter());
+                swipe(activity, 0.1f, 0.9f);
+                assertTrue(text.firstLetter() > second);
+                assertNotEquals("the next page", page, pageOf(activity));
+                swipe(activity, 0.9f, 0.1f);
+                assertEquals(first, text.firstLetter());
+                assertEquals(page, pageOf(activity));
+            });
+        }
+    }
+
+    /** A finger scrolls inside the page, and the text rests between two lines. */
+    @Test
+    public void aFingerScrollsThePage() {
+        app.settings().setAdvance(Advance.TAP);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                String page = pageOf(activity);
+                drag(activity, 0.5f, 0.8f, 0.5f, 0.3f);
+                assertTrue(text.firstLetter() > 0);
+                assertEquals(page, pageOf(activity));
+                PrayerPageView shown = (PrayerPageView) text.getChildAt(0);
+                assertEquals(shown.page().startOf(shown.firstLine()), text.firstLetter());
+                assertTrue(shown.getScrollY() > 0);
             });
         }
     }
 
     /** FR-053: still before the first tap, then moving, then still at the end of the rak'a. */
     @Test
-    public void slowScrollingStopsAtTheMark() {
+    public void theSteadyPaceStopsAtTheMark() {
         app.settings().setAdvance(Advance.SCROLL);
         app.settings().setSpeed(10);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                int start = place(text);
+                PrayerTextView text = activity.findViewById(R.id.text);
                 pass(5);
-                assertEquals(start, place(text));
+                assertEquals(0, text.firstLetter());
+                assertEquals(0, app.drafts().read(7).row());
                 tap(activity, 0.9f);
-                pass(20);
-                int later = place(text);
-                assertTrue(later > start);
+                assertEquals("the first tap only starts", 0, text.firstLetter());
+                pass(60);
+                int row = app.drafts().read(7).row();
+                assertTrue(row > 0);
                 tap(activity, 0.1f);
-                pass(5);
-                assertEquals("the upper half stops it", later, place(text), 5);
+                pass(60);
+                assertEquals("the upper half stops it", row, app.drafts().read(7).row());
                 tap(activity, 0.9f);
-                pass(420);
-                int mark = 20 - text.getFirstVisiblePosition();
-                assertNotNull("the mark is on the screen", text.getChildAt(mark));
-                int end = place(text);
-                pass(10);
-                assertEquals("the text waits for the next rak'a", end, place(text));
+                pass(600);
+                assertEquals("the last verse before the mark", 19, app.drafts().read(7).row());
+                assertEquals(1, app.drafts().read(7).rakaat());
                 tap(activity, 0.9f);
+                assertEquals("the next rak'a", 21, app.drafts().read(7).row());
                 assertEquals(
                         activity.getString(R.string.prayer_rakaa, 2, 3),
                         activity.findViewById(R.id.rakaa).getContentDescription());
@@ -178,26 +320,60 @@ public class TarawihActivityTest {
         }
     }
 
-    /**
-     * FR-053: when no voice is heard, for example with the microphone turned off, a tap moves on.
-     */
+    /** FR-054: the text turns with the voice, and a voice that is not found moves nothing. */
     @Test
-    public void aTapMovesOnWhileTheTextWaits() {
-        app.settings().setAdvance(Advance.SCROLL);
-        app.settings().setSpeed(1);
+    public void followsTheVoice() {
+        app.settings().setAdvance(Advance.TAP);
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                tap(activity, 0.9f);
-                int before = place(text);
-                tap(activity, 0.9f);
-                int block = text.getHeight() / 3;
-                assertTrue(place(text) - before > block);
+                PrayerTextView text = activity.findViewById(R.id.text);
+                PrayerPages.Page page = ((PrayerPageView) text.getChildAt(0)).page();
+                int before = 0;
+                boolean scrolled = false;
+                for (int letter = 0; letter < page.end(); letter += 3) {
+                    text.follow(letter);
+                    pass(1);
+                    PrayerPageView shown = (PrayerPageView) text.getChildAt(0);
+                    assertEquals("the same page until its end", page.page(), shown.page().page());
+                    assertTrue(shown.shows(shown.page().lineAt(letter)));
+                    assertTrue("never back", shown.getScrollY() >= before);
+                    scrolled |= shown.getScrollY() > before;
+                    before = shown.getScrollY();
+                }
+                assertTrue(scrolled);
+                text.follow(page.end());
+                pass(1);
+                assertEquals("the next page", page.end(), text.firstLetter());
+                text.follow(page.end() - 1);
+                assertEquals("never back alone", page.end(), text.firstLetter());
+                text.follow(-1);
+                assertEquals("without a microphone", page.end(), text.firstLetter());
             });
         }
     }
 
-    /** Turning the phone keeps the same part of the verse on the screen. */
+    /** The bar fills with the rak'a, is full at its mark, and starts again. */
+    @Test
+    public void showsHowFarTheRakaaIs() {
+        app.settings().setAdvance(Advance.TAP);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                LinearProgressIndicator bar = activity.findViewById(R.id.progress);
+                int before = 0;
+                for (int letter = 1; app.drafts().read(7).rakaat() == 0; letter++) {
+                    text.follow(letter);
+                    assertTrue(bar.getProgress() >= before);
+                    before = bar.getProgress();
+                }
+                assertEquals(bar.getMax(), before);
+                swipe(activity, 0.1f, 0.9f);
+                assertTrue(bar.getProgress() < bar.getMax() / 10);
+            });
+        }
+    }
+
+    /** Turning the phone keeps the first letter on the screen. */
     @Test
     public void turningThePhoneKeepsThePlace() {
         app.settings().setAdvance(Advance.TAP);
@@ -208,36 +384,28 @@ public class TarawihActivityTest {
                         .setup();
         waitForText();
         TarawihActivity activity = controller.get();
-        ListView text = activity.findViewById(R.id.text);
-        for (int i = 0; i < 14; i++) {
+        PrayerTextView text = activity.findViewById(R.id.text);
+        for (int i = 0; i < 5; i++) {
             tap(activity, 0.9f);
         }
-        int row = text.getFirstVisiblePosition();
-        float part = part(text);
-        assertTrue("inside a long verse", part > 0.2f);
+        int letter = text.firstLetter();
         RuntimeEnvironment.setQualifiers("+land");
         controller.configurationChange();
         pass(1);
         assertSame("the same screen", activity, controller.get());
-        assertEquals(row, text.getFirstVisiblePosition());
-        assertEquals(part, part(text), 0.1f);
+        assertTrue(text.firstLetter() <= letter && letter < text.endLetter());
     }
 
-    private static float part(ListView text) {
-        View first = text.getChildAt(0);
-        return -first.getTop() / (float) first.getHeight();
-    }
-
-    /** QR-007: opening the text writes nothing before the place is on the screen. */
+    /** QR-007: opening the text changes nothing. */
     @Test
     public void openingKeepsTheSavedPlace() {
+        app.settings().setAdvance(Advance.SCROLL);
         PrayerDraft draft = app.drafts().read(7);
         app.drafts().save(draft.at(25, 1, START));
         try (ActivityScenario<TarawihActivity> screen = open()) {
             screen.onActivity(activity -> {
                 assertEquals(25, app.drafts().read(7).row());
-                assertEquals(
-                        25, activity.<ListView>findViewById(R.id.text).getFirstVisiblePosition());
+                assertEquals(1, app.drafts().read(7).rakaat());
             });
         }
     }
@@ -249,17 +417,17 @@ public class TarawihActivityTest {
         try (ActivityScenario<TarawihActivity> screen = open()) {
             int[] row = new int[1];
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                for (int i = 0; i < 120 && text.getFirstVisiblePosition() < 21; i++) {
+                for (int i = 0; i < 120 && app.drafts().read(7).rakaat() < 1; i++) {
                     tap(activity, 0.9f);
                 }
-                row[0] = text.getFirstVisiblePosition();
+                tap(activity, 0.9f);
+                row[0] = app.drafts().read(7).row();
+                assertEquals(21, row[0]);
             });
             screen.recreate();
             waitForText();
             screen.onActivity(activity -> {
-                ListView text = activity.findViewById(R.id.text);
-                assertEquals(row[0], text.getFirstVisiblePosition());
+                assertEquals(row[0], app.drafts().read(7).row());
                 assertEquals(1, app.drafts().read(7).rakaat());
             });
         }
@@ -286,34 +454,48 @@ public class TarawihActivityTest {
 
     private static void tap(TarawihActivity activity, float height) {
         View root = activity.findViewById(R.id.root);
+        float x = root.getWidth() / 2f;
+        float y = root.getHeight() * height;
         long now = SystemClock.uptimeMillis();
-        for (int action : new int[] {MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            MotionEvent event =
-                    MotionEvent.obtain(
-                            now,
-                            now + 20,
-                            action,
-                            root.getWidth() / 2f,
-                            root.getHeight() * height,
-                            0);
-            activity.dispatchTouchEvent(event);
-            event.recycle();
+        send(activity, now, 0, MotionEvent.ACTION_DOWN, x, y);
+        send(activity, now, 20, MotionEvent.ACTION_UP, x, y);
+        pass(1);
+    }
+
+    private static void swipe(TarawihActivity activity, float from, float to) {
+        drag(activity, from, 0.5f, to, 0.5f);
+    }
+
+    /** Places are parts of the screen. */
+    private static void drag(
+            TarawihActivity activity, float fromX, float fromY, float toX, float toY) {
+        View root = activity.findViewById(R.id.root);
+        long now = SystemClock.uptimeMillis();
+        for (int i = 0; i <= 6; i++) {
+            float part = Math.min(i, 5) / 5f;
+            float x = root.getWidth() * (fromX + (toX - fromX) * part);
+            float y = root.getHeight() * (fromY + (toY - fromY) * part);
+            int action =
+                    i == 0
+                            ? MotionEvent.ACTION_DOWN
+                            : i == 6 ? MotionEvent.ACTION_UP : MotionEvent.ACTION_MOVE;
+            send(activity, now, 10 * i, action, x, y);
         }
         pass(1);
     }
 
+    private static String pageOf(TarawihActivity activity) {
+        return activity.<TextView>findViewById(R.id.page).getText().toString();
+    }
+
+    private static void send(
+            TarawihActivity activity, long start, int after, int action, float x, float y) {
+        MotionEvent event = MotionEvent.obtain(start, start + after, action, x, y, 0);
+        activity.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
     private static void pass(int seconds) {
         shadowOf(Looper.getMainLooper()).idleFor(seconds, TimeUnit.SECONDS);
-    }
-
-    /** Grows when the text moves forward. */
-    private static int place(ListView text) {
-        return text.getFirstVisiblePosition() * 10_000 - text.getChildAt(0).getTop();
-    }
-
-    private static int lastFullyVisible(ListView text) {
-        int last = text.getLastVisiblePosition();
-        View child = text.getChildAt(text.getChildCount() - 1);
-        return child.getBottom() <= text.getHeight() ? last : last - 1;
     }
 }

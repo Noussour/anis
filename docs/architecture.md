@@ -59,13 +59,15 @@ Domain code imports no `android.*`, UIKit or SwiftUI. That is what lets the same
 
 | Source | Android | iPhone |
 |---|---|---|
-| `shared/build/quran.db`, `warsh.ttf`, `quran/manifest.json` | Copied to assets by the `SharedAssets` Gradle task | Resources of the Xcode project |
+| `shared/build/quran.db`, `warsh.ttf`, `qaloon.ttf`, `quran/manifest.json` | Copied to assets by the `SharedAssets` Gradle task | Resources of the Xcode project |
 | `shared/db/user/*.sql` | Same task | Symbolic link in `AnisCore` |
 | `shared/spec/prayer.json`, cities | Same task | Symbolic links in `AnisCore` |
 | Tokens, icons, illustrations | Generated XML in `res/` | Generated Swift and asset catalog |
 | `shared/fixtures/` | Test system property `anis.shared` | Path from the test file |
 
 `make design` writes the generated design files. They are committed, so both IDEs build without extra tools. `make check` fails when they are stale.
+
+The texts of the interface stay in each app, in `strings.xml` and `Localizable.xcstrings`. [`shared/spec/wording.json`](../shared/spec/wording.json) says which strings match, and `make check` fails when two of them differ or when a new string is in neither list.
 
 ## Two databases
 

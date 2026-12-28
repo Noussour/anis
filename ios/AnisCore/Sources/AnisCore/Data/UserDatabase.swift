@@ -19,13 +19,13 @@ public struct UserDatabase: Sendable {
         try UserDatabase(writer: DatabaseQueue())
     }
 
-    private init(writer: DatabaseQueue) throws {
+    init(writer: DatabaseQueue) throws {
         self.writer = writer
         try Self.migrator().migrate(writer)
     }
 
     /// A released migration file never changes: the file name is its identity on every phone.
-    private static func migrator() throws -> DatabaseMigrator {
+    static func migrator() throws -> DatabaseMigrator {
         var migrator = DatabaseMigrator()
         let files = (Bundle.module.urls(forResourcesWithExtension: "sql", subdirectory: "user") ?? [])
             .sorted { $0.lastPathComponent < $1.lastPathComponent }

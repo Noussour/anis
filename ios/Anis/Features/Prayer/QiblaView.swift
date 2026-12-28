@@ -9,6 +9,7 @@ struct QiblaView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.locale) private var locale
+    @Environment(\.verticalSizeClass) private var height
     @State private var compass = Compass()
     @State private var isAligned = false
 
@@ -32,7 +33,7 @@ struct QiblaView: View {
         }
         .foregroundStyle(Color(.anisOnSky))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { NightScene(hasTown: false, hasStars: false).ignoresSafeArea() }
+        .background { if height == .compact { WideScene() } else { Color(.anisSky).ignoresSafeArea() } }
         .navigationTitle("qibla.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
@@ -141,6 +142,7 @@ private struct QiblaDial: View {
 
     /// Follows the heading without going around when it passes north.
     @State private var angle: Double?
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         GeometryReader { geometry in
@@ -191,7 +193,7 @@ private struct QiblaDial: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
         .onChange(of: heading) { old, new in
-            withAnimation(.easeOut(duration: Motion.quick.seconds)) {
+            withAnimation(reducesMotion ? nil : .easeOut(duration: Motion.quick.seconds)) {
                 angle = turned - (new - old).remainder(dividingBy: 360)
             }
         }

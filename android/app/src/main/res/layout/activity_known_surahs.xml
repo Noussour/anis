@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.tarawih.KnownSurahsActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Anis.Toolbar.Back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/pray_known" />
+
+    <io.github.noussour.anis.ui.SceneList
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <io.github.noussour.anis.ui.sky.NightScene
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_6"
+            android:paddingVertical="@dimen/space_2">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/picture"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/art_mushaf" />
+        </io.github.noussour.anis.ui.sky.NightScene>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <io.github.noussour.anis.ui.Column
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:maxWidth="@dimen/width_readable"
+                android:paddingHorizontal="@dimen/space_5">
+
+                <TextView
+                    style="@style/Widget.Anis.Text.Note"
+                    android:text="@string/pray_known_why"
+                    app:drawableStartCompat="@drawable/ic_info" />
+            </io.github.noussour.anis.ui.Column>
+
+            <io.github.noussour.anis.ui.ReadableList
+                android:id="@+id/surahs"
+                style="@style/Widget.Anis.List"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:choiceMode="multipleChoice"
+                tools:listitem="@layout/item_known_surah" />
+        </LinearLayout>
+    </io.github.noussour.anis.ui.SceneList>
+</LinearLayout>

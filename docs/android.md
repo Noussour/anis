@@ -33,6 +33,7 @@ io.github.noussour.anis
     ├── TwoPanes, Column, ReadableList   two parts side by side, widest line of a form or a list
     ├── StepperView, TileView, EvenGrid   small views shared by several screens
     ├── sky/                the night scene, moons, day arc and qibla dial, drawn in code
+    ├── voice/              the microphone and the model, for the reader and tarawih mode
     └── <feature>/          account, group, home, khatma, prayer, quran, settings, tarawih, welcome
 ```
 
@@ -46,6 +47,8 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 - A screen that needs an account extends `MemberScreen` and starts its work in `onAccount`. It opens the login screen for a guest, or overrides `onGuest` when it has something to show.
 - `exported="false"` for every activity except the start screen.
 - Back: use `OnBackPressedCallback`. `onBackPressed()` is no longer called on recent versions.
+- The five main sections stay open under each other, so each keeps its scroll, search and filters. Open one with `openSection`, never with an intent of your own, or it would exist twice. It can come back after a long time: read again in `onResume` what another screen can change.
+- Motion between screens comes from `Animation.Anis.Screen` in the theme and from `Sections`. The system plays it, and removes it when the person turned animations off. No animation code in a screen.
 - Keep what the person typed when the phone rotates: every field has an id, other state goes in `onSaveInstanceState`.
 - Every screen works in every window. Ask `Room`, never the kind of device. See "Every screen size" in [design-system.md](design-system.md). `screen_sections.xml` has two versions: a bar at the bottom, and a rail in `layout-w600dp`.
 - What fills a screen on a phone and a part of it on a tablet is a pane, without an activity of its own: `KhatmaPane`, `ReaderPane`.
@@ -84,20 +87,22 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 ## Definition of done for a step
 
 1. The acceptance criteria of the [PRD](PRD.md) have tests.
-2. Each new screen has a screenshot in Arabic dark and English light, and someone looked at both.
+2. Each new screen has a screenshot in Arabic dark and English light, and someone looked at both. It is also in `LargeTextTest`, which draws it with text at 200% and fails when a word is cut.
 3. `make lint` and `make test` pass.
 4. The step is ticked in [implementation-plan.md](implementation-plan.md) and [course-map.md](course-map.md).
 
 ## Known traps
 
-- A `ListView` cancels a movement that starts before it has seen the finger leave. Call `super.dispatchTouchEvent` first.
-- `scrollListBy` moves at most by the height of the list without its padding. `TarawihActivity.jump` goes in parts.
+- `VoiceService` needs a real phone: the speech library has no version for the computer that runs the tests. `VoiceFollower` takes the recognizer as an interface, so the rest can be tested.
+- `VoiceService` calls the library through Java objects that C++ reads by name. `proguard-rules.pro` keeps them.
 - A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
 - `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.
 - With a keyboard, `setSelection` does nothing in a list without a row to select. `ReadableList` answers that it is in touch mode when it holds a text.
 - Two layouts in the same window can use the same id, and Android then mixes their saved states and stops the app. `Room.putBeside` keeps the detail out of the state of the list.
 - Robolectric has no system bars and no camera. `WindowScreenshotTest` adds them, or a covered button would not be seen.
 - A dialog closes when the phone is turned, with what was typed in it. The forms keep their text.
+- A `ListView` forgets its place when it is laid out without rows, which happens when a screen is created again and its rows come from the background. Save `list.onSaveInstanceState()` and give it back with the rows, as `KhatmasActivity` does.
+- Robolectric has no stack of activities. `SectionsTest` checks the intents. The order of the screens needs a phone.
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
 - The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.

@@ -3,8 +3,9 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="132dp"
+    android:layout_height="@dimen/prayer_mark"
     android:gravity="center_vertical"
+    android:paddingHorizontal="@dimen/space_4"
     android:orientation="horizontal"
     tools:ignore="UnusedNamespace">
 
@@ -23,6 +24,7 @@
         android:backgroundTint="@color/anis_sky_accent"
         android:gravity="center"
         android:paddingTop="@dimen/space_5"
+        android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.Anis.Display"
         android:textColor="@color/anis_on_sky_accent"
         android:textSize="40dp"

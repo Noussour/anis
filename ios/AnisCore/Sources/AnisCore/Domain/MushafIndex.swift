@@ -15,6 +15,9 @@ public struct Surah: Equatable, Hashable, Identifiable, Sendable {
     /// Boundary after the last verse.
     public var end: Int { start + verses }
 
+    /// Its verses, from one boundary to the other.
+    public var range: Range<Int> { start..<end }
+
     /// Boundary after verse `number`, or nil when the surah has no such verse.
     public func end(ofVerse number: Int) -> Int? {
         (1...verses).contains(number) ? start + number : nil
@@ -50,11 +53,23 @@ public struct MushafIndex: Sendable {
         return surahs[low]
     }
 
+    /// The surah that these verses fill, except Al-Fatiha, which belongs to every rak'a.
+    public func surah(filling verses: Range<Int>) -> Surah? {
+        surahs.dropFirst().first { $0.range == verses }
+    }
+
     /// Number of this verse in its surah.
     public func number(ofVerse verse: Int) -> Int { verse - surah(ofVerse: verse).start }
 
     public func firstPage(ofVerse verse: Int) -> Int { pageFirst[verse - 1] }
     public func lastPage(ofVerse verse: Int) -> Int { pageLast[verse - 1] }
+
+    /// The verses that hold the words said before a recitation, An-Nahl 98 and An-Naml 30. Hearing these words does not
+    /// mean that the person recites these verses.
+    public var saidBeforeReciting: [Int] { [surahs[15].start + 98, surahs[26].start + 30] }
+
+    /// Verses that are recited in prayer without being the ones that the person chose: Al-Fatiha, and the two above.
+    public var saidInPrayer: [Int] { Array(1...surahs[0].end) + saidBeforeReciting }
 
     /// The verses that start on this page. Empty when one long verse fills it.
     public func verses(startingOnPage page: Int) -> Range<Int> {

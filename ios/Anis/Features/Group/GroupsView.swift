@@ -17,16 +17,34 @@ struct GroupsView: View {
                     }.buttonStyle(.accent)
                 }
             } else {
-                List(groups ?? []) { group in
-                    NavigationLink {
-                        GroupView(id: group.id)
-                    } label: {
-                        row(group)
+                SceneList { isBeside in
+                    List {
+                        if !isBeside {
+                            Image(.artGroupKhatma)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 240, maxHeight: 200)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, Space.x2)
+                                .accessibilityHidden(true)
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
+                        ForEach(groups ?? []) { group in
+                            NavigationLink {
+                                GroupView(id: group.id)
+                            } label: {
+                                row(group)
+                            }
+                            .plainRowStyle()
+                        }
                     }
-                    .plainRowStyle()
+                    .listStyle(.plain)
+                    .anisBackground()
+                    .fitsRows(isBeside)
+                } picture: {
+                    Image(.artGroupKhatma).resizable().scaledToFit().frame(height: 160).starry(170)
                 }
-                .listStyle(.plain)
-                .anisBackground()
                 .toolbar {
                     ToolbarItem {
                         Button {
@@ -41,32 +59,79 @@ struct GroupsView: View {
         .navigationTitle("groups.title")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: app.changes) { await load() }
-        .nameAlert("groups.new", isPresented: $creates) { name in
+        .nameAlert("groups.new", action: "group.create", isPresented: $creates) { name in
             guard let user = app.account?.id else { return }
             _ = try await app.write { try $0.groups.create(named: name, by: user) }
         }
     }
 
     private func row(_ group: KhatmaGroup) -> some View {
-        HStack(spacing: Space.x4) {
-            InitialBadge(name: group.name)
-            Text(verbatim: group.name).anisText(.heading).foregroundStyle(Color(.anisText))
-            Spacer(minLength: 0)
-            Label {
-                Text(group.people, format: .number)
-            } icon: {
-                Image(.iconGroup)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x3) {
+                summary(group)
+                Spacer(minLength: 0)
+                MemberBadges(names: group.members, total: group.people)
             }
-            .anisText(.label)
-            .foregroundStyle(Color(.anisTextMuted))
-            .accessibilityLabel(Text("groups.people \(group.people)"))
+            VStack(alignment: .leading, spacing: Space.x2) {
+                summary(group)
+                MemberBadges(names: group.members, total: group.people)
+            }
         }
         .padding(.vertical, Space.x2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func summary(_ group: KhatmaGroup) -> some View {
+        VStack(alignment: .leading, spacing: Space.x1) {
+            Text(verbatim: group.name).anisText(.heading).foregroundStyle(Color(.anisText))
+            (Text(group.leads ? "groups.leads" : "groups.member")
+                + Text(verbatim: " · ")
+                + Text("groups.members \(group.people)"))
+                .anisText(.caption)
+                .foregroundStyle(Color(.anisTextMuted))
+        }
     }
 
     private func load() async {
         guard let user = app.account?.id else { return }
         groups = (try? await app.read { try $0.groups.all(for: user) }) ?? []
+    }
+}
+
+/// Up to three overlapping arch badges, or two initials and "+N" for larger groups (AC-020-2).
+private struct MemberBadges: View {
+    let names: [String]
+    let total: Int
+
+    private static let maxBadges = 3
+    @ScaledMetric(relativeTo: .body) private var width: CGFloat = 38
+    @ScaledMetric(relativeTo: .body) private var height: CGFloat = 44
+
+    private var labels: [String] {
+        let overflow = total > Self.maxBadges
+        let shown = min(names.count, overflow ? Self.maxBadges - 1 : Self.maxBadges)
+        var items = names.prefix(shown).map { name in
+            name.first.map(String.init) ?? ""
+        }
+        if overflow {
+            items.append(String(localized: "groups.more \(total - shown)"))
+        }
+        return items
+    }
+
+    var body: some View {
+        HStack(spacing: -Space.x2) {
+            ForEach(Array(labels.enumerated()), id: \.offset) { _, text in
+                Text(verbatim: text)
+                    .anisText(.label)
+                    .foregroundStyle(Color(.anisOnPrimary))
+                    .padding(.top, Space.x1)
+                    .frame(width: width, height: height)
+                    .background(Color(.anisPrimary), in: Arch())
+                    .overlay(Arch().stroke(Color(.anisBackground), lineWidth: 2))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -102,7 +167,7 @@ struct GroupView: View {
                             Button {
                                 question = .remove(person)
                             } label: {
-                                IconLabel("group.remove", .iconTrash)
+                                IconLabel("action.remove", .iconTrash)
                             }
                             .tint(Color(.anisDanger))
                         }
@@ -134,9 +199,9 @@ struct GroupView: View {
         ) { question in
             Button(verb(question), role: question.isHandOver ? nil : .destructive) { Task { await answer(question) } }
         } message: {
-            if case .delete = $0 { Text("group.deleteBody") }
+            Text(consequence($0))
         }
-        .nameAlert("group.rename", isPresented: $renames) { name in
+        .nameAlert("group.rename", action: "action.save", isPresented: $renames) { name in
             guard let user = app.account?.id else { return }
             try await app.write { try $0.groups.rename(id, to: name, by: user) }
         }
@@ -147,7 +212,7 @@ struct GroupView: View {
     private func canManage(_ person: Member) -> Bool { group?.leads == true && person.id != app.account?.id }
 
     private func row(_ person: Member) -> some View {
-        HStack(spacing: Space.x4) {
+        RowOrColumn {
             InitialBadge(name: person.name)
             Text(verbatim: person.name)
             Spacer(minLength: 0)
@@ -186,7 +251,7 @@ struct GroupView: View {
                 Button(role: .destructive) {
                     question = .delete
                 } label: {
-                    IconLabel("action.delete", .iconTrash)
+                    IconLabel("group.delete", .iconTrash)
                 }
             } else {
                 Button(role: .destructive) {
@@ -210,9 +275,19 @@ struct GroupView: View {
         }
     }
 
+    private func consequence(_ question: Question) -> LocalizedStringKey {
+        switch question {
+        case .remove: "group.removeBody"
+        case .handOver: "group.handOverBody"
+        case .leave: "group.leaveBody"
+        case .delete: "group.deleteBody"
+        }
+    }
+
     private func verb(_ question: Question) -> LocalizedStringKey {
         switch question {
-        case .remove: "group.remove"
+        // One word: the system cuts a longer one in two at the largest text size.
+        case .remove: "action.remove"
         case .handOver: "group.handOver"
         case .leave: "group.leave"
         case .delete: "action.delete"
@@ -288,16 +363,18 @@ private struct AddMemberView: View {
 }
 
 extension View {
-    /// Asks for one name in a system alert.
+    /// Asks for the name of a group in a system alert.
     fileprivate func nameAlert(
-        _ title: LocalizedStringKey, isPresented: Binding<Bool>, save: @escaping (String) async throws -> Void
+        _ title: LocalizedStringKey, action: LocalizedStringKey, isPresented: Binding<Bool>,
+        save: @escaping (String) async throws -> Void
     ) -> some View {
-        modifier(NameAlert(title: title, isPresented: isPresented, save: save))
+        modifier(NameAlert(title: title, action: action, isPresented: isPresented, save: save))
     }
 }
 
 private struct NameAlert: ViewModifier {
     let title: LocalizedStringKey
+    let action: LocalizedStringKey
     @Binding var isPresented: Bool
     let save: (String) async throws -> Void
     @State private var name = ""
@@ -306,8 +383,8 @@ private struct NameAlert: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(title, isPresented: $isPresented) {
-                TextField("account.name", text: $name)
-                Button("action.save") {
+                TextField("group.name", text: $name)
+                Button(action) {
                     let name = name
                     self.name = ""
                     Task {

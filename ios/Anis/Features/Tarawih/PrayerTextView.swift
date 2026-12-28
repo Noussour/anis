@@ -2,52 +2,61 @@ import AnisCore
 import SwiftUI
 import UIKit
 
-/// The text of one night. UIKit, because every movement needs the exact place of each line, which a lazy SwiftUI stack
-/// only estimates.
+/// The text of one prayer, page by page like the mushaf. A long page scrolls until its end, then the next one comes. UIKit, because the exact place of each verse on its lines is
+/// needed for the band behind it.
 struct PrayerTextView: UIViewControllerRepresentable {
     let text: PrayerText
+    let pages: [PrayerText.Page]
+    let passage: Passage
     let verses: [Verse]
+    /// Names to write before the first verse of a surah, by the number of that verse.
+    let surahs: [Int: String]
     let size: Double
     let advance: Preferences.Advance
     let speed: Int
     let startRow: Int
     let startRakaat: Int
     let isActive: Bool
-    let mayScroll: () -> Bool
-    let onMove: (_ row: Int, _ rakaa: Int, _ finished: Int) -> Void
+    /// The letter that the microphone follows.
+    let heard: Int?
+    let onMove: (PrayerMove) -> Void
+    /// The person moved the text by hand: the letter where the recitation goes on.
+    let onTurn: (Int) -> Void
 
     func makeUIViewController(context: Context) -> PrayerTextController { PrayerTextController(self) }
 
     func updateUIViewController(_ controller: PrayerTextController, context: Context) {
         if !isActive { controller.pause() }
+        if advance == .voice { controller.follow(heard) }
     }
 }
 
-final class PrayerTextController: UIViewController {
-    private let content: PrayerTextView
-    private let table = UITableView()
-    private let font: UIFont
-    private let lineHeight: Double
-    /// Heights of the rows for one width.
-    private var heights: [Int: CGFloat] = [:]
-    /// Of the text, after the last layout.
-    private var laidOut = CGSize.zero
-    /// Before the first touch, the estimate of the last time stays.
-    private var isTouched = false
-    private var isPlaced = false
-    /// The first row and the mark on the screen, when they were last reported.
-    private var reported: (row: Int, mark: Int?) = (-1, nil)
-    private var frames: CADisplayLink?
-    /// A scroll view rounds its offset, so the exact one is kept here.
-    private var exactOffset = 0.0
+/// Where the prayer is.
+struct PrayerMove {
+    let row: Int
+    let page: PrayerText.Page
+    /// Rak'at probably finished.
+    let finished: Int
+    /// How much of the rak'a is recited, from 0 to 1.
+    let progress: Double
+}
 
-    private var rows: [PrayerText.Row] { content.text.rows }
-    private var lineWidth: CGFloat { table.bounds.width - 2 * VerseCell.side }
+final class PrayerTextController: UIViewController, UIScrollViewDelegate {
+    private let content: PrayerTextView
+    private let container = UIView()
+    private var pages: PrayerPages?
+    private var shown = 0
+    private var pageView: PrayerPageView?
+    private var layout: PrayerPage? { pageView?.page }
+    /// The letter being recited, with the pace or the voice. By taps, nobody knows it, so nothing is highlighted.
+    private var place: Double?
+    /// Before the first touch or move, the estimate of the last time stays.
+    private var isTouched = false
+    private var clock: Task<Void, Never>?
+    private var swipes: [UISwipeGestureRecognizer] = []
 
     init(_ content: PrayerTextView) {
         self.content = content
-        font = .quran(size: content.size)
-        lineHeight = font.lineHeight.rounded(.up)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -55,35 +64,32 @@ final class PrayerTextController: UIViewController {
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     override func loadView() {
-        table.backgroundColor = .clear
-        table.separatorStyle = .none
-        table.allowsSelection = false
-        table.showsVerticalScrollIndicator = false
-        table.scrollsToTop = false
-        table.sectionHeaderTopPadding = 0
-        table.contentInsetAdjustmentBehavior = .never
-        table.register(VerseCell.self, forCellReuseIdentifier: "verse")
-        table.register(MarkCell.self, forCellReuseIdentifier: "mark")
-        table.dataSource = self
-        table.delegate = self
-        table.accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: String(localized: "zone.forward")) { [weak self] _ in
-                self?.forward() != nil
-            },
-            UIAccessibilityCustomAction(name: String(localized: "zone.back")) { [weak self] _ in self?.back() != nil },
-        ]
         view = UIView()
-        view.addSubview(table)
+        view.clipsToBounds = true
+        view.addSubview(container)
         // Also around the text: on a folded phone, the half without text is a large button.
         view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
+        // The next page is on the left, so it comes with the finger that goes to the right.
+        for (direction, action) in [
+            (UISwipeGestureRecognizer.Direction.right, #selector(nextPage)), (.left, #selector(previousPage)),
+        ] {
+            let swipe = UISwipeGestureRecognizer(target: self, action: action)
+            swipe.direction = direction
+            view.addGestureRecognizer(swipe)
+            swipes.append(swipe)
+        }
     }
 
     /// A line across the fold of an iPhone Duo is hard to read, so the text stays in one half: the upper one, or the
     /// right one where a line starts.
     private var room: CGRect {
-        let sides = UIEdgeInsets(top: 0, left: view.safeAreaInsets.left, bottom: 0, right: view.safeAreaInsets.right)
+        let sides = UIEdgeInsets(
+            top: 0, left: view.safeAreaInsets.left, bottom: view.safeAreaInsets.bottom, right: view.safeAreaInsets.right
+        )
         var room = view.bounds.inset(by: sides)
+        container.clipsToBounds = false
         if #available(iOS 27.1, *), let fold = view.reservedRegions(kind: .division).first?.frame {
+            container.clipsToBounds = true
             if fold.width > fold.height {
                 room.size.height = fold.minY - room.minY
             } else {
@@ -96,23 +102,18 @@ final class PrayerTextController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let room = room
-        guard room.size != laidOut, room.width > 0, room.height > 0 else {
-            table.frame = room
-            return
-        }
-        // The window changed: the lines change, so the place inside the verse is kept as a part of its height.
-        let place = isPlaced ? self.place : (row: min(content.startRow, rows.count - 1), part: 0)
-        table.frame = room
-        laidOut = room.size
-        heights = [:]
-        // Room below the last mark, so that it can also come to the middle.
-        table.contentInset.bottom = table.bounds.height / 2
-        table.reloadData()
-        table.layoutIfNeeded()
-        let rect = table.rectForRow(at: IndexPath(row: place.row, section: 0))
-        table.contentOffset.y = clamped(rect.minY + place.part * rect.height)
-        isPlaced = true
-        report()
+        container.frame = room
+        guard room.size != pages?.size, room.width > 0, room.height > 0 else { return }
+        // The window changed, so the lines change. The verse being recited, or the first letter, stays on the screen.
+        let first = pages == nil ? nil : place.map { Int($0) } ?? firstLetter
+        let made = PrayerPages(
+            text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
+            surahs: content.surahs, letters: content.size, size: room.size)
+        pages = made
+        let letter =
+            first ?? content.passage.start(of: made.verse(ofRow: min(content.startRow, content.text.rows.count - 1)))
+        if first == nil, content.advance == .scroll { place = Double(letter) }
+        show(letter: letter, from: nil)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -139,247 +140,237 @@ final class PrayerTextController: UIViewController {
     }
 
     func pause() {
-        frames?.invalidate()
-        frames = nil
+        clock?.cancel()
+        clock = nil
     }
 
     // MARK: Movement
 
     @objc private func tap(_ gesture: UITapGestureRecognizer) {
         // The height of the whole screen counts, not only the text.
-        let screen = table.window ?? table
+        let screen = view.window ?? view!
         gesture.location(in: screen).y > screen.bounds.height / 2 ? forward() : back()
     }
 
-    /// By taps, moves on. With slow scrolling, starts it, and moves on when it already runs.
+    @objc private func nextPage() { byHand { turn(1, atEnd: false) } }
+    @objc private func previousPage() { byHand { turn(-1, atEnd: false) } }
+
+    /// Goes on by a screen, then to the next page. With a steady pace, the first tap starts it.
     private func forward() {
         let isFirst = !isTouched
-        isTouched = true
-        let mark = visibleMark
-        let isLast = mark == rows.count - 1
-        if content.advance == .tap {
-            if let mark, !isLast {
-                move(rect(mark).maxY)
-            } else if !isLast {
-                move(Blocks.forward(lines, height: table.bounds.height))
-            }
-        } else if frames == nil {
-            // The first tap only starts: a short rak'a may already show its mark.
-            if !isFirst, !isLast, let mark, isAtStop(mark) {
-                table.contentOffset.y = clamped(table.contentOffset.y + rect(mark).maxY)
-            }
+        if content.advance == .scroll, clock == nil {
+            // The first tap only starts, and the ones after the end of a rak'a start the next one.
+            if !isFirst, isAtStop { byHand { turn(1, atEnd: false) } }
+            isTouched = true
             play()
-        } else if let mark {
-            move(rect(mark).minY - table.bounds.height / 2)  // Straight to the end of the rak'a.
+            report()
         } else {
-            // The person does not want to wait, or the microphone does not hear them.
-            move(Blocks.forward(lines, height: table.bounds.height))
+            byHand { if pageView?.forward() != true { turn(1, atEnd: false) } }
+        }
+    }
+
+    /// Stops the pace. When the text is still, goes back by a screen.
+    private func back() {
+        if clock != nil {
+            pause()
+        } else {
+            byHand { if pageView?.back() != true { turn(-1, atEnd: true) } }
+        }
+    }
+
+    /// After a movement by the person, the recitation goes on from the first line of the screen.
+    private func byHand(_ movement: () -> Void) {
+        guard pageView != nil else { return }
+        isTouched = true
+        movement()
+        goOnFromTheScreen()
+    }
+
+    private func goOnFromTheScreen() {
+        let letter = firstLetter
+        if place != nil { move(to: Double(letter)) }
+        content.onTurn(letter)
+        report()
+    }
+
+    /// The first letter on the screen.
+    private var firstLetter: Int {
+        guard let pageView else { return 0 }
+        return pageView.page.start(ofLine: pageView.firstLine)
+    }
+
+    private func turn(_ step: Int, atEnd: Bool) {
+        guard let pages, pages.pages.indices.contains(shown + step) else { return }
+        show(page: shown + step, from: step > 0 ? .fromLeft : .fromRight)
+        if atEnd, let last = layout?.parts.last?.lowerBound { pageView?.show(line: last, animated: false) }
+    }
+
+    // MARK: A finger on the text
+
+    /// The text rests between two lines.
+    func scrollViewWillEndDragging(
+        _ scroll: UIScrollView, withVelocity _: CGPoint, targetContentOffset target: UnsafeMutablePointer<CGPoint>
+    ) {
+        if let pageView { target.pointee.y = pageView.whole(near: target.pointee.y) }
+    }
+
+    func scrollViewDidEndDragging(_ scroll: UIScrollView, willDecelerate: Bool) {
+        if !willDecelerate { scrollViewDidEndDecelerating(scroll) }
+    }
+
+    /// The person can look around: the recitation moves only when its line has left the screen.
+    func scrollViewDidEndDecelerating(_: UIScrollView) {
+        guard let pageView else { return }
+        pageView.rests()
+        isTouched = true
+        if let place, pageView.shows(line: pageView.page.line(at: Int(place))) { return }
+        goOnFromTheScreen()
+    }
+
+    // MARK: The recitation
+
+    /// The microphone found the person. The text turns forward alone. It turns back only when the person is looked for
+    /// everywhere. Without a microphone nothing is highlighted.
+    func follow(_ letter: Int?) {
+        guard pages != nil, letter.map(Double.init) != place else { return }
+        guard let letter else {
+            place = nil
+            pageView?.highlight(nil)
+            return
+        }
+        isTouched = true
+        recite(at: Double(letter))
+    }
+
+    /// Scrolls inside the page, and turns it after its last letter.
+    private func recite(at place: Double) {
+        move(to: place)
+        guard let pageView else { return }
+        let page = pageView.page
+        if Int(place) >= page.end {
+            show(letter: Int(place), from: .fromLeft)
+        } else if content.passage.isSearched, Int(place) < page.start {
+            show(letter: Int(place), from: .fromRight)
+        } else {
+            // After the last letter of a rak'a, its mark shows.
+            pageView.follow(line: isAtStop ? page.lines.count : page.line(at: Int(place)), animated: true)
         }
         report()
     }
 
-    /// Stops the scrolling. When the text is still, goes back by one block.
-    private func back() {
-        isTouched = true
-        if frames != nil {
-            pause()
-        } else {
-            move(-Blocks.back(lines, height: table.bounds.height))
-        }
+    private func move(to place: Double) {
+        self.place = place
+        pageView?.highlight(content.passage.verse(at: Int(place)))
     }
 
-    private func move(_ distance: Double) {
-        let target = clamped(table.contentOffset.y + distance)
-        table.setContentOffset(CGPoint(x: 0, y: target), animated: !UIAccessibility.isReduceMotionEnabled)
-    }
-
-    private func clamped(_ offset: Double) -> Double {
-        offset.clamped(to: 0...max(0, table.contentSize.height + table.contentInset.bottom - table.bounds.height))
+    /// The last letter before the mark is recited.
+    private var isAtStop: Bool {
+        guard let place, let layout, layout.page.endsRakaa else { return false }
+        return Int(place) >= layout.end - 1
     }
 
     private func play() {
-        exactOffset = table.contentOffset.y
-        let link = CADisplayLink(target: FrameTarget(self), selector: #selector(FrameTarget.step))
-        link.add(to: .main, forMode: .common)
-        frames = link
-    }
-
-    fileprivate func step(_ link: CADisplayLink) {
-        if let mark = visibleMark, isAtStop(mark) {
-            pause()  // The rak'a is over. A tap starts the next one.
-            return
-        }
-        // A finger or an animation moves the text now.
-        guard !table.isDragging, !table.isDecelerating, abs(table.contentOffset.y - exactOffset) < 1.5 else {
-            exactOffset = table.contentOffset.y
-            return
-        }
-        guard content.mayScroll() else { return }
-        exactOffset += SlowScroll(speed: content.speed, lineHeight: lineHeight).distance(
-            in: link.targetTimestamp - link.timestamp)
-        table.contentOffset.y = clamped(exactOffset)
-    }
-
-    // MARK: What is on the screen
-
-    /// Place of a row, from the top edge of the screen.
-    private func rect(_ row: Int) -> CGRect {
-        table.rectForRow(at: IndexPath(row: row, section: 0)).offsetBy(dx: 0, dy: -table.contentOffset.y)
-    }
-
-    private var visibleRows: [Int] { table.indexPathsForVisibleRows?.map(\.row) ?? [] }
-
-    /// The first whole mark on the screen.
-    private var visibleMark: Int? {
-        visibleRows.first { rows[$0].isMark && rect($0).minY >= 0 && rect($0).maxY <= table.bounds.height }
-    }
-
-    /// With slow scrolling, a rak'a is over when its mark reaches the middle of the screen.
-    private func isAtStop(_ mark: Int) -> Bool { rect(mark).minY <= table.bounds.height / 2 }
-
-    /// The first row to read. A mark cut by the top edge belongs to the past.
-    private var topRow: Int {
-        visibleRows.first { rect($0).maxY > 0.5 && !(rows[$0].isMark && rect($0).minY < 0) } ?? rows.count - 1
-    }
-
-    private var place: (row: Int, part: Double) {
-        let row = visibleRows.first ?? 0
-        return (row, -rect(row).minY / max(rect(row).height, 1))
-    }
-
-    private var lines: [Blocks.Line] {
-        visibleRows.filter { !rows[$0].isMark }.flatMap { row in
-            let top = rect(row).minY + VerseCell.margin
-            let count = Int(((rect(row).height - 2 * VerseCell.margin) / lineHeight).rounded())
-            return (0..<count).map { line in
-                Blocks.Line(top: top + Double(line) * lineHeight, bottom: top + Double(line + 1) * lineHeight)
+        let pace = Pace(speed: content.speed)
+        clock = Task { [weak self] in
+            var last = ContinuousClock.now
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+                let now = ContinuousClock.now
+                guard let self, !Task.isCancelled else { return }
+                self.goOn(by: pace.letters(in: (now - last).seconds))
+                last = now
             }
         }
     }
 
-    private func report() {
-        guard isPlaced else { return }
-        let (top, mark) = (topRow, visibleMark)
-        reported = (top, mark)
-        let finished = isTouched ? content.text.finished(top: top, mark: mark) : content.startRakaat
-        // Not during a layout pass of SwiftUI.
-        Task { content.onMove(top, rows[top].rakaa, finished) }
-    }
-}
-
-/// A display link keeps its target alive, so it gets one that does not own the screen.
-private final class FrameTarget {
-    private weak var controller: PrayerTextController?
-
-    init(_ controller: PrayerTextController) { self.controller = controller }
-
-    @objc func step(_ link: CADisplayLink) {
-        guard let controller else {
-            link.invalidate()
+    private func goOn(by letters: Double) {
+        guard let place, let layout else { return }
+        if isAtStop || Int(place) >= content.passage.count - 1 {
+            pause()  // The rak'a is over. A tap starts the next one.
             return
         }
-        controller.step(link)
+        // Where a rak'a stops, the last verse stays highlighted.
+        let limit = layout.page.endsRakaa ? Double(layout.end - 1) : Double(content.passage.count - 1)
+        recite(at: min(place + letters, limit))
     }
-}
 
-extension PrayerTextController: UITableViewDataSource, UITableViewDelegate {
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { rows.count }
+    // MARK: What is on the screen
 
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        switch rows[indexPath.row] {
-        case .verse(let id, _):
-            let cell = tableView.dequeueReusableCell(withIdentifier: "verse", for: indexPath)
-            (cell as? VerseCell)?.label.attributedText = styled(id)
-            return cell
-        case .mark(let rakaa):
-            let cell = tableView.dequeueReusableCell(withIdentifier: "mark", for: indexPath)
-            (cell as? MarkCell)?.show(rakaa)
-            return cell
+    private func show(letter: Int, from edge: CATransitionSubtype?) {
+        guard let pages else { return }
+        show(page: pages.page(at: min(letter, max(content.passage.count - 1, 0))), from: edge)
+        guard let pageView else { return }
+        // A page opens with the name of the surah, which has no letters.
+        let line = letter == pageView.page.start ? 0 : pageView.page.line(at: letter)
+        // With taps, the line where the person stopped is the first one.
+        if place == nil {
+            pageView.show(line: line, animated: false)
+        } else {
+            pageView.follow(line: line, animated: false)
+        }
+        report()
+    }
+
+    /// Pages come from the left, like in the mushaf.
+    private func show(page: Int, from edge: CATransitionSubtype?) {
+        guard let pages else { return }
+        let made = PrayerPageView(page: pages.page(page), pages: pages)
+        made.delegate = self
+        // A movement to the side is a page, never a scroll.
+        for swipe in swipes { made.panGestureRecognizer.require(toFail: swipe) }
+        made.accessibilityLabel = made.page.verses.map { content.verses[$0].drawable }.joined(separator: " ")
+        made.accessibilityLanguage = "ar"
+        made.accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: String(localized: "zone.forward")) { [weak self] _ in
+                self?.forward() != nil
+            },
+            UIAccessibilityCustomAction(name: String(localized: "zone.back")) { [weak self] _ in self?.back() != nil },
+        ]
+        pageView?.removeFromSuperview()
+        container.addSubview(made)
+        pageView = made
+        shown = page
+        if let place { made.highlight(content.passage.verse(at: Int(place))) }
+        if let edge, !UIAccessibility.isReduceMotionEnabled {
+            let turn = CATransition()
+            turn.type = .push
+            turn.subtype = edge
+            turn.duration = Motion.calm.seconds
+            turn.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            container.layer.add(turn, forKey: kCATransition)
         }
     }
 
-    /// Exact heights, so that no movement ever has to be corrected.
-    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if let height = heights[indexPath.row] { return height }
-        var height = MarkCell.height
-        if case .verse(let id, _) = rows[indexPath.row] {
-            let page = CGSize(width: lineWidth, height: .greatestFiniteMagnitude)
-            let bounds = styled(id).boundingRect(with: page, options: .usesLineFragmentOrigin, context: nil)
-            height = (bounds.height / lineHeight).rounded(.up) * lineHeight + 2 * VerseCell.margin
-        }
-        heights[indexPath.row] = height
-        return height
+    private func report() {
+        guard let pages, let pageView else { return }
+        // For the screen tests, which never read the text.
+        pageView.accessibilityIdentifier = "prayer.\(shown).\(pageView.firstLine)"
+        let page = pageView.page.page
+        let letter = place.map { Int($0) } ?? firstLetter
+        let row =
+            page.rows.isEmpty
+            ? page.rows.lowerBound
+            : pages.row(ofVerse: min(content.passage.verse(at: letter), content.passage.verses - 1))
+        // By taps, the screen that shows the end counts, because the person leaves from there.
+        let isFinished = place == nil ? page.endsRakaa && pageView.isAtEnd : isAtStop
+        let finished = isTouched ? page.rakaa - (isFinished ? 0 : 1) : content.startRakaat
+        let rakaa = pages.letters(ofRakaa: page.rakaa)
+        let progress = isAtStop ? 1 : Double(letter - rakaa.lowerBound) / Double(max(rakaa.count, 1))
+        let move = PrayerMove(row: row, page: page, finished: finished, progress: progress.clamped(to: 0...1))
+        // Not during a layout pass of SwiftUI.
+        Task { content.onMove(move) }
     }
-
-    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) { isTouched = true }
-    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate: Bool) { if !willDecelerate { report() } }
-    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { report() }
-    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) { report() }
-
-    /// Slow scrolling has no end to wait for, so each new verse and mark is noticed on the way.
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if isPlaced, reported != (topRow, visibleMark) { report() }
-    }
-
-    private func styled(_ id: Int) -> NSAttributedString {
-        let style = NSMutableParagraphStyle()
-        style.baseWritingDirection = .rightToLeft
-        style.alignment = .right
-        style.minimumLineHeight = lineHeight
-        style.maximumLineHeight = lineHeight
-        let index = id - content.text.night.start - 1
-        let text = NSMutableAttributedString.quran(
-            content.verses.indices.contains(index) ? content.verses[index].drawable : "",
-            size: content.size, width: lineWidth)
-        text.addAttributes(
-            [.paragraphStyle: style, .foregroundColor: UIColor(resource: .anisPrayerText)],
-            range: NSRange(location: 0, length: text.length))
-        return text
-    }
-}
-
-private final class VerseCell: UITableViewCell {
-    static let side = 16.0
-    static let margin = 4.0
-
-    let label = UILabel()
-
-    override init(style: CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-        backgroundColor = .clear
-        label.numberOfLines = 0
-        label.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Self.side),
-            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Self.side),
-            label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Self.margin),
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("Not used") }
 }
 
 /// Where a rak'a stops: a gold arch between two lines, readable from a distance.
-private final class MarkCell: UITableViewCell {
+struct StopMark: View {
     static let height = 132.0
 
-    override init(style: CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-        backgroundColor = .clear
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("Not used") }
-
-    func show(_ rakaa: Int) {
-        contentConfiguration = UIHostingConfiguration { StopMark(rakaa: rakaa) }.margins(.all, 0)
-    }
-}
-
-private struct StopMark: View {
     let rakaa: Int
+
+    static func view(_ rakaa: Int) -> UIView {
+        UIHostingConfiguration { StopMark(rakaa: rakaa) }.margins(.all, 0).makeContentView()
+    }
 
     var body: some View {
         HStack(spacing: Space.x4) {
@@ -393,10 +384,36 @@ private struct StopMark: View {
             line
         }
         .padding(.horizontal, Space.x4)
-        .frame(height: MarkCell.height)
+        .frame(height: StopMark.height)
         .accessibilityElement()
         .accessibilityLabel(Text("rakaa.end \(rakaa)"))
+        .accessibilityIdentifier("mark.\(rakaa)")
     }
 
     private var line: some View { Color(.anisSkyAccent).frame(height: 3) }
+}
+
+/// The name of a surah before its first verse, as in the reader.
+struct SurahTitle: View {
+    let name: String
+    let size: Double
+
+    static func view(_ name: String, size: Double) -> UIView {
+        UIHostingConfiguration { SurahTitle(name: name, size: size) }.margins(.all, 0).makeContentView()
+    }
+
+    var body: some View {
+        HStack(spacing: Space.x3) {
+            line
+            Text(verbatim: name)
+                .font(.custom(TypeStyle.heading.fontName, fixedSize: max(size, TypeStyle.heading.size)))
+                .foregroundStyle(Color(.anisPrayerDim))
+                .fixedSize()
+            line
+        }
+        .padding(.horizontal, Space.x4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var line: some View { Color(.anisPrayerDim).frame(height: 1) }
 }

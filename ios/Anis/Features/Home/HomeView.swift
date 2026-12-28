@@ -1,67 +1,101 @@
 import AnisCore
 import SwiftUI
 
-/// One question: where do I stand tonight? One gold answer.
+/// One question: what do I recite in this prayer? One gold answer (FR-081). The khatma comes second, except in the
+/// night of its tarawih.
 struct HomeView: View {
     fileprivate enum State: Equatable {
         case loading, failed
+        case ready(Today)
+    }
+
+    fileprivate struct Today: Equatable {
         /// Nil when the person has no khatma in progress.
-        case ready(KhatmaPlan?)
+        let plan: KhatmaPlan?
+        let memory: [Int: Recall]
     }
 
     @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var height
     @SwiftUI.State private var state = State.loading
     @SwiftUI.State private var createsKhatma = false
+    @SwiftUI.State private var reads = false
 
     var body: some View {
-        TwoPanes {
-            Tonight(state: state) { createsKhatma = true }.onSky()
-        } second: {
-            VStack(spacing: 0) {
-                HomePrayers().padding(.horizontal, Space.x5)
-                tools.padding(.horizontal, Space.x3).padding(.vertical, Space.x5)
+        TimelineView(.everyMinute) { context in
+            let prayer = app.clock(preferences).current(at: context.date)
+            TwoPanes(scene: .town) {
+                Sky(state: state, prayer: prayer).onSky()
+            } second: {
+                VStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        if case .ready(let today) = state, app.waitingDraft == nil { second(today, prayer) }
+                        ContinueRow { reads = true }.accessibilityIdentifier("home.read")
+                        Line()
+                        HomePrayers()
+                    }
+                    .padding(.horizontal, Space.x5)
+                    Tools { tiles }
+                }
+                .ground()
+                // The screens that open from here have their own sky.
+                .environment(\.skyHour, .night)
             }
-            .ground()
+            .skyScreen()
+            .environment(\.skyHour, SkyHour(prayer))
         }
         // The bar stays empty: it only keeps the clock and the battery readable on the sky.
         .toolbar { ToolbarItem(placement: .principal) { Color.clear.accessibilityHidden(true) } }
-        .skyScreen()
+        // On its side, a phone shows no clock there either.
+        .toolbarVisibility(height == .compact ? .hidden : .automatic, for: .navigationBar)
         .navigationTitle("tab.home")
         .task(id: app.changes) { await load() }
         .onChange(of: scenePhase) {
-            // The night may have changed while the app was closed.
+            // The day may have changed while the app was closed.
             if scenePhase == .active { Task { await load() } }
         }
+        .navigationDestination(isPresented: $reads) { ReaderView() }
         .sheet(isPresented: $createsKhatma) { KhatmaForm(khatma: nil) }
     }
 
-    private var tools: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) { tiles }
-            LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) { tiles }
+    /// What is not on the sky: the khatma, or the everyday prayer in a night of tarawih.
+    @ViewBuilder private func second(_ today: Today, _ prayer: Prayer?) -> some View {
+        if let plan = today.plan {
+            if plan.comesFirst(at: prayer) {
+                PrayerRow(prayer: prayer, memory: today.memory)
+                Line()
+            } else if !plan.khatma.isExample {
+                KhatmaRow(plan: plan) { createsKhatma = true }.accessibilityIdentifier("home.khatma")
+                Line()
+            }
         }
-        .buttonStyle(.plain)
     }
 
     private var tiles: some View {
         Group {
-            NavigationLink {
-                ReaderView()
-            } label: {
-                TileLabel("home.read", .iconBookmark)
+            if case .ready(let today) = state {
+                NavigationLink {
+                    KnownSurahs(memory: today.memory) { _ in }
+                } label: {
+                    TileLabel("home.known", .iconCheck)
+                }
+                .accessibilityIdentifier("home.known")
             }
             NavigationLink {
                 QiblaView()
             } label: {
                 TileLabel("qibla.title", .iconKaaba)
             }
-            if case .ready(let plan?) = state {
+            .accessibilityIdentifier("home.qibla")
+            if case .ready(let today) = state, let plan = today.plan, !plan.khatma.isExample {
                 NavigationLink {
-                    KhatmaView(id: plan.khatma.isExample ? nil : plan.khatma.id)
+                    KhatmaView(id: plan.khatma.id)
                 } label: {
                     TileLabel("home.month", .iconMoon)
                 }
+                .accessibilityIdentifier("home.month")
             }
             if app.account != nil {
                 NavigationLink {
@@ -69,13 +103,16 @@ struct HomeView: View {
                 } label: {
                     TileLabel("groups.title", .iconGroup)
                 }
+                .accessibilityIdentifier("home.groups")
             }
         }
     }
 
     private func load() async {
         do {
-            state = .ready(try await app.currentPlan())
+            let user = app.account?.id
+            let memory = try await app.read { try $0.recalls.all(of: user) }
+            state = .ready(Today(plan: try await app.currentPlan(), memory: memory))
         } catch {
             state = .failed
         }
@@ -83,9 +120,9 @@ struct HomeView: View {
 }
 
 /// The moon of this evening, what to recite, and the one button.
-private struct Tonight: View {
+private struct Sky: View {
     let state: HomeView.State
-    let createKhatma: () -> Void
+    let prayer: Prayer?
 
     @Environment(AppModel.self) private var app
     @Environment(\.pane) private var pane
@@ -94,8 +131,15 @@ private struct Tonight: View {
         content
             .frame(maxWidth: Room.button)
             .padding(.horizontal, Space.x6)
-            .padding(.top, pane.isShort ? Space.x2 : Space.x4)
-            .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * (HomePrayers.showsDay(in: pane) ? 0.38 : 0.5))
+            .padding(.top, pane.isShort ? Space.x2 : pane.isTight ? 0 : Space.x4)
+            .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * share)
+    }
+
+    /// Part of the height. A line under the sky leaves less room, and the tools must stay above the tab bar.
+    private var share: CGFloat {
+        if HomePrayers.showsDay(in: pane) { return 0.38 }
+        if case .ready(let today) = state, today.plan?.khatma.isExample == false { return pane.isTight ? 0 : 0.4 }
+        return pane.isTight ? 0.43 : 0.5
     }
 
     @ViewBuilder private var content: some View {
@@ -104,46 +148,62 @@ private struct Tonight: View {
             Color.clear
         case .failed:
             Text("failure.action").anisText(.body).foregroundStyle(Color(.anisOnSky))
-        case .ready(let plan):
-            VStack(spacing: Space.x3) {
+        case .ready(let today):
+            VStack(spacing: pane.isShort ? Space.x2 : Space.x3) {
                 TonightMoon(phase: Moon(evening: .today).phase)
-                    .frame(width: pane.isShort ? 48 : 116)
-                    .frame(maxWidth: .infinity)
-                    .background(alignment: .bottom) {
-                        // A low screen has no empty sky for them.
-                        if !pane.isShort { Stars(height: 260) }
-                    }
-                if app.waitingDraft != nil {
-                    waiting
-                } else if let plan, let next = plan.schedule.next, let night = next.verses, !night.isEmpty {
-                    TonightCard(plan: plan, number: next.night, night: night)
+                    .frame(width: pane.isShort ? 80 : pane.isTight ? 96 : 116)
+                    .starry(pane.isShort ? 130 : 260)
+                if let draft = app.waitingDraft {
+                    waiting(draft)
+                } else if let plan = today.plan, plan.comesFirst(at: prayer), let next = plan.schedule.next,
+                    let night = next.verses
+                {
+                    TarawihCard(plan: plan, number: next.night, night: night)
                 } else {
-                    nothing(plan)
+                    PrayerCard(prayer: prayer, memory: today.memory)
                 }
             }
         }
     }
 
-    private var waiting: some View {
+    private func waiting(_ draft: PrayerDraft) -> some View {
         VStack(spacing: Space.x5) {
-            Text("home.waiting").skyTitle()
-            Button("home.confirm") { app.tarawih = app.waitingDraft.map(TarawihEntry.confirm) }.buttonStyle(.accent)
-        }
-    }
-
-    private func nothing(_ plan: KhatmaPlan?) -> some View {
-        VStack(spacing: Space.x5) {
-            Text(plan == nil ? "khatmas.first" : "khatma.over").skyTitle()
-            Button {
-                createKhatma()
-            } label: {
-                IconLabel("khatmas.new", .iconPlus)
-            }.buttonStyle(.accent)
+            Text(draft.kind == .daily ? "home.waiting.daily" : "home.waiting").skyTitle()
+            Button("home.confirm") { app.tarawih = .confirm(draft) }
+                .buttonStyle(.accent)
+                .accessibilityIdentifier("home.confirm")
         }
     }
 }
 
-private struct TonightCard: View {
+/// The prayer of this hour, and the surahs that the next screen proposes for it.
+private struct PrayerCard: View {
+    let prayer: Prayer?
+    let memory: [Int: Recall]
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(spacing: Space.x3) {
+            Text(prayer?.name ?? "pray.voluntary").skyTitle()
+            Text(verbatim: app.proposal(from: memory, in: locale))
+                .anisText(.body)
+                .foregroundStyle(Color(.anisOnSky))
+                .multilineTextAlignment(.center)
+            Button {
+                app.prayNow()
+            } label: {
+                IconLabel("verses.pray", .iconArch)
+            }
+            .buttonStyle(.accent)
+            .accessibilityIdentifier("home.pray")
+            .padding(.top, Space.x2)
+        }
+    }
+}
+
+private struct TarawihCard: View {
     let plan: KhatmaPlan
     let number: Int
     let night: Night
@@ -153,7 +213,7 @@ private struct TonightCard: View {
 
     var body: some View {
         VStack(spacing: Space.x3) {
-            Text(plan.khatma.isExample ? "home.example" : "night.of \(number) \(plan.khatma.draft.nights)")
+            Text(plan.khatma.isExample ? "home.example" : plan.place(number))
                 .anisText(.label)
                 .foregroundStyle(Color(.anisOnSkyMuted))
             Text(app.index.range(night, in: locale)).skyTitle()
@@ -161,11 +221,143 @@ private struct TonightCard: View {
             Button {
                 app.pray(plan)
             } label: {
-                IconLabel("home.pray", .iconArch)
+                IconLabel(plan.khatma.draft.kind.start, plan.khatma.draft.kind.icon)
             }
             .buttonStyle(.accent)
-            .padding(.top, Space.x3)
+            .accessibilityIdentifier("home.tonight")
+            .padding(.top, Space.x2)
         }
+    }
+}
+
+private struct Tools<Tiles: View>: View {
+    @ViewBuilder let tiles: Tiles
+    @Environment(\.pane) private var pane
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.x3) { tiles }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 0) { tiles }
+                    LazyVGrid(columns: [GridItem(alignment: .top), GridItem(alignment: .top)], spacing: Space.x5) {
+                        tiles
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Space.x3)
+        .padding(.vertical, pane.isShort || pane.isTight ? Space.x3 : Space.x5)
+    }
+}
+
+/// What can be recited too, as one quiet line.
+private struct SecondRow: View {
+    let icon: ImageResource
+    let title: Text
+    var caption: Text?
+    let action: LocalizedStringKey
+    let run: () -> Void
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        Button(action: run) {
+            HStack(spacing: Space.x4) {
+                Image(icon).foregroundStyle(Color(.anisAccentText))
+                VStack(alignment: .leading, spacing: 0) {
+                    title.anisText(.heading)
+                    caption?.anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(action).anisText(.label).foregroundStyle(Color(.anisPrimary))
+            }
+            .foregroundStyle(Color(.anisText))
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, pane.isShort ? Space.x1 : Space.x2)
+            .frame(minHeight: pane.rowHeight)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The ribbon of the mushaf: reading goes on where the person stopped (FR-041).
+private struct ContinueRow: View {
+    let read: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if app.readingVerse > 0 {
+            SecondRow(
+                icon: .iconBookmarkOn, title: Text(verbatim: app.index.name(ofVerse: app.readingVerse, in: locale)),
+                caption: Text("home.stopped \(app.index.firstPage(ofVerse: app.readingVerse))"),
+                action: "home.continue",
+                run: read)
+        } else {
+            SecondRow(icon: .iconBookmark, title: Text("tab.quran"), action: "home.read", run: read)
+        }
+    }
+}
+
+private struct KhatmaRow: View {
+    let plan: KhatmaPlan
+    let createKhatma: () -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    private var kind: KhatmaKind { plan.khatma.draft.kind }
+
+    var body: some View {
+        if let next = plan.schedule.next, let verses = next.verses, !verses.isEmpty {
+            SecondRow(
+                icon: kind.icon, title: Text(app.index.range(verses, in: locale)),
+                caption: Text(plan.place(next.night)), action: kind.start
+            ) { app.pray(plan) }
+        } else {
+            SecondRow(
+                icon: .iconMoon, title: Text(kind == .daily ? "khatma.over.daily" : "khatma.over"),
+                action: "khatmas.new", run: createKhatma)
+        }
+    }
+}
+
+private struct PrayerRow: View {
+    let prayer: Prayer?
+    let memory: [Int: Recall]
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        SecondRow(
+            icon: prayer?.icon ?? .iconMoon, title: Text(prayer?.name ?? "pray.voluntary"),
+            caption: Text(verbatim: app.proposal(from: memory, in: locale)), action: "home.pray"
+        ) { app.prayNow() }
+    }
+}
+
+extension KhatmaPlan {
+    /// "Night 3 of 29", or "Day 3 of 30".
+    func place(_ number: Int) -> LocalizedStringKey {
+        let nights = khatma.draft.nights
+        return khatma.draft.kind == .daily ? "day.of \(number) \(nights)" : "night.of \(number) \(nights)"
+    }
+}
+
+extension AppModel {
+    /// The names of the surahs that "Pray now" opens with.
+    fileprivate func proposal(from memory: [Int: Recall], in locale: Locale) -> String {
+        Recalls.suggest(memory, now: Int(Date.now.timeIntervalSince1970))
+            .map { index.surahs[$0 - 1].name(in: locale) }
+            .joined(separator: " · ")
     }
 }
 
@@ -217,6 +409,7 @@ private struct HomePrayers: View {
 }
 
 private struct NextPrayerRow: View {
+    @Environment(\.pane) private var pane
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
 
@@ -249,13 +442,13 @@ private struct NextPrayerRow: View {
                 }
             }
             .foregroundStyle(Color(.anisText))
-            .frame(minHeight: 72)
+            .frame(minHeight: pane.rowHeight)
             .accessibilityElement(children: .combine)
         }
     }
 }
 
-extension Text {
+extension View {
     func skyTitle() -> some View {
         anisText(.title)
             .foregroundStyle(Color(.anisOnSky))

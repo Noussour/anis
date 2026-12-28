@@ -1,148 +1,214 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The person who is logged in, or two ways to become one. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.noussour.anis.ui.SceneList xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.account.ProfileActivity">
 
-    <io.github.noussour.anis.ui.Column
+    <io.github.noussour.anis.ui.sky.NightScene
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:maxWidth="@dimen/width_readable"
-        android:padding="@dimen/space_5">
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/space_6"
+        android:paddingVertical="@dimen/space_2">
+
+        <ImageView
+            android:id="@+id/guest_picture"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/picture"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:srcCompat="@drawable/art_group_khatma" />
 
         <LinearLayout
-            android:id="@+id/guest"
+            android:id="@+id/person_beside"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="220dp"
-                android:layout_height="184dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginVertical="@dimen/space_4"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/art_group_khatma" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sign_up"
-                style="@style/Widget.Anis.Button.Accent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/sign_up_action" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/login"
-                style="@style/Widget.Anis.Button.Quiet"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/space_2"
-                android:text="@string/login_action" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/person"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:baselineAligned="false"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="@dimen/space_4"
             android:visibility="gone"
             tools:visibility="visible">
 
             <TextView
-                android:id="@+id/initial"
+                android:id="@+id/initial_beside"
                 style="@style/Widget.Anis.Text.Initial"
+                android:layout_width="76sp"
+                android:layout_height="76sp"
+                android:textAppearance="@style/TextAppearance.Anis.Title"
                 tools:text="S" />
 
-            <LinearLayout
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/name_beside"
+                style="@style/Widget.Anis.Text.Sky.Title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/space_4"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/space_3"
+                tools:text="Sara" />
 
-                <TextView
-                    android:id="@+id/name"
-                    style="@style/Widget.Anis.Text.Heading"
+            <TextView
+                android:id="@+id/email_beside"
+                style="@style/Widget.Anis.Text.Sky.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="sara@example.org" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/edit_beside"
+                style="@style/Widget.Anis.Button.Sky"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/profile_edit"
+                app:icon="@drawable/ic_edit" />
+        </LinearLayout>
+    </io.github.noussour.anis.ui.sky.NightScene>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <io.github.noussour.anis.ui.Column
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:maxWidth="@dimen/width_readable"
+            android:padding="@dimen/space_5">
+
+            <LinearLayout
+                android:id="@+id/guest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@id/upright_picture"
+                    android:layout_width="220dp"
+                    android:layout_height="184dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginVertical="@dimen/space_4"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/art_group_khatma" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sign_up"
+                    style="@style/Widget.Anis.Button.Accent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    tools:text="Sara" />
+                    android:text="@string/sign_up_action" />
 
-                <TextView
-                    android:id="@+id/email"
-                    style="@style/Widget.Anis.Text.Caption"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/login"
+                    style="@style/Widget.Anis.Button.Quiet"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    tools:text="sara@example.org" />
+                    android:layout_marginVertical="@dimen/space_2"
+                    android:text="@string/login_action" />
             </LinearLayout>
 
-            <ImageView
-                android:layout_width="@dimen/size_icon"
-                android:layout_height="@dimen/size_icon"
-                android:contentDescription="@string/profile_edit"
-                app:srcCompat="@drawable/ic_edit"
-                app:tint="@color/anis_text_muted" />
-        </LinearLayout>
+            <LinearLayout
+                android:id="@+id/person"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:baselineAligned="false"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/space_4"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-        <LinearLayout
-            android:id="@+id/member"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
+                <TextView
+                    android:id="@+id/initial"
+                    style="@style/Widget.Anis.Text.Initial"
+                    tools:text="S" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/space_4"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/name"
+                        style="@style/Widget.Anis.Text.Heading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        tools:text="Sara" />
+
+                    <TextView
+                        android:id="@+id/email"
+                        style="@style/Widget.Anis.Text.Caption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        tools:text="sara@example.org" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="@dimen/size_icon"
+                    android:layout_height="@dimen/size_icon"
+                    android:contentDescription="@string/profile_edit"
+                    app:srcCompat="@drawable/ic_edit"
+                    app:tint="@color/anis_text_muted" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/member"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <View
+                    android:id="@+id/under_person"
+                    style="@style/Widget.Anis.Line" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/groups"
+                    style="@style/Widget.Anis.Button.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/groups_title"
+                    app:icon="@drawable/ic_group" />
+
+                <View style="@style/Widget.Anis.Line" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/password"
+                    style="@style/Widget.Anis.Button.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/profile_password"
+                    app:icon="@drawable/ic_key" />
+            </LinearLayout>
 
             <View style="@style/Widget.Anis.Line" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/groups"
+                android:id="@+id/settings"
                 style="@style/Widget.Anis.Button.Row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/groups_title"
-                app:icon="@drawable/ic_group" />
+                android:text="@string/settings"
+                app:icon="@drawable/ic_settings" />
 
             <View style="@style/Widget.Anis.Line" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/password"
+                android:id="@+id/logout"
                 style="@style/Widget.Anis.Button.Row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/profile_password"
-                app:icon="@drawable/ic_key" />
-        </LinearLayout>
-
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/settings"
-            style="@style/Widget.Anis.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings"
-            app:icon="@drawable/ic_settings" />
-
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logout"
-            style="@style/Widget.Anis.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_logout"
-            android:visibility="gone"
-            app:icon="@drawable/ic_logout"
-            tools:visibility="visible" />
-    </io.github.noussour.anis.ui.Column>
-</ScrollView>
+                android:text="@string/profile_logout"
+                android:visibility="gone"
+                app:icon="@drawable/ic_logout"
+                tools:visibility="visible" />
+        </io.github.noussour.anis.ui.Column>
+    </ScrollView>
+</io.github.noussour.anis.ui.SceneList>

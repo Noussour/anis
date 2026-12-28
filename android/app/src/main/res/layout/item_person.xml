@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A group, or a person of a group. -->
+<!-- A person of a group. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_2"
-    android:orientation="vertical"
-    tools:ignore="UnusedNamespace">
+    android:paddingHorizontal="@dimen/space_3"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -43,15 +41,6 @@
                 android:layout_height="wrap_content"
                 android:text="@string/role_leader" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/people"
-            style="@style/Widget.Anis.Text.Fact"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_3"
-            app:drawableStartCompat="@drawable/ic_group"
-            tools:text="3" />
     </LinearLayout>
 
     <!-- Not the divider of the list, which leaves out the rows that cannot be tapped. -->

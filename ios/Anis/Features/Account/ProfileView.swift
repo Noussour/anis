@@ -6,12 +6,26 @@ struct ProfileView: View {
     @State private var entry: AccountEntryView.Mode?
 
     var body: some View {
+        SceneList { isBeside in
+            list(isBeside)
+        } picture: {
+            if let account = app.account { personOnSky(account) } else { guest }
+        }
+        .anisText(.body)
+        .foregroundStyle(Color(.anisText))
+        .navigationTitle("tab.profile")
+        .sheet(item: $entry) { AccountEntryView(mode: $0) }
+    }
+
+    private func list(_ isBeside: Bool) -> some View {
         List {
-            Section {
-                if let account = app.account { person(account) } else { guest }
+            if !isBeside {
+                Section {
+                    if let account = app.account { person(account) } else { guest }
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
             Section {
                 if app.account != nil {
                     NavigationLink {
@@ -30,6 +44,7 @@ struct ProfileView: View {
                 } label: {
                     IconLabel("settings.title", .iconSettings)
                 }
+                .accessibilityIdentifier("profile.settings")
             }
             .rowStyle()
             if app.account != nil {
@@ -39,38 +54,57 @@ struct ProfileView: View {
                     } label: {
                         IconLabel("account.logOut", .iconLogout)
                     }
+                    .accessibilityIdentifier("profile.logOut")
                 }
                 .rowStyle()
             }
         }
-        .anisText(.body)
-        .foregroundStyle(Color(.anisText))
+        .labelStyle(MenuLabelStyle())
         .anisBackground()
-        .navigationTitle("tab.profile")
-        .sheet(item: $entry) { AccountEntryView(mode: $0) }
     }
 
     private func person(_ account: Account) -> some View {
         NavigationLink {
             EditProfileView(account: account)
         } label: {
-            HStack(spacing: Space.x4) {
+            RowOrColumn {
                 InitialBadge(name: account.name)
                 VStack(alignment: .leading, spacing: Space.x1) {
                     Text(verbatim: account.name).anisText(.heading)
-                    Text(verbatim: account.email).anisText(.caption).foregroundStyle(Color(.anisTextMuted))
+                    Text(verbatim: account.email)
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
             }
             .padding(.vertical, Space.x2)
         }
         .accessibilityHint("action.edit")
+        .accessibilityIdentifier("profile.person")
+    }
+
+    private func personOnSky(_ account: Account) -> some View {
+        VStack(spacing: Space.x3) {
+            InitialBadge(name: account.name).scaleEffect(1.6).padding(Space.x4)
+            Text(verbatim: account.name).skyTitle()
+            Text(verbatim: account.email).anisText(.label).foregroundStyle(Color(.anisOnSkyMuted))
+            NavigationLink {
+                EditProfileView(account: account)
+            } label: {
+                IconLabel("action.edit", .iconEdit)
+            }
+            .buttonStyle(.quietOnSky)
+            .padding(.top, Space.x2)
+        }
     }
 
     private var guest: some View {
         VStack(spacing: Space.x4) {
-            Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
-            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent)
-            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet)
+            Image(.artGroupKhatma).resizable().scaledToFit().frame(maxWidth: 220, maxHeight: 180).accessibilityHidden(
+                true)
+            Button("account.signUp") { entry = .signUp }.buttonStyle(.accent).accessibilityIdentifier("profile.signUp")
+            Button("account.logIn") { entry = .logIn }.buttonStyle(.quiet).accessibilityIdentifier("profile.logIn")
         }
         .frame(maxWidth: .infinity)
     }

@@ -9,32 +9,75 @@
     tools:context=".ui.tarawih.TarawihActivity"
     tools:ignore="UnusedNamespace">
 
-    <io.github.noussour.anis.ui.ReadableList
-        android:id="@+id/text"
+    <!-- Two pages are beside each other while one is turned. -->
+    <LinearLayout
+        android:id="@+id/reading"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="@dimen/size_touch"
-        android:cacheColorHint="@android:color/transparent"
-        android:clipToPadding="false"
-        android:divider="@null"
-        android:listSelector="@android:color/transparent"
-        android:overScrollMode="never"
-        android:paddingHorizontal="@dimen/space_5"
-        android:scrollbars="none"
-        android:soundEffectsEnabled="false"
-        tools:listitem="@layout/item_prayer_verse" />
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/rakaa"
-        style="@style/Widget.Anis.Text.Fact"
+        <!-- It fills from the right, like a line of the text and like the pages. -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_5"
+            android:layout_marginBottom="@dimen/space_4"
+            android:layoutDirection="rtl"
+            android:max="1000"
+            app:indicatorColor="@color/anis_prayer_dim"
+            app:indicatorTrackGapSize="0dp"
+            app:trackColor="@color/anis_prayer_here"
+            app:trackCornerRadius="@dimen/space_1"
+            app:trackStopIndicatorSize="0dp"
+            app:trackThickness="@dimen/space_2" />
+
+        <io.github.noussour.anis.ui.tarawih.PrayerTextView
+            android:id="@+id/text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="@dimen/size_touch"
         android:layout_gravity="top|end"
-        android:layout_marginEnd="@dimen/space_5"
-        android:textColor="@color/anis_prayer_dim"
-        app:drawableStartCompat="@drawable/ic_arch"
-        app:drawableTint="@color/anis_prayer_dim"
-        tools:text="1 / 8" />
+        android:layout_marginEnd="@dimen/space_4"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/voice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_voice"
+            app:tint="@color/anis_prayer_dim" />
+
+        <TextView
+            android:id="@+id/page"
+            style="@style/Widget.Anis.Text.Fact"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/space_4"
+            android:textColor="@color/anis_prayer_dim"
+            app:drawableStartCompat="@drawable/ic_quran"
+            app:drawableTint="@color/anis_prayer_dim"
+            tools:text="121" />
+
+        <TextView
+            android:id="@+id/rakaa"
+            style="@style/Widget.Anis.Text.Fact"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/space_4"
+            android:textColor="@color/anis_prayer_dim"
+            app:drawableStartCompat="@drawable/ic_arch"
+            app:drawableTint="@color/anis_prayer_dim"
+            tools:text="1 / 8" />
+    </LinearLayout>
 
     <ImageButton
         android:id="@+id/finish"

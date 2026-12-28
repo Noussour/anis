@@ -53,7 +53,7 @@
         <io.github.noussour.anis.ui.sky.DayArc
             android:id="@+id/arc"
             android:layout_width="match_parent"
-            android:layout_height="170dp"
+            android:layout_height="@dimen/day_arc"
             android:layout_marginTop="@dimen/space_3" />
     </io.github.noussour.anis.ui.sky.NightScene>
 
@@ -79,6 +79,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/prayers_unverified" />
+
+        <View style="@style/Widget.Anis.Line" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pray_now"
+            style="@style/Widget.Anis.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/verses_pray"
+            app:icon="@drawable/ic_arch" />
 
         <View style="@style/Widget.Anis.Line" />
 

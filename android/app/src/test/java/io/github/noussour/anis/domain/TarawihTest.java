@@ -4,10 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import io.github.noussour.anis.domain.Blocks.Line;
+import io.github.noussour.anis.domain.PageParts.Part;
+import io.github.noussour.anis.domain.PrayerText.Page;
 import io.github.noussour.anis.domain.PrayerText.Row;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
 
@@ -31,17 +31,6 @@ public class TarawihTest {
         assertEquals(3, text.rakaat());
     }
 
-    /** FR-057. */
-    @Test
-    public void estimatesTheRakaat() {
-        assertEquals("the first one is not finished", 0, text.finished(0, -1));
-        assertEquals("its mark is visible", 1, text.finished(0, 2));
-        assertEquals(1, text.finished(3, -1));
-        assertEquals(3, text.finished(5, 7));
-        assertEquals(10, text.endAfter(0));
-        assertEquals(13, text.endAfter(2));
-    }
-
     /** FR-057: the person may have stopped before or after the planned verse. */
     @Test
     public void keepsTheConfirmedEndsInOrder() {
@@ -51,77 +40,75 @@ public class TarawihTest {
         assertEquals(List.of(11, 11), text.confirmed(2, 11));
     }
 
-    /** FR-052: the last two full lines stay on the screen, in both directions. */
+    /** FR-052: the pages of the mushaf, and a new one for each rak'a. */
     @Test
-    public void aTapKeepsTwoLines() {
-        List<Line> lines = new ArrayList<>();
-        for (int top = -50; top < 1000; top += 100) {
-            lines.add(new Line(top, top + 100));
+    public void followsThePagesOfTheMushaf() {
+        PrayerText uneven = new PrayerText(new Night(10, 15, List.of(12, 12, 15)));
+        // Verses 1 to 11 are on page 1, 12 and 13 on page 2, 14 and 15 on page 3.
+        assertEquals(
+                List.of(
+                        new Page(1, 1, 0, 1, false),
+                        new Page(2, 1, 1, 2, true),
+                        new Page(2, 2, 3, 3, true),
+                        new Page(2, 3, 4, 5, false),
+                        new Page(3, 3, 5, 7, true)),
+                uneven.pages(verse -> verse <= 11 ? 1 : verse <= 13 ? 2 : 3));
+    }
+
+    /** FR-052 */
+    @Test
+    public void cutsALongPageIntoEvenParts() {
+        assertEquals(List.of(new Part(0, 6)), split(6, 6, -1));
+        assertEquals(List.of(new Part(0, 5), new Part(5, 9), new Part(9, 13)), split(13, 6, -1));
+        assertEquals(
+                "the name of a surah goes with its first line",
+                List.of(new Part(0, 3), new Part(3, 7)),
+                split(7, 4, 3));
+        assertEquals(List.of(new Part(0, 1), new Part(1, 2)), split(2, 1, 0));
+        assertEquals(List.of(), split(0, 6, -1));
+    }
+
+    private static List<Part> split(int lines, int capacity, int together) {
+        List<Boolean> stays = new ArrayList<>();
+        for (int i = 0; i < lines; i++) {
+            stays.add(i == together);
         }
-        // Full lines start at 50, 150 … 850. The last two start at 750 and 850.
-        assertEquals(750, Blocks.forward(lines, 1000));
-        // The first two end at 150 and 250.
-        assertEquals(-750, Blocks.back(lines, 1000));
+        return PageParts.split(stays, capacity);
     }
 
+    /** FR-053 */
     @Test
-    public void aTapAlwaysMoves() {
-        List<Line> huge = List.of(new Line(-100, 700), new Line(700, 1500));
-        assertEquals(500, Blocks.forward(huge, 1000));
-        assertEquals(-500, Blocks.back(huge, 1000));
-        assertEquals(500, Blocks.forward(List.of(), 1000));
+    public void goesOnAtAFixedPaceWithoutCatchingUp() {
+        Pace pace = new Pace(4);
+        assertEquals(1, pace.letters(0.3), 1e-9);
+        assertEquals(pace.letters(0.5), pace.letters(30), 0);
+        assertEquals(0, pace.letters(-1), 0);
     }
 
-    /** FR-053: the speed is exact over a minute, although a frame moves less than one pixel. */
+    /** FR-058: any verses, in any order. */
     @Test
-    public void scrollsAtTheChosenSpeed() {
-        SlowScroll scroll = new SlowScroll(4, 100);
-        int moved = 0;
-        long frame = 16_666_667;
-        for (long time = 0; time < 60_000_000_000L; time += frame) {
-            moved += scroll.pixels(frame);
-        }
-        assertEquals(22 * 100, moved, 2);
-        assertTrue("no jump after a pause", scroll.pixels(60_000_000_000L) < 10);
+    public void keepsTheChosenVersesInTheirOrder() {
+        Night night = Night.chosen(List.of(new Night.Part(20, 22), new Night.Part(4, 5)), 6214);
+        PrayerText chosen = new PrayerText(night);
+        List<PrayerText.Row> rows =
+                List.of(
+                        new PrayerText.Row(1, 21),
+                        new PrayerText.Row(1, 22),
+                        new PrayerText.Row(1, 0),
+                        new PrayerText.Row(2, 5),
+                        new PrayerText.Row(2, 0));
+        assertEquals(rows, chosen.rows());
+        assertEquals(2, chosen.versesIn(1));
+        assertEquals(3, chosen.versesIn(2));
     }
 
-    /** FR-053: scrolls while a voice is heard and stops in silence. */
+    /** FR-058 */
     @Test
-    public void hearsAVoiceAboveTheRoom() {
-        VoiceActivity voice = new VoiceActivity();
-        assertFalse("a fan", feed(voice, -50, 50));
-        assertFalse("a door", feed(voice, -20, 2));
-        assertFalse(feed(voice, -50, 5));
-        assertTrue(feed(voice, -30, 5));
-        assertTrue("a breath", feed(voice, -50, 10));
-        assertTrue(feed(voice, -30, 600));
-        assertFalse("ruku'", feed(voice, -50, 20));
-    }
-
-    @Test
-    public void learnsALouderRoom() {
-        VoiceActivity voice = new VoiceActivity();
-        feed(voice, -60, 10);
-        assertTrue("a fan starts", feed(voice, -45, 5));
-        assertFalse("and becomes the room", feed(voice, -45, 600));
-        assertTrue(feed(voice, -25, 5));
-    }
-
-    @Test
-    public void measuresLoudness() {
-        short[] silence = new short[100];
-        assertEquals(-90, VoiceActivity.decibels(silence, 100), 0);
-        assertEquals(-90, VoiceActivity.decibels(silence, 0), 0);
-        short[] full = new short[100];
-        Arrays.fill(full, Short.MAX_VALUE);
-        assertEquals(0, VoiceActivity.decibels(full, 100), 1e-9);
-    }
-
-    private static boolean feed(VoiceActivity voice, double decibels, int frames) {
-        boolean heard = false;
-        for (int i = 0; i < frames; i++) {
-            heard = voice.add(decibels);
-        }
-        return heard;
+    public void isAnywhereWhenNothingIsChosen() {
+        Night anywhere = Night.chosen(List.of(), 6214);
+        assertTrue(anywhere.isAnywhere());
+        assertFalse(anywhere.isEmpty());
+        assertEquals(List.of(new Night.Part(0, 6214)), anywhere.parts());
+        assertFalse(new Night(3, 3, List.of(3)).isChosen());
     }
 }

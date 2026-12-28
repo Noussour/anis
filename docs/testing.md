@@ -8,7 +8,8 @@
 | iPhone domain and data | Fixtures, databases, digest | `make test-ios` | Seconds, on the Mac |
 | Android domain and data | Fixtures, databases, digest, forms | `make test-android` | In Docker |
 | Android screens | Screenshots drawn by Robolectric | `make android-screens` | In Docker |
-| iPhone screens | Simulator, then real iPhone | `make ios`, `make iphone` | By hand |
+| iPhone screens | Taps through the app in a Simulator | `make test-ios-screens` | Minutes, on the Mac |
+| iPhone, by hand | Simulator, then real iPhone | `make ios`, `make iphone` | By hand |
 
 `make test` runs the first three together.
 
@@ -40,6 +41,8 @@ swift test --package-path ios/AnisCore --filter PlannerTests
 - **Android screenshots differ slightly between processors.** Compare them only in the arm64 container ([Roborazzi](https://github.com/takahirom/roborazzi#faq)).
 - **Fixtures are found from the test file's path.** This works on a Mac and in the Simulator, not on a real iPhone.
 - **The Simulator proves nothing about microphone, compass, battery or distance.** Use the real iPhone.
+
+To check a real phone, follow [phone-test.md](phone-test.md).
 
 ## Before each release
 

@@ -11,7 +11,8 @@ extension View {
             .lineSpacing(max(0, style.line - style.size * 1.25))
     }
 
-    /// Quran text, only in the font of the Complex. The person sets the size inside the app.
+    /// Quran text, only in the fonts of the Complex. The person sets the size inside the app. The text comes from
+    /// `Text(quran:size:)`.
     func quranText(size: Double) -> some View {
         font(Font(UIFont.quran(size: size)))
             .multilineTextAlignment(.leading)
@@ -25,31 +26,54 @@ extension View {
     }
 }
 
-extension UIFont {
-    private static let quranDescriptor: CTFontDescriptor = {
-        // Without its font the app must not show Quran text at all.
-        guard let file = Bundle.main.url(forResource: "warsh", withExtension: "ttf"),
-            let descriptor = try? QuranFont.descriptor(of: file)
-        else { fatalError("The Quran font is missing from the app") }
-        return descriptor
-    }()
+extension Text {
+    /// The `drawable` text of a verse, with the usual dots.
+    init(quran text: String, size: Double) {
+        self.init(AttributedString(.quran(text, size: size)))
+    }
+}
 
-    static func quran(size: Double) -> UIFont { CTFontCreateWithFontDescriptor(quranDescriptor, size, nil) as UIFont }
+extension UIFont {
+    private static let warsh = descriptor("warsh")
+    private static let qaloon = descriptor("qaloon")
+
+    private static func descriptor(_ name: String) -> CTFontDescriptor {
+        // Without its fonts the app must not show Quran text at all.
+        guard let file = Bundle.main.url(forResource: name, withExtension: "ttf"),
+            let descriptor = try? QuranFont.descriptor(of: file)
+        else { fatalError("A Quran font is missing from the app") }
+        return descriptor
+    }
+
+    /// `usualDots` is for the words that `Verse.usualDots` finds.
+    static func quran(size: Double, usualDots: Bool = false) -> UIFont {
+        CTFontCreateWithFontDescriptor(usualDots ? qaloon : warsh, size, nil) as UIFont
+    }
 }
 
 extension NSAttributedString {
-    /// A text of the Quran for lines of this width. A word that is wider than the line is drawn smaller: cutting it
+    /// A `drawable` text of the Quran, with the usual dots.
+    static func quran(_ text: String, size: Double) -> NSMutableAttributedString {
+        let result = NSMutableAttributedString(string: text, attributes: [.font: UIFont.quran(size: size)])
+        let usual = UIFont.quran(size: size, usualDots: true)
+        for word in Verse.usualDots(in: text) { result.addAttribute(.font, value: usual, range: word) }
+        return result
+    }
+
+    /// The same for lines of this width. A word that is wider than the line is drawn smaller: cutting it
     /// between two lines would change how it is read. See docs/religious-content.md.
     static func quran(_ text: String, size: Double, width: Double) -> NSMutableAttributedString {
-        let result = NSMutableAttributedString(string: text, attributes: [.font: UIFont.quran(size: size)])
+        let result = quran(text, size: size)
         guard width > 1 else { return result }
+        let usual = Set(Verse.usualDots(in: text))
         for word in text.split(separator: " ") {
             let range = NSRange(word.startIndex..<word.endIndex, in: text)
             var fitted = size
             while case let measured = result.attributedSubstring(from: range).size().width, measured > width - 1 {
                 // Measured again after each step, because each size rounds its letters its own way.
                 fitted *= min((width - 1) / measured, 0.99)
-                result.addAttribute(.font, value: UIFont.quran(size: fitted), range: range)
+                result.addAttribute(
+                    .font, value: UIFont.quran(size: fitted, usualDots: usual.contains(range)), range: range)
             }
         }
         return result
@@ -92,21 +116,48 @@ struct IconLabel: View {
     }
 }
 
+// MARK: Motion
+
+extension View {
+    /// Shows a change of `value` instead of jumping to it. Nothing moves when the person asked for less motion.
+    func motion(_ duration: Duration, value: some Equatable) -> some View {
+        modifier(CalmMotion(duration: duration, value: value))
+    }
+}
+
+private struct CalmMotion<Value: Equatable>: ViewModifier {
+    let duration: Duration
+    let value: Value
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    func body(content: Content) -> some View {
+        content.animation(reducesMotion ? nil : .easeInOut(duration: duration.seconds), value: value)
+    }
+}
+
 // MARK: Buttons
 
 /// The one gold action of a screen: what to do now.
 struct AccentButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Round ends for one line of words. Two lines keep the same corners, so that the words stay inside.
+    private var shape: some Shape { .rect(cornerRadius: (Size.touch + Space.x2) / 2) }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.heading)
             .foregroundStyle(Color(.anisOnAccent))
-            .padding(.horizontal, Space.x6)
+            .multilineTextAlignment(.center)
+            .labelStyle(ButtonLabelStyle())
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Space.x4 : Space.x6)
+            .padding(.vertical, Space.x1)
             .frame(maxWidth: Room.button, minHeight: Size.touch + Space.x2)
-            .background(Color(.anisSkyAccent), in: .capsule)
+            .background(Color(.anisSkyAccent), in: shape)
             .opacity(configuration.isPressed ? 0.8 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(shape)
             .hoverEffect(.lift)
             .frame(maxWidth: .infinity)
     }
@@ -116,17 +167,40 @@ struct AccentButtonStyle: ButtonStyle {
 struct QuietButtonStyle: ButtonStyle {
     var onSky = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var shape: some Shape { .rect(cornerRadius: Size.touch / 2) }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .anisText(.label)
             .foregroundStyle(onSky ? Color(.anisOnSky) : Color(.anisText))
-            .padding(.horizontal, Space.x5)
+            .multilineTextAlignment(.center)
+            .labelStyle(ButtonLabelStyle())
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, typeSize.isAccessibilitySize ? Space.x4 : Space.x5)
+            .padding(.vertical, Space.x1)
             .frame(minHeight: Size.touch)
-            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: .capsule)
+            .background(onSky ? Color(.anisSkyShape) : Color(.anisSurfaceTint), in: shape)
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4)
-            .contentShape(.capsule)
+            .contentShape(shape)
             .hoverEffect(.lift)
+    }
+}
+
+/// The picture beside the words, or above them when they need the whole width. Without it, a list moves the two apart.
+private struct ButtonLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Space.x2) {
+                configuration.icon
+                configuration.title.lineLimit(1)
+            }
+            VStack(spacing: 0) {
+                configuration.icon
+                configuration.title
+            }
+        }
     }
 }
 
@@ -144,6 +218,7 @@ struct TileLabel: View {
     let title: LocalizedStringKey
     let icon: ImageResource
     var isSelected = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ title: LocalizedStringKey, _ icon: ImageResource, isSelected: Bool = false) {
         self.title = title
@@ -152,7 +227,10 @@ struct TileLabel: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.x2) {
+        // Large words need the whole width, so they go beside the picture.
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(HStackLayout(spacing: Space.x4)) : AnyLayout(VStackLayout(spacing: Space.x2))
+        layout {
             Image(icon)
                 .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
                 .frame(width: 60, height: 60)
@@ -160,11 +238,12 @@ struct TileLabel: View {
             Text(title)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisText))
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(isLarge ? .leading : .center)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
         .contentShape(.rect)
         .hoverEffect()
+        .motion(Motion.quick, value: isSelected)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -210,6 +289,13 @@ nonisolated struct EightPointStar: Shape {
 
 struct StarBadge: View {
     let number: Int
+
+    // The name beside it needs the room more.
+    var body: some View { Star(number: number).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+private struct Star: View {
+    let number: Int
     @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 44
 
     var body: some View {
@@ -223,6 +309,13 @@ struct StarBadge: View {
 
 /// First letter of a person's name. There is no photo of anyone in the app.
 struct InitialBadge: View {
+    let name: String
+
+    // The name beside it needs the room more.
+    var body: some View { Initial(name: name).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+private struct Initial: View {
     let name: String
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 44
 
@@ -245,13 +338,15 @@ struct InitialBadge: View {
 struct ProgressRing: View {
     let percent: Int
     var side: CGFloat = 44
+    var track: Color = Color(.anisOutline)
+    var fill: Color = Color(.anisAccent)
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(.anisOutline), lineWidth: 5)
+            Circle().stroke(track, lineWidth: 5)
             Circle()
                 .trim(from: 0, to: Double(percent) / 100)
-                .stroke(Color(.anisAccent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .stroke(fill, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             if percent == 100 {
                 Image(.iconCheck).foregroundStyle(Color(.anisText))
@@ -270,18 +365,43 @@ struct EmptyScreen<Actions: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder let actions: Actions
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        GeometryReader { geometry in
+            if Room.isBeside(geometry, typeSize) {
+                TwoPanes(scene: .town) {
+                    picture.starry(200).onSky()
+                } second: {
+                    words
+                }
+                .skyBar()
+            } else {
+                VStack(spacing: 0) {
+                    picture
+                    words
+                }
+                .scrollsWhenShort()
+                .background(Color(.anisBackground))
+            }
+        }
+    }
+
+    private var picture: some View {
+        Image(art).resizable().scaledToFit().frame(maxWidth: 220, maxHeight: 200).accessibilityHidden(true)
+    }
+
+    private var words: some View {
         VStack(spacing: Space.x5) {
-            Image(art).resizable().scaledToFit().frame(maxWidth: 220).accessibilityHidden(true)
             Text(title)
                 .anisText(.heading)
                 .foregroundStyle(Color(.anisText))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             actions
         }
+        .frame(maxWidth: .infinity)
         .padding(Space.x6)
-        .scrollsWhenShort()
-        .background(Color(.anisBackground))
     }
 }
 
@@ -307,6 +427,8 @@ extension View {
     func failureAlert(_ isPresented: Binding<Bool>) -> some View {
         alert("failure.action", isPresented: isPresented) {
             Button("action.close", role: .cancel) {}
+        } message: {
+            Text("failure.actionBody")
         }
     }
 }
@@ -319,6 +441,7 @@ struct AnisForm<Content: View>: View {
         Form {
             Group { content }.rowStyle()
         }
+        .labelStyle(MenuLabelStyle())
         .anisText(.body)
         .foregroundStyle(Color(.anisText))
         .anisBackground()
@@ -332,12 +455,52 @@ extension View {
     }
 
     /// Rows of a list that lies directly on the background. The line runs under the whole row.
-    func plainRowStyle(isSelected: Bool = false) -> some View {
-        listRowSeparator(.hidden)
+    func plainRowStyle(isSelected: Bool = false) -> some View { modifier(PlainRow(isSelected: isSelected)) }
+}
+
+private struct PlainRow: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.pane) private var pane
+
+    func body(content: Content) -> some View {
+        content
+            .listRowSeparator(.hidden)
+            .listRowInsets(
+                EdgeInsets(
+                    top: pane.isShort ? Space.x1 : Space.x3, leading: Space.x5,
+                    bottom: pane.isShort ? Space.x1 : Space.x3,
+                    trailing: Space.x5)
+            )
             .listRowBackground(
                 ZStack(alignment: .bottom) {
                     isSelected ? Color(.anisSurfaceTint) : .clear
                     Line().padding(.horizontal, Space.x5)
                 })
+    }
+}
+
+/// Finds something in the list under it, where the bar at the top has no room for a search.
+struct SearchField: View {
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: Space.x3) {
+            Image(.iconSearch).foregroundStyle(Color(.anisTextMuted)).accessibilityHidden(true)
+            TextField(prompt, text: $text).anisText(.body).autocorrectionDisabled().submitLabel(.search)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    IconLabel("action.cancel", .iconClose).labelStyle(.iconOnly)
+                }
+            }
+        }
+        .foregroundStyle(Color(.anisText))
+        .padding(.horizontal, Space.x4)
+        .frame(minHeight: Size.touch)
+        .background(Color(.anisSurfaceTint), in: .capsule)
+        .padding(.horizontal, Space.x3)
+        .padding(.top, Space.x3)
     }
 }

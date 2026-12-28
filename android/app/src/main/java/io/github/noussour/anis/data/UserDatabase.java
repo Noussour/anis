@@ -12,7 +12,9 @@ import java.io.IOException;
  */
 public final class UserDatabase extends SQLiteOpenHelper {
     private static final String NAME = "user.db";
-    private static final String[] MIGRATIONS = {"0001_init.sql"};
+    private static final String[] MIGRATIONS = {
+        "0001_init.sql", "0002_khatma_kind.sql", "0003_recall.sql"
+    };
 
     private final Context context;
 
@@ -34,14 +36,14 @@ public final class UserDatabase extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         for (int version = oldVersion; version < newVersion; version++) {
-            run(db, "user/" + MIGRATIONS[version]);
+            run(context, db, "user/" + MIGRATIONS[version]);
         }
     }
 
     /**
      * Android runs one statement at a time. A statement ends with a semicolon at the end of a line.
      */
-    private void run(SQLiteDatabase db, String path) {
+    static void run(Context context, SQLiteDatabase db, String path) {
         String script;
         try {
             script = Assets.text(context, path);

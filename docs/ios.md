@@ -10,7 +10,7 @@ Read this before editing `ios/`.
 | Interface | SwiftUI, `@Observable` |
 | iOS | 18 and later. Do not raise it without asking |
 | Database | [GRDB](https://github.com/groue/GRDB.swift) 7.12.1, the only dependency |
-| Tests | Swift Testing |
+| Tests | Swift Testing, and XCTest for the screens: Swift Testing cannot tap |
 | Tools | Xcode 27 |
 
 ## Where things go
@@ -25,10 +25,11 @@ ios/
 │   ├── Features/<name>/  one file per screen
 │   ├── Services/         compass, microphone, reminder
 │   └── Resources/        strings, assets, fonts
+├── AnisUITests/          uses the app like a person, in a Simulator
 └── AnisCore/             Swift package: Domain, Data, tests. Runs on the Mac in seconds
 ```
 
-A new Swift file in `Anis/` joins the app by itself. Do not edit the project file for it.
+A new Swift file in `Anis/` or `AnisUITests/` joins its target by itself. Do not edit the project file for it.
 
 Copy the shape of [`GroupsView`](../ios/Anis/Features/Group/GroupsView.swift) for a new screen: `@State` for what it shows, `.task(id: app.changes)` to load it again after a change.
 
@@ -51,10 +52,25 @@ Copy the shape of [`GroupsView`](../ios/Anis/Features/Group/GroupsView.swift) fo
 | | |
 |---|---|
 | Fast tests | `make test-ios` |
+| Screen tests | `make test-ios-screens` |
+| One screen test | `scripts/ios.sh test JourneyTests/testANightInArabic` |
 | Run in the Simulator | `make ios`, or `ANIS_SIMULATOR="iPad mini (A17 Pro)" make ios` for another device |
 | Run on your iPhone | `make iphone` |
 | Open Xcode | `make xcode` |
 | Format, lint | `make format`, `make lint` |
+
+## Screen tests
+
+`AnisUITests` opens the real app in a Simulator and taps through it: the first opening, an account, a khatma, a whole night, a deleted night, a prayer that was interrupted, one without the microphone, the Quran and the five sections. It also uses the largest text size and runs the accessibility audit of the system. Run it before a pull request that changes a screen. It is not in CI, because it takes minutes and Mac runners are often not available.
+
+- **Only the journey goes here.** A rule is still tested in `AnisCore`, in seconds.
+- **Each test starts with an app that nobody has used.** `Phone` gives it the name of an empty storage in `ANIS_TEST_STORAGE`. Only a debug build reads it, see `Storage`. Nothing is ever deleted, and the real data is not opened.
+- **Find a control by its `accessibilityIdentifier`,** never by its words, which change with the language. VoiceOver does not read an identifier. Name it `screen.action`, for example `home.pray`.
+- **Never read or compare Quran text.** Verses have identifiers with their position, `verse.12`, and the page of a prayer has its number and its first line, `prayer.2.0`.
+- **Wait for a condition,** with `see` or `wait`, never for a time.
+- **An audit finding is ignored only with a reason,** written beside it in `AccessibilityTests`.
+- The tests run in a simulator of their own, "Anis tests", which is created the first time. `ANIS_SIMULATOR` chooses another one.
+- The test runner must be signed, and the default ad hoc signature is enough. With `CODE_SIGNING_ALLOWED=NO` the system kills it at the start.
 
 ## Your iPhone, first time
 
@@ -69,8 +85,11 @@ With a free Apple ID the app stops opening after **7 days**: run `make iphone` a
 - The Simulator has no reliable microphone and no compass. Test both on the phone.
 - Fixtures are read from the Mac's disk, so `AnisCore` tests do not run on a real iPhone.
 - The fold is known from iOS 27.1 only, and only while the iPhone Duo is half open.
+- `safeAreaInset` with nothing in it takes the height of the whole screen, and the page scrolls out of sight. Put a condition inside a stack, never alone.
 - A `ScrollView` ignores a position that is set after it appeared. The mushaf gives it in `init`.
 - A custom font needs its line in `Config/Info.plist`.
 - iOS keeps an old copy of the launch screen and of its named colours and images. `LaunchScreen.storyboard` is generated with its colour written inside, so it is always dark. After a change of the logo, restart the phone and install again to see it.
 - `make quran` must run before the first build, or the resources are missing.
-- Do not add `sherpa-onnx` before release R3, see [voice-following.md](voice-following.md).
+- Test the voice with files, not with the microphone of the Simulator. See [voice-following.md](voice-following.md).
+- sherpa-onnx comes as ready-made files in `AnisCore/Package.swift`. Its own package makes every build copy its whole history, which takes many minutes.
+- CoreText counts upwards and UIKit downwards. Turn the whole context, not only `textMatrix`: otherwise some lines of the Quran font are drawn over the next one.

@@ -67,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/space_5"
             android:layout_marginVertical="@dimen/space_2"
-            android:text="@string/night_save"
+            android:text="@string/save"
             app:icon="@drawable/ic_check" />
     </io.github.noussour.anis.ui.Column>
 </LinearLayout>

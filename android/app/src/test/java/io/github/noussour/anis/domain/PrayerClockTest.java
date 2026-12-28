@@ -1,6 +1,7 @@
 package io.github.noussour.anis.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.time.Duration;
@@ -34,6 +35,40 @@ public class PrayerClockTest {
         assertEquals(clock.times(DAY.plusDays(1)).fajr(), atNight.time());
         assertEquals(
                 Duration.ofHours(1).plusSeconds(atNight.time().toSecondOfDay()), atNight.left());
+    }
+
+    /** FR-058, with the hours of Algiers on 11 February 2027. */
+    @Test
+    public void knowsWhichPrayerItIs() {
+        PrayerTimes times = clock.times(DAY);
+        Instant sunrise = DAY.atTime(times.sunrise()).toInstant(ZoneOffset.ofHours(1));
+        Instant dhuhr = DAY.atTime(times.dhuhr()).toInstant(ZoneOffset.ofHours(1));
+        assertEquals(Prayer.ISHA, clock.current(at(DAY, 0, 30)));
+        assertEquals(Prayer.FAJR, clock.current(sunrise.minusSeconds(1)));
+        assertNull(clock.current(sunrise));
+        assertNull(clock.current(dhuhr.minusSeconds(1)));
+        assertEquals(Prayer.DHUHR, clock.current(dhuhr));
+        assertEquals(Prayer.ISHA, clock.current(at(DAY, 23, 0)));
+    }
+
+    /** AC-081-7. */
+    @Test
+    public void theSkyFollowsThePrayer() {
+        PrayerTimes times = clock.times(DAY);
+        assertEquals(SkyHour.NIGHT, skyAt(LocalTime.of(0, 30)));
+        assertEquals(SkyHour.NIGHT, skyAt(times.fajr().minusSeconds(1)));
+        assertEquals(SkyHour.DAWN, skyAt(times.fajr()));
+        assertEquals(SkyHour.DAWN, skyAt(times.sunrise().minusSeconds(1)));
+        assertEquals(SkyHour.DAY, skyAt(times.sunrise()));
+        assertEquals(SkyHour.DAY, skyAt(times.dhuhr()));
+        assertEquals(SkyHour.DAY, skyAt(times.maghrib().minusSeconds(1)));
+        assertEquals(SkyHour.DUSK, skyAt(times.maghrib()));
+        assertEquals(SkyHour.DUSK, skyAt(times.isha().minusSeconds(1)));
+        assertEquals(SkyHour.NIGHT, skyAt(times.isha()));
+    }
+
+    private SkyHour skyAt(LocalTime time) {
+        return SkyHour.of(clock.current(DAY.atTime(time).toInstant(ZoneOffset.ofHours(1))));
     }
 
     /** FR-061. */

@@ -9,6 +9,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.databinding.DialogSizeBinding;
@@ -29,7 +30,16 @@ final class ReaderPane {
     private MushafIndex index;
     private long userId;
     private ReaderAdapter adapter;
+    private ReaderVoice voice;
+    private ReaderRibbon ribbon;
+    private Runnable onRibbon = () -> {};
+    private boolean listens;
     private int asked;
+
+    /** The surah and the page named at the top, 0 before the text is shown. */
+    private int shownSurah;
+
+    private int shownPage;
 
     private record Text(long userId, MushafIndex index, List<Verse> verses, Typeface font) {}
 
@@ -38,13 +48,24 @@ final class ReaderPane {
         this.app = App.of(screen);
         this.views = views;
         views.toolbar.setOnMenuItemClickListener(item -> {
-            askForSize();
+            if (item.getItemId() == R.id.size) {
+                askForSize();
+            } else if (adapter != null && item.getItemId() == R.id.ribbon) {
+                ribbon.toggle();
+            } else if (voice != null) {
+                voice.toggle();
+            }
             return true;
         });
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
     }
 
-    /** {@code verse} is 0 to continue where the reader stopped. */
+    /** Called each time that the ribbon has another place. */
+    void onRibbon(Runnable moved) {
+        onRibbon = moved;
+    }
+
+    /** {@code verse} is 0 to continue where the ribbon is. */
     void open(int verse) {
         asked = verse;
         if (adapter != null) {
@@ -64,8 +85,19 @@ final class ReaderPane {
                 this::show);
     }
 
-    boolean isOpen() {
-        return adapter != null;
+    boolean isListening() {
+        return voice != null && voice.isOn();
+    }
+
+    /** Follows the voice again as soon as the text is shown, when the phone was turned. */
+    void listen() {
+        listens = true;
+    }
+
+    void stopListening() {
+        if (voice != null) {
+            voice.stop();
+        }
     }
 
     private void show(Text text) {
@@ -75,35 +107,62 @@ final class ReaderPane {
                 new ReaderAdapter(text.verses(), index, text.font(), app.settings().readingSize());
         views.loading.setVisibility(View.GONE);
         views.verses.setAdapter(adapter);
-        goTo(asked > 0 ? asked : Math.max(app.settings().readingVerse(userId), 1));
+        ribbon = new ReaderRibbon(views, adapter, index, userId, () -> onRibbon.run());
+        voice = new ReaderVoice(screen, views, adapter, text.verses(), index, ribbon::onRecited);
+        goTo(asked);
         views.verses.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
                     @Override
-                    public void onScrollStateChanged(AbsListView list, int state) {}
+                    public void onScrollStateChanged(AbsListView list, int state) {
+                        voice.onScroll(state);
+                        ribbon.onScroll(state);
+                    }
 
                     @Override
                     public void onScroll(AbsListView list, int top, int visible, int total) {
                         showPlace(adapter.verseAt(top));
+                        ribbon.showState();
                     }
                 });
+        if (listens) {
+            voice.toggle();
+        }
     }
 
     private void goTo(int verse) {
-        views.verses.setSelection(adapter.positionOf(Math.min(verse, index.verses())));
+        int ribbonVerse = ribbon.verse();
+        int place = Math.min(verse > 0 ? verse : Math.max(ribbonVerse, 1), index.verses());
+        adapter.setOpened(verse > 0 ? 0 : ribbonVerse);
+        views.verses.setSelection(adapter.positionOf(place));
+        views.verses.post(() -> {
+            voice.onMovedByHand();
+            ribbon.open();
+        });
     }
 
+    /** The first verse on the screen, or the one asked for while the text is not there yet. */
+    int place() {
+        return adapter == null ? asked : adapter.verseAt(views.verses.getFirstVisiblePosition());
+    }
+
+    /** Called for every movement of the list, so it changes nothing while the place is the same. */
     private void showPlace(int verse) {
-        Words words = new Words(screen);
-        views.toolbar.setTitle(words.surah(index.surahOf(verse)));
-        views.toolbar.setSubtitle(screen.getString(R.string.page, index.firstPageOf(verse)));
+        Surah surah = index.surahOf(verse);
+        int page = index.firstPageOf(verse);
+        if (surah.number() != shownSurah) {
+            shownSurah = surah.number();
+            views.toolbar.setTitle(new Words(screen).surah(surah));
+        }
+        if (page != shownPage) {
+            shownPage = page;
+            views.toolbar.setSubtitle(screen.getString(R.string.page, page));
+        }
     }
 
-    /** The system may close the app at any moment after a pause, so the place is saved there. */
-    void savePlace() {
-        if (adapter != null) {
-            app.settings()
-                    .setReadingVerse(
-                            userId, adapter.verseAt(views.verses.getFirstVisiblePosition()));
+    /** The person left before the new verses were read. */
+    void leave() {
+        if (ribbon != null) {
+            ribbon.stop();
         }
     }
 

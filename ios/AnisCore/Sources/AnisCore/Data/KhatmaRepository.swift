@@ -87,34 +87,37 @@ public struct KhatmaRepository: Sendable {
             if let group = draft.groupID { try GroupRepository.requireLeader(db, user, of: group) }
             try db.execute(
                 sql: """
-                    INSERT INTO khatma (owner_id, group_id, name, start_date, nights, rakaat, start_verse, target_verse,
-                                        note)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO khatma (owner_id, group_id, name, kind, start_date, nights, rakaat, start_verse,
+                                        target_verse, note)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                 arguments: [
-                    draft.groupID == nil ? user : nil, draft.groupID, draft.name.trimmed, draft.firstEvening.isoText,
-                    draft.nights, draft.rakaat, draft.start, draft.target, draft.note.trimmed,
+                    draft.groupID == nil ? user : nil, draft.groupID, draft.name.trimmed, draft.kind.rawValue,
+                    draft.firstEvening.isoText, draft.nights, draft.rakaat, draft.start, draft.target,
+                    draft.note.trimmed,
                 ])
             return db.lastInsertedRowID
         }
     }
 
-    /// Changes everything but the owner. Nights already recited stay as they are.
+    /// Changes everything but the owner. Nights already recited stay as they are, and then the kind and the start do too.
     public func update(_ khatma: Int64, with draft: KhatmaDraft, by user: Int64) throws {
         try writer.write { db in
             let old = try Self.requireEditable(db, khatma, for: user)
             let logs = try Self.logs(db, of: khatma)
-            guard draft.problems(logs: logs).isEmpty, logs.isEmpty || draft.start == old.draft.start else {
+            guard draft.problems(logs: logs, savedNights: old.draft.nights).isEmpty,
+                logs.isEmpty || draft.start == old.draft.start && draft.kind == old.draft.kind
+            else {
                 throw Failure.doesNotFitRecitedNights
             }
             try db.execute(
                 sql: """
-                    UPDATE khatma SET name = ?, start_date = ?, nights = ?, rakaat = ?, start_verse = ?,
+                    UPDATE khatma SET name = ?, kind = ?, start_date = ?, nights = ?, rakaat = ?, start_verse = ?,
                       target_verse = ?, note = ? WHERE id = ?
                     """,
                 arguments: [
-                    draft.name.trimmed, draft.firstEvening.isoText, draft.nights, draft.rakaat, draft.start,
-                    draft.target, draft.note.trimmed, khatma,
+                    draft.name.trimmed, draft.kind.rawValue, draft.firstEvening.isoText, draft.nights, draft.rakaat,
+                    draft.start, draft.target, draft.note.trimmed, khatma,
                 ])
             try Self.updateFinished(db, khatma)
         }
@@ -177,7 +180,9 @@ public struct KhatmaRepository: Sendable {
         try writer.write { db in
             guard let khatma = try Self.find(db, khatmaID, for: user) else { throw NotAllowed() }
             let limits = NightLimits(of: night, khatma: khatma, logs: try Self.logs(db, of: khatmaID, by: user))
-            guard limits.problem(endingAt: end) == nil else { throw Failure.doesNotFitRecitedNights }
+            guard (1...khatma.draft.kind.lastNight).contains(night), limits.problem(endingAt: end) == nil else {
+                throw Failure.doesNotFitRecitedNights
+            }
             let mine: StatementArguments = ["khatma": khatmaID, "user": user, "night": night]
             try db.execute(
                 sql: "DELETE FROM night_log WHERE khatma_id = :khatma AND user_id = :user AND night = :night",
@@ -201,8 +206,43 @@ public struct KhatmaRepository: Sendable {
                         WHERE khatma_id = :khatma AND user_id = :user AND night > :night)
                     """,
                 arguments: ["end": end, "khatma": khatmaID, "user": user, "night": night])
+            // A rak'a that now ends before its night starts belongs to the night before.
+            try db.execute(
+                sql: """
+                    DELETE FROM rakaa_log
+                    WHERE night_log_id IN (SELECT id FROM night_log WHERE khatma_id = ? AND user_id = ?)
+                      AND end_verse <= (SELECT start_verse FROM night_log WHERE id = rakaa_log.night_log_id)
+                    """,
+                arguments: [khatmaID, user])
             try Self.updateFinished(db, khatmaID)
         }
+    }
+
+    /// Forgets what this person logged for one night. The next logged night then starts earlier.
+    public func deleteNight(_ night: Int, of khatmaID: Int64, by user: Int64) throws {
+        try writer.write { db in
+            guard let khatma = try Self.find(db, khatmaID, for: user) else { throw NotAllowed() }
+            try db.execute(
+                sql: "DELETE FROM night_log WHERE khatma_id = ? AND user_id = ? AND night = ?",
+                arguments: [khatmaID, user, night])
+            let limits = NightLimits(of: night, khatma: khatma, logs: try Self.logs(db, of: khatmaID, by: user))
+            try db.execute(
+                sql: """
+                    UPDATE night_log SET start_verse = :start WHERE khatma_id = :khatma AND user_id = :user
+                      AND night = (SELECT MIN(night) FROM night_log
+                        WHERE khatma_id = :khatma AND user_id = :user AND night > :night)
+                    """,
+                arguments: ["start": limits.start, "khatma": khatmaID, "user": user, "night": night])
+            try Self.updateFinished(db, khatmaID)
+        }
+    }
+
+    /// Saves a night from its form. The rak'at confirmed after a prayer stay when only the minutes change.
+    public func correctNight(_ night: Int, of khatmaID: Int64, by user: Int64, end: Int, minutes: Int?) throws {
+        let confirmed = try rakaaEnds(ofNight: night, khatma: khatmaID, by: user)
+        try logNight(
+            night, of: khatmaID, by: user, end: end, minutes: minutes, rakaaEnds: confirmed.last == end ? confirmed : []
+        )
     }
 
     /// End of each rak'a confirmed on one night, empty when the night was logged by hand.
@@ -263,13 +303,16 @@ public struct KhatmaRepository: Sendable {
     }
 
     private static func khatma(_ row: Row) throws -> Khatma {
-        guard let firstEvening = Day(iso: row["start_date"]), let status = Khatma.Status(rawValue: row["status"]) else {
+        guard let firstEvening = Day(iso: row["start_date"]), let status = Khatma.Status(rawValue: row["status"]),
+            let kind = KhatmaKind(rawValue: row["kind"])
+        else {
             throw DatabaseError(resultCode: .SQLITE_CORRUPT)
         }
         return Khatma(
             id: row["id"],
             draft: KhatmaDraft(
-                name: row["name"], groupID: row["group_id"], firstEvening: firstEvening, nights: row["nights"],
+                name: row["name"], kind: kind, groupID: row["group_id"], firstEvening: firstEvening,
+                nights: row["nights"],
                 rakaat: row["rakaat"], start: row["start_verse"], target: row["target_verse"], note: row["note"] ?? ""),
             groupName: row["group_name"], isEditable: row["editable"], status: status, position: row["position"])
     }

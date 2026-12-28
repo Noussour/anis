@@ -92,13 +92,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستُحذف ختماتك ولياليك نهائيًا."
+            "value": "ستُحذف ختماتك وكل ما سجّلته نهائيًا. أدخل كلمة السرّ للتأكيد."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your khatmas and nights go for good."
+            "value": "Your khatmas and everything you logged go for good. Type your password to confirm."
           }
         }
       }
@@ -409,6 +409,23 @@
         }
       }
     },
+    "action.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
     "action.save": {
       "extractionState": "manual",
       "localizations": {
@@ -426,36 +443,19 @@
         }
       }
     },
-    "action.share": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مشاركة"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
-          }
-        }
-      }
-    },
     "advance.scroll": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمرير بطيء"
+            "value": "بوتيرة ثابتة"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slow scroll"
+            "value": "Steady pace"
           }
         }
       }
@@ -511,19 +511,138 @@
         }
       }
     },
+    "day.number %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
+          }
+        }
+      }
+    },
+    "day.of %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم %1$lld من %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "day.state.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم القادم"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next day"
+          }
+        }
+      }
+    },
+    "days.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام التالية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later days"
+          }
+        }
+      }
+    },
+    "days.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام السابقة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earlier days"
+          }
+        }
+      }
+    },
+    "days.shown %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days %@"
+          }
+        }
+      }
+    },
     "failure.action": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر ذلك، ولم يتغيّر شيء."
+            "value": "تعذّر إكمال العملية"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That did not work. Nothing changed."
+            "value": "That did not work"
+          }
+        }
+      }
+    },
+    "failure.actionBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتغيّر شيء. أعد المحاولة، وإن تكرّر الأمر فأعد تشغيل التطبيق."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing changed. Try again, and restart the app if it happens again."
           }
         }
       }
@@ -534,13 +653,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "النصّ المحفوظ لا يطابق نسخته المرجعية. أعد تثبيت التطبيق."
+            "value": "النصّ المحفوظ لا يطابق نسخته المرجعية، لذلك لن نعرضه. أعد تثبيت التطبيق."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The stored text does not match its reference copy. Reinstall the app."
+            "value": "The stored text does not match its reference copy, so Anis will not show it. Reinstall the app."
           }
         }
       }
@@ -766,19 +885,53 @@
         }
       }
     },
+    "group.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنشاء المجموعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create the group"
+          }
+        }
+      }
+    },
+    "group.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف المجموعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the group"
+          }
+        }
+      }
+    },
     "group.deleteBody": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستُحذف ختمات المجموعة ولياليها نهائيًا."
+            "value": "ستُحذف ختمات المجموعة وكل ما سُجّل فيها نهائيًا."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The khatmas of the group and their nights go for good."
+            "value": "The khatmas of the group and everything logged in them go for good."
           }
         }
       }
@@ -817,6 +970,23 @@
         }
       }
     },
+    "group.handOverBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستصبح عضوًا، ولن تستطيع تعديل المجموعة أو ختماتها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You become a member and can no longer change the group or its khatmas."
+          }
+        }
+      }
+    },
     "group.handOverTitle %@": {
       "extractionState": "manual",
       "localizations": {
@@ -851,6 +1021,23 @@
         }
       }
     },
+    "group.leaveBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن ترى ختمات هذه المجموعة. يستطيع القائد إضافتك من جديد."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will not see the khatmas of this group. The leader can add you again."
+          }
+        }
+      }
+    },
     "group.leaveTitle %@": {
       "extractionState": "manual",
       "localizations": {
@@ -868,19 +1055,53 @@
         }
       }
     },
+    "group.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم المجموعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name of the group"
+          }
+        }
+      }
+    },
     "group.remove": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إزالة"
+            "value": "إزالة من المجموعة"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove"
+            "value": "Remove from the group"
+          }
+        }
+      }
+    },
+    "group.removeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يرى هذا الشخص ختمات المجموعة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This person will not see the khatmas of the group."
           }
         }
       }
@@ -891,13 +1112,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إزالة %@ من المجموعة؟"
+            "value": "إزالة %@؟"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove %@ from the group?"
+            "value": "Remove %@?"
           }
         }
       }
@@ -953,6 +1174,122 @@
         }
       }
     },
+    "groups.leads": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنت قائدها"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You lead it"
+          }
+        }
+      }
+    },
+    "groups.member": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عضو"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Member"
+          }
+        }
+      }
+    },
+    "groups.members %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld أعضاء"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld عضوًا"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عضو واحد"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld عضو"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "عضوان"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا أعضاء"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld member"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld members"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "groups.more %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‎+%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld"
+          }
+        }
+      }
+    },
     "groups.new": {
       "extractionState": "manual",
       "localizations": {
@@ -966,71 +1303,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "New group"
-          }
-        }
-      }
-    },
-    "groups.people %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "variations": {
-            "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "لا أحد"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "شخص واحد"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "شخصان"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أشخاص"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld شخصًا"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld شخص"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld person"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld people"
-                }
-              }
-            }
           }
         }
       }
@@ -1092,13 +1364,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ليالي الشهر"
+            "value": "خطتي"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My nights"
+            "value": "My plan"
           }
         }
       }
@@ -1126,7 +1398,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "القراءة"
+            "value": "اقرأ"
           }
         },
         "en": {
@@ -1150,6 +1422,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "A prayer is not saved yet"
+          }
+        }
+      }
+    },
+    "home.waiting.daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءة لم تُسجَّل بعد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A reading is not saved yet"
           }
         }
       }
@@ -1188,6 +1477,23 @@
         }
       }
     },
+    "khatma.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
+          }
+        }
+      }
+    },
     "khatma.defaultName": {
       "extractionState": "manual",
       "localizations": {
@@ -1205,19 +1511,36 @@
         }
       }
     },
+    "khatma.defaultName.daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ختمتي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My khatma"
+          }
+        }
+      }
+    },
     "khatma.delete %@": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حذف «%@» وكل لياليها نهائيًا؟"
+            "value": "حذف «%@» وكل ما سُجّل فيها نهائيًا؟"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete “%@” and all its nights for good?"
+            "value": "Delete “%@” and everything logged in it for good?"
           }
         }
       }
@@ -1245,13 +1568,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أول ليلة"
+            "value": "البداية"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "First night"
+            "value": "Starts on"
           }
         }
       }
@@ -1279,13 +1602,47 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مجموعة"
+            "value": "المجموعة"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Group"
+          }
+        }
+      }
+    },
+    "khatma.kind.daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل يوم"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every day"
+          }
+        }
+      }
+    },
+    "khatma.kind.tarawih": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التراويح"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarawih"
           }
         }
       }
@@ -1375,46 +1732,128 @@
         }
       }
     },
+    "khatma.over.daily": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الأيام المخطّطة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The planned days are over"
+          }
+        }
+      }
+    },
+    "khatma.pagesEachDay %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld صفحات تقريبًا كل يوم"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld صفحة تقريبًا كل يوم"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "صفحة تقريبًا كل يوم"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld صفحة تقريبًا كل يوم"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "صفحتان تقريبًا كل يوم"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أقل من صفحة كل يوم"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "About %lld page each day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "About %lld pages each day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "khatma.pagesEachNight %lld": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "variations": {
             "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld صفحة كل ليلة"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "صفحة واحدة كل ليلة"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "صفحتان كل ليلة"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "نحو %lld صفحات كل ليلة"
+                  "value": "%lld صفحات تقريبًا كل ليلة"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "نحو %lld صفحة كل ليلة"
+                  "value": "%lld صفحة تقريبًا كل ليلة"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "صفحة تقريبًا كل ليلة"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "نحو %lld صفحة كل ليلة"
+                  "value": "%lld صفحة تقريبًا كل ليلة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "صفحتان تقريبًا كل ليلة"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "أقل من صفحة كل ليلة"
                 }
               }
             }
@@ -1508,6 +1947,23 @@
         }
       }
     },
+    "khatma.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة الخطة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the plan"
+          }
+        }
+      }
+    },
     "khatma.to": {
       "extractionState": "manual",
       "localizations": {
@@ -1521,6 +1977,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "To the end of surah"
+          }
+        }
+      }
+    },
+    "khatmas.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح البحث والتصفية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search and filters"
           }
         }
       }
@@ -1582,13 +2055,47 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الميكروفون غير متاح. اخترنا التمرير البطيء."
+            "value": "الميكروفون غير متاح"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The microphone is not available. We chose slow scrolling."
+            "value": "The microphone is not available"
+          }
+        }
+      }
+    },
+    "microphone.refusedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اخترنا التقدّم باللمس. يمكنك السماح به من إعدادات الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We chose tap. You can allow it in the settings of the device."
+          }
+        }
+      }
+    },
+    "night.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد ذلك"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After that"
           }
         }
       }
@@ -1684,24 +2191,6 @@
         "ar": {
           "variations": {
             "plural": {
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "لا ركعات"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ركعة واحدة"
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ركعتان"
-                }
-              },
               "few": {
                 "stringUnit": {
                   "state": "translated",
@@ -1714,10 +2203,28 @@
                   "value": "%lld ركعة"
                 }
               },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ركعة واحدة"
+                }
+              },
               "other": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld ركعة"
+                }
+              },
+              "two": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "ركعتان"
+                }
+              },
+              "zero": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "لا ركعات"
                 }
               }
             }
@@ -1739,23 +2246,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "night.save": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حفظ الليلة"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save the night"
           }
         }
       }
@@ -1800,7 +2290,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تُسجَّل"
+            "value": "دون تسجيل"
           }
         },
         "en": {
@@ -1834,7 +2324,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسجّلة"
+            "value": "تمّ التسجيل"
           }
         },
         "en": {
@@ -1960,6 +2450,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change the password"
+          }
+        }
+      }
+    },
+    "pray.anyVerse": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ من هنا أو من أيّ موضع آخر، والنصّ يتبعك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recite from here or from any other place. The text follows you."
+          }
+        }
+      }
+    },
+    "pray.fatiha": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُقرأ الفاتحة في كل ركعة، ويبقى النصّ على السورة التي تليها."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al-Fatiha is recited in every rak’a. The text stays on the surah that follows it."
+          }
+        }
+      }
+    },
+    "pray.known": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما أحفظه"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I know by heart"
+          }
+        }
+      }
+    },
+    "pray.known.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد السور التي تحفظها. تعود للمراجعة من حين إلى آخر، ومع كل واحدة سورة جديدة للحفظ."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark the surahs you know. They come back for review from time to time, each with a new one to learn."
+          }
+        }
+      }
+    },
+    "pray.learn": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للحفظ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To learn"
+          }
+        }
+      }
+    },
+    "pray.microphoneRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكروفون غير متاح. المس النصف الأسفل من الشاشة لتتقدّم."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is not available. Touch the lower half of the screen to go on."
+          }
+        }
+      }
+    },
+    "pray.mode.place": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من موضع أختاره"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From any place"
+          }
+        }
+      }
+    },
+    "pray.mode.prayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصلاة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayer"
+          }
+        }
+      }
+    },
+    "pray.others": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سور أخرى"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other surahs"
+          }
+        }
+      }
+    },
+    "pray.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القراءة في الظهر والعصر سرّية، وقد لا يسمعها الهاتف. المس النصف الأسفل من الشاشة للمتابعة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dhuhr and Asr are recited quietly, and the phone may not hear it. Touch the lower half of the screen to go on."
+          }
+        }
+      }
+    },
+    "pray.review": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للمراجعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To review"
+          }
+        }
+      }
+    },
+    "pray.voluntary": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نافلة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voluntary"
+          }
+        }
+      }
+    },
+    "pray.which": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أيّ صلاة؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which prayer?"
           }
         }
       }
@@ -2113,6 +2824,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Write an email like name@example.org"
+          }
+        }
+      }
+    },
+    "problem.daysAlreadyRead": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّلت أيامًا أكثر من هذا العدد"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already logged more days than this"
           }
         }
       }
@@ -2446,13 +3174,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سورة أو كلمة أو 2:255"
+            "value": "سورة أو آية 2:255 أو صفحة أو كلمة"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surah, word or 2:255"
+            "value": "Surah, 2:255, page or word"
           }
         }
       }
@@ -2508,6 +3236,23 @@
         }
       }
     },
+    "rakaa.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قُرئ من الركعة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much of the rak’a is recited"
+          }
+        }
+      }
+    },
     "rakaa.stop %lld %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2521,6 +3266,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rak’a %1$lld to %2$@"
+          }
+        }
+      }
+    },
+    "reader.voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة صوتي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow my voice"
+          }
+        }
+      }
+    },
+    "reader.voiceHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اقرأ من أي آية في المصحف"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recite from any verse of the Quran"
+          }
+        }
+      }
+    },
+    "reader.voiceRefused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك السماح به من إعدادات الجهاز."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can allow it in the settings of the device."
+          }
+        }
+      }
+    },
+    "reading.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما قُرئ من القراءة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much of the reading is done"
+          }
+        }
+      }
+    },
+    "recall.byHeart": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من حفظي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By heart"
+          }
+        }
+      }
+    },
+    "recall.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف قرأت؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did you recite?"
+          }
+        }
+      }
+    },
+    "recall.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بهذا نقترح سور صلواتك القادمة. يبقى الجواب في هاتفك، ويمكنك تركه."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This chooses the surahs of your next prayers. It stays on your phone, and you can skip it."
+          }
+        }
+      }
+    },
+    "recall.withText": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالنظر إلى النصّ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the text"
           }
         }
       }
@@ -2542,6 +3423,23 @@
         }
       }
     },
+    "reminder.blockedBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح لأنيس بالإشعارات في إعدادات الجهاز ليصل التذكير."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications for Anis in the settings of the device to get the reminder."
+          }
+        }
+      }
+    },
     "reminder.notification %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2555,6 +3453,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Isha is around %@"
+          }
+        }
+      }
+    },
+    "reminder.notificationBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح أنيس لترى أين توقّفت."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Anis to see where you stopped."
           }
         }
       }
@@ -2599,7 +3514,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "القائد"
+            "value": "قائد"
           }
         },
         "en": {
@@ -2701,7 +3616,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حول أنيس"
+            "value": "عن أنيس"
           }
         },
         "en": {
@@ -2752,13 +3667,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حجم الخط"
+            "value": "حجم نصّ المصحف"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text size"
+            "value": "Size of the Quran text"
           }
         }
       }
@@ -2775,7 +3690,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appearance"
+            "value": "Theme"
           }
         }
       }
@@ -2797,6 +3712,23 @@
         }
       }
     },
+    "share.day %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم %1$lld، %2$@: %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %1$lld, %2$@: %3$@"
+          }
+        }
+      }
+    },
     "share.footer": {
       "extractionState": "manual",
       "localizations": {
@@ -2810,6 +3742,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riwaya of Warsh from Nafi’. From Anis."
+          }
+        }
+      }
+    },
+    "share.night %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليلة %1$lld، %2$@: %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night %1$lld, %2$@: %3$@"
           }
         }
       }
@@ -2916,19 +3865,36 @@
         }
       }
     },
+    "summary.discardBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى خطتك كما كانت."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan stays as it was."
+          }
+        }
+      }
+    },
     "summary.discardTitle": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ترك هذه الليلة دون حفظ؟"
+            "value": "الخروج دون حفظ؟"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave this night without saving it?"
+            "value": "Leave without saving?"
           }
         }
       }
@@ -3058,7 +4024,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صلاة من الخطة المثال، فلا تُحفظ."
+            "value": "هذه من الخطة المثال، فلا تُحفظ."
           }
         },
         "en": {
@@ -3075,13 +4041,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إنهاء الصلاة"
+            "value": "إنهاء"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish the prayer"
+            "value": "Finish"
           }
         }
       }
@@ -3143,7 +4109,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حجم الخط"
+            "value": "حجم النصّ"
           }
         },
         "en": {
@@ -3228,13 +4194,132 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كالجهاز"
+            "value": "مثل الجهاز"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Like the device"
+            "value": "Same as the device"
+          }
+        }
+      }
+    },
+    "verses.disputed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختلف العلماء في القراءة من الشاشة في الصلاة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scholars differ on reading from a screen in prayer"
+          }
+        }
+      }
+    },
+    "verses.from": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        }
+      }
+    },
+    "verses.next %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستبدأ القراءة القادمة من %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next reading starts at %@."
+          }
+        }
+      }
+    },
+    "verses.notSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه الصلاة خارج الختمة، فلا يُسجَّل منها شيء."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This prayer is outside your khatma, so nothing is logged."
+          }
+        }
+      }
+    },
+    "verses.notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة، وتختلف أقوالهم بين الفريضة والنافلة. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust."
+          }
+        }
+      }
+    },
+    "verses.pray": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صلِّ الآن"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pray now"
+          }
+        }
+      }
+    },
+    "verses.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلى"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
           }
         }
       }
@@ -3279,13 +4364,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختم القرآن في رمضان"
+            "value": "السورة أمامك وأنت تصلّي"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish the Quran this Ramadan"
+            "value": "The surah in front of you while you pray"
           }
         }
       }
@@ -3354,6 +4439,244 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
+          }
+        }
+      }
+    },
+    "home.known": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By heart"
+          }
+        }
+      }
+    },
+    "reader.ribbon": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موضع توقفي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where I stopped"
+          }
+        }
+      }
+    },
+    "reader.stoppedHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقفتُ هنا"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I stopped here"
+          }
+        }
+      }
+    },
+    "reader.ribbonHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العلامة هنا"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ribbon is here"
+          }
+        }
+      }
+    },
+    "reader.ribbonMoves": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المس آية أخرى لاختيارها"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch another verse to choose it"
+          }
+        }
+      }
+    },
+    "reader.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حجم النصّ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size"
+          }
+        }
+      }
+    },
+    "home.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تابع"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "home.stopped %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حيث توقفت · الصفحة %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where you stopped · page %lld"
+          }
+        }
+      }
+    },
+    "night.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف ما سجّلته؟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete what you logged?"
+          }
+        }
+      }
+    },
+    "night.deleteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحسب الخطة من جديد."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plan is calculated again."
+          }
+        }
+      }
+    },
+    "summary.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هذه الختمة موجودة"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This khatma is no longer there"
+          }
+        }
+      }
+    },
+    "summary.goneBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُذفت، أو لم يعد هذا الحساب في مجموعتها. لا يمكن حفظ هذه الصلاة."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was deleted, or this account is no longer in its group. This prayer cannot be saved."
+          }
+        }
+      }
+    },
+    "type.alone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فردية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alone"
+          }
+        }
+      }
+    },
+    "type.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جماعية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group"
           }
         }
       }

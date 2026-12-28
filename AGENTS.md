@@ -1,6 +1,6 @@
 # Anis
 
-Offline companion for finishing the Quran in tarawih at home. Two native apps, `android/` (Java, graded by a teacher) and `ios/` (Swift), share data and test cases in `shared/`.
+Offline companion for finishing the Quran, every day of the year or in tarawih at home. Two native apps, `android/` (Java, graded by a teacher) and `ios/` (Swift), share data and test cases in `shared/`.
 
 If this file and the existing code disagree, follow the code and report the mismatch.
 
@@ -14,6 +14,8 @@ If this file and the existing code disagree, follow the code and report the mism
 | A colour, size, icon, image or screen | `docs/design-system.md` |
 | Quran text, prayer mode, prayer times, any religious wording | `docs/religious-content.md`. It overrides everything, this file included |
 | Voice | `docs/voice-following.md` |
+| What home shows first, and why | `docs/problem.md` |
+| "Pray now", the surahs proposed | `docs/everyday-prayer.md` |
 
 Take the next unticked step of `docs/implementation-plan.md`. Its requirements and acceptance criteria are in `docs/PRD.md`. If a requirement is unclear or marked "Open", ask. Do not guess.
 
@@ -28,8 +30,10 @@ Run from the repository root.
 | Android: build, tests, screenshots | `make android`, `make test-android`, `make android-screens` |
 | One Android test | `docker compose run --rm android ./gradlew :app:testDebugUnitTest --tests '*PlannerTest'` |
 | iPhone: Simulator, tests | `make ios`, `make test-ios` |
+| iPhone: use every screen like a person, some minutes | `make test-ios-screens` |
 | One Swift test | `swift test --package-path ios/AnisCore --filter PlannerTests` |
 | Format, then check | `make format`, `make lint` |
+| Replay a recording through the voice following | `make voice-check`, see `docs/voice-following.md` |
 | After changing `shared/design` | `make design` |
 | After changing `shared/reference` | `make fixtures` |
 | After changing how the Quran is drawn, its text or its font | `make drawing` |
@@ -61,7 +65,7 @@ Android builds only in Docker. Do not install Android Studio, an Android SDK or 
 
 ## Tests
 
-Agreed places for tests: shared fixtures, public methods of `domain` and `data` classes on a real SQLite database, and whole-screen screenshots on Android. No mocks, no tests of private methods. Put the criterion ID in the test, for example `// AC-010-2`.
+Agreed places for tests: shared fixtures, public methods of `domain` and `data` classes on a real SQLite database, whole-screen screenshots on Android, and taps through the whole iPhone app in `ios/AnisUITests`. No mocks, no tests of private methods. Put the criterion ID in the test, for example `// AC-010-2`.
 
 ## A step is done when
 

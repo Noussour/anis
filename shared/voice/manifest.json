@@ -1,0 +1,23 @@
+{
+  "about": "What both apps need to follow a voice without a network. Never commit these files.",
+  "files": [
+    {
+      "name": "voice.onnx",
+      "origin": "Abdou/quran-asr-small, MIT, 7 December 2026",
+      "url": "https://huggingface.co/Abdou/quran-asr-small/resolve/89fa27a5f643fe6c565725f7869a7312337d9e3c/model.int8.onnx",
+      "sha256": "88f9df290d57b8890275d79187b77515aeeb12626a42bc76cbd0f8bfcaff00f0"
+    },
+    {
+      "name": "voice-tokens.txt",
+      "origin": "Abdou/quran-asr-small, MIT, 7 December 2026",
+      "url": "https://huggingface.co/Abdou/quran-asr-small/resolve/89fa27a5f643fe6c565725f7869a7312337d9e3c/tokens.txt",
+      "sha256": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f"
+    },
+    {
+      "name": "sherpa-onnx.aar",
+      "origin": "sherpa-onnx 2.0.4 with ONNX Runtime inside, Apache-2.0 and MIT. The iPhone gets the same version from Swift Package Manager",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-static-link-onnxruntime-2.0.4.aar",
+      "sha256": "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087"
+    }
+  ]
+}

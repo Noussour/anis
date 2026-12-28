@@ -4,7 +4,9 @@ import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -12,6 +14,8 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ListView;
 import androidx.annotation.Nullable;
+import androidx.core.os.BundleCompat;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityKhatmaBinding;
@@ -20,6 +24,9 @@ import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
+import io.github.noussour.anis.domain.KhatmaKind;
+import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.LargeText;
@@ -27,10 +34,13 @@ import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.account.SignUpActivity;
+import io.github.noussour.anis.ui.sky.SkyEdge;
+import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /** The khatmas of a person, with search, filters and sort. */
 public class KhatmasActivity extends MemberScreen {
@@ -40,10 +50,14 @@ public class KhatmasActivity extends MemberScreen {
     private static final String FILTERS_OPEN = "filtersOpen";
     private static final String OPENED = "opened";
     private static final String CHOSEN = "chosen";
+    private static final String PLACE = "place";
 
     private final KhatmaAdapter adapter = new KhatmaAdapter();
     private ActivityKhatmasBinding views;
     private Account account;
+
+    /** Where the list was before the screen was created again, null once it is back there. */
+    private Parcelable place;
 
     /** The khatma beside the list, null in a window that has no room for both. */
     private KhatmaPane beside;
@@ -61,6 +75,11 @@ public class KhatmasActivity extends MemberScreen {
     private LocalDate from;
     private LocalDate to;
     private boolean descending = true;
+    private List<Khatma> lastKhatmas = List.of();
+    private KhatmaState lastCurrent;
+    private KhatmaFilter lastFilter = KhatmaFilter.ALL;
+
+    private record Loaded(List<Khatma> khatmas, KhatmaState current) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +89,7 @@ public class KhatmasActivity extends MemberScreen {
             putFiltersOnTwoLines();
         }
         LargeText.stack(views.filterGrid);
+        LargeText.stack(views.heroInfo);
         showSection(views.getRoot(), R.id.section_khatmas);
         if (savedInstanceState != null) {
             from = (LocalDate) savedInstanceState.getSerializable(FROM);
@@ -78,6 +98,7 @@ public class KhatmasActivity extends MemberScreen {
             views.filter.setChecked(savedInstanceState.getBoolean(FILTERS_OPEN));
             opened = savedInstanceState.getLong(OPENED);
             chosen = savedInstanceState.getInt(CHOSEN);
+            place = BundleCompat.getParcelable(savedInstanceState, PLACE, Parcelable.class);
         }
         spine = Fold.upright(app.fold());
         if (Room.hasListAndDetail(this, spine)) {
@@ -87,6 +108,8 @@ public class KhatmasActivity extends MemberScreen {
             opened = 0;
         }
         views.khatmas.setAdapter(adapter);
+        views.khatmas.addOnLayoutChangeListener(
+                (list, l, t, r, b, oldL, oldT, oldR, oldB) -> list.post(this::letSkyScroll));
         views.khatmas.setOnItemClickListener((list, row, position, id) -> {
             if (beside == null) {
                 KhatmaActivity.open(this, id);
@@ -96,6 +119,7 @@ public class KhatmasActivity extends MemberScreen {
             }
         });
         views.create.setOnClickListener(view -> create());
+        views.createBeside.setOnClickListener(view -> create());
         views.example.setOnClickListener(view -> KhatmaActivity.open(this, 0));
         views.clear.setOnClickListener(view -> clearFilters());
         setUpFilters();
@@ -160,6 +184,7 @@ public class KhatmasActivity extends MemberScreen {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putParcelable(PLACE, place == null ? views.khatmas.onSaveInstanceState() : place);
         state.putLong(OPENED, opened);
         state.putInt(CHOSEN, beside == null || opened != shown ? chosen : beside.chosen());
         state.putSerializable(FROM, from);
@@ -224,7 +249,12 @@ public class KhatmasActivity extends MemberScreen {
                         refresh();
                     }
                 });
-        views.filter.addOnCheckedChangeListener((button, open) -> showFilters());
+        views.filter.addOnCheckedChangeListener((button, open) -> {
+            showFilters();
+            if (account != null) {
+                show(lastKhatmas, lastCurrent, lastFilter);
+            }
+        });
         views.direction.setOnClickListener(view -> {
             descending = !descending;
             showFilters();
@@ -298,20 +328,48 @@ public class KhatmasActivity extends MemberScreen {
         }
         long userId = account.id();
         KhatmaFilter filter = filter();
-        load(() -> app.khatmas().list(userId, filter), khatmas -> show(khatmas, filter));
+        load(
+                () ->
+                        new Loaded(
+                                app.khatmas().list(userId, filter),
+                                filter.isActive() ? null : KhatmaState.current(app, userId)),
+                loaded -> show(loaded.khatmas(), loaded.current(), filter));
     }
 
-    private void show(List<Khatma> khatmas, KhatmaFilter filter) {
-        adapter.show(khatmas);
+    private void show(List<Khatma> khatmas, KhatmaState current, KhatmaFilter filter) {
+        lastKhatmas = khatmas;
+        lastCurrent = current;
+        lastFilter = filter;
+        boolean showHero =
+                current != null
+                        && !views.list.isBeside()
+                        && beside == null
+                        && !Room.isLow(this)
+                        && !filter.isActive()
+                        && !views.filter.isChecked();
+        showHero(showHero ? current : null);
+        long heroId = showHero ? current.khatma().id() : 0;
+        List<Khatma> rows =
+                heroId == 0
+                        ? khatmas
+                        : khatmas.stream()
+                                .filter(k -> k.id() != heroId)
+                                .collect(Collectors.toList());
+        adapter.show(rows);
+        if (place != null) { // An empty list forgets its place, so it waits for the rows.
+            views.khatmas.onRestoreInstanceState(place);
+            place = null;
+        }
         boolean empty = khatmas.isEmpty();
         boolean filtered = filter.isActive();
-        views.khatmas.setVisibility(empty ? View.GONE : View.VISIBLE);
+        views.khatmas.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
         views.tools.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
         views.create.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
         views.emptyTitle.setText(filtered ? R.string.search_nothing : R.string.khatmas_first);
         int first = filtered ? View.GONE : View.VISIBLE;
-        views.emptyArt.setVisibility(first);
+        views.createBeside.setVisibility(empty && !filtered ? View.GONE : View.VISIBLE);
+        views.emptyArt.setVisibility(views.list.isBeside() ? View.GONE : first);
         views.emptyCreate.setVisibility(first);
         views.emptyCreate.setText(R.string.khatmas_new);
         views.emptyCreate.setOnClickListener(view -> create());
@@ -322,13 +380,91 @@ public class KhatmasActivity extends MemberScreen {
         }
     }
 
+    /** The sky leaves with a list that is longer than its place, and stays above a short one. */
+    private void letSkyScroll() {
+        ListView list = views.khatmas;
+        int rows = list.getChildCount();
+        boolean isLong = rows < list.getCount();
+        if (!isLong && rows > 0) {
+            int content = list.getChildAt(rows - 1).getBottom() - list.getChildAt(0).getTop();
+            int above = views.hero.getHeight() + ((View) list.getParent()).getTop();
+            isLong =
+                    content + list.getPaddingTop() + list.getPaddingBottom()
+                            > views.listPage.getHeight() - above;
+        }
+        AppBarLayout.LayoutParams sky = (AppBarLayout.LayoutParams) views.hero.getLayoutParams();
+        int flags =
+                isLong
+                        ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                        : AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL;
+        if (sky.getScrollFlags() != flags) {
+            sky.setScrollFlags(flags);
+            views.hero.setLayoutParams(sky);
+            views.heroBar.setExpanded(true, false);
+        }
+    }
+
+    /** The current khatma sits in a night sky at the top, above the rest of the list (AC-011-1). */
+    private void showHero(KhatmaState current) {
+        boolean visible = current != null;
+        views.hero.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (!views.list.isBeside()) {
+            View page = views.getRoot();
+            page.setBackground(
+                    visible
+                            ? new SkyEdge(page)
+                            : new ColorDrawable(getColor(R.color.anis_background)));
+            statusBarOnSky(visible);
+        }
+        if (!visible) {
+            return;
+        }
+        Khatma khatma = current.khatma();
+        Words words = new Words(this);
+        Schedule.Entry next = current.schedule().nextEntry();
+        boolean daily = khatma.kind() == KhatmaKind.DAILY;
+        views.heroProgress.setProgress(khatma.percent());
+        views.heroName.setText(khatma.name());
+        if (next != null) {
+            String place =
+                    getString(
+                            daily ? R.string.day_of : R.string.night_of,
+                            next.night(),
+                            khatma.nights());
+            views.heroLabel.setText(
+                    getString(R.string.two_facts, getString(R.string.status_active), place));
+            Night verses = next.verses();
+            boolean nothing = verses == null || verses.isEmpty();
+            views.heroRange.setText(
+                    nothing
+                            ? getString(R.string.night_nothing)
+                            : words.range(current.index(), verses));
+            views.heroPray.setVisibility(nothing ? View.GONE : View.VISIBLE);
+        } else {
+            views.heroLabel.setText(R.string.status_active);
+            views.heroRange.setText(daily ? R.string.khatma_over_daily : R.string.khatma_over);
+            views.heroPray.setVisibility(View.GONE);
+        }
+        views.heroPray.setText(daily ? R.string.home_read : R.string.home_pray);
+        views.heroPray.setIconResource(daily ? R.drawable.ic_quran : R.drawable.ic_arch);
+        views.heroInfo.setOnClickListener(view -> KhatmaActivity.open(this, khatma.id()));
+        views.heroPray.setOnClickListener(view -> PrepareActivity.open(this, khatma.id()));
+    }
+
     /** A guest sees what the app does before creating an account. */
     @Override
     protected void onGuest() {
+        account = null;
+        lastKhatmas = List.of();
+        lastCurrent = null;
+        showHero(null);
+        adapter.show(List.of()); // AC-002-2: nothing of the last account stays.
         views.khatmas.setVisibility(View.GONE);
         views.tools.setVisibility(View.GONE);
         views.clear.setVisibility(View.GONE);
         Room.showBeside(views.list, views.detail, spine, false);
+        views.createBeside.setVisibility(View.GONE);
+        views.emptyArt.setVisibility(views.list.isBeside() ? View.GONE : View.VISIBLE);
         views.empty.setVisibility(View.VISIBLE);
         views.example.setVisibility(View.VISIBLE);
         views.emptyCreate.setText(R.string.sign_up_action);

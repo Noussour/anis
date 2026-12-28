@@ -4,16 +4,20 @@ import datetime
 import hashlib
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
+from follower import LETTERS, Follower, Pause, PrayerFollower, letters  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
-from schedule import night_number, schedule  # noqa: E402
+from recall import KNOWN, rate, suggest  # noqa: E402
+from schedule import LAST_NIGHT, night_number, schedule  # noqa: E402
 from search import normalize  # noqa: E402
+from stories import stories  # noqa: E402
 
 LAST = 6214
 KAABA = (21.4225241, 39.8261818)
@@ -48,12 +52,130 @@ def planner():
     return {"cases": cases, "loadChanges": changes}
 
 
+def follower():
+    """Made-up letters, never the Quran."""
+    dice = random.Random(604)
+    alphabet = sorted(LETTERS)
+
+    def word(length):
+        return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
+
+    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,)):
+        """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
+        passage = Follower(verses, common, searches, opening, parts)
+        sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
+        for part in said:
+            starts.append(len(sound) // 2 + 1)
+            sound += [(None, True)] * int(part * 4) if isinstance(part, (int, float)) else [(c, False) for c in part]
+        looks = {starts[part]: span for part, span in (looks or {}).items()}
+        steps = []
+        for step in range(1, len(sound) // 2):
+            until = 2 * step  # Four letters a second, one answer each half second
+            window = [c for c, _ in sound[max(0, until - 28):until] if c]
+            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
+            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / 2}
+            if step in (moves or {}):
+                case["move"] = passage.start(moves[step])
+                passage.move(case["move"])
+            if step in looks:
+                case["look"] = [passage.start(verse) for verse in looks[step]]
+                passage.look(*case["look"])
+            case["found"] = passage.hear(heard, case["pause"], case["now"])
+            case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
+                     "looking": passage.is_looking}
+            steps.append(case)
+        return {"verses": verses, "common": list(common), "searches": searches, "opening": opening,
+                "parts": list(parts), "steps": steps}
+
+    # A person recites, repeats a verse, stops, says something else and goes on.
+    v = [word(n) for n in (22, 9, 41, 30, 64, 18, 35, 120, 27, 50, 33, 45)]
+    v[6] = v[3][:24] + word(11)  # Two verses that begin alike
+    near = follow(v, [v[0], v[1], 0.75, v[2], 0.75, v[3], v[3], v[4], 0.75, v[5], 0.75, v[6], 15, word(90), 7.5,
+                      v[7], 0.5, v[8], 0.5, v[9], 0.5, v[10], 0.5, v[11], 3], moves={40: 1, 150: 8})
+    # A person starts on the page or not, after words that are also in verse 60 and two letters more, and goes on far away.
+    w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
+    w[90] = w[12]  # Twice, so the nearest one is the right one
+    far = follow(w, [w[60] + w[61][:2], 4, w[12], w[13], w[100], w[101], w[102], word(60), 2, w[60], w[3], w[4], 8, w[60][-20:],
+                     w[90], w[91], w[92], 3], common=[60], searches=True, looks={0: (10, 15), 12: (88, 95)})
+
+    # Prayers of four rak'at with verses in the first two. The opening is said four times. The end of the first part is
+    # heard in the first prayer, and not in the second one. In the third one, the first opening is not heard.
+    o, p = word(140), [word(n) for n in (20, 31, 26, 24, 17, 22)]
+    after = [2, word(12), 6, word(12), 8, word(12), 3]
+    prayers = [follow(p, [*first, *after, o, 1, *p[3:], *after, o, *after, o, *after], opening=o, parts=(0, 3))
+               for first in ([o, 1, *p[:3]], [o, 1, p[0], word(40)], [word(30), 6, p[0], p[1], word(15)])]
+
+    # Everyday prayers. Verses 10 to 13 and 30 to 32 are proposed, and verses 0 to 2 are the opening, which is common.
+    q = [word(18 + int(dice.random() * 30)) for _ in range(60)]
+    opening, parts = "".join(q[:3]), [(10, 14), (30, 33)]
+
+    def pray(first, second, moves=None):
+        proposed = [verse for start, end in parts for verse in q[start:end]]
+        whole = Follower(q, [0, 1, 2], True)
+        follower = PrayerFollower(Follower(proposed, opening=opening, parts=(0, 4)), whole,
+                                  [whole.start(start) for start, _ in parts])
+        sound = []
+        for part in [opening, 1, *first, 2, word(12), 8, opening, 1, *second, 3]:
+            sound += [None] * (part * 4) if isinstance(part, int) else list(part)
+        steps = []
+        for step in range(1, len(sound) // 2):
+            until = 2 * step
+            window = [c for c in sound[max(0, until - 28):until] if c]
+            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
+            case = {"heard": heard, "pause": sound[until - 1] is None, "now": step / 2}
+            if step in (moves or {}):
+                case["move"] = moves[step]
+                follower.move(moves[step])
+            case |= {"found": follower.hear(heard, case["pause"], case["now"]), "left": follower.has_left,
+                     "position": follower.current.position, "place": follower.current.place}
+            steps.append(case)
+        return {"whole": q, "common": [0, 1, 2], "parts": parts, "opening": opening, "steps": steps}
+
+    # As proposed, another surah first, another one second, and the proposed ones in the other order.
+    everyday = [pray(q[10:14], q[30:33]), pray(q[44:48], q[30:33], {130: 5}), pray(q[10:14], q[50:54], {20: 30}),
+                pray(q[30:33], q[10:14])]
+    assert [any(step["left"] for step in prayer["steps"]) for prayer in everyday] == [False, True, True, False]
+
+    pause, levels = Pause(), []
+    for i in range(140):
+        level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
+        pause.add(level)
+        levels.append([level, pause.is_pause])
+    spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
+    return {"cases": [near, far, *prayers], "prayers": everyday, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+
+
+def recalls():
+    """A person who knows nothing, then one who knows some surahs, for some days."""
+    day, dice, cases = 86400, random.Random(114), []
+
+    def add(memory, now, shown=()):
+        found = suggest(memory, now, shown)
+        cases.append({"memory": [[s, *memory[s]] for s in sorted(memory)], "now": now, "shown": list(shown),
+                      "expected": found})
+        return found
+
+    for known in ((), (1, 2), range(1, 9), range(1, 38)):
+        memory, now = {115 - n: (KNOWN, 0) for n in known}, 20000 * day
+        if known:
+            memory[67] = (KNOWN, now - 9 * day)  # A longer surah, that the person chose alone.
+        for prayer in range(14):
+            now += day // 5
+            pair = add(memory, now)
+            if prayer % 3 == 0:
+                pair = add(memory, now, pair)
+            for surah in pair:
+                step = memory.get(surah, (0, 0))[0]
+                memory[surah] = (rate(step, dice.random() < 0.7), now)
+    return {"rates": [[step, rate(step, True), rate(step, False)] for step in range(7)], "cases": cases}
+
+
 def schedules():
     m = mushaf()
     ideal = [night["end"] for night in plan(m, 0, LAST, 29, 8)]
     kept = [(n + 1, ([0] + ideal)[n], ideal[n]) for n in range(10)]
-    whole = {"start": 0, "target": LAST, "nights": 29, "rakaat": 8}
-    short = {"start": 0, "target": 292, "nights": 3, "rakaat": 8}
+    whole = {"kind": "TARAWIH", "start": 0, "target": LAST, "nights": 29, "rakaat": 8}
+    short = {"kind": "TARAWIH", "start": 0, "target": 292, "nights": 3, "rakaat": 8}
     cases = []
 
     def add(name, khatma, logs, today):
@@ -72,12 +194,41 @@ def schedules():
     add("planned nights are over, reserve night", short, [(1, 0, 90)], 4)
     add("after the thirtieth night", short, [(1, 0, 90)], 31)
     add("finished early", short, [(1, 0, 292)], 2)
+
+    # Without rak'at: each day has one part, which ends where the day ends.
+    week = {"kind": "DAILY", "start": 0, "target": LAST, "nights": 7, "rakaat": 1}
+    season = {**week, "nights": 90}
+    year = {**week, "nights": 365}
+    days = [night["end"] for night in plan(m, 0, LAST, 90, 1)]
+    read = [(n + 1, ([0] + days)[n], days[n]) for n in range(20)]
+    add("daily, first of seven days", week, [], 1)
+    add("daily, first of ninety days", season, [], 1)
+    add("daily, twenty of ninety days read", season, read, 21)
+    add("daily, five of ninety days missed", season, read, 26)
+    add("daily, day 40 of a year, nothing read", year, [], 40)
+    add("daily, the last planned day", week, [(1, 0, 900), (5, 900, 4000)], 7)
+    add("daily, after the planned days", week, [(1, 0, 900), (5, 900, 4000)], 12)
     evening = datetime.date(2027, 2, 7)
     clock = ("2027-02-07T20:30", "2027-02-08T01:15", "2027-02-08T11:59", "2027-02-08T12:00", "2027-02-06T21:00",
              "2027-03-08T21:00")
-    numbers = [{"firstEvening": evening.isoformat(), "now": now,
-                "night": night_number(evening, datetime.datetime.fromisoformat(now))} for now in clock]
-    return {"cases": cases, "nightNumbers": numbers}
+    # The end of a year, then the end of February in a leap year.
+    others = (("2027-12-30", "2028-01-01T00:40"), ("2027-12-30", "2028-01-01T12:00"), ("2028-02-28", "2028-03-01T09:00"))
+    numbers = [{"kind": kind, "firstEvening": first, "now": now,
+                "night": night_number(datetime.date.fromisoformat(first), datetime.datetime.fromisoformat(now), kind)}
+               for kind in LAST_NIGHT for first, now in [(evening.isoformat(), now) for now in clock] + list(others)]
+    # The same instant for a person who travels: the clock of the place decides.
+    instant = datetime.datetime(2027, 2, 10, 10, 30, tzinfo=datetime.timezone.utc)
+    travels = [{"kind": kind, "firstEvening": evening.isoformat(), "instant": instant.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "minutesFromUtc": minutes, "night": night_number(
+                    evening, instant.astimezone(datetime.timezone(datetime.timedelta(minutes=minutes))), kind)}
+               for kind in LAST_NIGHT for minutes in (-660, 60, 89, 90, 120, 809, 810, 840)]
+    # The first and last days of Sha'ban and Ramadan in the Umm al-Qura calendar, and ordinary days around them.
+    usual = [{"date": date, "kind": kind} for kind, dates in {
+        "DAILY": ("2026-01-19", "2026-03-20", "2026-12-24", "2027-01-08", "2027-03-09", "2027-06-15", "2028-12-16",
+                  "2029-02-14"),
+        "TARAWIH": ("2026-01-20", "2026-03-19", "2027-01-09", "2027-02-08", "2027-03-08", "2028-12-17", "2029-02-13"),
+    }.items() for date in dates]
+    return {"cases": cases, "nightNumbers": numbers, "travels": travels, "usualKinds": usual}
 
 
 def prayer():
@@ -124,13 +275,30 @@ def password():
             "iterations": rounds, "keyHex": key.hex()}
 
 
+def by_step(told):
+    """One step on each line, so that a story can be read from one day to the next."""
+    def line(value):
+        return json.dumps(value, ensure_ascii=False)
+
+    written = []
+    for story in told:
+        steps = ",\n".join("  " + line(step) for step in story["steps"])
+        head = line({key: value for key, value in story.items() if key not in ("steps", "logs")})
+        written.append(f'{head[:-1]}, "steps": [\n{steps}],\n "logs": {line(story["logs"])}}}')
+    return "[" + ",\n".join(written) + "]\n"
+
+
 def main():
     stale = []
-    for name, value in {"planner": planner(), "schedule": schedules(), "prayer": prayer(), "moon": moon(), "search": search(), "qibla": qibla(), "password": password()}.items():
+    for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(),
+                        "moon": moon(), "search": search(), "qibla": qibla(), "password": password(),
+                        "follower": follower(), "recall": recalls()}.items():
         path = SHARED / "fixtures" / f"{name}.json"
-        compact = name in ("planner", "schedule")
+        compact = name in ("planner", "schedule", "follower", "recall")
         content = json.dumps(value, ensure_ascii=False, separators=(",", ":") if compact else None,
                              indent=None if compact else 2) + "\n"
+        if name == "stories":
+            content = by_step(value)
         if not path.exists() or path.read_text(encoding="utf-8") != content:
             stale.append(path.name)
             if "--check" not in sys.argv:

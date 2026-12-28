@@ -1,0 +1,59 @@
+# Test on a real phone
+
+One page for each phone. The Simulator and Docker cannot show these things. Write what you saw, not what should happen.
+
+## Install
+
+- **Android:** `make android`, then send `android/app/build/outputs/apk/debug/app-debug.apk` to the phone and open it. Do it on an old phone (Android 8, API 26) and on a recent one.
+- **iPhone:** connect it with a cable, then `make iphone`.
+
+Phone, system version, date and tester: .......................................
+
+## 20 minutes
+
+Turn on airplane mode first, and leave it on.
+
+| | Do | You must see | ID | OK |
+|---|---|---|---|---|
+| 1 | Open the app for the first time | Arabic, no account asked, the prayer of this hour | FR-081 | |
+| 2 | Tap "Pray now" | Text, distance and surahs in one view, the notice before Start | AC-050-3 | |
+| 3 | Put the phone on a stand. Read at 1 metre, then at 2 | Every letter and dot is clear. Write the size you chose | FR-050 | |
+| 4 | Start, then go on with touches | The screen stays on. No sound, no vibration | FR-056 | |
+| 5 | Close the app in a rak'a, by swiping it away, then open it | The prayer goes on at the same place | QR-007 | |
+| 6 | Create an account, then a khatma of 29 nights | A message, then the moons of the month | FR-001, FR-010 | |
+| 7 | Log night 1 at another verse than the proposed one | The next nights change | FR-016 | |
+| 8 | Open night 1 again and delete it | A question first, then the plan of before | AC-015-2 | |
+| 9 | Create a group, add a second account, log in with it | The member cannot edit or delete | AC-007-1 | |
+| 10 | Search a surah, then a word | Results with the text of the mushaf | FR-030 | |
+| 11 | Open the qibla away from metal, then beside a laptop | The needle agrees with a mosque or a known map, then a warning | FR-070 | |
+| 12 | Compare the prayer times with the local adhan | Write the difference of each prayer, in minutes | FR-060 | |
+| 13 | Turn the phone on its side, on four screens | Nothing is cut and nothing is hidden | QR-004 | |
+| 14 | Change to English, to the light theme, then to the largest text of the system | Same | QR-004 | |
+| 15 | Turn on TalkBack or VoiceOver, go from home to Start | Every button has a name, in a logical order | QR-005 | |
+| 16 | Android: turn on the reminder, restart the phone, wait for it | The notification comes | FR-061 | |
+
+## Voice, 10 minutes
+
+Nothing is recorded: the app forgets the sound at once.
+
+| | Do | You must see | ID | OK |
+|---|---|---|---|---|
+| 17 | In the reader, turn on the microphone and recite from any page | The right page opens. Write the seconds | FR-043 | |
+| 18 | "Pray now" with the phone at 1 metre, in a normal voice | The band follows. It never jumps to a wrong verse | FR-054 | |
+| 19 | The same at 2 metres, then with a fan or a television on | Same, or it stays still. A tap still works | FR-055 | |
+| 20 | Refuse the microphone | The prayer starts with touches | AC-050-2 | |
+
+## One evening
+
+Pray one full evening of tarawih with a khatma.
+
+- Battery before: ...... % after: ...... % minutes: ...... (our limit is 25% for 90 minutes)
+- Was the phone hot? Did the screen turn off? Did a call or a message come over the text?
+- Was the estimate at the end right: rak'at and last verse?
+- What did you look for and not find?
+
+## After
+
+1. One GitHub issue for each problem: phone, steps, what you saw, a photo. **Never a photo of a person praying without asking.**
+2. Tick the column "On a phone" of [course-map.md](course-map.md) for what worked on Android.
+3. Tick A9 or I6 in [implementation-plan.md](implementation-plan.md) only when both lists above are done.

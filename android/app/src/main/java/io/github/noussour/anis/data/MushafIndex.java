@@ -1,6 +1,7 @@
 package io.github.noussour.anis.data;
 
 import io.github.noussour.anis.domain.KhatmaForm;
+import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.SearchText;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -98,9 +99,42 @@ public final class MushafIndex {
         return surahs.get(low);
     }
 
+    /**
+     * The surah that these verses fill, or null. Al-Fatiha never counts, because it belongs to
+     * every rak'a.
+     */
+    public Surah surahFilling(Night.Part verses) {
+        for (Surah surah : surahs.subList(1, surahs.size())) {
+            if (surah.part().equals(verses)) {
+                return surah;
+            }
+        }
+        return null;
+    }
+
     /** Number of this verse in its surah. */
     public int numberOf(int verse) {
         return verse - surahOf(verse).start();
+    }
+
+    /**
+     * The verses that hold the words said before a recitation, An-Nahl 98 and An-Naml 30. Hearing
+     * these words does not mean that the person recites these verses.
+     */
+    public List<Integer> saidBeforeReciting() {
+        return List.of(surahs.get(15).endOf(98), surahs.get(26).endOf(30));
+    }
+
+    /**
+     * Verses that are recited in prayer without being the ones that the person chose: Al-Fatiha,
+     * and the two above.
+     */
+    public List<Integer> saidInPrayer() {
+        List<Integer> verses = new ArrayList<>(saidBeforeReciting());
+        for (int verse = 1; verse <= surahs.get(0).end(); verse++) {
+            verses.add(verse);
+        }
+        return verses;
     }
 
     public int firstPageOf(int verse) {

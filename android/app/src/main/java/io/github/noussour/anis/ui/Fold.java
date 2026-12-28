@@ -45,11 +45,22 @@ public final class Fold {
             wanted.bottomMargin = fold.height();
         } else {
             boolean rightToLeft = parts.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            wanted.width = rightToLeft ? room.right - fold.right : fold.left - room.left;
-            wanted.setMarginEnd(fold.width());
+            // The same gap at the fold as at the edge of the window.
+            int gap = rightToLeft ? now.rightMargin : now.leftMargin;
+            int side = rightToLeft ? room.right - fold.right : fold.left - room.left;
+            wanted.width = side - 2 * gap;
+            if (rightToLeft) {
+                wanted.leftMargin = gap + fold.width();
+            } else {
+                wanted.rightMargin = gap + fold.width();
+            }
         }
         boolean inside = room.contains(fold.centerX(), fold.centerY());
-        boolean same = wanted.width == now.width && wanted.height == now.height;
+        boolean same =
+                wanted.width == now.width
+                        && wanted.height == now.height
+                        && wanted.leftMargin == now.leftMargin
+                        && wanted.rightMargin == now.rightMargin;
         if (inside && !same) {
             parts.post(() -> first.setLayoutParams(wanted));
         }
@@ -57,9 +68,9 @@ public final class Fold {
 
     /**
      * Keeps a Quran text in one half of a folded screen: the upper one, or the right one, where its
-     * lines start. {@code moved} runs before the text is laid out in its new place.
+     * lines start.
      */
-    public static void keepInOneHalf(View text, Supplier<Rect> fold, Runnable moved) {
+    public static void keepInOneHalf(View text, Supplier<Rect> fold) {
         ViewGroup.MarginLayoutParams start = (ViewGroup.MarginLayoutParams) text.getLayoutParams();
         int left = start.leftMargin;
         int bottom = start.bottomMargin;
@@ -78,7 +89,6 @@ public final class Fold {
                     now.leftMargin = fromLeft;
                     now.bottomMargin = fromBottom;
                     text.setLayoutParams(now);
-                    moved.run();
                 });
             }
         });

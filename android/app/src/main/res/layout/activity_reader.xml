@@ -25,8 +25,10 @@
             style="@style/Widget.Anis.List"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipChildren="false"
             android:fastScrollEnabled="true"
             android:listSelector="@android:color/transparent"
+            android:verticalScrollbarPosition="left"
             tools:listitem="@layout/item_verse" />
 
         <ProgressBar
@@ -35,4 +37,73 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center" />
     </FrameLayout>
+
+    <!-- What the person can do with the verse they touched. -->
+    <LinearLayout
+        android:id="@+id/ribbon_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/anis_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_5"
+        android:paddingVertical="@dimen/space_3"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_4"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ribbon_verse"
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/place" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/reader_ribbon_moves" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/stopped_here"
+            style="@style/Widget.Anis.Button.Accent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/reader_stopped_here"
+            app:icon="@drawable/ic_bookmark" />
+
+        <TextView
+            android:id="@+id/ribbon_here"
+            style="@style/Widget.Anis.Text.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="@dimen/space_2"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:text="@string/reader_ribbon_here"
+            android:textColor="@color/anis_accent_text"
+            app:drawableStartCompat="@drawable/ic_bookmark_on"
+            app:drawableTint="@color/anis_accent_text" />
+    </LinearLayout>
+
+    <!-- Until the first words are found. -->
+    <TextView
+        android:id="@+id/voice_hint"
+        style="@style/Widget.Anis.Text.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:drawablePadding="@dimen/space_2"
+        android:gravity="center_vertical"
+        android:padding="@dimen/space_4"
+        android:text="@string/reader_voice_hint"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_voice" />
 </LinearLayout>

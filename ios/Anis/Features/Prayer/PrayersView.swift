@@ -11,23 +11,24 @@ struct PrayersView: View {
 
     var body: some View {
         let clock = app.clock(preferences)
-        TwoPanes {
+        TwoPanes(scene: .town) {
             NextPrayer().onSky(hasTown: false)
         } second: {
             VStack(spacing: 0) {
                 PrayerRows()
                 if !clock.method.isVerified { unverified }
+                Button {
+                    app.prayNow()
+                } label: {
+                    row("verses.pray", .iconArch)
+                }
+                .buttonStyle(.plain)
+                Line()
                 ReminderRow()
                 NavigationLink {
                     QiblaView()
                 } label: {
-                    HStack {
-                        IconLabel("qibla.title", .iconKaaba)
-                        Spacer()
-                        Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
-                    }
-                    .frame(minHeight: 60)
-                    .contentShape(.rect)
+                    row("qibla.title", .iconKaaba)
                 }
                 .buttonStyle(.plain)
             }
@@ -46,6 +47,7 @@ struct PrayersView: View {
                 } label: {
                     IconLabel("prayers.city", .iconPlace)
                 }
+                .accessibilityIdentifier("prayers.city")
             }
         }
         .sheet(isPresented: $choosesCity) {
@@ -56,6 +58,16 @@ struct PrayersView: View {
         } message: {
             Text("about.prayers")
         }
+    }
+
+    private func row(_ title: LocalizedStringKey, _ icon: ImageResource) -> some View {
+        HStack {
+            IconLabel(title, icon)
+            Spacer()
+            Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
+        }
+        .frame(minHeight: 60)
+        .contentShape(.rect)
     }
 
     private var unverified: some View {
@@ -113,6 +125,7 @@ private struct NextPrayer: View {
 
 /// The times of today, in words.
 struct PrayerRows: View {
+    @Environment(\.pane) private var pane
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
 
@@ -127,12 +140,15 @@ struct PrayerRows: View {
                     let isNext = prayer == next.prayer && start == next.start
                     HStack(spacing: Space.x4) {
                         Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
-                        Text(prayer.name).anisText(isNext ? .heading : .body)
-                        Spacer(minLength: 0)
-                        Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        RowOrColumn(spacing: 0) {
+                            Text(prayer.name).anisText(isNext ? .heading : .body)
+                            Spacer(minLength: 0)
+                            Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
-                    .frame(minHeight: 56)
+                    .frame(minHeight: pane.lineHeight)
                     .accessibilityElement(children: .combine)
                     Line()
                 }
@@ -169,12 +185,15 @@ private struct ReminderRow: View {
             }
             Line()
         }
+        .motion(Motion.calm, value: preferences.reminds)
         .tint(Color(.anisPrimary))
         .alert("reminder.blocked", isPresented: $isBlocked) {
             Button("reminder.openSettings") {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             }
             Button("action.close", role: .cancel) {}
+        } message: {
+            Text("reminder.blockedBody")
         }
     }
 

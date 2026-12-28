@@ -22,7 +22,7 @@ enum Launch {
         guard let database = Bundle.main.url(forResource: "quran", withExtension: "db"),
             let manifest = Bundle.main.url(forResource: "manifest", withExtension: "json")
         else { throw CocoaError(.fileNoSuchFile) }
-        let folder = URL.applicationSupportDirectory
+        let folder = Storage.folder
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try Library(
             quran: QuranDatabase(database: database, manifest: manifest),
@@ -34,6 +34,7 @@ enum Launch {
 @Observable
 final class AppModel {
     let library: Library
+    private let drafts = PrayerDraftStore(Storage.defaults)
     private(set) var account: Account?
     /// A screen reloads when this changes: `.task(id: app.changes)`.
     private(set) var changes = 0
@@ -46,7 +47,7 @@ final class AppModel {
     init(library: Library, account: Account?) {
         self.library = library
         self.account = account
-        draft = Stored.draft(of: account?.id)
+        draft = drafts.read(of: account?.id)
         readingVerse = Stored.readingVerse(of: account?.id)
     }
 
@@ -57,6 +58,11 @@ final class AppModel {
 
     func pray(_ plan: KhatmaPlan) {
         tarawih = waitingDraft.map(TarawihEntry.confirm) ?? .prepare(plan)
+    }
+
+    /// The prayer of this time of the day, or a reading from any place, outside of any khatma.
+    func prayNow() {
+        tarawih = waitingDraft.map(TarawihEntry.confirm) ?? .now
     }
 
     // MARK: Data
@@ -97,7 +103,7 @@ final class AppModel {
     func updateAccount<Value: Sendable>(_ work: @escaping @Sendable (Library) throws -> Value) async throws -> Value {
         let value = try await read(work)
         account = try await read { try $0.accounts.current() }
-        draft = Stored.draft(of: account?.id)
+        draft = drafts.read(of: account?.id)
         readingVerse = Stored.readingVerse(of: account?.id)
         changes += 1
         return value
@@ -105,7 +111,10 @@ final class AppModel {
 
     func delete(_ account: Account, password: String) async throws -> AccountRepository.Deletion {
         let result = try await updateAccount { try $0.accounts.delete(account.id, password: password) }
-        if result == .deleted { Stored.forget(account.id) }
+        if result == .deleted {
+            drafts.clear(of: account.id)
+            Stored.forget(account.id)
+        }
         return result
     }
 
@@ -113,7 +122,7 @@ final class AppModel {
 
     func save(_ draft: PrayerDraft?) {
         self.draft = draft
-        Stored.save(draft, of: account?.id)
+        if let draft { drafts.save(draft, of: account?.id) } else { drafts.clear(of: account?.id) }
     }
 
     // MARK: Prayer times
@@ -137,39 +146,28 @@ final class AppModel {
 /// How the tarawih screens open: before a prayer, or to confirm the last one.
 enum TarawihEntry: Identifiable {
     case prepare(KhatmaPlan)
+    /// The prayer of this time of the day, outside of any khatma.
+    case now
     case confirm(PrayerDraft)
 
     var id: String {
         switch self {
         case .prepare(let plan): "prepare \(plan.khatma.id)"
+        case .now: "now"
         case .confirm(let draft): "confirm \(draft.started)"
         }
     }
 }
 
-/// Small values of one person, outside of the database because they change during a prayer or while reading.
+/// The place of one person in the mushaf, outside of the database because it changes while reading.
 private enum Stored {
-    private static let defaults = UserDefaults.standard
+    private static let defaults = Storage.defaults
 
-    private static func key(_ name: String, _ user: Int64?) -> String { "\(name).\(user ?? 0)" }
+    private static func key(_ user: Int64?) -> String { "readingVerse.\(user ?? 0)" }
 
-    static func draft(of user: Int64?) -> PrayerDraft? {
-        defaults.data(forKey: key("prayerDraft", user)).flatMap {
-            try? JSONDecoder().decode(PrayerDraft.self, from: $0)
-        }
-    }
+    static func readingVerse(of user: Int64?) -> Int { defaults.integer(forKey: key(user)) }
 
-    static func save(_ draft: PrayerDraft?, of user: Int64?) {
-        defaults.set(draft.flatMap { try? JSONEncoder().encode($0) }, forKey: key("prayerDraft", user))
-    }
+    static func saveReadingVerse(_ verse: Int, of user: Int64?) { defaults.set(verse, forKey: key(user)) }
 
-    static func readingVerse(of user: Int64?) -> Int { defaults.integer(forKey: key("readingVerse", user)) }
-
-    static func saveReadingVerse(_ verse: Int, of user: Int64?) {
-        defaults.set(verse, forKey: key("readingVerse", user))
-    }
-
-    static func forget(_ user: Int64) {
-        for name in ["prayerDraft", "readingVerse"] { defaults.removeObject(forKey: key(name, user)) }
-    }
+    static func forget(_ user: Int64) { defaults.removeObject(forKey: key(user)) }
 }

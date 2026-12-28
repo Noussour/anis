@@ -1,45 +1,97 @@
 package io.github.noussour.anis.ui.quran;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.os.Build;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.style.RelativeSizeSpan;
 import android.util.AttributeSet;
+import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatTextView;
+import io.github.noussour.anis.R;
 
 /**
  * Quran text that never cuts a word between two lines. At a size made for a distance, a few words
  * are wider than the phone: only those are drawn smaller, to fill one line.
  */
 public final class QuranTextView extends AppCompatTextView {
-    private CharSequence verse = "";
+    /**
+     * How far the last letter of a line can be drawn beyond the end of it, as a part of the size.
+     * Measured on this font: 0.18.
+     */
+    public static final float TAIL = 0.2f;
+
+    private final int left;
+    private final int right;
+
+    private Spanned verse = new SpannableString("");
+
+    /** What the view holds: the verse, or the verse with its widest words made smaller. */
+    private CharSequence shown = "";
+
     private int fittedRoom;
     private float fittedSize;
     private boolean fitting;
 
     public QuranTextView(Context context, AttributeSet attributes) {
         super(context, attributes);
+        left = getPaddingLeft();
+        right = getPaddingRight();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            // Android 15 breaks lines by the drawn width of the letters. With the long tails of
+            // this font, it can put two words on a line that has room for one.
+            setUseBoundsForWidth(false);
+        }
     }
 
     /** Set the font before. */
-    public void setVerse(CharSequence verse) {
-        this.verse = verse;
+    public void setVerse(CharSequence drawable) {
+        verse = QuranFont.write(drawable);
+        shown = verse;
         fittedRoom = 0;
         setText(verse);
     }
 
     @Override
     protected void onMeasure(int width, int height) {
+        // The margin of the screen has room for the tails, except at the largest sizes.
+        int margin = getResources().getDimensionPixelSize(R.dimen.space_5);
+        int side = Math.max(0, (int) Math.ceil(getTextSize() * TAIL) - margin);
+        if (getPaddingLeft() != left + side) {
+            fitting = true;
+            setPadding(left + side, getPaddingTop(), right, getPaddingBottom());
+            fitting = false;
+        }
         int room = MeasureSpec.getSize(width) - getTotalPaddingLeft() - getTotalPaddingRight();
         if (room > 0 && (room != fittedRoom || getTextSize() != fittedSize)) {
             fittedRoom = room;
             fittedSize = getTextSize();
-            fitting = true;
-            setText(fit(room));
-            fitting = false;
+            CharSequence fitted = fit(verse, getPaint(), room);
+            if (fitted != shown) { // Setting the same text again would lay it out twice.
+                shown = fitted;
+                fitting = true;
+                setText(fitted);
+                fitting = false;
+            }
         }
         super.onMeasure(width, height);
+    }
+
+    /** A text view cuts what is drawn beside its lines. Here that would be a part of a letter. */
+    @Override
+    protected void onDraw(@NonNull Canvas canvas) {
+        if (getLayout() == null) {
+            super.onDraw(canvas); // Makes the lines first.
+            return;
+        }
+        getPaint().setColor(getCurrentTextColor());
+        canvas.save();
+        canvas.translate(getTotalPaddingLeft(), getTotalPaddingTop());
+        getLayout().draw(canvas);
+        canvas.restore();
     }
 
     /** The view is already being measured when it changes its own text. */
@@ -50,20 +102,25 @@ public final class QuranTextView extends AppCompatTextView {
         }
     }
 
-    private CharSequence fit(int room) {
+    /** The verse, with each word that is wider than {@code room} drawn smaller. */
+    public static CharSequence fit(Spanned verse, TextPaint paint, int room) {
         SpannableString text = null;
+        TextPaint usualDots = new TextPaint(paint);
+        new QuranFont.UsualDots().updateMeasureState(usualDots);
         for (int start = 0; start < verse.length(); ) {
             int end = start;
             while (end < verse.length() && !Character.isWhitespace(verse.charAt(end))) {
                 end++;
             }
-            float width = getPaint().measureText(verse, start, end);
+            boolean isUsual = verse.getSpans(start, end, QuranFont.UsualDots.class).length > 0;
+            TextPaint font = isUsual ? usualDots : paint;
+            float width = font.measureText(verse, start, end);
             if (width > room) {
                 if (text == null) {
                     text = new SpannableString(verse);
                 }
                 text.setSpan(
-                        new RelativeSizeSpan(scale(start, end, room, width)),
+                        new RelativeSizeSpan(scale(verse, font, start, end, room, width)),
                         start,
                         end,
                         Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -74,13 +131,14 @@ public final class QuranTextView extends AppCompatTextView {
     }
 
     /** Each size rounds the width of its letters its own way, so the result is measured again. */
-    private float scale(int start, int end, int room, float width) {
-        TextPaint paint = new TextPaint(getPaint());
+    private static float scale(
+            CharSequence verse, TextPaint normal, int start, int end, int room, float width) {
+        TextPaint paint = new TextPaint(normal);
         float scale = (room - 1) / width;
-        paint.setTextSize(getTextSize() * scale);
+        paint.setTextSize(normal.getTextSize() * scale);
         while (paint.measureText(verse, start, end) > room - 1) {
             scale *= 0.99f;
-            paint.setTextSize(getTextSize() * scale);
+            paint.setTextSize(normal.getTextSize() * scale);
         }
         return scale;
     }

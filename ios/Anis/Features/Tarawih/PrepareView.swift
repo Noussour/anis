@@ -1,12 +1,13 @@
 import AnisCore
 import SwiftUI
 
-/// Everything is chosen here (FR-050): the size for the distance, and how the text moves.
+/// Everything is chosen here (FR-050): the verses, the size for the distance, and how the text moves.
 struct PrepareView: View {
     /// A size of 87 is readable from one metre, see docs/design-system.md.
     private static let sizePerMetre = 87.0
 
-    let plan: KhatmaPlan
+    /// Nil outside a khatma: the prayer of this time of the day, or a reading from any place (FR-058).
+    let plan: KhatmaPlan?
     let start: (PrayerDraft) -> Void
 
     @Environment(AppModel.self) private var app
@@ -14,44 +15,83 @@ struct PrepareView: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var firstVerse: Verse?
+    /// The size when the finger left the slider. The window follows it, so that the slider does not move under the finger.
+    @State private var settledSize: Double?
     @State private var isRefused = false
     @State private var explains = false
+    /// Outside a khatma: a reading from the verse that the person chooses, instead of a prayer.
+    @State private var isReading = false
+    /// The verses of the first two rak'at.
+    @State private var rakaat: [Range<Int>] = []
 
     var body: some View {
         @Bindable var preferences = preferences
         TwoPanes {
             preview
         } second: {
-            VStack(spacing: Space.x6) {
+            VStack(spacing: Space.x3) {
+                // Right under the text, because the text shows what it does.
                 distance(size: $preferences.tarawihSize)
-                HStack(alignment: .top, spacing: Space.x2) {
-                    choice(.tap, "advance.tap", .iconTap)
-                    choice(.scroll, "advance.scroll", .iconScroll)
-                    choice(.voice, "advance.voice", .iconVoice)
+                if plan == nil {
+                    Picker("verses.pray", selection: $isReading) {
+                        Text("pray.mode.prayer").tag(false)
+                        Text("pray.mode.place").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    if isReading {
+                        VersePicker(
+                            index: app.index, range: 1...app.index.verses, verse: $preferences.startVerse,
+                            opensAtEnd: false)
+                    } else {
+                        PrayerVerses(rakaat: $rakaat)
+                    }
                 }
-                if preferences.advance != .tap { speed }
-                HStack(spacing: Space.x6) {
-                    TouchZones(moves: preferences.advance != .tap)
+                if !isEveryday {
+                    RowOrColumn(alignment: .top, spacing: Space.x2) {
+                        choice(.tap, "advance.tap", .iconTap)
+                        choice(.scroll, "advance.scroll", .iconScroll)
+                        choice(.voice, "advance.voice", .iconVoice)
+                    }
+                    if preferences.advance == .scroll { speed }
+                    if isReading, preferences.advance == .voice {
+                        IconLabel("pray.anyVerse", .iconInfo)
+                            .anisText(.caption)
+                            .foregroundStyle(Color(.anisTextMuted))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                // The notice is about prayer.
+                if kind == .tarawih { notice }
+                if isEveryday {
+                    IconLabel("pray.fatiha", .iconInfo)
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                RowOrColumn(spacing: Space.x6) {
+                    TouchZones(moves: !isEveryday && preferences.advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
-                        IconLabel("tarawih.silence", .iconSilent)
+                        if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
                         IconLabel("tarawih.finishHint", .iconClose)
                     }
                     .anisText(.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                notice
             }
             .padding(.horizontal, Space.x5)
-            .padding(.vertical, Space.x5)
+            .padding(.top, Space.x3)
+            .padding(.bottom, Space.x5)
+            .motion(Motion.calm, value: [isReading, preferences.advance == .scroll])
             .readable()
         } footer: {
             Button {
-                begin()
+                Task { await begin() }
             } label: {
-                IconLabel("tarawih.start", .iconArch)
+                IconLabel("tarawih.start", kind.icon)
             }
             .buttonStyle(.accent)
-            .disabled(plan.schedule.next == nil)
+            .disabled(night == nil)
+            .accessibilityIdentifier("tarawih.start")
             .padding(.horizontal, Space.x5)
             .padding(.vertical, Space.x3)
             .background(Color(.anisBackground))
@@ -69,22 +109,49 @@ struct PrepareView: View {
                 }
             }
         }
-        .task { await load() }
-        .alert("microphone.refused", isPresented: $isRefused) { Button("action.close", role: .cancel) {} }
-        .alert("tarawih.voluntary", isPresented: $explains) {
+        .task(id: firstShown) { await load() }
+        .alert(isEveryday ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
+            if isEveryday { Button("tarawih.start") { open() }.accessibilityIdentifier("tarawih.start") }
             Button("action.close", role: .cancel) {}
         } message: {
-            Text("tarawih.notice")
+            if !isEveryday { Text("microphone.refusedBody") }
+        }
+        .alert(noticeTitle, isPresented: $explains) {
+            Button("action.close", role: .cancel) {}
+        } message: {
+            Text(plan == nil ? "verses.notice" : "tarawih.notice")
         }
     }
 
-    private var title: String {
-        plan.schedule.next?.verses.map { app.index.range($0, in: locale) } ?? ""
+    private var kind: KhatmaKind { plan?.khatma.draft.kind ?? .tarawih }
+
+    /// An everyday prayer always follows the voice.
+    private var isEveryday: Bool { plan == nil && !isReading }
+
+    /// What will be recited. Nil when there is nothing to start.
+    private var night: Night? {
+        if let plan { return plan.schedule.next?.verses.flatMap { $0.isEmpty ? nil : $0 } }
+        // A reading may go on until the end of the Quran, or anywhere else with the voice.
+        if isReading { return .chosen([], of: app.index.verses) }
+        return rakaat.isEmpty ? nil : .chosen(rakaat, of: app.index.verses)
     }
+
+    /// The verse of the preview.
+    private var firstShown: Int { isReading ? preferences.startVerse : (night?.start ?? 0) + 1 }
+
+    private var title: String {
+        plan == nil ? String(localized: "verses.pray") : night.map { app.index.range($0, in: locale) } ?? ""
+    }
+
+    private var noticeTitle: LocalizedStringKey { plan == nil ? "verses.disputed" : "tarawih.voluntary" }
 
     /// The first words, at the size of the prayer.
     private var preview: some View {
-        Preview(text: firstVerse?.drawable ?? "", size: preferences.tarawihSize)
+        Preview(
+            text: firstVerse?.drawable ?? "", size: preferences.tarawihSize,
+            settledSize: settledSize ?? preferences.tarawihSize
+        )
+        .accessibilityIdentifier("tarawih.preview")
     }
 
     private func distance(size: Binding<Double>) -> some View {
@@ -95,21 +162,28 @@ struct PrepareView: View {
             .measurement(
                 width: isArabic ? .narrow : .abbreviated, usage: .asProvided,
                 numberFormatStyle: .number.precision(.fractionLength(1))))
-        return VStack(spacing: Space.x2) {
-            Label {
-                Text("tarawih.distance \(text)")
-            } icon: {
-                Image(.iconDistance)
+        return HStack(spacing: Space.x4) {
+            Image(.iconDistance).accessibilityHidden(true)
+            Slider(value: size.whole, in: Preferences.tarawihSizes) {
+                Text("tarawih.size")
+            } onEditingChanged: { isMoving in
+                withAnimation(.easeInOut(duration: Motion.calm.seconds)) {
+                    settledSize = isMoving ? settledSize ?? size.wrappedValue : size.wrappedValue
+                }
             }
-            .anisText(.heading)
-            .contentTransition(.numericText())
-            SizeSlider(title: "tarawih.size", value: size, range: Preferences.tarawihSizes)
-                .accessibilityValue(text)
+            .tint(Color(.anisPrimary))
+            .accessibilityValue(Text("tarawih.distance \(text)"))
+            .accessibilityIdentifier("tarawih.size")
+            Text(verbatim: text)
+                .anisText(.label)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .accessibilityHidden(true)
         }
     }
 
     private var speed: some View {
-        HStack(spacing: Space.x4) {
+        RowOrColumn {
             IconLabel("advance.speed", .iconScroll).anisText(.label)
             Slider(
                 value: Binding {
@@ -117,7 +191,7 @@ struct PrepareView: View {
                 } set: {
                     preferences.speed = Int($0)
                 },
-                in: Double(SlowScroll.speeds.lowerBound)...Double(SlowScroll.speeds.upperBound), step: 1
+                in: Double(Pace.speeds.lowerBound)...Double(Pace.speeds.upperBound), step: 1
             ) {
                 Text("advance.speed")
             }
@@ -140,18 +214,19 @@ struct PrepareView: View {
         Button {
             explains = true
         } label: {
-            IconLabel("tarawih.voluntary", .iconInfo)
+            IconLabel(noticeTitle, .iconInfo)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisTextMuted))
                 .frame(maxWidth: .infinity, minHeight: Size.touch, alignment: .leading)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("tarawih.notice")
     }
 
     private func choose(_ advance: Preferences.Advance) async {
         if advance == .voice, !(await VoiceListener.ask()) {
-            preferences.advance = .scroll
+            preferences.advance = .tap
             isRefused = true
         } else {
             preferences.advance = advance
@@ -160,17 +235,23 @@ struct PrepareView: View {
 
     private func load() async {
         // The permission may have been taken back in the settings of the phone.
-        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .scroll }
-        guard let night = plan.schedule.next?.verses else { return }
-        firstVerse = try? await app.read { try $0.quran.verses(from: night.start, to: night.start + 1).first }
+        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .tap }
+        let verse = firstShown
+        firstVerse = try? await app.read { try $0.quran.verses(from: verse - 1, to: verse).first }
     }
 
-    private func begin() {
-        guard let next = plan.schedule.next, let night = next.verses, !night.isEmpty else { return }
-        start(
-            PrayerDraft(
-                khatmaID: plan.khatma.isExample ? nil : plan.khatma.id, nightNumber: next.night, night: night,
-                started: .now))
+    /// The microphone is asked for when it is needed. Without it, a tap still turns the pages.
+    private func begin() async {
+        if isEveryday, !(await VoiceListener.ask()) { isRefused = true } else { open() }
+    }
+
+    private func open() {
+        guard let night else { return }
+        let khatma = plan.flatMap { $0.khatma.isExample ? nil : $0.khatma.id }
+        var draft = PrayerDraft(
+            khatmaID: khatma, nightNumber: plan?.schedule.next?.night ?? 0, night: night, started: .now)
+        if isReading { draft.move(toRow: preferences.startVerse - 1, rakaat: 0, at: .now) }
+        start(draft)
     }
 }
 
@@ -178,10 +259,17 @@ struct PrepareView: View {
 private struct Preview: View {
     let text: String
     let size: Double
+    let settledSize: Double
     @Environment(\.pane) private var pane
 
+    /// The lowest mark of a first line is at 1.76 times the size, measured on every verse.
+    private static let line = 1.8
+
     private var height: CGFloat? {
-        pane.isBeside || pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
+        pane.isBeside
+            ? pane.height.map { max(0, $0 - 2 * Space.x3) }
+            : pane.isShort
+                ? pane.height : max(settledSize * Self.line, ((pane.height ?? 0) * 0.21).clamped(to: 148...300))
     }
 
     var body: some View {
@@ -199,7 +287,8 @@ private struct Preview: View {
                         .environment(\.layoutDirection, .rightToLeft)
                 }
             }
-            .clipped()
+            .clipShape(.rect(cornerRadius: pane.isBeside ? Radius.card : 0))
+            .padding(pane.isBeside ? Space.x3 : 0)
             .accessibilityElement(children: .combine)
     }
 }
@@ -207,6 +296,7 @@ private struct Preview: View {
 /// The screen as two halves: what a tap does on each of them.
 private struct TouchZones: View {
     let moves: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -217,7 +307,8 @@ private struct TouchZones: View {
                 .foregroundStyle(Color(.anisText))
                 .background(Color(.anisSurfaceTint))
         }
-        .frame(width: 104, height: 168)
+        // Large words need the whole width.
+        .frame(width: typeSize.isAccessibilitySize ? nil : 104, height: typeSize.isAccessibilitySize ? nil : 168)
         .clipShape(.rect(cornerRadius: Radius.card))
         .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color(.anisOutlineStrong), lineWidth: 2) }
         .accessibilityElement(children: .combine)
@@ -228,6 +319,7 @@ private struct TouchZones: View {
             Image(icon).rotationEffect(.degrees(isTurned ? 180 : 0))
             Text(title).anisText(.caption).minimumScaleFactor(0.6).lineLimit(1)
         }
+        .padding(.vertical, typeSize.isAccessibilitySize ? Space.x3 : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

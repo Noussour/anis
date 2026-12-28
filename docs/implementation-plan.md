@@ -23,7 +23,20 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A7 Prayer times and qibla.** FR-060, FR-061, FR-070. Table layout, compass sensor, reminder restored by a `BroadcastReceiver`
 - [x] **A8 Tarawih screen.** FR-050 to FR-053, FR-056, FR-057, without voice following
 - [x] **A10 Every size.** Phones on their side, tablets, foldables, keyboard. Drawn in Docker, not yet seen on a real tablet
-- [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
+- [x] **A11 Pray with any verses.** FR-058. Drawn in Docker, not yet seen on a phone
+- [x] **A12 Everyday prayer.** FR-058 again: the prayer of the hour, two surahs, Al-Fatiha, what is known by heart ([everyday-prayer.md](everyday-prayer.md)). Drawn in Docker, not yet seen on a phone
+- [x] **A13 Home starts with the prayer.** FR-081: the prayer of the hour first, the khatma second, tarawih first in its night ([problem.md](problem.md)). Drawn in Docker, not yet seen on a phone
+- [x] **A14 One ribbon.** FR-041: the place where reading stopped, and home continues from it. Drawn in Docker, not yet seen on a phone
+- [x] **A15 One scene on its side.** The night fills the window, with a panel for lists, forms and details, on phones, tablets and foldables. Drawn in Docker, not yet seen on a phone
+- [x] **A16 The sky follows the prayer.** AC-081-7: dawn, day, dusk and night on home. Drawn in Docker, not yet seen on a phone
+- [x] **A17 Before a prayer, one view.** AC-050-3 and AC-050-4: the distance under the text, then the surahs, then the notice. Drawn in Docker, not yet seen on a phone
+- [x] **A18 Khatma next nights.** AC-012-1: "Log it" beside the night, and the next two nights listed under it with their verses and day. Drawn in Docker, not yet seen on a phone
+- [x] **A19 Khatmas hero header.** AC-011-1: active khatma in the night sky at the top of the list with its gold action, remaining khatmas below. Drawn in Docker, not yet seen on a phone
+- [x] **A20 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Drawn in Docker, not yet seen on a phone
+- [x] **A21 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Drawn in Docker, not yet seen on a tablet
+- [x] **A22 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Drawn in Docker, not yet seen on a phone
+- [x] **A23 Large text.** QR-004: every main screen drawn with text at 200%, in both languages. `LargeTextTest` fails when a word is cut
+- [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)
 
@@ -35,13 +48,30 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I4 Prayer times and qibla.** FR-060, FR-061, FR-070
 - [x] **I5 Accounts and groups.** FR-001 to FR-007, FR-020, FR-021
 - [x] **I7 Every size.** iPad and iPhone Duo, closed, half open and open. Looked at in the Simulator
+- [x] **I8 Pray with any verses.** FR-058
+- [x] **I9 Everyday prayer.** FR-058 again. Tried in the Simulator with the voice of a computer
+- [x] **I10 Home starts with the prayer.** FR-081. Tried in the Simulator
+- [x] **I11 One ribbon.** FR-041. Tried in the Simulator
+- [x] **I12 One scene on its side.** The night fills the window, with a panel for lists, forms and details. Tried in the Simulator on a large iPhone, not on an iPad
+- [x] **I13 The sky follows the prayer.** AC-081-7: dawn, day, dusk and night on home. Tried in the Simulator
+- [x] **I14 Before a prayer, one view.** AC-050-3 and AC-050-4: the distance under the text, then the surahs, then the notice. Tried in the Simulator
+- [x] **I15 Khatma next nights.** AC-012-1: "Log it" beside the night, and the next two nights listed under it with their verses and day. Tried in the Simulator
+- [x] **I16 Khatmas hero header.** AC-011-1: active khatma in the night sky at the top of the list with its gold action, remaining khatmas below. Tried in the Simulator
+- [x] **I17 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Tried in the Simulator
+- [x] **I18 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Tried in the Simulator on a 13-inch iPad, both ways
+- [x] **I19 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Tried in the Simulator
+- [x] **I20 Large text and a test that taps.** QR-004: no word cut at the largest text size, and the whole app used like a person by `make test-ios-screens`. Tried in the Simulator, in both languages
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)
 
 Read [voice-following.md](voice-following.md) first.
 
-- [ ] **V1** Record the test set, with consent. Ready: [guide](voice/recording-guide.md), form, measuring tool. Waiting for the [legal check](voice/legal-check.md) and the people
-- [ ] **V2** Replay it from files through sherpa-onnx and measure. Needs the approvals in [before-v2.md](voice/before-v2.md)
-- [ ] **V3** Go or no-go on 17 January 2027
-- [ ] **V4** FR-054 and FR-055 on iPhone
+- [x] **V1** Measure on published recordings, from files
+- [x] **V2** FR-054 and FR-055 in both apps
+- [x] **V6** FR-043 in both apps. Tried with recordings in the iPhone Simulator, not yet with a voice on a phone
+- [x] **V7** The voice is found anywhere in the Quran, in both readers. Measured on recordings, not yet with a voice on a phone
+- [x] **V8** Al-Fatiha shows the next surah in an everyday prayer. Tried with letters and the voice of a computer
+- [ ] **V3** Record our own test set at 1 and 2 metres, with consent, and measure again. Ready: [guide](voice/recording-guide.md), form, measuring tool. Waiting for the [legal check](voice/legal-check.md) and the people
+- [ ] **V4** One hour on a real iPhone and a real Android phone
+- [ ] **V5** Go or no-go on 17 January 2027

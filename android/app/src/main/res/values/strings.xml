@@ -28,6 +28,8 @@
     <string name="percent">%1$d٪</string>
     <string name="night_of">الليلة %1$d من %2$d</string>
     <string name="night">الليلة %1$d</string>
+    <string name="day_of">اليوم %1$d من %2$d</string>
+    <string name="day">اليوم %1$d</string>
 
     <!-- Form problems -->
     <string name="problem_required">هذا الحقل مطلوب</string>
@@ -36,20 +38,22 @@
     <string name="problem_short_password">8 أحرف على الأقل</string>
     <string name="problem_different_passwords">كلمتا السرّ غير متطابقتين</string>
     <string name="problem_bad_nights">من 1 إلى 30 ليلة</string>
+    <string name="problem_bad_days">من 1 إلى 366 يومًا</string>
     <string name="problem_nights_already_recited">سجّلت ليالي أكثر من هذا العدد</string>
+    <string name="problem_days_already_read">سجّلت أيامًا أكثر من هذا العدد</string>
     <string name="problem_bad_rakaat">عدد زوجي من 2 إلى 40</string>
     <string name="problem_no_group">اختر مجموعة تقودها</string>
     <string name="problem_empty_range">يجب أن تأتي النهاية بعد البداية</string>
     <string name="problem_range_already_recited">تلوت أبعد من هذه النهاية</string>
     <string name="problem_bad_verse">لا توجد آية بهذا الرقم في هذه السورة</string>
-    <string name="problem_before_night_start">هذا الموضع قبل بداية الليلة</string>
-    <string name="problem_after_limit">هذا الموضع بعد نهاية الليلة التالية أو الختمة</string>
+    <string name="problem_before_night_start">هذا الموضع قبل البداية</string>
+    <string name="problem_after_limit">هذا الموضع بعد نهاية ما سُجّل بعده أو بعد نهاية الختمة</string>
     <string name="problem_bad_minutes">من 0 إلى 600 دقيقة</string>
     <string name="problem_email_taken">يوجد حساب بهذا البريد على هذا الجهاز</string>
     <string name="problem_wrong_password">كلمة السرّ غير صحيحة</string>
 
     <!-- Start -->
-    <string name="welcome_title">اختم القرآن في رمضان</string>
+    <string name="welcome_title">السورة أمامك وأنت تصلّي</string>
     <string name="welcome_start">ابدأ</string>
     <string name="welcome_login">لديّ حساب</string>
 
@@ -57,9 +61,9 @@
     <string name="login_title">تسجيل الدخول</string>
     <string name="login_action">تسجيل الدخول</string>
     <string name="login_wrong">البريد أو كلمة السرّ غير صحيحة</string>
-    <string name="login_no_account">إنشاء حساب جديد</string>
+    <string name="login_no_account">إنشاء حساب</string>
     <string name="login_done">أهلًا %1$s</string>
-    <string name="sign_up_title">حساب جديد</string>
+    <string name="sign_up_title">إنشاء حساب</string>
     <string name="sign_up_body">يبقى على هذا الجهاز. لا يمكن استعادة كلمة السرّ.</string>
     <string name="sign_up_action">إنشاء حساب</string>
     <string name="sign_up_done">أُنشئ حسابك</string>
@@ -78,7 +82,6 @@
     <string name="school_hanbali">حنبلي</string>
 
     <!-- Profile -->
-    <string name="profile_title">حسابي</string>
     <string name="profile_edit">معلوماتي</string>
     <string name="profile_password">تغيير كلمة السرّ</string>
     <string name="profile_logout">تسجيل الخروج</string>
@@ -89,7 +92,7 @@
     <string name="password_action">تغيير كلمة السرّ</string>
     <string name="password_done">تغيّرت كلمة السرّ</string>
     <string name="delete_account_title">حذف الحساب؟</string>
-    <string name="delete_account_body">ستُحذف ختماتك ولياليك نهائيًا. أدخل كلمة السرّ للتأكيد.</string>
+    <string name="delete_account_body">ستُحذف ختماتك وكل ما سجّلته نهائيًا. أدخل كلمة السرّ للتأكيد.</string>
     <string name="delete_account_done">حُذف حسابك وكل بياناته</string>
     <string name="delete_account_leader_title">أنت تقود مجموعة</string>
     <string name="delete_account_leader_body">سلّم قيادة مجموعاتك أو احذفها أولًا.</string>
@@ -104,7 +107,6 @@
     <string name="plan_title">خطة الختم</string>
 
     <!-- Khatmas -->
-    <string name="khatmas_title">ختماتي</string>
     <string name="khatmas_new">ختمة جديدة</string>
     <string name="khatmas_clear">مسح البحث والتصفية</string>
     <string name="khatmas_search">الاسم أو التاريخ أو العضو</string>
@@ -131,19 +133,24 @@
     <string name="khatma_resume">استئناف</string>
     <string name="khatma_share">مشاركة الخطة</string>
     <string name="khatma_deleted">حُذفت الختمة</string>
-    <string name="khatma_delete_title">حذف «%1$s» وكل لياليها نهائيًا؟</string>
-    <string name="khatma_delete_body">ستُحذف الخطة وكل الليالي المسجّلة نهائيًا.</string>
-    <string name="khatma_log">تسجيل هذه الليلة</string>
+    <string name="khatma_delete_title">حذف «%1$s» نهائيًا؟</string>
+    <string name="khatma_delete_body">ستُحذف الخطة وكل ما سُجّل فيها نهائيًا.</string>
+    <string name="khatma_log">تسجيل ما تلوته</string>
     <string name="night_nothing">لا شيء مخطّط</string>
-    <string name="night_state_recited">مسجّلة</string>
+    <string name="night_state_recited">تمّ التسجيل</string>
     <string name="night_state_next">الليلة القادمة</string>
+    <string name="day_state_next">اليوم القادم</string>
 
     <!-- Khatma form -->
     <string name="khatma_form_new">ختمة جديدة</string>
     <string name="khatma_default_name">ختمة رمضان</string>
+    <string name="khatma_default_name_daily">ختمتي</string>
+    <string name="khatma_kind_daily">كل يوم</string>
+    <string name="khatma_kind_tarawih">التراويح</string>
     <string name="khatma_name">اسم الختمة</string>
     <string name="khatma_group">المجموعة</string>
     <string name="khatma_nights">الليالي</string>
+    <string name="khatma_days">الأيام</string>
     <string name="khatma_rakaat">الركعات</string>
     <string name="khatma_from">من سورة</string>
     <string name="khatma_to">إلى نهاية سورة</string>
@@ -156,15 +163,27 @@
     <string name="night_surah">السورة</string>
     <string name="night_verse">الآية</string>
     <string name="night_minutes">المدّة</string>
-    <string name="night_save">حفظ الليلة</string>
-    <string name="night_saved">حُفظت الليلة</string>
+    <string name="night_saved">تمّ الحفظ</string>
+    <string name="night_deleted">تمّ الحذف</string>
+    <string name="night_delete_title">حذف ما سجّلته؟</string>
+    <string name="night_delete_body">تُحسب الخطة من جديد.</string>
     <string name="rakaa">الركعة %1$d</string>
 
     <!-- Groups -->
     <string name="groups_title">المجموعات</string>
     <string name="groups_new">مجموعة جديدة</string>
     <string name="groups_empty_title">اختموا معًا</string>
-    <string name="group_people">الأشخاص: %1$d</string>
+    <string name="group_role_leader">أنت قائدها</string>
+    <string name="group_role_member">عضو</string>
+    <plurals name="group_members">
+        <item quantity="zero">لا أعضاء</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%1$d أعضاء</item>
+        <item quantity="many">%1$d عضوًا</item>
+        <item quantity="other">%1$d عضو</item>
+    </plurals>
+    <string name="group_more_members">\u200E+%1$d</string>
     <string name="group_name">اسم المجموعة</string>
     <string name="group_create">إنشاء المجموعة</string>
     <string name="group_created">أُنشئت المجموعة</string>
@@ -177,7 +196,7 @@
     <string name="group_already_member">هذا الشخص في المجموعة</string>
     <string name="group_delete">حذف المجموعة</string>
     <string name="group_delete_title">حذف «%1$s»؟</string>
-    <string name="group_delete_body">ستُحذف ختمات المجموعة ولياليها نهائيًا.</string>
+    <string name="group_delete_body">ستُحذف ختمات المجموعة وكل ما سُجّل فيها نهائيًا.</string>
     <string name="group_deleted">حُذفت المجموعة</string>
     <string name="group_leave">مغادرة المجموعة</string>
     <string name="group_leave_title">مغادرة «%1$s»؟</string>
@@ -194,6 +213,7 @@
 
     <!-- Shared plan -->
     <string name="share_night">الليلة %1$d، %2$s: %3$s</string>
+    <string name="share_day">اليوم %1$d، %2$s: %3$s</string>
     <string name="share_footer">رواية ورش عن نافع. من تطبيق أنيس.</string>
 
     <!-- Settings -->
@@ -205,7 +225,7 @@
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="language_system">مثل الجهاز</string>
-    <string name="settings_reading_size">حجم خطّ المصحف</string>
+    <string name="settings_reading_size">حجم نصّ المصحف</string>
     <string name="settings_about">عن أنيس</string>
     <string name="settings_about_rulings">أنيس مساعد على القراءة، ولا يعطي حكمًا شرعيًّا.</string>
 
@@ -214,6 +234,14 @@
     <string name="quran_search">سورة أو آية 2:255 أو صفحة أو كلمة</string>
     <string name="reader_title">القراءة</string>
     <string name="reader_size">حجم النصّ</string>
+    <string name="reader_voice">متابعة صوتي</string>
+    <string name="reader_voice_stop">إيقاف متابعة صوتي</string>
+    <string name="reader_voice_hint">اقرأ من أي آية في المصحف</string>
+    <string name="reader_ribbon">موضع توقفي</string>
+    <string name="reader_stopped_here">توقفتُ هنا</string>
+    <string name="reader_ribbon_here">العلامة هنا</string>
+    <string name="reader_ribbon_moves">المس آية أخرى لاختيارها</string>
+    <string name="reader_voice_refused">يمكنك السماح به من إعدادات الجهاز.</string>
     <string name="reader_surah">سورة %1$s</string>
 
     <!-- Home tiles -->
@@ -235,9 +263,9 @@
     <string name="reminder_blocked_title">الإشعارات مغلقة</string>
     <string name="reminder_blocked_body">اسمح لأنيس بالإشعارات في إعدادات الجهاز ليصل التذكير.</string>
     <string name="reminder_open_settings">فتح الإعدادات</string>
-    <string name="reminder_channel">تذكير التراويح</string>
+    <string name="reminder_channel">تذكير قبل العشاء</string>
     <string name="reminder_notification_title">العشاء حوالي %1$s</string>
-    <string name="reminder_notification_body">افتح أنيس لترى موضع هذه الليلة.</string>
+    <string name="reminder_notification_body">افتح أنيس لترى أين توقّفت.</string>
 
     <!-- Qibla -->
     <string name="qibla_title">القبلة</string>
@@ -248,19 +276,21 @@
     <string name="qibla_no_compass">لا بوصلة في هذا الجهاز. أعلى الرسم هو الشمال.</string>
 
     <!-- Tarawih: before -->
-    <string name="tarawih_title">الاستعداد للتراويح</string>
-    <string name="tarawih_mode">التراويح</string>
+    <string name="tarawih_title">الاستعداد</string>
+    <string name="tarawih_mode">التلاوة</string>
     <string name="tarawih_size">حجم النصّ</string>
     <string name="advance_tap">باللمس</string>
-    <string name="advance_scroll">تمرير بطيء</string>
+    <string name="advance_scroll">بوتيرة ثابتة</string>
     <string name="advance_speed">السرعة</string>
     <string name="microphone_refused_title">الميكروفون غير متاح</string>
-    <string name="microphone_refused_body">اخترنا التمرير البطيء. يمكنك السماح به من إعدادات الجهاز.</string>
+    <string name="microphone_refused_body">اخترنا التقدّم باللمس. يمكنك السماح به من إعدادات الجهاز.</string>
     <string name="tarawih_silence">اضبط الجهاز على الصامت</string>
     <string name="tarawih_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة. هذا الوضع لصلاة النافلة كالتراويح. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
     <string name="tarawih_start">ابدأ</string>
 
     <!-- Tarawih: during -->
+    <string name="prayer_progress">ما قُرئ من الركعة</string>
+    <string name="reading_progress">ما قُرئ من القراءة</string>
     <string name="prayer_rakaa">الركعة %1$d من %2$d</string>
     <string name="prayer_stop">نهاية الركعة %1$d</string>
 
@@ -269,28 +299,55 @@
     <string name="summary_last_verse">آخر آية تلوتها</string>
     <string name="summary_back">العودة إلى النصّ</string>
     <string name="summary_discard">لا تحفظ</string>
-    <string name="summary_discard_title">ترك هذه الليلة دون حفظ؟</string>
+    <string name="summary_discard_title">الخروج دون حفظ؟</string>
     <string name="summary_discard_body">تبقى خطتك كما كانت.</string>
-    <string name="summary_guest">صلاة من الخطة المثال، فلا تُحفظ.</string>
-    <string name="summary_done">إنهاء</string>
+    <string name="summary_gone_title">لم تعد هذه الختمة موجودة</string>
+    <string name="summary_gone_body">حُذفت، أو لم يعد هذا الحساب في مجموعتها. لا يمكن حفظ هذه الصلاة.</string>
+    <string name="summary_guest">هذه من الخطة المثال، فلا تُحفظ.</string>
+    <string name="summary_done">تم</string>
     <string name="prayer_forward">تقدّم</string>
     <string name="prayer_back">رجوع</string>
-    <string name="rakaat_count">الركعات: %1$d</string>
-    <string name="home_read">القراءة</string>
-    <string name="home_month">ليالي الشهر</string>
+    <plurals name="rakaat_count">
+        <item quantity="zero">لا ركعات</item>
+        <item quantity="one">ركعة واحدة</item>
+        <item quantity="two">ركعتان</item>
+        <item quantity="few">%1$d ركعات</item>
+        <item quantity="many">%1$d ركعة</item>
+        <item quantity="other">%1$d ركعة</item>
+    </plurals>
+    <string name="home_read">اقرأ</string>
+    <string name="home_continue">تابع</string>
+    <string name="home_stopped">حيث توقفت · الصفحة %1$d</string>
+    <string name="home_month">خطتي</string>
+    <string name="home_known">حفظي</string>
     <string name="home_waiting">صلاة لم تُسجَّل بعد</string>
+    <string name="home_waiting_daily">قراءة لم تُسجَّل بعد</string>
     <string name="home_confirm">تأكيد</string>
     <string name="khatmas_first">ابدأ ختمتك الأولى</string>
     <string name="khatma_over">انتهت الليالي المخطّطة</string>
+    <string name="khatma_over_daily">انتهت الأيام المخطّطة</string>
     <string name="from_to">%1$s – %2$s</string>
     <string name="night_pages">الصفحات %1$s</string>
     <string name="less">%1$s: أقل</string>
     <string name="more">%1$s: أكثر</string>
     <string name="night_log">تسجيل</string>
-    <string name="night_state_missed">لم تُسجَّل</string>
+    <string name="nights_after">بعد ذلك</string>
+    <string name="night_state_missed">دون تسجيل</string>
     <string name="night_state_later">لاحقًا</string>
     <string name="khatma_load">%1$s كل ليلة</string>
     <string name="khatma_alone">لي وحدي</string>
+    <string name="days_shown">الأيام %1$s</string>
+    <string name="days_before">الأيام السابقة</string>
+    <string name="days_after">الأيام التالية</string>
+    <plurals name="khatma_pages_daily">
+        <item quantity="zero">أقل من صفحة كل يوم</item>
+        <item quantity="one">صفحة تقريبًا كل يوم</item>
+        <item quantity="two">صفحتان تقريبًا كل يوم</item>
+        <item quantity="few">%1$d صفحات تقريبًا كل يوم</item>
+        <item quantity="many">%1$d صفحة تقريبًا كل يوم</item>
+        <item quantity="other">%1$d صفحة تقريبًا كل يوم</item>
+    </plurals>
+    <string name="khatma_first_evening">البداية</string>
     <plurals name="khatma_pages">
         <item quantity="zero">أقل من صفحة كل ليلة</item>
         <item quantity="one">صفحة تقريبًا كل ليلة</item>
@@ -303,7 +360,7 @@
     <string name="part_of">%1$s من %2$s</string>
     <string name="advance_voice">بالصوت</string>
     <string name="tarawih_distance">يُقرأ من %1$s</string>
-    <string name="tarawih_finish">إنهاء الصلاة</string>
+    <string name="tarawih_finish">إنهاء</string>
     <string name="tarawih_finish_hint">للإنهاء، في أعلى الشاشة</string>
     <string name="tarawih_voluntary">لصلاة النافلة فقط</string>
     <string name="zone_play">ابدأ</string>
@@ -314,4 +371,30 @@
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>
+
+    <!-- A prayer with chosen verses -->
+    <string name="verses_pray">صلِّ الآن</string>
+    <string name="pray_mode_prayer">الصلاة</string>
+    <string name="pray_mode_place">من موضع أختاره</string>
+    <string name="pray_which">أيّ صلاة؟</string>
+    <string name="pray_voluntary">نافلة</string>
+    <string name="pray_quiet">القراءة في الظهر والعصر سرّية، وقد لا يسمعها الهاتف. المس النصف الأسفل من الشاشة للمتابعة.</string>
+    <string name="pray_fatiha">تُقرأ الفاتحة في كل ركعة، ويبقى النصّ على السورة التي تليها.</string>
+    <string name="pray_learn">للحفظ</string>
+    <string name="pray_review">للمراجعة</string>
+    <string name="pray_others">سور أخرى</string>
+    <string name="pray_known">ما أحفظه</string>
+    <string name="pray_known_why">حدّد السور التي تحفظها. تعود للمراجعة من حين إلى آخر، ومع كل واحدة سورة جديدة للحفظ.</string>
+    <string name="pray_any_verse">اقرأ من هنا أو من أيّ موضع آخر، والنصّ يتبعك.</string>
+    <string name="pray_microphone_refused">الميكروفون غير متاح. المس النصف الأسفل من الشاشة لتتقدّم.</string>
+    <string name="recall_question">كيف قرأت؟</string>
+    <string name="recall_by_heart">من حفظي</string>
+    <string name="recall_with_text">بالنظر إلى النصّ</string>
+    <string name="recall_why">بهذا نقترح سور صلواتك القادمة. يبقى الجواب في هاتفك، ويمكنك تركه.</string>
+    <string name="verses_next">ستبدأ القراءة القادمة من %1$s.</string>
+    <string name="verses_from">من</string>
+    <string name="verses_to">إلى</string>
+    <string name="verses_not_saved">هذه الصلاة خارج الختمة، فلا يُسجَّل منها شيء.</string>
+    <string name="verses_disputed">اختلف العلماء في القراءة من الشاشة في الصلاة</string>
+    <string name="verses_notice">اختلف العلماء في القراءة من المصحف أو الشاشة أثناء الصلاة، وتختلف أقوالهم بين الفريضة والنافلة. أنيس مساعد على القراءة ولا يعطي حكمًا شرعيًّا. اسأل عالمًا تثق به.</string>
 </resources>

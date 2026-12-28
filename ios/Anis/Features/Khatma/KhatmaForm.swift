@@ -14,42 +14,58 @@ struct KhatmaForm: View {
     @State private var groups: [KhatmaGroup] = []
     @State private var logs: [NightLog] = []
     @State private var failed = false
+    @ScaledMetric(relativeTo: .footnote) private var lengthWidth: CGFloat = 92
 
     init(khatma: Khatma?) {
         self.khatma = khatma
         draft =
-            khatma?.draft ?? KhatmaDraft(name: String(localized: "khatma.defaultName"), firstEvening: .today, target: 0)
+            khatma?.draft
+            ?? KhatmaDraft(
+                name: KhatmaKind.usualToday.defaultName, kind: .usualToday, firstEvening: KhatmaKind.usualToday.today,
+                target: 0)
     }
 
     var body: some View {
         NavigationStack {
-            AnisForm {
-                Section {
-                    TextField("khatma.name", text: $draft.name)
-                    problem(.name)
-                    if khatma == nil, !groups.isEmpty { groupPicker }
-                }
-                Section {
-                    DatePicker(selection: firstEvening, displayedComponents: .date) {
-                        IconLabel("khatma.firstEvening", .iconCalendar)
+            SceneList { _ in
+                AnisForm {
+                    // What was recited belongs to its kind.
+                    if logs.isEmpty { kinds }
+                    Section {
+                        TextField("khatma.name", text: $draft.name)
+                        problem(.name)
+                        if khatma == nil, !groups.isEmpty { groupPicker }
                     }
-                    .environment(\.timeZone, .gmt)
-                    stepper("khatma.nights", .iconMoon, $draft.nights, KhatmaDraft.nightRange, step: 1)
-                    problem(.nights)
-                    stepper("khatma.rakaat", .iconArch, $draft.rakaat, KhatmaDraft.rakaatRange, step: 2)
+                    Section {
+                        DatePicker(selection: firstEvening, displayedComponents: .date) {
+                            IconLabel("khatma.firstEvening", .iconCalendar)
+                        }
+                        .environment(\.timeZone, .gmt)
+                        if draft.kind == .daily {
+                            lengths
+                            stepper("khatma.days", .iconSun, $draft.nights, draft.kind.nightRange, step: 1)
+                            problem(.nights)
+                        } else {
+                            stepper("khatma.nights", .iconMoon, $draft.nights, draft.kind.nightRange, step: 1)
+                            problem(.nights)
+                            stepper("khatma.rakaat", .iconArch, $draft.rakaat, draft.kind.rakaatRange, step: 2)
+                        }
+                    }
+                    Section {
+                        if logs.isEmpty { surahPicker("khatma.from", $fromSurah) }
+                        surahPicker("khatma.to", $toSurah)
+                        problem(.range)
+                    } footer: {
+                        if let pages { Text(draft.kind.pagesEach(pages)).anisText(.caption) }
+                    }
+                    Section {
+                        TextField(
+                            "khatma.note", text: $draft.note,
+                            prompt: Text("khatma.note").foregroundStyle(Color(.anisTextMuted)), axis: .vertical)
+                    }
                 }
-                Section {
-                    if logs.isEmpty { surahPicker("khatma.from", $fromSurah) }
-                    surahPicker("khatma.to", $toSurah)
-                    problem(.range)
-                } footer: {
-                    if let pages { Text("khatma.pagesEachNight \(pages)").anisText(.caption) }
-                }
-                Section {
-                    TextField(
-                        "khatma.note", text: $draft.note,
-                        prompt: Text("khatma.note").foregroundStyle(Color(.anisTextMuted)), axis: .vertical)
-                }
+            } picture: {
+                Image(.artEmptyKhatma).resizable().scaledToFit().frame(height: 200).starry(210)
             }
             .navigationTitle(khatma == nil ? "khatmas.new" : "action.edit")
             .navigationBarTitleDisplayMode(.inline)
@@ -61,16 +77,88 @@ struct KhatmaForm: View {
         .failureAlert($failed)
     }
 
-    private var problems: [KhatmaDraft.Field: Problem] { draft.problems(logs: logs) }
+    private var problems: [KhatmaDraft.Field: Problem] {
+        draft.problems(logs: logs, savedNights: khatma?.draft.nights)
+    }
 
     @ViewBuilder private func problem(_ field: KhatmaDraft.Field) -> some View {
-        if let problem = problems[field] { ProblemText(problem: problem) }
+        if let problem = problems[field] { ProblemText(problem: problem, kind: draft.kind) }
     }
 
     private var pages: Int? {
         guard draft.target > draft.start else { return nil }
-        let count = app.index.lastPage(ofVerse: draft.target) - app.index.firstPage(ofVerse: draft.start + 1) + 1
-        return (count + draft.nights - 1) / draft.nights
+        return app.index.pagesEach(from: draft.start, to: draft.target, parts: draft.nights)
+    }
+
+    /// The first choice, because it decides the others.
+    private var kinds: some View {
+        Section {
+            RowOrColumn(alignment: .top, spacing: Space.x2) {
+                ForEach(KhatmaKind.allCases, id: \.self) { kind in
+                    Button {
+                        choose(kind)
+                    } label: {
+                        TileLabel(kind.name, kind.icon, isSelected: draft.kind == kind)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("form.kind.\(kind.rawValue)")
+                }
+            }
+            .listRowBackground(Color.clear)
+        }
+        .sensoryFeedback(.selection, trigger: draft.kind)
+    }
+
+    /// What the person already wrote stays. Only values that were proposed change.
+    private func choose(_ kind: KhatmaKind) {
+        guard kind != draft.kind else { return }
+        if draft.name == draft.kind.defaultName { draft.name = kind.defaultName }
+        if draft.firstEvening == draft.kind.today { draft.firstEvening = kind.today }
+        draft.change(to: kind)
+    }
+
+    /// The usual lengths of a daily khatma. The stepper below gives any other one.
+    private var lengths: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: lengthWidth), spacing: Space.x2)], spacing: Space.x2) {
+            ForEach(Self.usualLengths, id: \.days) { length in
+                let isSelected = draft.nights == length.days
+                Button {
+                    draft.nights = length.days
+                } label: {
+                    Text(verbatim: name(of: length.parts))
+                        .anisText(.caption)
+                        .lineLimit(1)
+                        .foregroundStyle(isSelected ? Color(.anisOnPrimary) : Color(.anisText))
+                        .frame(maxWidth: .infinity, minHeight: Size.touch)
+                        .background(isSelected ? Color(.anisPrimary) : Color(.anisSurfaceTint), in: .capsule)
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    private struct Length {
+        let days: Int
+        let parts: DateComponents
+    }
+
+    private static let usualLengths = [
+        Length(days: 7, parts: DateComponents(weekOfMonth: 1)), Length(days: 30, parts: DateComponents(month: 1)),
+        Length(days: 90, parts: DateComponents(month: 3)), Length(days: 180, parts: DateComponents(month: 6)),
+        Length(days: 365, parts: DateComponents(year: 1)),
+    ]
+
+    /// The phone knows the plurals of each language.
+    private func name(of length: DateComponents) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let formatter = DateComponentsFormatter()
+        formatter.calendar = calendar
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = [.weekOfMonth, .month, .year]
+        return formatter.string(from: length) ?? ""
     }
 
     /// A day has no time zone, so the picker works in UTC.
@@ -95,9 +183,9 @@ struct KhatmaForm: View {
         _ title: LocalizedStringKey, _ icon: ImageResource, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int
     ) -> some View {
         Stepper(value: value, in: range, step: step) {
-            HStack {
+            RowOrColumn(spacing: Space.x2) {
                 IconLabel(title, icon)
-                Spacer(minLength: Space.x2)
+                Spacer(minLength: 0)
                 Text(value.wrappedValue, format: .number).anisText(.heading)
             }
         }
@@ -150,10 +238,11 @@ struct KhatmaForm: View {
 /// Why a value is refused, under its field.
 struct ProblemText: View {
     let problem: Problem
+    var kind = KhatmaKind.tarawih
 
     var body: some View {
         Label {
-            Text(problem.text)
+            Text(problem == .nightsAlreadyRecited && kind == .daily ? "problem.daysAlreadyRead" : problem.text)
         } icon: {
             Image(.iconWarning)
         }

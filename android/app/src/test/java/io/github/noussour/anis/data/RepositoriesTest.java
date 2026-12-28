@@ -15,13 +15,17 @@ import io.github.noussour.anis.domain.Khatma;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaFilter;
 import io.github.noussour.anis.domain.KhatmaFilter.Sort;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Member;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
+import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.Role;
 import io.github.noussour.anis.domain.School;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.junit.After;
 import org.junit.Before;
@@ -170,7 +174,9 @@ public class RepositoriesTest {
         assertEquals(
                 GroupRepository.Addition.ALREADY_MEMBER,
                 groups.add(omar, circle, "omar@example.org"));
-        assertEquals(List.of(new Group(circle, "Family", Role.MEMBER, 2)), groups.all(sara));
+        assertEquals(
+                List.of(new Group(circle, "Family", Role.MEMBER, 2, List.of("Omar", "Sara"))),
+                groups.all(sara));
 
         groups.handOver(omar, circle, sara);
         assertEquals(
@@ -244,7 +250,15 @@ public class RepositoriesTest {
                 sara,
                 id,
                 new KhatmaDraft(
-                        "Second half", 0, LocalDate.of(2027, 2, 9), 20, 12, 3000, LAST, "note"));
+                        "Second half",
+                        KhatmaKind.TARAWIH,
+                        0,
+                        LocalDate.of(2027, 2, 9),
+                        20,
+                        12,
+                        3000,
+                        LAST,
+                        "note"));
         khatma = khatmas.find(sara, id);
         assertEquals("Second half", khatma.name());
         assertEquals(20, khatma.nights());
@@ -280,6 +294,86 @@ public class RepositoriesTest {
         assertEquals("a refused night changes nothing", 2, khatmas.logs(sara, id).size());
     }
 
+    /** FR-015: a rak'a never ends before its night starts. */
+    @Test
+    public void aLongerNightTakesTheRakaatOfTheNextOne() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 1, 100, null, List.of());
+        khatmas.logNight(sara, id, 2, 200, null, List.of(125, 150, 175, 200));
+        khatmas.logNight(sara, id, 1, 150, null, List.of());
+        assertEquals(List.of(175, 200), khatmas.rakaaEnds(sara, id, 2));
+        // A prayer planned before the night before was corrected.
+        khatmas.logNight(sara, id, 2, 200, null, List.of(125, 150, 175, 200));
+        assertEquals(List.of(175, 200), khatmas.rakaaEnds(sara, id, 2));
+    }
+
+    /** FR-013. */
+    @Test
+    public void aKhatmaWithAReserveNightCanBeRenamed() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 30, 100, null, List.of());
+        khatmas.update(sara, id, draft("New name", 0, "2027-02-07"));
+        assertEquals("New name", khatmas.find(sara, id).name());
+    }
+
+    /** FR-010, FR-013: a khatma of a year, and its kind is fixed once something is logged. */
+    @Test
+    public void aDailyKhatmaGoesOnAfterItsPlan() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        KhatmaDraft tarawih = draft("Ramadan", 0, "2027-02-07");
+        KhatmaDraft daily =
+                new KhatmaDraft(
+                        "My khatma",
+                        KhatmaKind.DAILY,
+                        0,
+                        LocalDate.of(2027, 5, 1),
+                        365,
+                        KhatmaKind.DAILY.defaultRakaat(),
+                        0,
+                        LAST,
+                        "");
+        long id = khatmas.create(sara, tarawih);
+        khatmas.update(sara, id, daily);
+        assertEquals(KhatmaKind.DAILY, khatmas.find(sara, id).kind());
+        khatmas.logNight(sara, id, 1, 20, null, List.of());
+        assertThrows(IllegalArgumentException.class, () -> khatmas.update(sara, id, tarawih));
+        khatmas.logNight(sara, id, 999, 40, null, List.of());
+        for (int day : new int[] {0, 1000}) {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> khatmas.logNight(sara, id, day, 40, null, List.of()));
+        }
+        long prayed = khatmas.create(sara, tarawih);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> khatmas.logNight(sara, prayed, 31, 40, null, List.of()));
+    }
+
+    /** AC-015-2. */
+    @Test
+    public void aDeletedNightGivesItsVersesBack() throws Exception {
+        long sara = signUp("Sara", "sara@example.org");
+        long id = khatmas.create(sara, draft("Ramadan", 0, "2027-02-07"));
+        khatmas.logNight(sara, id, 1, 100, null, List.of(50, 100));
+        khatmas.logNight(sara, id, 2, 200, 40, List.of(150, 200));
+        khatmas.logNight(sara, id, 3, LAST, null, List.of());
+        assertEquals(Khatma.Status.FINISHED, khatmas.find(sara, id).status());
+        khatmas.deleteNight(sara, id, 2);
+        assertEquals(
+                List.of(new NightLog(1, 0, 100, null), new NightLog(3, 100, LAST, null)),
+                khatmas.logs(sara, id));
+        assertEquals(List.of(), khatmas.rakaaEnds(sara, id, 2));
+        assertEquals(List.of(50, 100), khatmas.rakaaEnds(sara, id, 1));
+        khatmas.deleteNight(sara, id, 3);
+        assertEquals(100, khatmas.find(sara, id).position());
+        assertEquals(Khatma.Status.ACTIVE, khatmas.find(sara, id).status());
+        long stranger = signUp("Omar", "omar@example.org");
+        assertRefused(() -> khatmas.deleteNight(stranger, id, 1));
+        assertEquals(1, khatmas.logs(sara, id).size());
+    }
+
     /** FR-017. */
     @Test
     public void finishesWithTheLastVerse() throws Exception {
@@ -307,14 +401,20 @@ public class RepositoriesTest {
         LocalDate first = LocalDate.of(2027, 2, 7);
         for (KhatmaDraft wrong :
                 List.of(
-                        new KhatmaDraft("Ours", circle, first, 29, 8, 0, 400, ""),
-                        new KhatmaDraft("Ours", circle, first, 29, 8, 600, LAST, ""),
-                        new KhatmaDraft("Ours", circle, first, 2, 8, 0, LAST, ""))) {
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 29, 8, 0, 400, ""),
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 29, 8, 600, LAST, ""),
+                        new KhatmaDraft(
+                                "Ours", KhatmaKind.TARAWIH, circle, first, 2, 8, 0, LAST, ""))) {
             assertThrows(IllegalArgumentException.class, () -> khatmas.update(omar, id, wrong));
         }
         assertEquals(1, khatmas.everyonesLogs(omar, id).size());
         assertRefused(() -> khatmas.everyonesLogs(sara, id));
-        khatmas.update(omar, id, new KhatmaDraft("Ours", circle, first, 20, 8, 0, 500, ""));
+        khatmas.update(
+                omar,
+                id,
+                new KhatmaDraft("Ours", KhatmaKind.TARAWIH, circle, first, 20, 8, 0, 500, ""));
         assertEquals(100, khatmas.find(sara, id).percent());
     }
 
@@ -466,12 +566,45 @@ public class RepositoriesTest {
         assertThrows(SecurityException.class, change::run);
     }
 
+    /** FR-058: the same steps as in RecallTests.swift. */
+    @Test
+    public void eachPersonAndTheGuestHaveTheirOwnList() throws Exception {
+        RecallRepository recalls = new RecallRepository(database);
+        long sara = signUp("Sara", "sara@example.org");
+        Instant now = Instant.ofEpochSecond(1_800_000_000);
+        for (long user : new long[] {Settings.GUEST, sara}) {
+            assertTrue(recalls.all(user).isEmpty());
+            recalls.set(user, 112, true);
+            recalls.set(user, 113, true);
+            recalls.set(user, 113, false);
+            recalls.rate(user, List.of(112, 114, 111), Map.of(112, true, 114, false), now);
+            assertEquals(
+                    Map.of(
+                            111, new Recall(0, 1_800_000_000),
+                            112, new Recall(4, 1_800_000_000),
+                            114, new Recall(0, 1_800_000_000)),
+                    recalls.all(user));
+        }
+        accounts.delete(sara, PASSWORD);
+        assertTrue(recalls.all(sara).isEmpty());
+        assertEquals(3, recalls.all(Settings.GUEST).size());
+    }
+
     private long signUp(String name, String email) throws Exception {
         return accounts.signUp(name, email, PASSWORD, "16", School.MALIKI);
     }
 
     private static KhatmaDraft draft(String name, long groupId, String firstEvening) {
-        return new KhatmaDraft(name, groupId, LocalDate.parse(firstEvening), 29, 8, 0, LAST, "");
+        return new KhatmaDraft(
+                name,
+                KhatmaKind.TARAWIH,
+                groupId,
+                LocalDate.parse(firstEvening),
+                29,
+                8,
+                0,
+                LAST,
+                "");
     }
 
     private static KhatmaFilter text(String text) {

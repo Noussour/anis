@@ -9,11 +9,20 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.MushafIndex;
+import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
+import io.github.noussour.anis.databinding.ViewSecondBinding;
 import io.github.noussour.anis.domain.Account;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Moon;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.domain.PrayerDraft;
+import io.github.noussour.anis.domain.Recalls;
 import io.github.noussour.anis.domain.Schedule;
+import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Room;
 import io.github.noussour.anis.ui.Screen;
@@ -24,22 +33,36 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayerRows;
-import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
+import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
-/** Main screen: where the person stands tonight, then the tools of the app. */
+/**
+ * Main screen: what to recite in the prayer of this hour (FR-081). The khatma comes second, except
+ * in the night of its tarawih. Then the tools of the app.
+ */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
-     * person without an active khatma. {@code waiting} is true when a prayer was not confirmed.
+     * person without an active khatma. {@code waiting} was not confirmed, or is null. {@code
+     * proposed} names the surahs that "Pray now" opens with. {@code ribbon} is the verse where
+     * reading stopped, or 0.
      */
-    private record State(Account account, KhatmaState khatma, boolean waiting) {}
+    private record State(
+            Account account,
+            KhatmaState khatma,
+            PrayerDraft waiting,
+            List<Surah> proposed,
+            MushafIndex index,
+            int ribbon) {}
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,11 +71,12 @@ public class HomeActivity extends Screen {
         showSection(views.getRoot(), R.id.section_home);
         darkenStatusBar();
         LargeText.stack(views.nextPrayer);
+        LargeText.pair(views.tools);
         views.tonight.setVisibility(View.INVISIBLE);
-        views.reading.setOnClickListener(view -> ReaderActivity.open(this, 0));
+        views.known.setOnClickListener(view -> KnownSurahsActivity.open(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
-        views.nextPrayer.setOnClickListener(view -> open(PrayersActivity.class));
-        views.times.setOnClickListener(view -> open(PrayersActivity.class));
+        views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
+        views.times.setOnClickListener(view -> openSection(R.id.section_prayers));
         showTimes();
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
     }
@@ -78,18 +102,33 @@ public class HomeActivity extends Screen {
     protected void onResume() {
         super.onResume();
         views.moon.show(Moon.ofEvening(app.now().toLocalDate()));
+        SkyHour hour = SkyHour.of(Reminder.clock(app).current(app.instant()));
+        views.moon.show(hour);
+        views.panes.showSky(hour);
         showNextPrayer();
         load(this::read, this::show);
     }
 
     private State read() throws Exception {
         Account account = app.accounts().current();
+        long user = account == null ? Settings.GUEST : account.id();
+        MushafIndex index = app.quran().index();
+        List<Surah> surahs = index.surahs();
+        int ribbon = app.settings().readingVerse(user);
+        List<Surah> proposed = new ArrayList<>();
+        long now = app.instant().getEpochSecond();
+        for (int number : Recalls.suggest(app.recalls().all(user), now, List.of())) {
+            proposed.add(surahs.get(number - 1));
+        }
         return account == null
-                ? new State(null, KhatmaState.example(app), false)
+                ? new State(null, KhatmaState.example(app), null, proposed, index, ribbon)
                 : new State(
                         account,
-                        KhatmaState.current(app, account.id()),
-                        app.drafts().read(account.id()) != null);
+                        KhatmaState.current(app, user),
+                        app.drafts().read(user),
+                        proposed,
+                        index,
+                        ribbon);
     }
 
     private void showNextPrayer() {
@@ -105,55 +144,151 @@ public class HomeActivity extends Screen {
 
     private void show(State state) {
         KhatmaState khatma = state.khatma();
+        boolean own = khatma != null && !khatma.isExample();
         views.groups.setVisibility(state.account() == null ? View.GONE : View.VISIBLE);
-        views.month.setVisibility(khatma == null ? View.GONE : View.VISIBLE);
+        views.month.setVisibility(own ? View.VISIBLE : View.GONE);
         views.month.setOnClickListener(view -> KhatmaActivity.open(this, khatma.khatma().id()));
-        Schedule.Entry next = khatma == null ? null : khatma.schedule().nextEntry();
-        if (state.waiting()) {
-            showOnly(R.string.home_waiting);
+        views.tonightLabel.setVisibility(View.GONE);
+        views.facts.setVisibility(View.GONE);
+        views.surahs.setVisibility(View.GONE);
+        views.second.getRoot().setVisibility(View.GONE);
+        showReading(state.index(), state.ribbon());
+        Prayer prayer = Reminder.clock(app).current(app.instant());
+        if (state.waiting() != null) {
+            views.tonightRange.setText(
+                    state.waiting().kind() == KhatmaKind.DAILY
+                            ? R.string.home_waiting_daily
+                            : R.string.home_waiting);
             offer(
                     R.string.home_confirm,
                     R.drawable.ic_check,
                     view -> SummaryActivity.open(this, state.account().id()));
-        } else if (next == null) {
-            showOnly(khatma == null ? R.string.khatmas_first : R.string.khatma_over);
-            offer(R.string.khatmas_new, R.drawable.ic_plus, view -> open(KhatmaFormActivity.class));
-        } else if (next.verses().isEmpty()) {
-            showOnly(R.string.night_nothing);
-            views.pray.setVisibility(View.GONE);
-        } else {
-            showNight(khatma, next);
-            offer(
+        } else if (khatma != null && khatma.comesFirst(prayer)) {
+            showTarawih(khatma);
+            showSecond(
+                    prayerIcon(prayer),
+                    prayerName(prayer),
+                    names(state.proposed()),
                     R.string.home_pray,
-                    R.drawable.ic_arch,
-                    view -> PrepareActivity.open(this, khatma.khatma().id()));
+                    view -> PrepareActivity.prayNow(this));
+        } else {
+            views.tonightRange.setText(prayerName(prayer));
+            views.surahs.setVisibility(View.VISIBLE);
+            views.surahs.setText(names(state.proposed()));
+            offer(R.string.verses_pray, R.drawable.ic_arch, view -> PrepareActivity.prayNow(this));
+            if (own) {
+                showKhatma(khatma);
+            }
         }
         views.tonight.setVisibility(View.VISIBLE);
     }
 
-    private void showNight(KhatmaState khatma, Schedule.Entry next) {
+    private void showTarawih(KhatmaState khatma) {
         Words words = new Words(this);
+        Schedule.Entry next = khatma.schedule().nextEntry();
         views.tonightLabel.setVisibility(View.VISIBLE);
         views.tonightLabel.setText(
-                khatma.isExample()
-                        ? getString(R.string.home_example)
-                        : getString(R.string.night_of, next.night(), khatma.khatma().nights()));
+                khatma.isExample() ? getString(R.string.home_example) : place(khatma, next));
         views.tonightRange.setText(words.range(khatma.index(), next.verses()));
         views.facts.setVisibility(View.VISIBLE);
         words.showPages(views.pages, khatma.index(), next.verses());
         words.showRakaat(views.rakaat, next.verses().rakaaEnds().size());
+        offer(
+                R.string.home_pray,
+                R.drawable.ic_arch,
+                view -> PrepareActivity.open(this, khatma.khatma().id()));
     }
 
-    private void showOnly(@StringRes int title) {
-        views.tonightLabel.setVisibility(View.GONE);
-        views.facts.setVisibility(View.GONE);
-        views.tonightRange.setText(title);
+    /** Reading goes on where the ribbon is (FR-041). */
+    private void showReading(MushafIndex index, int ribbon) {
+        boolean started = ribbon > 0;
+        fill(
+                views.reading,
+                started ? R.drawable.ic_bookmark_on : R.drawable.ic_bookmark,
+                started ? new Words(this).place(index, ribbon) : getString(R.string.quran_title),
+                started ? getString(R.string.home_stopped, index.firstPageOf(ribbon)) : null,
+                started ? R.string.home_continue : R.string.home_read,
+                view -> ReaderActivity.open(this, 0));
+    }
+
+    /** The khatma as one quiet line, under the prayer. */
+    private void showKhatma(KhatmaState khatma) {
+        Schedule.Entry next = khatma.schedule().nextEntry();
+        boolean daily = khatma.khatma().kind() == KhatmaKind.DAILY;
+        if (next == null) {
+            showSecond(
+                    R.drawable.ic_moon,
+                    getString(daily ? R.string.khatma_over_daily : R.string.khatma_over),
+                    null,
+                    R.string.khatmas_new,
+                    view -> open(KhatmaFormActivity.class));
+        } else if (next.verses().isEmpty()) {
+            showSecond(
+                    R.drawable.ic_moon,
+                    getString(R.string.night_nothing),
+                    place(khatma, next),
+                    R.string.home_month,
+                    view -> KhatmaActivity.open(this, khatma.khatma().id()));
+        } else {
+            showSecond(
+                    daily ? R.drawable.ic_quran : R.drawable.ic_arch,
+                    new Words(this).range(khatma.index(), next.verses()),
+                    place(khatma, next),
+                    daily ? R.string.home_read : R.string.home_pray,
+                    view -> PrepareActivity.open(this, khatma.khatma().id()));
+        }
+    }
+
+    private String place(KhatmaState khatma, Schedule.Entry next) {
+        boolean daily = khatma.khatma().kind() == KhatmaKind.DAILY;
+        return getString(
+                daily ? R.string.day_of : R.string.night_of,
+                next.night(),
+                khatma.khatma().nights());
+    }
+
+    private String names(List<Surah> surahs) {
+        Words words = new Words(this);
+        return surahs.stream().map(words::surah).collect(Collectors.joining(" · "));
+    }
+
+    private String prayerName(@Nullable Prayer prayer) {
+        return prayer == null ? getString(R.string.pray_voluntary) : new Words(this).prayer(prayer);
+    }
+
+    @DrawableRes
+    private static int prayerIcon(@Nullable Prayer prayer) {
+        return prayer == null ? R.drawable.ic_moon : PrayerIcon.of(prayer);
     }
 
     private void offer(@StringRes int action, @DrawableRes int icon, View.OnClickListener run) {
-        views.pray.setVisibility(View.VISIBLE);
         views.pray.setText(action);
         views.pray.setIconResource(icon);
         views.pray.setOnClickListener(run);
+    }
+
+    private void showSecond(
+            @DrawableRes int icon,
+            String title,
+            @Nullable String caption,
+            @StringRes int action,
+            View.OnClickListener run) {
+        views.second.getRoot().setVisibility(View.VISIBLE);
+        fill(views.second, icon, title, caption, action, run);
+    }
+
+    private static void fill(
+            ViewSecondBinding line,
+            @DrawableRes int icon,
+            String title,
+            @Nullable String caption,
+            @StringRes int action,
+            View.OnClickListener run) {
+        line.icon.setImageResource(icon);
+        line.title.setText(title);
+        line.caption.setVisibility(caption == null ? View.GONE : View.VISIBLE);
+        line.caption.setText(caption);
+        line.action.setText(action);
+        line.row.setOnClickListener(run);
     }
 }

@@ -43,7 +43,9 @@ This is what Audacity writes with [File, Export Other, Export Labels](https://ma
 - **A mistake then a correction:** `stop` where the wrong words begin, `start` where the right ones begin again.
 - **Each verse end counts as the end of a block.** The real blocks depend on the phone and the text size, so they would tie the marks to one screen. In a verse longer than about 15 seconds, also mark one or two places where the person breathes, for example `2:19:8`.
 
-## `NAME.output.csv`, written by the `Follower`
+## `NAME.output.csv`, what the voice following answered
+
+**Still to do:** `make voice-check` prints the verse shown on the screen (`seconds,verse,found`), not this file. Before the first measure, decide how a shown verse becomes a finished position, above all for the last verse before a stop.
 
 One line for each answer, which stays true until the next one. The time is when the answer was **given**, not when the word was said. Without a position, `sure` is `no`.
 

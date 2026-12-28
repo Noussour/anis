@@ -32,7 +32,7 @@ struct SettingsView: View {
             .rowStyle()
             Section {
                 if let sample {
-                    Text(verbatim: sample.drawable)
+                    Text(quran: sample.drawable, size: preferences.readingSize)
                         .quranText(size: preferences.readingSize)
                         .lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -56,6 +56,17 @@ struct SettingsView: View {
     }
 }
 
+extension Binding<Double> {
+    /// Whole numbers, without the marks that a slider with a step draws: more than a hundred would look like a line.
+    var whole: Binding {
+        Binding {
+            wrappedValue
+        } set: {
+            wrappedValue = $0.rounded()
+        }
+    }
+}
+
 /// A small A, a large A, and the slider between them.
 struct SizeSlider: View {
     let title: LocalizedStringKey
@@ -63,7 +74,7 @@ struct SizeSlider: View {
     let range: ClosedRange<Double>
 
     var body: some View {
-        Slider(value: $value, in: range, step: 1) {
+        Slider(value: $value.whole, in: range) {
             Text(title)
         } minimumValueLabel: {
             Image(.iconTextSize).resizable().frame(width: 16, height: 16)
@@ -78,7 +89,10 @@ private struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.x6) {
-                Image(.artMark).resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
+                // On the night of the app icon: the pages of the mark are too light for the ground.
+                Image(.artMark).resizable().scaledToFit().frame(height: 72).frame(width: 96, height: 96)
+                    .background(Color(.anisSky), in: .rect(cornerRadius: Radius.card))
+                    .frame(maxWidth: .infinity)
                 row("about.offline", .iconLock)
                 row("about.text", .iconQuran)
                 row("about.rulings", .iconInfo)

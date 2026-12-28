@@ -12,6 +12,7 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.domain.City;
+import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Problem;
@@ -48,6 +49,20 @@ public final class Words {
         return context.getString(R.string.part_of, number(part), number(total));
     }
 
+    /** The name of one part of a khatma: a night of tarawih, or a day of reading. */
+    public String part(KhatmaKind kind, int number) {
+        return context.getString(kind == KhatmaKind.DAILY ? R.string.day : R.string.night, number);
+    }
+
+    /** What the plan asks for each day or night, from one boundary to another. */
+    public String pagesEach(KhatmaKind kind, MushafIndex index, int start, int end, int parts) {
+        int pages = index.lastPageOf(end) - index.firstPageOf(start + 1) + 1;
+        int each = (pages + parts - 1) / parts;
+        int words =
+                kind == KhatmaKind.DAILY ? R.plurals.khatma_pages_daily : R.plurals.khatma_pages;
+        return context.getResources().getQuantityString(words, each, each);
+    }
+
     /** A distance in a room, to ten centimetres. */
     public String metres(double metres) {
         android.icu.text.NumberFormat tenths = android.icu.text.NumberFormat.getInstance(locale());
@@ -74,6 +89,12 @@ public final class Words {
     /** Day of the week, day and month. */
     public String day(LocalDate date) {
         String pattern = DateFormat.getBestDateTimePattern(locale(), "EEEEdMMMM");
+        return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
+    }
+
+    /** Day of the week and of the month, short. */
+    public String shortDay(LocalDate date) {
+        String pattern = DateFormat.getBestDateTimePattern(locale(), "EEEd");
         return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
     }
 
@@ -153,21 +174,23 @@ public final class Words {
     public void showPages(TextView view, MushafIndex index, Night night) {
         int first = index.firstPageOf(night.start() + 1);
         int last = index.lastPageOf(night.end());
-        // Digits have no direction: the mark keeps the first page on the right in Arabic.
-        String pages =
-                first == last
-                        ? number(first)
-                        : (english() ? "" : "\u200F")
-                                + context.getString(R.string.from_to, number(first), number(last));
+        String pages = first == last ? number(first) : numbers(first, last);
         view.setText(pages);
         view.setContentDescription(context.getString(R.string.night_pages, pages));
+    }
+
+    /** Digits have no direction: the mark keeps the first number on the right in Arabic. */
+    public String numbers(int first, int last) {
+        return (english() ? "" : "\u200F")
+                + context.getString(R.string.from_to, number(first), number(last));
     }
 
     /** The number of rak'at, next to an arch. */
     public void showRakaat(TextView view, int rakaat) {
         view.setVisibility(rakaat == 0 ? View.GONE : View.VISIBLE);
         view.setText(number(rakaat));
-        view.setContentDescription(context.getString(R.string.rakaat_count, rakaat));
+        view.setContentDescription(
+                context.getResources().getQuantityString(R.plurals.rakaat_count, rakaat, rakaat));
     }
 
     public String city(City city) {
@@ -182,6 +205,16 @@ public final class Words {
                     case SHAFII -> R.string.school_shafii;
                     case HANBALI -> R.string.school_hanbali;
                 });
+    }
+
+    public String problem(Problem problem, KhatmaKind kind) {
+        if (kind == KhatmaKind.DAILY && problem == Problem.BAD_NIGHTS) {
+            return context.getString(R.string.problem_bad_days);
+        }
+        if (kind == KhatmaKind.DAILY && problem == Problem.NIGHTS_ALREADY_RECITED) {
+            return context.getString(R.string.problem_days_already_read);
+        }
+        return problem(problem);
     }
 
     public String problem(Problem problem) {

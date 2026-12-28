@@ -12,7 +12,7 @@ struct RootView: View {
                 WelcomeView { preferences.welcomeSeen = true }
             }
         }
-        .animation(.easeInOut(duration: Motion.calm.seconds), value: preferences.welcomeSeen)
+        .motion(Motion.calm, value: preferences.welcomeSeen)
     }
 }
 
@@ -40,18 +40,23 @@ private struct SectionsView: View {
             Tab("tab.home", image: "icon-home", value: Section.home) {
                 NavigationStack { HomeView() }
             }
+            .accessibilityIdentifier("tab.home")
             Tab("tab.khatmas", image: "icon-moon", value: Section.khatmas) {
                 KhatmasView()
             }
+            .accessibilityIdentifier("tab.khatmas")
             Tab("tab.quran", image: "icon-quran", value: Section.quran) {
                 QuranView()
             }
+            .accessibilityIdentifier("tab.quran")
             Tab("tab.prayers", image: "icon-clock", value: Section.prayers) {
                 NavigationStack { PrayersView() }
             }
+            .accessibilityIdentifier("tab.prayers")
             Tab("tab.profile", image: "icon-profile", value: Section.profile) {
                 NavigationStack { ProfileView() }
             }
+            .accessibilityIdentifier("tab.profile")
         }
         .fullScreenCover(item: $app.tarawih) { TarawihFlow(entry: $0) }
         .task(

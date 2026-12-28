@@ -36,10 +36,17 @@ public final class PrayerDraftStore {
                 .putInt("start", draft.verses().start())
                 .putInt("end", draft.verses().end())
                 .putString("rakaaEnds", TextUtils.join(",", draft.verses().rakaaEnds()))
+                .putString(
+                        "rakaaStarts",
+                        draft.verses().isChosen()
+                                ? TextUtils.join(",", draft.verses().rakaaStarts())
+                                : null)
                 .putInt("row", draft.row())
                 .putInt("rakaat", draft.rakaat())
                 .putLong("started", draft.started().toEpochMilli())
                 .putLong("seen", draft.seen().toEpochMilli())
+                .putString(
+                        "heard", draft.heard() == null ? null : TextUtils.join(",", draft.heard()))
                 .apply();
     }
 
@@ -50,19 +57,30 @@ public final class PrayerDraftStore {
         if (ends.isEmpty()) {
             return null;
         }
-        List<Integer> rakaaEnds = new ArrayList<>();
-        for (String end : ends.split(",")) {
-            rakaaEnds.add(Integer.parseInt(end));
-        }
+        String starts = store.getString("rakaaStarts", null);
+        String heard = store.getString("heard", null);
         return new PrayerDraft(
                 userId,
                 store.getLong("khatmaId", 0),
                 store.getInt("night", 1),
-                new Night(store.getInt("start", 0), store.getInt("end", 0), rakaaEnds),
+                new Night(
+                        store.getInt("start", 0),
+                        store.getInt("end", 0),
+                        numbers(ends),
+                        starts == null ? null : numbers(starts)),
                 store.getInt("row", 0),
                 store.getInt("rakaat", 0),
                 Instant.ofEpochMilli(store.getLong("started", 0)),
-                Instant.ofEpochMilli(store.getLong("seen", 0)));
+                Instant.ofEpochMilli(store.getLong("seen", 0)),
+                heard == null ? null : numbers(heard));
+    }
+
+    private static List<Integer> numbers(String text) {
+        List<Integer> numbers = new ArrayList<>();
+        for (String number : TextUtils.split(text, ",")) {
+            numbers.add(Integer.parseInt(number));
+        }
+        return numbers;
     }
 
     public void clear(long userId) {

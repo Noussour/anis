@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_2"
+    android:paddingHorizontal="@dimen/space_3"
     android:orientation="vertical"
     android:paddingVertical="@dimen/space_3"
     tools:ignore="UnusedNamespace">

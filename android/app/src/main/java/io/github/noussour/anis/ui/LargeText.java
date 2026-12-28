@@ -59,6 +59,13 @@ public final class LargeText {
         row.addView(rest);
     }
 
+    /** Two columns: half the width is enough for the longest name of a surah. */
+    public static void pair(EvenGrid grid) {
+        if (isOn(grid.getContext())) {
+            grid.setMaxColumns(2);
+        }
+    }
+
     public static void stack(GridLayout grid) {
         if (isOn(grid.getContext())) {
             grid.setColumnCount(1);

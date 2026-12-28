@@ -3,9 +3,6 @@ import Foundation
 /// Every night of a khatma for one person: recited, missed, next or later. The rules are in docs/planner.md and
 /// shared/fixtures/schedule.json proves them.
 public struct Schedule: Equatable, Sendable {
-    public static let lastNight = 30
-    private static let noon = 12
-
     public enum State: String, Sendable {
         case recited = "RECITED"
         case missed = "MISSED"
@@ -31,9 +28,9 @@ public struct Schedule: Equatable, Sendable {
     public let loadChange: Int
     public let nights: [Entry]
 
-    /// A night belongs to its evening until noon the next day: people pray after midnight.
-    public static func night(at instant: Date, firstEvening: Day, secondsFromUTC: Int) -> Int {
-        Day(instant.addingTimeInterval(Double(-noon * 3600)), secondsFromUTC: secondsFromUTC) - firstEvening + 1
+    /// The number of today. It may be below 1, or above the last night of the plan.
+    public static func night(at instant: Date, of kind: KhatmaKind, firstEvening: Day, secondsFromUTC: Int) -> Int {
+        kind.day(at: instant, secondsFromUTC: secondsFromUTC) - firstEvening + 1
     }
 
     public init(planner: Planner, khatma: Khatma, logs: [NightLog], today: Int) throws(Planner.Failure) {
@@ -42,14 +39,15 @@ public struct Schedule: Equatable, Sendable {
         let lastRecited = recited.keys.max() ?? 0
         let position = max(draft.start, logs.map(\.end).max() ?? 0)
         let isFinished = position >= draft.target
-        let firstOpen = max(lastRecited + 1, min(today, Self.lastNight + 1))
-        let hasNext = !isFinished && firstOpen <= Self.lastNight
+        let lastNight = draft.kind.lastNight
+        let firstOpen = max(lastRecited + 1, min(today, lastNight + 1))
+        let hasNext = !isFinished && firstOpen <= lastNight
 
         var planned: [Int: Night] = [:]
         var left = 0
         var loadChange = 0
         if hasNext {
-            // After the planned nights, a reserve night takes everything left.
+            // After the planned nights, the next one takes everything left.
             left = max(draft.nights - firstOpen + 1, 1)
             let plan = try planner.plan(from: position, to: draft.target, nights: left, rakaat: draft.rakaat)
             for (offset, verses) in plan.enumerated() { planned[firstOpen + offset] = verses }

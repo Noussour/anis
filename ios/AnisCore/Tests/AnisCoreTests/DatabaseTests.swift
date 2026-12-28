@@ -15,6 +15,39 @@ struct DatabaseTests {
         #expect(foreignKeys == 1)
     }
 
+    /// A person who already uses the app loses nothing, and their khatmas are tarawih.
+    @Test func anUpgradeKeepsEveryRow() throws {
+        let writer = try DatabaseQueue()
+        try UserDatabase.migrator().migrate(writer, upTo: "0001_init")
+        let sql = try String(contentsOf: Shared.folder.appending(path: "fixtures/user-version-1.sql"), encoding: .utf8)
+        try writer.write { try $0.execute(sql: sql) }
+        let before = try writer.read(Self.rows)
+        #expect(before.map(\.count) == [2, 3, 3, 1])
+
+        let database = try UserDatabase(writer: writer)
+        #expect(try database.writer.read(Self.rows) == before)
+        try database.writer.write { db in
+            #expect(try String.fetchAll(db, sql: "SELECT DISTINCT kind FROM khatma") == ["TARAWIH"])
+            #expect(try Row.fetchAll(db, sql: "PRAGMA foreign_key_check").isEmpty)
+            try db.execute(
+                sql: """
+                    INSERT INTO khatma (owner_id, name, kind, start_date, nights, rakaat)
+                    VALUES (1, 'New', 'DAILY', '2027-05-01', 365, 1)
+                    """)
+            #expect(db.lastInsertedRowID == 4)
+        }
+    }
+
+    private static func rows(_ db: Database) throws -> [[Row]] {
+        try [
+            """
+            SELECT id, owner_id, group_id, name, riwaya, start_date, nights, rakaat, start_verse, target_verse, status,
+              note, created_at, updated_at FROM khatma ORDER BY id
+            """, "SELECT * FROM night_log ORDER BY id", "SELECT * FROM rakaa_log ORDER BY night_log_id, rakaa",
+            "SELECT * FROM membership",
+        ].map { try Row.fetchAll(db, sql: $0) }
+    }
+
     @Test func keepsTheUserDatabaseOutOfBackups() throws {
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).db")
         defer { try? FileManager.default.removeItem(at: url) }

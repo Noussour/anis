@@ -33,14 +33,15 @@ The Android app is graded against "Projet : développement d'une application mob
 | Native app justified: microphone, compass, offline (ch. 1) | PRD, demo introduction |
 | dp and sp, densities (ch. 2, TD 1) | `size_mushaf_tarawih`: letters near 6 mm. The text size slider |
 | Activity life cycle (ch. 3) | `ReaderActivity.onPause` saves the place, `TarawihActivity` saves the rak'a |
-| Service (ch. 3) | `VoiceService`, bound to the tarawih screen, with its own thread |
+| Service (ch. 3) | `VoiceService`, bound to the reader or the tarawih screen, with its own thread |
 | `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarm). A dynamic one in `PrayersActivity` (each minute) |
 | `ContentProvider` (ch. 3) | `FileProvider` for the exported plan |
 | Explicit intent with extras, `Bundle`, `ACTION_SEND` (ch. 4) | Open a khatma, `onSaveInstanceState` in the forms, `PlanFile` |
+| Stack of activities, intent flags | `Sections`: one instance of each section, brought to the front |
 | One app for phones and tablets: `layout-w600dp`, `values-h480dp`, size in dp | `screen_sections.xml`, `Room`, `TwoPanes`, `Fold` |
 | Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, filters of the khatmas, prayer times, tarawih screen, khatma row, qibla |
-| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters |
-| `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package |
+| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters. `KnownSurahsActivity`: a list with several choices |
+| `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package. `UserDatabase.onUpgrade` keeps every row, tried from version 1 to 3 |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
-| `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | School and theme, last verse, reminder, khatma row, deletion, confirmations |
+| `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | School and theme, last verse, reminder, khatma row, deletion, confirmations. `PopupMenu` for the prayer of the hour |
 | Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column` |

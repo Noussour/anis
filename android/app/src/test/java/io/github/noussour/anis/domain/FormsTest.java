@@ -70,14 +70,37 @@ public class FormsTest {
                         KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
                         KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT,
                         KhatmaForm.Field.RANGE, Problem.EMPTY_RANGE),
-                KhatmaForm.check(draft("", 31, 7, 100, 100), true, List.of()));
+                KhatmaForm.check(draft("", 31, 7, 100, 100), true, List.of(), 0));
         assertEquals(
-                Map.of(), KhatmaForm.check(draft("Ramadan", 30, 40, 0, 6214), false, List.of()));
+                Map.of(), KhatmaForm.check(draft("Ramadan", 30, 40, 0, 6214), false, List.of(), 0));
         assertEquals(
                 Map.of(
                         KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
                         KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT),
-                KhatmaForm.check(draft("Ramadan", 0, 42, 0, 6214), false, List.of()));
+                KhatmaForm.check(draft("Ramadan", 0, 42, 0, 6214), false, List.of(), 0));
+    }
+
+    /** FR-010: a daily khatma lasts a year at most and has no rak'at. */
+    @Test
+    public void aDailyKhatmaHasItsOwnLimits() {
+        assertEquals(Map.of(), KhatmaForm.check(daily(366, 1), false, List.of(), 0));
+        assertEquals(Map.of(), KhatmaForm.check(daily(1, 1), false, List.of(), 0));
+        assertEquals(
+                Map.of(
+                        KhatmaForm.Field.NIGHTS, Problem.BAD_NIGHTS,
+                        KhatmaForm.Field.RAKAAT, Problem.BAD_RAKAAT),
+                KhatmaForm.check(daily(367, 8), false, List.of(), 0));
+    }
+
+    /** FR-013: the 30th night is a reserve, and must not block a change of name. */
+    @Test
+    public void aReserveNightDoesNotBlockTheForm() {
+        List<NightLog> reserve = List.of(new NightLog(30, 0, 250, null));
+        assertEquals(
+                Map.of(), KhatmaForm.check(draft("New name", 29, 8, 0, 250), false, reserve, 29));
+        assertEquals(
+                Map.of(KhatmaForm.Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED),
+                KhatmaForm.check(draft("New name", 28, 8, 0, 250), false, reserve, 29));
     }
 
     /** FR-013. */
@@ -87,8 +110,9 @@ public class FormsTest {
                 Map.of(
                         KhatmaForm.Field.NIGHTS, Problem.NIGHTS_ALREADY_RECITED,
                         KhatmaForm.Field.RANGE, Problem.RANGE_ALREADY_RECITED),
-                KhatmaForm.check(draft("Ramadan", 2, 8, 0, 249), false, TWO_NIGHTS));
-        assertEquals(Map.of(), KhatmaForm.check(draft("Ramadan", 3, 8, 0, 250), false, TWO_NIGHTS));
+                KhatmaForm.check(draft("Ramadan", 2, 8, 0, 249), false, TWO_NIGHTS, 3));
+        assertEquals(
+                Map.of(), KhatmaForm.check(draft("Ramadan", 3, 8, 0, 250), false, TWO_NIGHTS, 3));
     }
 
     @Test
@@ -106,6 +130,7 @@ public class FormsTest {
                 new Khatma(
                         1,
                         "Ramadan",
+                        KhatmaKind.TARAWIH,
                         0,
                         null,
                         true,
@@ -136,9 +161,22 @@ public class FormsTest {
         assertEquals(Problem.BAD_MINUTES, NightForm.checkMinutes("601"));
     }
 
+    private static KhatmaDraft daily(int days, int rakaat) {
+        LocalDate start = LocalDate.of(2027, 5, 1);
+        return new KhatmaDraft("Mine", KhatmaKind.DAILY, 0, start, days, rakaat, 0, 6214, "");
+    }
+
     private static KhatmaDraft draft(String name, int nights, int rakaat, int start, int target) {
         return new KhatmaDraft(
-                name, 0, LocalDate.of(2027, 2, 7), nights, rakaat, start, target, "");
+                name,
+                KhatmaKind.TARAWIH,
+                0,
+                LocalDate.of(2027, 2, 7),
+                nights,
+                rakaat,
+                start,
+                target,
+                "");
     }
 
     private static char[] chars(String text) {
