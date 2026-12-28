@@ -35,7 +35,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A20 Groups illustration and member badges.** AC-020-2: group illustration above the list, role with member count, and overlapping member initial badges. Drawn in Docker, not yet seen on a phone
 - [x] **A21 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Drawn in Docker, not yet seen on a tablet
 - [x] **A22 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Drawn in Docker, not yet seen on a phone
-- [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
+- [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)
 
