@@ -4,7 +4,7 @@ One page for each phone. The Simulator and Docker cannot show these things. Writ
 
 ## Install
 
-- **Android:** `make android`, then send `android/app/build/outputs/apk/debug/app-debug.apk` to the phone and open it. Do it on an old phone (Android 8, API 26) and on a recent one.
+- **Android:** `make android-light`, then send `android/app/build/outputs/apk/light/app-light.apk` to the phone and open it. If the phone refuses it because it is a 32-bit phone, use `make android` and `android/app/build/outputs/apk/debug/app-debug.apk`. Do it on an old phone (Android 8, API 26) and on a recent one.
 - **iPhone:** connect it with a cable, then `make iphone`.
 
 Phone, system version, date and tester: .......................................
