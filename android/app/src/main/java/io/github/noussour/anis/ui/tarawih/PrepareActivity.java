@@ -8,11 +8,13 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.slider.Slider;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
@@ -46,6 +48,9 @@ public class PrepareActivity extends Screen {
     private static final long NOW = -1;
 
     private static final String READS = "reads";
+
+    /** The lowest mark of a first line is at 1.76 times the size, measured on every verse. */
+    private static final float LINE = 1.8f;
 
     private ActivityPrepareBinding views;
     private ActivityResultLauncher<String> microphone;
@@ -276,6 +281,7 @@ public class PrepareActivity extends Screen {
 
     private void showMode() {
         views.verses.setVisibility(reads ? View.GONE : View.VISIBLE);
+        views.fatiha.setVisibility(reads ? View.GONE : View.VISIBLE);
         views.startVerse.setVisibility(reads ? View.VISIBLE : View.GONE);
         views.advance.setVisibility(reads ? View.VISIBLE : View.GONE);
         choose(app.settings().advance());
@@ -298,6 +304,21 @@ public class PrepareActivity extends Screen {
                 size -> {
                     app.settings().setTarawihSize(size);
                     showSize(size);
+                    if (!views.size.isPressed()) { // Moved by a screen reader or a keyboard.
+                        fitPreview();
+                    }
+                });
+        fitPreview();
+        // The window waits for the finger to leave, so that the slider does not move under it.
+        views.size.addOnSliderTouchListener(
+                new Slider.OnSliderTouchListener() {
+                    @Override
+                    public void onStartTrackingTouch(@NonNull Slider slider) {}
+
+                    @Override
+                    public void onStopTrackingTouch(@NonNull Slider slider) {
+                        fitPreview();
+                    }
                 });
         LargeText.stack(views.speedRow);
         Fields.slide(
@@ -308,11 +329,25 @@ public class PrepareActivity extends Screen {
                 app.settings()::setSpeed);
     }
 
+    /** Beside the choices, the text has the whole height. */
+    private void fitPreview() {
+        if (views.panes.isBeside()) {
+            return;
+        }
+        float line =
+                app.settings().tarawihSize() * LINE * getResources().getDisplayMetrics().density;
+        ViewGroup.LayoutParams size = views.preview.getLayoutParams();
+        size.height =
+                Math.max(Math.round(line), getResources().getDimensionPixelSize(R.dimen.preview));
+        views.preview.setLayoutParams(size);
+    }
+
     /** The size is for a distance, so the text size of the phone does not change it. */
     private void showSize(int size) {
         views.firstVerse.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
         String metres = new Words(this).metres((double) size / Settings.TARAWIH_SIZE_PER_METRE);
-        views.distance.setText(getString(R.string.tarawih_distance, metres));
+        views.distance.setText(metres);
+        views.distance.setContentDescription(getString(R.string.tarawih_distance, metres));
         views.size.setLabelFormatter(value -> metres);
     }
 

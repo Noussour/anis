@@ -56,6 +56,17 @@ struct SettingsView: View {
     }
 }
 
+extension Binding<Double> {
+    /// Whole numbers, without the marks that a slider with a step draws: more than a hundred would look like a line.
+    var whole: Binding {
+        Binding {
+            wrappedValue
+        } set: {
+            wrappedValue = $0.rounded()
+        }
+    }
+}
+
 /// A small A, a large A, and the slider between them.
 struct SizeSlider: View {
     let title: LocalizedStringKey
@@ -63,7 +74,7 @@ struct SizeSlider: View {
     let range: ClosedRange<Double>
 
     var body: some View {
-        Slider(value: $value, in: range, step: 1) {
+        Slider(value: $value.whole, in: range) {
             Text(title)
         } minimumValueLabel: {
             Image(.iconTextSize).resizable().frame(width: 16, height: 16)

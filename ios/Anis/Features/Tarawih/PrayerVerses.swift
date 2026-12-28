@@ -29,11 +29,11 @@ struct PrayerVerses: View {
                 row(index, verses)
                 Line()
             }
-            note("pray.fatiha", .iconInfo)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.x3) { buttons }
                 VStack(spacing: Space.x3) { buttons }
             }
+            .padding(.top, Space.x3)
         }
         .anisText(.body)
         .task {
@@ -70,7 +70,7 @@ struct PrayerVerses: View {
                 Spacer(minLength: 0)
             }
             .foregroundStyle(Color(.anisText))
-            .frame(minHeight: 60)
+            .frame(minHeight: 52)
             .contentShape(.rect)
         }
         .accessibilityLabel(Text("pray.which"))
@@ -102,7 +102,7 @@ struct PrayerVerses: View {
                 Spacer(minLength: 0)
                 Image(.iconEdit).foregroundStyle(Color(.anisTextMuted))
             }
-            .frame(minHeight: 68)
+            .frame(minHeight: 64)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -120,7 +120,7 @@ struct PrayerVerses: View {
         Button {
             propose()
         } label: {
-            IconLabel("pray.others", .iconShuffle)
+            IconLabel("pray.others", .iconShuffle).frame(maxWidth: .infinity)
         }
         .buttonStyle(.quiet)
         NavigationLink {
@@ -130,9 +130,10 @@ struct PrayerVerses: View {
                 propose()
             }
         } label: {
-            IconLabel("pray.known", .iconCheck)
+            IconLabel("home.known", .iconCheck).frame(maxWidth: .infinity)
         }
         .buttonStyle(.quiet)
+        .accessibilityLabel(Text("pray.known"))
     }
 
     private func load() async {

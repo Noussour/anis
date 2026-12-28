@@ -23,6 +23,7 @@ import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.Recalls;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import java.util.ArrayList;
@@ -59,6 +60,7 @@ public final class PrayerVerses extends LinearLayout {
         super(context, attributes);
         setOrientation(VERTICAL);
         views = ViewPrayerVersesBinding.inflate(LayoutInflater.from(context), this);
+        LargeText.stack(views.changes);
         views.prayer.setOnClickListener(view -> askPrayer());
         views.others.setOnClickListener(view -> propose());
         views.known.setOnClickListener(view -> KnownSurahsActivity.open(context));

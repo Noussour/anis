@@ -172,6 +172,8 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
 - AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
 - AC-050-2: An everyday prayer (FR-058) has no choice of movement, and the microphone is asked for at the start. If it is refused, the prayer can start with touches.
+- AC-050-3: On an ordinary phone, at the ordinary text size and one metre, the text, its size, the two surahs, the ways to change them and the notice are seen without scrolling.
+- AC-050-4: The first line of the preview is whole at every size, once the finger has left the slider.
 
 **FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number, a bar with the progress of the rak'a, and the stop mark. A daily reading has no rak'a, so the bar shows the progress of the whole reading.
 - AC-051-1: The bar is empty at the first word of the rak'a, never goes back while the recitation goes on, and is full at the mark.

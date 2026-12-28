@@ -15,6 +15,8 @@ struct PrepareView: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var firstVerse: Verse?
+    /// The size when the finger left the slider. The window follows it, so that the slider does not move under the finger.
+    @State private var settledSize: Double?
     @State private var isRefused = false
     @State private var explains = false
     /// Outside a khatma: a reading from the verse that the person chooses, instead of a prayer.
@@ -27,7 +29,9 @@ struct PrepareView: View {
         TwoPanes {
             preview
         } second: {
-            VStack(spacing: Space.x6) {
+            VStack(spacing: Space.x3) {
+                // Right under the text, because the text shows what it does.
+                distance(size: $preferences.tarawihSize)
                 if plan == nil {
                     Picker("verses.pray", selection: $isReading) {
                         Text("pray.mode.prayer").tag(false)
@@ -42,7 +46,6 @@ struct PrepareView: View {
                         PrayerVerses(rakaat: $rakaat)
                     }
                 }
-                distance(size: $preferences.tarawihSize)
                 if !isEveryday {
                     HStack(alignment: .top, spacing: Space.x2) {
                         choice(.tap, "advance.tap", .iconTap)
@@ -57,6 +60,14 @@ struct PrepareView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                // The notice is about prayer.
+                if kind == .tarawih { notice }
+                if isEveryday {
+                    IconLabel("pray.fatiha", .iconInfo)
+                        .anisText(.caption)
+                        .foregroundStyle(Color(.anisTextMuted))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 HStack(spacing: Space.x6) {
                     TouchZones(moves: !isEveryday && preferences.advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
@@ -66,11 +77,10 @@ struct PrepareView: View {
                     .anisText(.label)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                // The notice is about prayer.
-                if kind == .tarawih { notice }
             }
             .padding(.horizontal, Space.x5)
-            .padding(.vertical, Space.x5)
+            .padding(.top, Space.x3)
+            .padding(.bottom, Space.x5)
             .readable()
         } footer: {
             Button {
@@ -133,7 +143,9 @@ struct PrepareView: View {
 
     /// The first words, at the size of the prayer.
     private var preview: some View {
-        Preview(text: firstVerse?.drawable ?? "", size: preferences.tarawihSize)
+        Preview(
+            text: firstVerse?.drawable ?? "", size: preferences.tarawihSize,
+            settledSize: settledSize ?? preferences.tarawihSize)
     }
 
     private func distance(size: Binding<Double>) -> some View {
@@ -144,16 +156,22 @@ struct PrepareView: View {
             .measurement(
                 width: isArabic ? .narrow : .abbreviated, usage: .asProvided,
                 numberFormatStyle: .number.precision(.fractionLength(1))))
-        return VStack(spacing: Space.x2) {
-            Label {
-                Text("tarawih.distance \(text)")
-            } icon: {
-                Image(.iconDistance)
+        return HStack(spacing: Space.x4) {
+            Image(.iconDistance).accessibilityHidden(true)
+            Slider(value: size.whole, in: Preferences.tarawihSizes) {
+                Text("tarawih.size")
+            } onEditingChanged: { isMoving in
+                withAnimation(.easeInOut(duration: Motion.calm.seconds)) {
+                    settledSize = isMoving ? settledSize ?? size.wrappedValue : size.wrappedValue
+                }
             }
-            .anisText(.heading)
-            .contentTransition(.numericText())
-            SizeSlider(title: "tarawih.size", value: size, range: Preferences.tarawihSizes)
-                .accessibilityValue(text)
+            .tint(Color(.anisPrimary))
+            .accessibilityValue(Text("tarawih.distance \(text)"))
+            Text(verbatim: text)
+                .anisText(.label)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .accessibilityHidden(true)
         }
     }
 
@@ -233,12 +251,17 @@ struct PrepareView: View {
 private struct Preview: View {
     let text: String
     let size: Double
+    let settledSize: Double
     @Environment(\.pane) private var pane
+
+    /// The lowest mark of a first line is at 1.76 times the size, measured on every verse.
+    private static let line = 1.8
 
     private var height: CGFloat? {
         pane.isBeside
             ? pane.height.map { max(0, $0 - 2 * Space.x3) }
-            : pane.isShort ? pane.height : ((pane.height ?? 0) * 0.3).clamped(to: 210...360)
+            : pane.isShort
+                ? pane.height : max(settledSize * Self.line, ((pane.height ?? 0) * 0.21).clamped(to: 148...300))
     }
 
     var body: some View {

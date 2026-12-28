@@ -29,6 +29,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A14 One ribbon.** FR-041: the place where reading stopped, and home continues from it. Drawn in Docker, not yet seen on a phone
 - [x] **A15 One scene on its side.** The night fills the window, with a panel for lists, forms and details, on phones, tablets and foldables. Drawn in Docker, not yet seen on a phone
 - [x] **A16 The sky follows the prayer.** AC-081-7: dawn, day, dusk and night on home. Drawn in Docker, not yet seen on a phone
+- [x] **A17 Before a prayer, one view.** AC-050-3 and AC-050-4: the distance under the text, then the surahs, then the notice. Drawn in Docker, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), prepare the demo data and script
 
 ## iPhone (R2)
@@ -47,6 +48,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I11 One ribbon.** FR-041. Tried in the Simulator
 - [x] **I12 One scene on its side.** The night fills the window, with a panel for lists, forms and details. Tried in the Simulator on a large iPhone, not on an iPad
 - [x] **I13 The sky follows the prayer.** AC-081-7: dawn, day, dusk and night on home. Tried in the Simulator
+- [x] **I14 Before a prayer, one view.** AC-050-3 and AC-050-4: the distance under the text, then the surahs, then the notice. Tried in the Simulator
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)
