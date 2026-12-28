@@ -38,6 +38,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
+import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
@@ -396,6 +397,15 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void qiblaWithoutACompass() throws Exception {
         draw("qibla", new Intent(app, QiblaActivity.class));
+    }
+
+    /** AC-070-2: a rough compass says how wrong it may be, and a poor one hides the dial. */
+    @Test
+    public void qiblaWithACompass() throws Exception {
+        FakeCompass compass = new FakeCompass(app);
+        Intent qibla = new Intent(app, QiblaActivity.class);
+        draw("qibla_rough", qibla, screen -> compass.read(30));
+        draw("qibla_poor", qibla, screen -> compass.read(180));
     }
 
     @Test

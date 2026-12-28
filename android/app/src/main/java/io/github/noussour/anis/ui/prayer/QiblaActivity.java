@@ -28,8 +28,14 @@ import io.github.noussour.anis.ui.sky.WideScene;
  * declination of the place turns it into the true north.
  */
 public class QiblaActivity extends Screen implements SensorEventListener {
-    /** Above this error, in degrees, the dial would lie, so it is not shown (AC-070-2). */
-    private static final int LARGEST_ERROR = 25;
+    /**
+     * Above this error, in degrees, the dial would lie, so it is not shown (AC-070-2). Some phones
+     * only say 10, 30 or 180, and a Pixel stays at 30, so a lower limit would never show it.
+     */
+    private static final int LARGEST_ERROR = 35;
+
+    /** Above this error, in degrees, the screen says how wrong the compass may be. */
+    private static final int ROUGH_ERROR = 20;
 
     /** Place of the estimated error in the values of the sensor, in radians. */
     private static final int ERROR = 4;
@@ -42,6 +48,7 @@ public class QiblaActivity extends Screen implements SensorEventListener {
     private double bearing;
     private double declination;
     private boolean ahead;
+    private String angle = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -130,8 +137,9 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         City city = app.prayers().city(app.settings().city());
         bearing = Qibla.trueBearing(city.latitude(), city.longitude());
         declination = city.declination();
-        views.angle.setText(
-                getString(R.string.qibla_angle, Math.round(bearing), new Words(this).city(city)));
+        angle = getString(R.string.qibla_angle, Math.round(bearing), new Words(this).city(city));
+        views.angle.setText(angle);
+        views.angleAlone.setText(angle);
         if (compass == null) {
             views.turn.setText(R.string.qibla_no_compass);
             views.dial.show(bearing, 0, false);
@@ -157,6 +165,7 @@ public class QiblaActivity extends Screen implements SensorEventListener {
             ahead = false;
             return;
         }
+        showError(event);
         float[] rotation = new float[9];
         float[] turned = new float[9];
         float[] orientation = new float[3];
@@ -186,10 +195,30 @@ public class QiblaActivity extends Screen implements SensorEventListener {
 
     /** Not every phone estimates the error. The others only give a level. */
     private static boolean isExact(SensorEvent event) {
-        if (event.values.length > ERROR && event.values[ERROR] >= 0) {
+        if (givesError(event)) {
             return Math.toDegrees(event.values[ERROR]) <= LARGEST_ERROR;
         }
         return event.accuracy >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM;
+    }
+
+    private static boolean givesError(SensorEvent event) {
+        return event.values.length > ERROR && event.values[ERROR] >= 0;
+    }
+
+    /** FR-070: the direction comes with the accuracy of the compass. */
+    private void showError(SensorEvent event) {
+        String words = angle;
+        if (givesError(event)) {
+            long error = Math.round(Math.toDegrees(event.values[ERROR]));
+            if (error > ROUGH_ERROR) {
+                words += "\n" + getString(R.string.qibla_rough, error);
+            }
+        } else if (event.accuracy < SensorManager.SENSOR_STATUS_ACCURACY_HIGH) {
+            words += "\n" + getString(R.string.qibla_calibrate);
+        }
+        if (!words.contentEquals(views.angle.getText())) {
+            views.angle.setText(words);
+        }
     }
 
     private void showTurn(double heading) {

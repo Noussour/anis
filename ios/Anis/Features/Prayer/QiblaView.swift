@@ -4,7 +4,9 @@ import SwiftUI
 /// Turn the phone until the Kaaba reaches the mark at the top.
 struct QiblaView: View {
     /// Above this error the dial would lie, so it is not shown.
-    private static let largestError = 25.0
+    private static let largestError = 35.0
+    /// Above this error the screen says how wrong the compass may be.
+    private static let roughError = 20.0
 
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
@@ -28,7 +30,7 @@ struct QiblaView: View {
                 }
                 .onChange(of: heading, initial: true) { align(turn(bearing, heading)) }
             } else {
-                calibration
+                calibration(bearing: bearing)
             }
         }
         .foregroundStyle(Color(.anisOnSky))
@@ -50,17 +52,27 @@ struct QiblaView: View {
         } second: {
             WordsRoom {
                 words()
-                Text("qibla.angle \(Int(bearing.rounded())) \(app.clock(preferences).city.name(in: locale))")
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisOnSkyMuted))
+                angle(bearing)
+                if compass.accuracy > Self.roughError {
+                    Text("qibla.rough \(Int(compass.accuracy.rounded()))")
+                        .anisText(.label)
+                        .foregroundStyle(Color(.anisOnSkyMuted))
+                }
             }
         }
     }
 
-    private var calibration: some View {
+    private func angle(_ bearing: Double) -> some View {
+        Text("qibla.angle \(Int(bearing.rounded())) \(app.clock(preferences).city.name(in: locale))")
+            .anisText(.label)
+            .foregroundStyle(Color(.anisOnSkyMuted))
+    }
+
+    private func calibration(bearing: Double) -> some View {
         VStack(spacing: Space.x6) {
             Image(.iconFigureEight).resizable().scaledToFit().frame(width: 160).accessibilityHidden(true)
             Text("qibla.calibrate").anisText(.heading).multilineTextAlignment(.center)
+            angle(bearing).multilineTextAlignment(.center)
         }
         .padding(Space.x8)
         .scrollsWhenShort()

@@ -91,6 +91,14 @@
                 android:accessibilityLiveRegion="polite"
                 android:text="@string/qibla_calibrate"
                 android:textAppearance="@style/TextAppearance.Anis.Heading" />
+
+            <TextView
+                android:id="@+id/angle_alone"
+                style="@style/Widget.Anis.Text.Sky.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                tools:text="@string/qibla_angle" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

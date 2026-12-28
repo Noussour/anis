@@ -142,6 +142,7 @@
     ["qibla_turn_right", "qibla.right"],
     ["qibla_turn_left", "qibla.left"],
     ["qibla_ahead", "qibla.ahead"],
+    ["qibla_rough", "qibla.rough"],
     ["qibla_no_compass", "qibla.noCompass"],
     ["tarawih_size", "tarawih.size"],
     ["advance_tap", "advance.tap"],

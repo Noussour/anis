@@ -3134,6 +3134,23 @@
         }
       }
     },
+    "qibla.rough %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد يصل خطأ البوصلة إلى %lld°. حرّك الجهاز على شكل 8."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The compass may be off by %lld°. Move the device in a figure 8."
+          }
+        }
+      }
+    },
     "qibla.title": {
       "extractionState": "manual",
       "localizations": {
