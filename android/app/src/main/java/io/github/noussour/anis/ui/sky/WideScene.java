@@ -56,7 +56,7 @@ public final class WideScene extends Drawable {
     }
 
     /** The same everywhere in one window, so that nothing important stands on the town. */
-    static int townHeight(Context context) {
+    public static int townHeight(Context context) {
         float window = context.getResources().getConfiguration().screenHeightDp;
         return Scenery.pixels(
                 context, Math.max(TOWN_LOWEST, Math.min(window * TOWN, TOWN_HIGHEST)));

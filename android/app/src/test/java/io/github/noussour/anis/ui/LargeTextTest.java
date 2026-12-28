@@ -105,7 +105,7 @@ public class LargeTextTest extends ScreenDrawing {
         FakeCompass compass = new FakeCompass(app);
         Intent qibla = new Intent(app, QiblaActivity.class);
         draw("qibla_rough", qibla, screen -> compass.read(30));
-        draw("qibla_poor", qibla, screen -> compass.read(90));
+        draw("qibla_poor", qibla, screen -> compass.read(60, 103));
     }
 
     @Test

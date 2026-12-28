@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Turn the phone until the Kaaba reaches the mark at the top.
 struct QiblaView: View {
-    /// Above this error the dial is dim and never says that the qibla is ahead. It still turns.
+    /// Above this error the words ask to move the phone and never say that the qibla is ahead.
     private static let largestError = 35.0
     /// Above this error the screen says how wrong the compass may be.
     private static let roughError = 20.0
@@ -18,31 +18,34 @@ struct QiblaView: View {
     var body: some View {
         let city = app.clock(preferences).city
         let bearing = Qibla.trueBearing(latitude: city.latitude, longitude: city.longitude)
-        Group {
-            if !compass.isAvailable {
-                dial(bearing: bearing, heading: 0) {
-                    Text("qibla.noCompass").anisText(.body)
-                }
-            } else {
-                let heading = (compass.heading ?? 0) + city.declination
-                dial(bearing: bearing, heading: heading) {
-                    if isExact {
-                        Instruction(turn: turn(bearing, heading), isAligned: isAligned)
-                    } else {
-                        Text("qibla.calibrate").anisText(.title)
+        GeometryReader { window in
+            Group {
+                if !compass.isAvailable {
+                    dial(bearing: bearing, heading: 0) {
+                        Text("qibla.noCompass").anisText(.body)
                     }
+                } else {
+                    let heading = (compass.heading ?? 0) + city.declination
+                    dial(bearing: bearing, heading: heading) {
+                        if isExact {
+                            Instruction(turn: turn(bearing, heading), isAligned: isAligned)
+                        } else {
+                            Text("qibla.calibrate").anisText(.title)
+                        }
+                    }
+                    .onChange(of: heading, initial: true) { align(turn(bearing, heading)) }
                 }
-                .onChange(of: heading, initial: true) { align(turn(bearing, heading)) }
-                .onChange(of: isExact) { align(turn(bearing, heading)) }
             }
+            // Upright, the town stands under the words.
+            .padding(.bottom, height == .compact ? 0 : WideScene.townHeight(in: window))
         }
         .foregroundStyle(Color(.anisOnSky))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { if height == .compact { WideScene() } else { Color(.anisSky).ignoresSafeArea() } }
+        .background { WideScene() }
         .navigationTitle("qibla.title")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
-        .sensoryFeedback(trigger: isAligned) { _, isNow in isNow ? .alignment : nil }
+        .sensoryFeedback(trigger: isAligned) { _, isNow in isNow && isExact ? .alignment : nil }
         .onAppear { compass.start() }
         .onDisappear { compass.stop() }
         // Turning the device always moves the compass, also when the window keeps its size.
@@ -52,8 +55,9 @@ struct QiblaView: View {
     private func dial(bearing: Double, heading: Double, @ViewBuilder words: () -> some View) -> some View {
         TwoPanes {
             DialRoom {
-                QiblaDial(bearing: bearing, heading: heading, isAligned: isAligned)
-                    .opacity(isExact || !compass.isAvailable ? 1 : 0.5)
+                QiblaDial(
+                    bearing: bearing, heading: heading, error: compass.isAvailable ? max(compass.accuracy, 0) : 0,
+                    isAligned: isAligned)
             }
         } second: {
             WordsRoom {
@@ -78,7 +82,7 @@ struct QiblaView: View {
     }
 
     /// Enters at 4 degrees and leaves at 7, so that a hand that shakes does not make it blink.
-    private func align(_ turn: Double) { isAligned = isExact && abs(turn) <= (isAligned ? 7 : 4) }
+    private func align(_ turn: Double) { isAligned = abs(turn) <= (isAligned ? 7 : 4) }
 
     private func followInterface() {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
@@ -140,10 +144,13 @@ private struct Instruction: View {
     }
 }
 
-/// The ring turns with the phone. The Kaaba sits on it, at its direction from true north.
+/// The ring turns with the phone. The Kaaba sits on it, at its direction from true north. The band around it is as wide
+/// as the error of the compass.
 private struct QiblaDial: View {
     let bearing: Double
     let heading: Double
+    /// In degrees. 0 when nobody knows.
+    let error: Double
     let isAligned: Bool
 
     /// Follows the heading without going around when it passes north.
@@ -169,12 +176,21 @@ private struct QiblaDial: View {
                         .foregroundStyle(Color(.anisOnSkyMuted))
                         .rotationEffect(.degrees(-turned))
                         .offset(y: -radius + 40)
+                    Circle()
+                        .trim(from: 0, to: min(error / 180, 1))
+                        .stroke(
+                            Color(.anisSkyAccent),
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(bearing - 90 - min(error, 180)))
+                        .padding(34)
+                        .opacity(error > 0 ? 1 : 0)
                     Image(.iconKaaba)
                         .resizable()
-                        .foregroundStyle(isAligned ? Color(.anisOnSkyAccent) : Color(.anisOnSky))
+                        .foregroundStyle(Color(.anisOnSkyAccent))
                         .padding(13)
                         .frame(width: 60, height: 60)
-                        .background(isAligned ? Color(.anisSkyAccent) : Color(.anisSkyShape), in: .circle)
+                        .background(Color(.anisSkyAccent), in: .circle)
                         .rotationEffect(.degrees(-bearing - turned))
                         .offset(y: -radius)
                         .rotationEffect(.degrees(bearing))
@@ -198,6 +214,7 @@ private struct QiblaDial: View {
         .aspectRatio(1, contentMode: .fit)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
+        .animation(reducesMotion ? nil : .easeOut(duration: Motion.calm.seconds), value: error)
         .onChange(of: heading) { old, new in
             withAnimation(reducesMotion ? nil : .easeOut(duration: Motion.quick.seconds)) {
                 angle = turned - (new - old).remainder(dividingBy: 360)

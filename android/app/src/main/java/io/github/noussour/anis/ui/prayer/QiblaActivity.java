@@ -30,13 +30,11 @@ import io.github.noussour.anis.ui.sky.WideScene;
  */
 public class QiblaActivity extends Screen implements SensorEventListener {
     /**
-     * Above this error, in degrees, the dial is dim and never says that the qibla is ahead
-     * (AC-070-2). It still turns: a Pixel can say 90 for a long time, and a hidden dial looks
-     * broken.
+     * Above this error, in degrees, the words ask to move the phone and never say that the qibla is
+     * ahead (AC-070-2). The dial still turns: a Pixel can say 90 for a long time, and a hidden dial
+     * looks broken.
      */
     private static final int LARGEST_ERROR = 35;
-
-    private static final float DIM = 0.5f;
 
     /** Above this error, in degrees, the screen says how wrong the compass may be. */
     private static final int ROUGH_ERROR = 20;
@@ -79,7 +77,12 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         places.clone(wordsBelow);
         Rect fold = fold();
         boolean beside = fold == null ? Room.isWide(this) : Fold.upright(fold) != null;
-        views.getRoot().setBackground(new WideScene(this, beside));
+        // Upright, the town stands under the words. A fold has no room for it.
+        boolean hasTown = beside || fold == null;
+        views.getRoot().setBackground(new WideScene(this, hasTown));
+        int edge = getResources().getDimensionPixelSize(R.dimen.space_5);
+        int foot = hasTown && !beside ? WideScene.townHeight(this) : edge;
+        views.room.setPadding(edge, edge, edge, foot);
         ViewCompat.requestApplyInsets(views.getRoot()); // Tells the scene where its ground is.
         if (beside) {
             putWordsBeside(places);
@@ -148,7 +151,7 @@ public class QiblaActivity extends Screen implements SensorEventListener {
             views.dial.show(bearing, 0, false);
             views.found.setVisibility(View.VISIBLE);
         } else {
-            sensors.registerListener(this, compass, SensorManager.SENSOR_DELAY_UI);
+            sensors.registerListener(this, compass, SensorManager.SENSOR_DELAY_GAME);
         }
     }
 
@@ -187,15 +190,10 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         SensorManager.getOrientation(turned, orientation);
         double heading = Math.toDegrees(orientation[0]) + declination;
         boolean exact = isExact(event);
-        views.dial.setAlpha(exact ? 1 : DIM);
+        double error = givesError(event) ? Math.toDegrees(event.values[ERROR]) : 0;
+        views.dial.setError(error);
         showError(event, exact);
-        if (exact) {
-            showTurn(heading);
-        } else {
-            ahead = false;
-            say(views.turn, getString(R.string.qibla_calibrate));
-            views.dial.show(bearing, heading, false);
-        }
+        showTurn(heading, exact);
     }
 
     /** Not every phone estimates the error. The others only give a level. */
@@ -231,10 +229,11 @@ public class QiblaActivity extends Screen implements SensorEventListener {
         }
     }
 
-    private void showTurn(double heading) {
+    /** The colours follow the phone, and the words say when the compass cannot be trusted. */
+    private void showTurn(double heading, boolean exact) {
         double turn = Qibla.turn(bearing, heading);
         boolean isAhead = Qibla.isAhead(turn, ahead);
-        if (isAhead && !ahead) {
+        if (exact && isAhead && !ahead) {
             views.dial.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
         }
         ahead = isAhead;
@@ -246,7 +245,7 @@ public class QiblaActivity extends Screen implements SensorEventListener {
                             turn > 0 ? R.string.qibla_turn_right : R.string.qibla_turn_left,
                             degrees);
         }
-        say(views.turn, words);
+        say(views.turn, exact ? words : getString(R.string.qibla_calibrate));
         views.dial.show(bearing, heading, ahead);
     }
 

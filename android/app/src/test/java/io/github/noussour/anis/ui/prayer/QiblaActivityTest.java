@@ -63,13 +63,10 @@ public class QiblaActivityTest {
                 String angle = words(activity, R.id.angle);
                 compass.read(90, QIBLA);
                 assertEquals(View.VISIBLE, activity.findViewById(R.id.found).getVisibility());
-                assertTrue(activity.findViewById(R.id.dial).getAlpha() < 1);
                 assertEquals(
                         activity.getString(R.string.qibla_calibrate), words(activity, R.id.turn));
                 String rough = activity.getString(R.string.qibla_rough, 90);
                 assertEquals(angle + "\n" + rough, words(activity, R.id.angle));
-                compass.read(10);
-                assertEquals(1, activity.findViewById(R.id.dial).getAlpha(), 0);
             });
         }
     }
