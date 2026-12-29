@@ -22,7 +22,7 @@ let quran = try QuranDatabase(
 let index = try quran.index()
 let isWhole = first == 1 && last == index.verses
 let passage = Passage(
-    verses: try quran.verses(from: first - 1, to: last).map { Letters.of($0.text) },
+    verses: try quran.verses(from: first - 1, to: last).map { Letters.words($0.text) },
     common: isWhole ? Set(index.saidBeforeReciting.map { $0 - 1 }) : [], isSearched: isWhole)
 guard
     let listener = Listener(
@@ -37,8 +37,8 @@ print("seconds,verse,found")
 while let data = try FileHandle.standardInput.read(upToCount: Listener.piece * 4), data.count == Listener.piece * 4 {
     let samples = data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
     time += Pause.pieceLength
-    if let answer = listener.add(samples), let place = answer.place {
-        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: place)),\(answer.isFound)")
+    if let answer = listener.add(samples), answer.place != nil {
+        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: answer.band.lowerBound)),\(answer.isFound)")
     }
 }
 let work = started.duration(to: .now) / .seconds(1)

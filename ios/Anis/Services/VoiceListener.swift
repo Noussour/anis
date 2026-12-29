@@ -3,17 +3,21 @@ import AnisCore
 import AnisVoice
 import Observation
 
-/// Follows the voice while the text is open (FR-043 and FR-054). The sound stays in memory for 7 seconds. Nothing is written or
+/// Follows the voice while the text is open (FR-043 and FR-054). The sound stays in memory for 4 seconds. Nothing is written or
 /// sent.
 @Observable
 final class VoiceListener {
     /// The letter being recited. Nil before it is known, and when the microphone is refused, missing or taken by a call.
     private(set) var place: Int?
+    /// The letters to show as recited. Nil together with `place`.
+    private(set) var band: Range<Int>?
     /// Whether the last words were found in the text.
     private(set) var isFollowing = false
     private(set) var isListening = false
     /// The person recites other verses than the expected ones. `place` is then a letter of the whole Quran.
     private(set) var hasLeft = false
+    /// Recited words were recognised. Before that, a noise must not light up a verse.
+    @ObservationIgnored private var hasHeard = false
     /// An answer about the last place can still come after the person left it.
     @ObservationIgnored private var leaves = false
 
@@ -44,6 +48,7 @@ final class VoiceListener {
         let (stream, events) = AsyncStream.makeStream(of: Event.self)
         self.events = events
         isListening = true
+        hasHeard = false
         leaves = false
         hasLeft = false
         events.yield(.start(start))
@@ -79,6 +84,7 @@ final class VoiceListener {
     /// The person left the last place, and is probably between these letters now.
     func look(in letters: Range<Int>) {
         place = nil
+        band = nil
         leaves = true
         events?.yield(.start(.somewhere(letters)))
     }
@@ -87,13 +93,18 @@ final class VoiceListener {
         // An answer that was on its way when the listening stopped.
         guard events != nil else { return }
         if answer.place == nil { leaves = false }
-        if !leaves { place = answer.place ?? place }
+        hasHeard = hasHeard || answer.isFound
+        if hasHeard, !leaves, let heard = answer.place {
+            place = heard
+            band = answer.band
+        }
         isFollowing = answer.isFound
         hasLeft = answer.hasLeft
     }
 
     private func end() {
         place = nil
+        band = nil
         isFollowing = false
         isListening = false
         events = nil

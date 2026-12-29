@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.text.Layout;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -19,11 +20,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ItemPrayerMarkBinding;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.PageParts;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.quran.QuranTextView;
 import io.github.noussour.anis.ui.tarawih.PrayerPages.Line;
-import io.github.noussour.anis.ui.tarawih.PrayerPages.Place;
 import java.util.List;
+import java.util.Objects;
 
 /** One page, which scrolls when it is longer than the screen. Made in code only. */
 @SuppressLint("ViewConstructor")
@@ -68,9 +71,9 @@ final class PrayerPageView extends ScrollView {
         return text;
     }
 
-    /** Shows which verse is recited. -1 shows none. */
-    void highlight(int verse) {
-        text.highlight(verse);
+    /** Shows the letters of the prayer that are recited. Null shows none. */
+    void highlight(@Nullable Band recited) {
+        text.highlight(recited);
     }
 
     // Places
@@ -212,9 +215,10 @@ final class PrayerPageView extends ScrollView {
         onHand.run();
     }
 
-    /** The lines, with a band behind the verse that is recited. */
+    /** The lines, with a band behind the words that are recited. */
     private static final class Text extends FrameLayout {
         private final PrayerPages pages;
+        private final PrayerPages.Page page;
         private final List<Line> lines;
         @Nullable private final Layout reminder;
         private final Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -224,11 +228,12 @@ final class PrayerPageView extends ScrollView {
         /** Where the screen ends once it shows the end of the page. */
         private final int foot;
 
-        private int highlighted = -1;
+        @Nullable private Band highlighted;
 
         Text(Context context, PrayerPages pages, PrayerPages.Page page) {
             super(context);
             this.pages = pages;
+            this.page = page;
             lines = page.lines();
             foot = lastFirstLine(pages, page) * pages.lineHeight() + pages.room().height();
             reminder = pages.reminder(page);
@@ -247,9 +252,9 @@ final class PrayerPageView extends ScrollView {
             }
         }
 
-        void highlight(int verse) {
-            if (verse != highlighted) {
-                highlighted = verse;
+        void highlight(@Nullable Band recited) {
+            if (!Objects.equals(recited, highlighted)) {
+                highlighted = recited;
                 invalidate();
             }
         }
@@ -287,19 +292,22 @@ final class PrayerPageView extends ScrollView {
         protected void onDraw(@NonNull Canvas canvas) {
             super.onDraw(canvas);
             for (int i = 0; i < lines.size(); i++) {
-                for (Place place : lines.get(i).verses()) {
-                    if (place.verse() == highlighted) {
-                        float left = leftOf(lines.get(i).letters());
-                        // Two lines of the same verse are close, but do not touch.
-                        canvas.drawRoundRect(
-                                left + place.left() - small,
-                                topOf(i) + small / 4f,
-                                left + place.right() + small,
-                                topOf(i + 1) - small / 4f,
-                                round,
-                                round,
-                                band);
-                    }
+                Layout letters = lines.get(i).letters();
+                if (highlighted == null || letters == null) {
+                    continue;
+                }
+                for (RectF place :
+                        QuranTextView.places(letters, highlighted.after(page.startOf(i)))) {
+                    float left = leftOf(letters);
+                    // Two lines of the same verse are close, but do not touch.
+                    canvas.drawRoundRect(
+                            left + place.left - small,
+                            topOf(i) + small / 4f,
+                            left + place.right + small,
+                            topOf(i + 1) - small / 4f,
+                            round,
+                            round,
+                            band);
                 }
             }
             for (int i = 0; i < lines.size(); i++) {

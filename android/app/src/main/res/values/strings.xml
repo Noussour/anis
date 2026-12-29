@@ -273,6 +273,7 @@
     <string name="qibla_turn_right">يمينًا %1$d°</string>
     <string name="qibla_turn_left">يسارًا %1$d°</string>
     <string name="qibla_ahead">القبلة أمامك</string>
+    <string name="qibla_rough">قد يصل خطأ البوصلة إلى %1$d°</string>
     <string name="qibla_no_compass">لا بوصلة في هذا الجهاز. أعلى الرسم هو الشمال.</string>
 
     <!-- Tarawih: before -->
@@ -367,7 +368,7 @@
     <string name="zone_stop">توقّف</string>
     <string name="prayers_about">المواقيت محسوبة ولم تُقارن بعد بالجدول الرسمي. اتّبع أذان مسجدك، خاصّة في المغرب.</string>
     <string name="qibla_north">ش</string>
-    <string name="qibla_calibrate">حرّك الجهاز على شكل 8</string>
+    <string name="qibla_calibrate">حرّك الجهاز على شكل\u00A08</string>
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>

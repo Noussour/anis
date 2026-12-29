@@ -174,10 +174,13 @@ struct ReaderView: View {
     /// Where the voice is.
     private var recited: Recited? {
         guard let passage, let place = voice.place else { return nil }
-        let verse = min(passage.verse(at: place), passage.verses - 1)
+        // The page turns with the last word, before the band goes to the next verse.
+        let next = min(passage.verse(at: place), passage.verses - 1)
+        let band = voice.band ?? place..<place + 1
+        let verse = min(passage.verse(at: band.lowerBound), passage.verses - 1)
         let start = passage.start(of: verse)
-        let part = Double(place - start) / Double(max(passage.end(of: verse) - start, 1))
-        return Recited(verse: verse + 1, part: part, page: app.index.firstPage(ofVerse: verse + 1))
+        let letters = band.lowerBound - start..<band.upperBound - start
+        return Recited(verse: verse + 1, letters: letters, page: app.index.firstPage(ofVerse: next + 1))
     }
 
     /// The letters on the screen.
@@ -201,7 +204,7 @@ struct ReaderView: View {
             let common = app.index.saidBeforeReciting.map { $0 - 1 }
             passage = try? await app.read { quran in
                 Passage(
-                    verses: try quran.quran.verses(from: 0, to: count).map { Letters.of($0.text) },
+                    verses: try quran.quran.verses(from: 0, to: count).map { Letters.words($0.text) },
                     common: Set(common), isSearched: true)
             }
         }
@@ -297,8 +300,8 @@ private struct RibbonBar: View {
 /// The verse that the voice is at.
 private struct Recited: Equatable {
     let verse: Int
-    /// How much of the verse is recited, from 0 to 1.
-    let part: Double
+    /// The letters of the verse that are recited.
+    let letters: Range<Int>
     let page: Int
 }
 
@@ -458,20 +461,21 @@ private struct MushafPage: View {
     private func text(_ part: [Verse]) -> Text {
         part.reduce(Text(verbatim: "")) { whole, verse in
             // Some verses have a space at an end in the source. Between two verses there is only one.
-            let letters = Text(
-                quran: verse.drawable.trimmingCharacters(in: [" "]), size: preferences.readingSize)
+            let letters = Text(quran: shown(verse), size: preferences.readingSize)
             return whole + letters.customAttribute(VerseID(id: verse.id)) + Text(verbatim: " ")
         }
     }
 
-    // MARK: The verse being recited, or the one looked for
+    private func shown(_ verse: Verse) -> String { verse.drawable.trimmingCharacters(in: [" "]) }
+
+    // MARK: The words being recited, or the verse looked for
 
     private static let space = "page"
 
     /// Behind the letters, which are never drawn differently.
     private func band(on layouts: Text.LayoutKey.Value) -> some View {
         GeometryReader { geometry in
-            let lines = lines(of: recited?.verse ?? marked, on: layouts, geometry)
+            let lines = lines(of: recited?.verse ?? marked, letters: recited?.letters, on: layouts, geometry)
             Path { path in
                 for line in lines {
                     // Two lines of the same verse are close, but do not touch.
@@ -527,15 +531,26 @@ private struct MushafPage: View {
         return nil
     }
 
-    /// Where the letters of a verse are on each of its lines.
-    private func lines(of verse: Int?, on layouts: Text.LayoutKey.Value, _ geometry: GeometryProxy) -> [CGRect] {
+    /// Where a verse is on each of its lines, or only the words with some letters of it.
+    private func lines(
+        of verse: Int?, letters: Range<Int>? = nil, on layouts: Text.LayoutKey.Value, _ geometry: GeometryProxy
+    ) -> [CGRect] {
         guard let verse else { return [] }
+        let words = letters.flatMap { letters in
+            verses.first { $0.id == verse }.flatMap { Letters.lit(shown($0), from: 0, band: letters) }
+        }
         return layouts.flatMap { text in
             let origin = geometry[text.origin]
+            let runs = text.layout.flatMap { $0 }.filter { $0[VerseID.self]?.id == verse }
+            let start = runs.flatMap(\.characterIndices).min()
             return text.layout.compactMap { line -> CGRect? in
-                let runs = line.filter { $0[VerseID.self]?.id == verse }.map(\.typographicBounds.rect)
-                guard let first = runs.first else { return nil }
-                let letters = runs.dropFirst().reduce(first) { $0.union($1) }
+                let slices = line.filter { $0[VerseID.self]?.id == verse }.flatMap { $0 }
+                let places = slices.filter { slice in
+                    guard let words, let start else { return letters == nil }
+                    return slice.characterIndices.contains { words.contains(start.distance(to: $0)) }
+                }.map(\.typographicBounds.rect)
+                guard let first = places.first else { return nil }
+                let letters = places.dropFirst().reduce(first) { $0.union($1) }
                 let whole = line.typographicBounds.rect
                 return CGRect(x: letters.minX, y: whole.minY, width: letters.width, height: whole.height)
                     .offsetBy(dx: origin.x, dy: origin.y)
@@ -543,17 +558,10 @@ private struct MushafPage: View {
         }
     }
 
-    /// The line being recited, or the first one of the verse looked for, on the whole page. Lines are not equally long,
-    /// so their widths are counted.
+    /// The line being recited, or the first one of the verse looked for, on the whole page.
     private func line(in lines: [CGRect], _ geometry: GeometryProxy) -> CGRect? {
-        guard let last = lines.last else { return nil }
-        var left = (recited?.part ?? 0) * lines.reduce(0) { $0 + $1.width }
-        let line = lines.first { line in
-            left -= line.width
-            return left < 0
-        }
         let page = geometry.frame(in: .named(Self.space))
-        return (line ?? last).offsetBy(dx: page.minX, dy: page.minY)
+        return (recited == nil ? lines.first : lines.last)?.offsetBy(dx: page.minX, dy: page.minY)
     }
 
     /// The text rests while the line is well inside the screen. Then the line goes to the upper third.

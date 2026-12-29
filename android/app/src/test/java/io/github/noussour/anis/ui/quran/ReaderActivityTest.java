@@ -31,6 +31,7 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.domain.Ribbon;
@@ -201,6 +202,10 @@ public class ReaderActivityTest {
             screen.onActivity(activity -> {
                 assertEquals(View.GONE, hint(activity).getVisibility());
                 assertEquals(List.of(1), recited(activity));
+                // FR-054: one word, and not the whole verse.
+                View row = activity.<ListView>findViewById(R.id.verses).getChildAt(1);
+                assertEquals(new Band(0, 1), ((QuranTextView) row).recited());
+                assertFalse(row.isActivated());
             });
 
             for (int verse = 301; verse < 320; verse++) {
@@ -301,7 +306,8 @@ public class ReaderActivityTest {
         }
 
         void says(int place, boolean found) {
-            screen.accept(new VoiceFollower.Answer(place, found, false));
+            screen.accept(
+                    new VoiceFollower.Answer(place, new Band(place, place + 1), found, false));
         }
     }
 
@@ -320,7 +326,7 @@ public class ReaderActivityTest {
         ListView list = activity.findViewById(R.id.verses);
         List<Integer> rows = new ArrayList<>();
         for (int i = 0; i < list.getChildCount(); i++) {
-            if (list.getChildAt(i).isActivated()) {
+            if (list.getChildAt(i) instanceof QuranTextView row && row.recited() != null) {
                 rows.add(i);
             }
         }

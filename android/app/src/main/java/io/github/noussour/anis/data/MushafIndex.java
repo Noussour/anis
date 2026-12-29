@@ -12,10 +12,13 @@ import java.util.regex.Pattern;
 
 /** Surahs and pages in memory, so that a screen can name any verse without a query. */
 public final class MushafIndex {
-    /** The word "surah" as the search text writes it, often typed before the name. */
+    /**
+     * A name or a number, then the digits of any language. Android refuses UNICODE_CHARACTER_CLASS.
+     */
     private static final Pattern NUMBERED_VERSE =
-            Pattern.compile("(.*[^\\s:])[\\s:]+(\\d+)", Pattern.UNICODE_CHARACTER_CLASS);
+            Pattern.compile("(.*[^\\s\\p{Z}:])[\\s\\p{Z}:]+(\\p{Nd}+)");
 
+    /** The word "surah" as the search text writes it, often typed before the name. */
     private static final String SURAH_WORD = SearchText.normalize("سورة") + " ";
 
     private final List<Surah> surahs;

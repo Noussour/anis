@@ -4,7 +4,7 @@ One page for each phone. The Simulator and Docker cannot show these things. Writ
 
 ## Install
 
-- **Android:** `make android`, then send `android/app/build/outputs/apk/debug/app-debug.apk` to the phone and open it. Do it on an old phone (Android 8, API 26) and on a recent one.
+- **Android:** `make android-light`, then send `android/app/build/outputs/apk/light/app-light.apk` to the phone and open it. If the phone refuses it because it is a 32-bit phone, use `make android` and `android/app/build/outputs/apk/debug/app-debug.apk`. Do it on an old phone (Android 8, API 26) and on a recent one.
 - **iPhone:** connect it with a cable, then `make iphone`.
 
 Phone, system version, date and tester: .......................................
@@ -39,7 +39,7 @@ Nothing is recorded: the app forgets the sound at once.
 | | Do | You must see | ID | OK |
 |---|---|---|---|---|
 | 17 | In the reader, turn on the microphone and recite from any page | The right page opens. Write the seconds | FR-043 | |
-| 18 | "Pray now" with the phone at 1 metre, in a normal voice | The band follows. It never jumps to a wrong verse | FR-054 | |
+| 18 | "Pray now" with the phone at 1 metre, in a normal voice | The band follows, also when you recite fast. One word lights up only that word. It goes word by word. Say an earlier verse again, or the last words after a breath: the band is back within 3 seconds. It never jumps to a wrong verse | FR-054 | |
 | 19 | The same at 2 metres, then with a fan or a television on | Same, or it stays still. A tap still works | FR-055 | |
 | 20 | Refuse the microphone | The prayer starts with touches | AC-050-2 | |
 

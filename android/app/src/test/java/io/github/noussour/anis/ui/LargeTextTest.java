@@ -27,6 +27,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
+import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
@@ -97,6 +98,14 @@ public class LargeTextTest extends ScreenDrawing {
         draw("settings", new Intent(app, SettingsActivity.class));
         draw("password", new Intent(app, ChangePasswordActivity.class));
         draw("qibla", new Intent(app, QiblaActivity.class));
+    }
+
+    @Test
+    public void qiblaWithACompass() throws Exception {
+        FakeCompass compass = new FakeCompass(app);
+        Intent qibla = new Intent(app, QiblaActivity.class);
+        draw("qibla_rough", qibla, screen -> compass.read(30));
+        draw("qibla_poor", qibla, screen -> compass.read(60, 103));
     }
 
     @Test

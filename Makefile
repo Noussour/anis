@@ -5,7 +5,7 @@ MAKEFLAGS += --no-print-directory
 GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisUITests ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
-.PHONY: help setup doctor dev ios iphone xcode android android-screens android-shell \
+.PHONY: help setup doctor dev ios iphone xcode android android-light android-screens android-shell \
         test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset hooks
 
 help: ## Show this help
@@ -39,6 +39,10 @@ xcode: quran voice ## Open the project in Xcode
 android: quran voice ## Build the debug APK
 	@$(GRADLE) :app:assembleDebug
 	@echo "APK: android/app/build/outputs/apk/debug/app-debug.apk"
+
+android-light: quran voice ## Build a small APK to send to a phone (64-bit phones only)
+	@$(GRADLE) :app:assembleLight
+	@echo "APK: android/app/build/outputs/apk/light/app-light.apk"
 
 android-screens: quran voice ## Draw every screen to android/app/src/test/screenshots
 	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest' --tests '*FoldTest' --tests '*LargeTextTest'

@@ -63,6 +63,11 @@ public final class PrayerFollower {
         return current().place();
     }
 
+    /** The letters to show as recited. */
+    public Band band() {
+        return current().band();
+    }
+
     /** The person moved the text by hand. */
     public void move(int place) {
         current().move(place);
@@ -75,7 +80,7 @@ public final class PrayerFollower {
     }
 
     /** Returns whether the person was found. */
-    public boolean hear(String heard, boolean isPause, double now) {
+    public boolean hear(Transcript.Heard heard, boolean isPause, double now) {
         if (left) {
             return whole.hear(heard, isPause, now);
         }
@@ -90,7 +95,7 @@ public final class PrayerFollower {
         if (here < 0) {
             left = true;
         } else {
-            chosen.move(here);
+            chosen.go(here, whole.heard());
             expect();
         }
         return true;

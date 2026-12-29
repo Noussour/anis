@@ -13,15 +13,16 @@ import androidx.core.view.ViewCompat;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings.Advance;
 import io.github.noussour.anis.data.Verse;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Pace;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerText;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The text of one prayer, page by page like the mushaf. A long page scrolls until its end, then the
- * next one comes. A band shows the verse being recited, when the pace or the voice says which one
- * it is.
+ * next one comes. A band shows the words that the voice recites, or the verse that the pace is at.
  */
 public final class PrayerTextView extends FrameLayout {
     private static final int CALM_MILLIS = 320;
@@ -65,6 +66,9 @@ public final class PrayerTextView extends FrameLayout {
     /** The letter being recited, or -1: with taps, nobody knows it. */
     private double place = -1;
 
+    /** The letters with the band, or null. */
+    @Nullable private Band band;
+
     private boolean running;
     private boolean started;
     private long lastStep;
@@ -84,6 +88,7 @@ public final class PrayerTextView extends FrameLayout {
         view = null;
         pages = null;
         place = -1;
+        band = null;
         int verse = 0;
         for (int i = 0; i < Math.min(row, shown.text().rows().size()); i++) {
             verse += shown.text().rows().get(i).isMark() ? 0 : 1;
@@ -220,7 +225,7 @@ public final class PrayerTextView extends FrameLayout {
         started = true;
         int letter = firstLetter();
         if (place >= 0) {
-            moveTo(letter);
+            moveTo(letter, bandAt(letter));
         }
         listener.onTurned(letter);
         report();
@@ -238,22 +243,23 @@ public final class PrayerTextView extends FrameLayout {
      * The microphone found the person. The text turns forward alone. It turns back only when the
      * person is looked for everywhere. -1: there is no microphone, so nothing is highlighted.
      */
-    void follow(int letter) {
-        if (!isReady() || letter == place) {
+    void follow(int letter, @Nullable Band recited) {
+        if (!isReady() || letter == place && Objects.equals(recited, band)) {
             return;
         }
         if (letter < 0) {
             place = -1;
-            view.highlight(-1);
+            band = null;
+            view.highlight(null);
             return;
         }
         started = true;
-        recite(letter);
+        recite(letter, recited);
     }
 
     /** Scrolls inside the page, and turns it after its last letter. */
-    private void recite(double letter) {
-        moveTo(letter);
+    private void recite(double letter, Band recited) {
+        moveTo(letter, recited);
         PrayerPages.Page page = view.page();
         if ((int) letter >= page.end()) {
             showLetter((int) letter, 1);
@@ -266,9 +272,19 @@ public final class PrayerTextView extends FrameLayout {
         report();
     }
 
-    private void moveTo(double letter) {
+    private void moveTo(double letter, Band recited) {
         place = letter;
-        view.highlight(content.passage().verseAt((int) letter));
+        band = recited;
+        view.highlight(recited);
+    }
+
+    /** The voice says which words are recited. The pace only knows about where the person is. */
+    private Band bandAt(int letter) {
+        Passage passage = content.passage();
+        int verse = passage.verseAt(letter);
+        return content.advance() == Advance.SCROLL && verse < passage.verses()
+                ? new Band(passage.startOf(verse), passage.endOf(verse))
+                : new Band(letter, letter + 1);
     }
 
     /** The last letter before the mark is recited. */
@@ -288,7 +304,8 @@ public final class PrayerTextView extends FrameLayout {
         }
         // Where a rak'a stops, its last verse stays highlighted.
         PrayerPages.Page page = view.page();
-        recite(Math.min(place + letters, page.page().endsRakaa() ? page.end() - 1 : end));
+        double next = Math.min(place + letters, page.page().endsRakaa() ? page.end() - 1 : end);
+        recite(next, bandAt((int) next));
         postDelayed(step, STEP_MILLIS);
     }
 
@@ -315,7 +332,7 @@ public final class PrayerTextView extends FrameLayout {
         addAction(R.string.prayer_forward, this::forward);
         addAction(R.string.prayer_back, this::back);
         if (place >= 0) {
-            view.highlight(content.passage().verseAt((int) place));
+            view.highlight(band == null ? bandAt((int) place) : band);
         }
         // A page that still moves is replaced at once.
         for (int i = getChildCount() - 1; i >= 0; i--) {
@@ -357,9 +374,9 @@ public final class PrayerTextView extends FrameLayout {
         StringBuilder words = new StringBuilder();
         int last = -1;
         for (PrayerPages.Line line : view.page().lines()) {
-            for (PrayerPages.Place verse : line.verses()) {
-                if (verse.verse() != last) {
-                    last = verse.verse();
+            for (int verse : line.verses()) {
+                if (verse != last) {
+                    last = verse;
                     words.append(content.verses().get(last).drawable()).append(' ');
                 }
             }

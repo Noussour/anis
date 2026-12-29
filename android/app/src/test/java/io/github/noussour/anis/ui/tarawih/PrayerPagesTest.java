@@ -5,6 +5,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.RectF;
+import android.text.Layout;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import androidx.test.core.app.ApplicationProvider;
@@ -13,11 +15,13 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Verse;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerText;
 import io.github.noussour.anis.ui.quran.QuranFont;
+import io.github.noussour.anis.ui.quran.QuranTextView;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -81,6 +85,29 @@ public class PrayerPagesTest {
                         .map(verse -> verse.drawable().strip())
                         .collect(Collectors.joining(" ")),
                 shown.toString().trim());
+    }
+
+    /** FR-054: one recited word does not light up its verse. */
+    @Test
+    public void lightsOnlyTheRecitedWords() throws Exception {
+        Night night = new Night(100, 180, List.of(140, 180));
+        List<Verse> verses = app.quran().between(night.start(), night.end());
+        PrayerPages.Page page = pages(night, verses, SIZES[1]).page(0);
+        for (int i = 0; i < page.lines().size(); i++) {
+            Layout line = page.lines().get(i).letters();
+            if (line == null) {
+                continue;
+            }
+            int count = page.lines().get(i).end() - page.startOf(i);
+            List<RectF> whole = QuranTextView.places(line, new Band(0, count));
+            List<RectF> word = QuranTextView.places(line, new Band(0, 1));
+            assertEquals(1, whole.size());
+            assertEquals(1, word.size());
+            assertEquals("a line starts at the right", whole.get(0).right, word.get(0).right, 1);
+            boolean isOneWord = !line.getText().toString().trim().contains(" ");
+            assertTrue(isOneWord || word.get(0).width() < whole.get(0).width());
+            assertEquals(List.of(), QuranTextView.places(line, new Band(-9, -1)));
+        }
     }
 
     /** The first words of the next page are really its first words. */
@@ -168,7 +195,7 @@ public class PrayerPagesTest {
         return new PrayerPages(
                 text,
                 text.pages(app.quran().index()::firstPageOf),
-                new Passage(verses.stream().map(verse -> Letters.of(verse.text())).toList()),
+                new Passage(verses.stream().map(verse -> Letters.words(verse.text())).toList()),
                 verses,
                 QuranFont.get(app),
                 size * app.getResources().getDisplayMetrics().density,

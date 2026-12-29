@@ -20,6 +20,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
@@ -38,6 +39,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
+import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
@@ -379,7 +381,10 @@ public class ScreenshotTest extends ScreenDrawing {
         @Override
         public void look(int from, int until) {
             int verse = passage.verseAt(from) + 2;
-            screen.accept(new VoiceFollower.Answer(passage.startOf(verse), true, false));
+            // The first half of the verse is recited.
+            int start = passage.startOf(verse);
+            int place = (start + passage.endOf(verse)) / 2;
+            screen.accept(new VoiceFollower.Answer(place, new Band(start, place), true, false));
         }
     }
 
@@ -396,6 +401,16 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void qiblaWithoutACompass() throws Exception {
         draw("qibla", new Intent(app, QiblaActivity.class));
+    }
+
+    /** AC-070-2: a rough compass says how wrong it may be, and a poor one never says ahead. */
+    @Test
+    public void qiblaWithACompass() throws Exception {
+        FakeCompass compass = new FakeCompass(app);
+        Intent qibla = new Intent(app, QiblaActivity.class);
+        draw("qibla_rough", qibla, screen -> compass.read(30));
+        draw("qibla_poor", qibla, screen -> compass.read(60, 103));
+        draw("qibla_ahead", qibla, screen -> compass.read(10, 103));
     }
 
     @Test

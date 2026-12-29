@@ -10,7 +10,7 @@ from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
 sys.path.insert(0, str(SHARED / "reference"))
-from follower import LETTERS, Follower, Pause, PrayerFollower, letters  # noqa: E402
+from follower import LETTERS, Follower, Pause, PrayerFollower, Transcript, letters, lit, words  # noqa: E402
 from moon import phase  # noqa: E402
 from planner import Mushaf, load_change_percent, plan  # noqa: E402
 from prayer import times  # noqa: E402
@@ -60,29 +60,41 @@ def follower():
     def word(length):
         return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
 
-    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,)):
+    def listen(sound, rate, answers):
+        """What `Transcript` gives for each answer. A letter counts half a second after it was said. The letters after it
+        are a guess, and the model also guesses a few that nobody said. 6% of the letters are wrong."""
+        written = [c and (alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c) for c in sound]
+        counted = 0
+        for step in range(1, answers * len(sound) // rate):
+            until = step * rate // answers
+            if not any(sound[max(0, until - 3 * rate // 2):until]):
+                yield step, until, "", ""  # Silence
+                continue
+            settled = max(counted, until - rate // 2)
+            guess = [c for c in written[settled:until] if c] + [c for c in sound[until:until + int(dice.random() * 6)] if c]
+            yield step, until, "".join(c for c in written[counted:settled] if c), "".join(guess)
+            counted = settled
+
+    def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,), rate=4, answers=2):
         """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
         passage = Follower(verses, common, searches, opening, parts)
-        sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
+        sound, starts = [], []  # Letter by letter, and None for silence
         for part in said:
-            starts.append(len(sound) // 2 + 1)
-            sound += [(None, True)] * int(part * 4) if isinstance(part, (int, float)) else [(c, False) for c in part]
+            starts.append(answers * len(sound) // rate + 1)
+            sound += [None] * int(part * rate) if isinstance(part, (int, float)) else list(part)
         looks = {starts[part]: span for part, span in (looks or {}).items()}
         steps = []
-        for step in range(1, len(sound) // 2):
-            until = 2 * step  # Four letters a second, one answer each half second
-            window = [c for c, _ in sound[max(0, until - 28):until] if c]
-            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / 2}
+        for step, until, counts, guess in listen(sound, rate, answers):
+            case = {"said": counts, "guess": guess, "pause": sound[until - 1] is None, "now": step / answers}
             if step in (moves or {}):
                 case["move"] = passage.start(moves[step])
                 passage.move(case["move"])
             if step in looks:
                 case["look"] = [passage.start(verse) for verse in looks[step]]
                 passage.look(*case["look"])
-            case["found"] = passage.hear(heard, case["pause"], case["now"])
+            case["found"] = passage.hear(counts, guess, case["pause"], case["now"])
             case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
-                     "looking": passage.is_looking}
+                     "band": passage.band, "looking": passage.is_looking}
             steps.append(case)
         return {"verses": verses, "common": list(common), "searches": searches, "opening": opening,
                 "parts": list(parts), "steps": steps}
@@ -92,6 +104,23 @@ def follower():
     v[6] = v[3][:24] + word(11)  # Two verses that begin alike
     near = follow(v, [v[0], v[1], 0.75, v[2], 0.75, v[3], v[3], v[4], 0.75, v[5], 0.75, v[6], 15, word(90), 7.5,
                       v[7], 0.5, v[8], 0.5, v[9], 0.5, v[10], 0.5, v[11], 3], moves={40: 1, 150: 8})
+    # Fast, with words that are not understood, then one word in the middle of a verse.
+    fast = follow(v, [v[0], v[1], v[2], word(30), v[4][20:], v[5], v[6], 4, v[7][8:22], 4], rate=10)
+    # The first verse, a word of the second one, the first verse again, then nothing.
+    again = follow([word(n) for n in (30, 26, 24, 33)], [])
+    again = follow(again["verses"], [again["verses"][0], 3, again["verses"][1][:5], 3, again["verses"][0], 20], rate=6)
+    # Short verses to the last one, the second and the third again, and the end of a verse twice.
+    s = [word(n) for n in (17, 12, 11, 19, 18, 18, 25)]
+    back = follow(s, [*s, 0.5, s[1], 0.5, s[2], s[3], s[3][8:], s[4], 5], rate=8, answers=4)
+    shown = [sum(len(verse) for verse in s[:i]) <= step["band"][0] for step in back["steps"] for i in (6,)]
+    assert True in shown and back["steps"][-1]["band"][1] == sum(len(verse) for verse in s[:5])
+    # Verses made of words. A person takes a breath and says the last four words again, or the last two.
+    v = [[word(n) for n in lengths] for lengths in ((4, 6, 3, 5, 7), (5, 2, 6, 4, 3, 7, 4, 5, 3, 6), (6, 3, 5, 4, 8, 2, 5))]
+    breath = follow([" ".join(verse) for verse in v],
+                    ["".join(part) if isinstance(part, list) else part for part in
+                     (v[0], v[1][:8], 0.75, v[1][4:], v[2][:5], 0.75, v[2][3:], 5)], rate=8, answers=4)
+    bands = [step["band"] for step in breath["steps"]]
+    assert any(a[1] - b[1] > 8 for a, b in zip(bands, bands[1:])) and bands[-1][1] == len("".join(map("".join, v)))
     # A person starts on the page or not, after words that are also in verse 60 and two letters more, and goes on far away.
     w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
     w[90] = w[12]  # Twice, so the nearest one is the right one
@@ -118,16 +147,14 @@ def follower():
         for part in [opening, 1, *first, 2, word(12), 8, opening, 1, *second, 3]:
             sound += [None] * (part * 4) if isinstance(part, int) else list(part)
         steps = []
-        for step in range(1, len(sound) // 2):
-            until = 2 * step
-            window = [c for c in sound[max(0, until - 28):until] if c]
-            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-            case = {"heard": heard, "pause": sound[until - 1] is None, "now": step / 2}
+        for step, until, counts, guess in listen(sound, 4, 2):
+            case = {"said": counts, "guess": guess, "pause": sound[until - 1] is None, "now": step / 2}
             if step in (moves or {}):
                 case["move"] = moves[step]
                 follower.move(moves[step])
-            case |= {"found": follower.hear(heard, case["pause"], case["now"]), "left": follower.has_left,
-                     "position": follower.current.position, "place": follower.current.place}
+            case |= {"found": follower.hear(counts, guess, case["pause"], case["now"]), "left": follower.has_left,
+                     "position": follower.current.position, "place": follower.current.place,
+                     "band": follower.current.band}
             steps.append(case)
         return {"whole": q, "common": [0, 1, 2], "parts": parts, "opening": opening, "steps": steps}
 
@@ -137,12 +164,38 @@ def follower():
     assert [any(step["left"] for step in prayer["steps"]) for prayer in everyday] == [False, True, True, False]
 
     pause, levels = Pause(), []
-    for i in range(140):
-        level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
+    for i in range(560):  # A voice, a long silence, then a louder room, a voice in it, and the room again
+        room = -50 if i < 260 else -34
+        is_silent = i % 23 > 17 or 120 < i < 330 or i > 450
+        level = round(room + (0 if is_silent else 28 if i < 260 else 9) + 4 * dice.random(), 2)
         pause.add(level)
-        levels.append([level, pause.is_pause])
+        levels.append([level, pause.is_pause, pause.is_voice])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
-    return {"cases": [near, far, *prayers], "prayers": everyday, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    # Windows of 4 seconds. The model writes the rest of the verse before it is said, pressed at the end of the sound, and
+    # what was cut, pressed at the start. A letter is held from 5 to 7 seconds, and one is heard wrong for a moment.
+    verse = word(60)
+    times = [0.12 + 0.16 * i + (2 if i > 30 else 0) for i in range(60)]
+    transcript, windows, all_said = Transcript(), [], ""
+    for step in range(1, 66):
+        now, start = round(0.2 * step, 1), max(0, round(0.2 * step - 4, 1))
+        inside = [i for i in range(60) if start <= times[i] < now - 0.1]
+        before = [i for i in range(max(0, inside[0] - 3), inside[0])] if inside else []
+        after = [i for i in range(60) if times[i] >= now - 0.1][:step % 5 + 2]
+        heard = [[verse[i], round(0.04 * k, 2)] for k, i in enumerate(before)]
+        heard += [["\u0628" if step == 20 and i == inside[-4] else verse[i], round(times[i] - start, 2)] for i in inside]
+        heard += [[" ", round(now - start - 0.3, 2)]]
+        heard += [[verse[i] + "\u064e", round(now - start - 0.04 * (len(after) - k), 2)] for k, i in enumerate(after)]
+        said, guess = transcript.add(heard, start, now)
+        windows.append({"start": start, "now": now, "written": heard, "said": said, "guess": guess})
+        all_said += said
+        assert len(all_said) <= sum(time < now for time in times) + 1  # Never what was not said yet
+    assert verse in [all_said[:i] + all_said[i + 1:] for i in range(61)]  # Every letter once, and the wrong one
+    # Words, a sign before one of them, and the number of a verse after another one.
+    text = " ".join([word(3), word(5), "\u06de", word(2), word(4), "\u0661\u0662", word(6)])
+    bands = [{"start": start, "band": band, "lit": lit(text, start, band)} for start, band in [
+        (0, (0, 1)), (0, (2, 4)), (0, (3, 8)), (0, (8, 9)), (0, (9, 14)), (0, (13, 14)), (0, (14, 20)), (0, (20, 30)),
+        (100, (0, 100)), (100, (90, 104)), (100, (107, 112)), (100, (119, 400))]]
+    return {"cases": [near, far, *prayers, fast, again, back, breath], "prayers": everyday, "words": {"text": text, "bands": bands}, "windows": windows, "levels": levels, "letters": {"input": spelled, "output": letters(spelled), "words": words(" " + spelled + "  \u0661 ")}}
 
 
 def recalls():

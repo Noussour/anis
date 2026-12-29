@@ -32,29 +32,34 @@ private final class Recognizer {
 
     deinit { SherpaOnnxDestroyOfflineRecognizer(engine) }
 
-    func letters(in samples: [Float]) -> [Unicode.Scalar] {
+    /// What the model wrote, and when each part was said, in seconds from the start of the sound.
+    func write(_ samples: [Float]) -> [(text: String, time: Double)] {
         guard let stream = SherpaOnnxCreateOfflineStream(engine) else { return [] }
         defer { SherpaOnnxDestroyOfflineStream(stream) }
         SherpaOnnxAcceptWaveformOffline(stream, Int32(Self.rate), samples, Int32(samples.count))
         SherpaOnnxDecodeOfflineStream(engine, stream)
         guard let result = SherpaOnnxGetOfflineStreamResult(stream) else { return [] }
         defer { SherpaOnnxDestroyOfflineRecognizerResult(result) }
-        return result.pointee.text.map { Letters.of(String(cString: $0)) } ?? []
+        guard let parts = result.pointee.tokens_arr, let times = result.pointee.timestamps else { return [] }
+        return (0..<Int(result.pointee.count)).compactMap { index in
+            parts[index].map { (String(cString: $0), Double(times[index])) }
+        }
     }
 }
 
-/// Follows a voice in a known passage. It keeps the last 7 seconds of sound in memory and forgets the rest. It belongs
-/// to one task: the work of an answer is too long for the main one.
+/// Follows a voice in a known passage. It keeps the last 4 seconds of sound in memory, and the letters of the last 8.
+/// It belongs to one task: the work of an answer is too long for the main one.
 public final class Listener {
     /// Samples per second of the sound it expects, in one channel.
     public static let rate = Recognizer.rate
     /// Samples in one piece.
     public static let piece = Int(Double(rate) * Pause.pieceLength)
-    private static let window = 70 * piece
+    private static let window = 40 * piece
 
     private let recognizer: Recognizer
     private var follower: PrayerFollower
     private var pause = Pause()
+    private var transcript = Transcript()
     private var sound: [Float] = []
     private var pieces = 0
     private var waiting = 0
@@ -63,6 +68,8 @@ public final class Listener {
     public struct Answer: Equatable, Sendable {
         /// The letter being recited. Nil while the person is looked for.
         public let place: Int?
+        /// The letters to show as recited.
+        public let band: Range<Int>
         /// False in silence and for words that are not in the passage.
         public let isFound: Bool
         /// The person recites verses that are not in the passage. `place` is now in the whole Quran.
@@ -76,26 +83,40 @@ public final class Listener {
         self.follower = follower
     }
 
-    /// The person moved the text by hand.
-    public func move(to place: Int) { follower.move(to: place) }
+    /// The person moved the text by hand. What was said before does not count.
+    public func move(to place: Int) {
+        forget()
+        follower.move(to: place)
+    }
 
     /// The person starts anywhere, probably between these letters. What was said before does not count.
     public func look(in letters: Range<Int>) {
-        sound = []
+        forget()
         follower.look(in: letters)
     }
 
-    /// Adds one piece of sound. There is an answer after each half second, except when `isLate`: a slow phone then
+    private func forget() {
+        sound = []
+        transcript = Transcript()
+    }
+
+    /// Adds one piece of sound. There is an answer after each 0.2 seconds, except when `isLate`: a slow phone then
     /// skips an answer, and never falls behind the voice.
     public func add(_ samples: [Float], isLate: Bool = false) -> Answer? {
         sound = sound.suffix(Self.window - samples.count) + samples
         pause.add(decibels: Pause.decibels(samples))
         pieces += 1
         waiting += 1
-        guard waiting >= 5, !isLate else { return nil }
+        guard waiting >= 2, !isLate else { return nil }
         waiting = 0
-        let isFound = follower.hear(
-            recognizer.letters(in: sound), isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
-        return Answer(place: follower.place, isFound: isFound, hasLeft: follower.hasLeft)
+        // In silence, the model can write words that nobody said.
+        var heard = Transcript.Heard()
+        let now = Double(pieces) * Pause.pieceLength
+        if pause.isVoice {
+            heard = transcript.add(
+                recognizer.write(sound), start: now - Double(sound.count) / Double(Self.rate), now: now)
+        }
+        let isFound = follower.hear(heard, isPause: pause.isPause, now: now)
+        return Answer(place: follower.place, band: follower.band, isFound: isFound, hasLeft: follower.hasLeft)
     }
 }

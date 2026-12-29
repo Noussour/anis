@@ -1,9 +1,11 @@
 package io.github.noussour.anis.ui.sky;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -12,11 +14,18 @@ import io.github.noussour.anis.R;
 
 /**
  * The ring turns with the phone. The Kaaba sits on it, at its direction from true north, and
- * reaches the mark at the top when the person faces it.
+ * reaches the mark at the top when the person faces it. The band around it is as wide as the error
+ * of the compass.
  */
 public final class QiblaDial extends View {
     private static final int LARGEST = 340;
     private static final int TICKS = 36;
+
+    /** The dial covers most of the way to a new reading in this time, so it glides between them. */
+    private static final float GLIDE_MILLIS = 120;
+
+    /** Closer than this, in degrees, it has arrived. */
+    private static final float CLOSE = 0.05f;
 
     private final float dp = getResources().getDisplayMetrics().density;
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -25,8 +34,15 @@ public final class QiblaDial extends View {
     private final Drawable arch;
     private final Drawable kaaba;
     private float bearing;
-    private float heading;
     private boolean aligned;
+
+    // Where the ring and the band go, and where they are now.
+    private float heading;
+    private float error;
+    private float shownHeading;
+    private float shownError;
+    private boolean started;
+    private long lastFrame;
 
     public QiblaDial(Context context, AttributeSet attributes) {
         super(context, attributes);
@@ -47,7 +63,39 @@ public final class QiblaDial extends View {
         this.bearing = (float) bearing;
         this.heading = (float) heading;
         this.aligned = aligned;
+        if (!started || !ValueAnimator.areAnimatorsEnabled()) {
+            arrive();
+        }
+        started = true;
         invalidate();
+    }
+
+    /** How wrong the compass may be, in degrees, or 0 when nobody knows. */
+    public void setError(double error) {
+        this.error = (float) Math.min(error, 180);
+    }
+
+    private void arrive() {
+        shownHeading = heading;
+        shownError = error;
+        lastFrame = 0;
+    }
+
+    /** Moves the ring by the short way, for the time since the last frame. */
+    private void glide() {
+        float turn = (float) Math.IEEEremainder(heading - shownHeading, 360);
+        if (Math.abs(turn) < CLOSE && Math.abs(error - shownError) < CLOSE) {
+            arrive();
+            return;
+        }
+        long now = SystemClock.uptimeMillis();
+        if (lastFrame > 0) {
+            float part = 1 - (float) Math.exp((lastFrame - now) / GLIDE_MILLIS);
+            shownHeading += turn * part;
+            shownError += (error - shownError) * part;
+        }
+        lastFrame = now;
+        postInvalidateOnAnimation();
     }
 
     @Override
@@ -61,6 +109,7 @@ public final class QiblaDial extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        glide();
         int gold = getContext().getColor(R.color.anis_sky_accent);
         int white = getContext().getColor(R.color.anis_on_sky);
         int dim = getContext().getColor(R.color.anis_sky_line);
@@ -83,7 +132,7 @@ public final class QiblaDial extends View {
         arch.draw(canvas);
 
         canvas.save();
-        canvas.rotate(-heading, middle, middle);
+        canvas.rotate(-shownHeading, middle, middle);
         line.setColor(dim);
         line.setStrokeWidth(2 * dp);
         canvas.drawCircle(middle, middle, radius, line);
@@ -95,18 +144,31 @@ public final class QiblaDial extends View {
         }
         float north = middle - radius + 40 * dp;
         canvas.save();
-        canvas.rotate(heading, middle, north);
+        canvas.rotate(shownHeading, middle, north);
         canvas.drawText(
                 getContext().getString(R.string.qibla_north), middle, north + 6 * dp, letter);
         canvas.restore();
 
         canvas.rotate(bearing, middle, middle);
         float top = middle - radius;
-        fill.setColor(aligned ? gold : shape);
+        if (shownError > 0) {
+            line.setColor(gold);
+            line.setStrokeWidth(6 * dp);
+            canvas.drawArc(
+                    middle - radius,
+                    top,
+                    middle + radius,
+                    middle + radius,
+                    -90 - shownError,
+                    2 * shownError,
+                    false,
+                    line);
+        }
+        fill.setColor(gold);
         canvas.drawCircle(middle, top, 30 * dp, fill);
-        canvas.rotate(heading - bearing, middle, top);
+        canvas.rotate(shownHeading - bearing, middle, top);
         int half = Math.round(17 * dp);
-        kaaba.setTint(aligned ? getContext().getColor(R.color.anis_on_sky_accent) : white);
+        kaaba.setTint(getContext().getColor(R.color.anis_on_sky_accent));
         kaaba.setBounds(
                 Math.round(middle) - half,
                 Math.round(top) - half,

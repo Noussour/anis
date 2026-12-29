@@ -27,6 +27,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // The release build, small enough to send to a phone. Signed with the debug key, so never for a store.
+        create("light") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     // The person can change the language in the app, so both must always be there.
@@ -93,6 +99,10 @@ val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
 
 androidComponents.onVariants { variant ->
     variant.sources.assets?.addGeneratedSourceDirectory(sharedAssets, SharedAssets::output)
+    if (variant.buildType == "light") { // 64-bit phones only, and the speech library is compressed.
+        variant.packaging.jniLibs.excludes.addAll("lib/armeabi-v7a/**", "lib/x86_64/**")
+        variant.packaging.jniLibs.useLegacyPackaging = true
+    }
 }
 
 dependencies {

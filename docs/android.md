@@ -77,12 +77,15 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 | | |
 |---|---|
 | Build the APK | `make android` |
+| Build a small APK to send to a phone | `make android-light` |
 | All tests | `make test-android` |
 | Draw the screens, on a phone and in larger windows | `make android-screens`, then look at `android/app/src/test/screenshots/` |
 | Lint and format | `make lint`, `make format` |
 | Anything else | `docker compose run --rm android ./gradlew <task>` |
 
 Install the APK on a teammate's phone with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, or send the file.
+
+The light APK is the release build: about 50 MB instead of 120, for 64-bit phones only. R8 shortens its code, so try the voice, an account and a prayer in it. It is signed with the debug key of this computer, so it replaces the debug app without losing data, and it must never go to a store.
 
 ## Definition of done for a step
 
@@ -94,6 +97,7 @@ Install the APK on a teammate's phone with `adb install -r android/app/build/out
 ## Known traps
 
 - `VoiceService` needs a real phone: the speech library has no version for the computer that runs the tests. `VoiceFollower` takes the recognizer as an interface, so the rest can be tested.
+- Regular expressions are not the same on a phone and in the tests. Android refuses `Pattern.UNICODE_CHARACTER_CLASS` and stops the app, and its `\d` and `\s` always accept every language. Write `\p{Nd}` and `\p{Z}` when it matters.
 - `VoiceService` calls the library through Java objects that C++ reads by name. `proguard-rules.pro` keeps them.
 - A `Spinner` row needs `textAlignment="viewStart"` and `layoutDirection="locale"`, or Arabic starts on the wrong side.
 - `textDirection="locale"` and `layoutDirection="locale"` follow the language of the phone, not the one of the app. Use `@integer/text_direction` and `@integer/layout_direction`. `Language` chooses Arabic when the phone speaks neither Arabic nor English.

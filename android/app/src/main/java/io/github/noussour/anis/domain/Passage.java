@@ -1,15 +1,20 @@
 package io.github.noussour.anis.domain;
 
+import java.util.BitSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * The letters of some verses, one after the other, as {@link Letters} writes them. A place in it is
- * a number of letters, and verses are counted from 0.
+ * The letters of some verses, one after the other, as {@link Letters#words} writes them. A place in
+ * it is a number of letters, without the spaces, and verses are counted from 0.
  */
 public final class Passage {
     final String letters;
     private final int[] ends;
+
+    /** Whether a word starts at each place. A person may start again there. */
+    private final BitSet words = new BitSet();
+
     private final Set<Integer> common;
     private final boolean searched;
 
@@ -44,16 +49,19 @@ public final class Passage {
             String opening,
             List<Integer> parts) {
         this.searched = searched;
-        this.opening = opening;
+        this.opening = opening.replace(" ", "");
         this.parts = parts;
         this.common = common;
-        letters = String.join("", verses);
+        StringBuilder joined = new StringBuilder();
         ends = new int[verses.size()];
-        int end = 0;
         for (int i = 0; i < ends.length; i++) {
-            end += verses.get(i).length();
-            ends[i] = end;
+            for (String word : verses.get(i).split(" ")) {
+                words.set(joined.length());
+                joined.append(word);
+            }
+            ends[i] = joined.length();
         }
+        letters = joined.toString();
     }
 
     public boolean isSearched() {
@@ -83,6 +91,11 @@ public final class Passage {
             verse++;
         }
         return verse;
+    }
+
+    /** Whether a word starts at this place. */
+    boolean isWord(int place) {
+        return words.get(place);
     }
 
     int partAt(int place) {

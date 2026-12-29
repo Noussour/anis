@@ -24,6 +24,7 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Settings.Advance;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
@@ -157,8 +158,7 @@ public class TarawihActivityTest {
         Intent intent = new Intent(app, TarawihActivity.class).putExtra("userId", 0L);
         try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
             waitForText();
-            screen.onActivity(
-                    activity -> hear(activity, new VoiceFollower.Answer(200_000, true, true)));
+            screen.onActivity(activity -> hear(activity, answer(200_000, true, true)));
             waitForText();
             PrayerDraft moved = app.drafts().read(0);
             assertTrue(moved.verses().isAnywhere());
@@ -167,15 +167,19 @@ public class TarawihActivityTest {
             screen.onActivity(activity -> {
                 assertEquals(View.GONE, activity.findViewById(R.id.progress).getVisibility());
                 assertEquals(View.VISIBLE, activity.findViewById(R.id.voice).getVisibility());
-                hear(activity, new VoiceFollower.Answer(100_000, true, true));
+                hear(activity, answer(100_000, true, true));
             });
             waitForText();
             assertTrue(app.drafts().read(0).row() < moved.row() - 500);
         }
     }
 
+    private static VoiceFollower.Answer answer(int place, boolean found, boolean left) {
+        return new VoiceFollower.Answer(place, new Band(place, place + 1), found, left);
+    }
+
     private static void hear(TarawihActivity activity, int place) {
-        hear(activity, new VoiceFollower.Answer(place, true, false));
+        hear(activity, answer(place, true, false));
     }
 
     private static void hear(TarawihActivity activity, VoiceFollower.Answer answer) {
@@ -331,7 +335,7 @@ public class TarawihActivityTest {
                 int before = 0;
                 boolean scrolled = false;
                 for (int letter = 0; letter < page.end(); letter += 3) {
-                    text.follow(letter);
+                    text.follow(letter, new Band(letter, letter + 1));
                     pass(1);
                     PrayerPageView shown = (PrayerPageView) text.getChildAt(0);
                     assertEquals("the same page until its end", page.page(), shown.page().page());
@@ -341,13 +345,28 @@ public class TarawihActivityTest {
                     before = shown.getScrollY();
                 }
                 assertTrue(scrolled);
-                text.follow(page.end());
+                text.follow(page.end(), new Band(page.end(), page.end() + 1));
                 pass(1);
                 assertEquals("the next page", page.end(), text.firstLetter());
-                text.follow(page.end() - 1);
+                text.follow(page.end() - 1, new Band(page.end() - 1, page.end() - 1 + 1));
                 assertEquals("never back alone", page.end(), text.firstLetter());
-                text.follow(-1);
+                text.follow(-1, null);
                 assertEquals("without a microphone", page.end(), text.firstLetter());
+            });
+        }
+    }
+
+    /** FR-054: before the first recited words, a noise does not light up a verse. */
+    @Test
+    public void aNoiseShowsNothing() {
+        app.settings().setAdvance(Advance.SCROLL_WITH_VOICE);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                hear(activity, answer(0, false, false));
+                assertFalse(text.isStarted());
+                hear(activity, 5);
+                assertTrue(text.isStarted());
             });
         }
     }
@@ -362,7 +381,7 @@ public class TarawihActivityTest {
                 LinearProgressIndicator bar = activity.findViewById(R.id.progress);
                 int before = 0;
                 for (int letter = 1; app.drafts().read(7).rakaat() == 0; letter++) {
-                    text.follow(letter);
+                    text.follow(letter, new Band(letter, letter + 1));
                     assertTrue(bar.getProgress() >= before);
                     before = bar.getProgress();
                 }
