@@ -3055,13 +3055,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حرّك الجهاز على شكل 8"
+            "value": "حرّك الجهاز على شكل 8"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move the device in a figure 8"
+            "value": "Move the device in a figure 8"
           }
         }
       }
@@ -3130,6 +3130,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld° right"
+          }
+        }
+      }
+    },
+    "qibla.rough %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد يصل خطأ البوصلة إلى %lld°"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The compass may be off by %lld°"
           }
         }
       }

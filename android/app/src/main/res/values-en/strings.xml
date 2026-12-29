@@ -268,6 +268,7 @@
     <string name="qibla_turn_right">%1$d° right</string>
     <string name="qibla_turn_left">%1$d° left</string>
     <string name="qibla_ahead">The qibla is ahead</string>
+    <string name="qibla_rough">The compass may be off by %1$d°</string>
     <string name="qibla_no_compass">This device has no compass. The top of the drawing is north.</string>
 
     <!-- Tarawih: before -->
@@ -350,7 +351,7 @@
     <string name="zone_stop">Stop</string>
     <string name="prayers_about">The times are calculated and not yet compared with the official table. Follow your local adhan, above all for Maghrib.</string>
     <string name="qibla_north">N</string>
-    <string name="qibla_calibrate">Move the device in a figure 8</string>
+    <string name="qibla_calibrate">Move the device in a figure\u00A08</string>
     <string name="search_nothing">No results</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>

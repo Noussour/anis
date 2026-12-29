@@ -352,6 +352,21 @@ public class TarawihActivityTest {
         }
     }
 
+    /** FR-054: before the first recited words, a noise does not light up a verse. */
+    @Test
+    public void aNoiseShowsNothing() {
+        app.settings().setAdvance(Advance.SCROLL_WITH_VOICE);
+        try (ActivityScenario<TarawihActivity> screen = open()) {
+            screen.onActivity(activity -> {
+                PrayerTextView text = activity.findViewById(R.id.text);
+                hear(activity, new VoiceFollower.Answer(0, false, false));
+                assertFalse(text.isStarted());
+                hear(activity, 5);
+                assertTrue(text.isStarted());
+            });
+        }
+    }
+
     /** The bar fills with the rak'a, is full at its mark, and starts again. */
     @Test
     public void showsHowFarTheRakaaIs() {
