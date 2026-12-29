@@ -14,7 +14,7 @@ import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
-import io.github.noussour.anis.ui.prayer.Reminder;
+import io.github.noussour.anis.ui.prayer.Alarms;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -78,7 +78,7 @@ public class LoginActivity extends Screen {
                     }
                     Account account = app.accounts().current();
                     if (!app.settings().cityFollows()) {
-                        Reminder.useCity(app, account.city());
+                        Alarms.useCity(app, account.city());
                     }
                     return account;
                 },

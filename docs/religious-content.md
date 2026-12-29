@@ -104,6 +104,8 @@ The other times agree within one minute with AlAdhan, checked in `shared/tests/t
 - show the later time (three minutes after sunset, rounded up), because breaking the fast early is the worse mistake;
 - show "unverified, follow your local adhan" on the same screen.
 
+The adhan of Anis (FR-062) says "around" with its hour, because of the same doubt. No recording of an adhan is in the app: one would need its licence, and a person who reads religious content to approve it.
+
 ## Algerian law
 
 Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "or any part of it" on any support, digital included. The answer takes 3 to 6 months, and no answer means refusal ([official text](https://commerce.gov.dz/fr/telecharger/reglementation/784/article)). Whether a free student app is concerned is a question for the ministry. **Until it answers, Anis stays a private prototype.**

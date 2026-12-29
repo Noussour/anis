@@ -14,8 +14,17 @@ import io.github.noussour.anis.ui.Words;
 public final class PrayerRows {
     private PrayerRows() {}
 
+    /** What each row gets beside its time. */
+    interface OnRow {
+        void show(Prayer prayer, ItemPrayerBinding row);
+    }
+
     /** Makes {@code next} stand out. Returns the place of its timer, which is hidden. */
     public static TextView show(TableLayout table, PrayerTimes times, Prayer next) {
+        return show(table, times, next, (prayer, row) -> {});
+    }
+
+    static TextView show(TableLayout table, PrayerTimes times, Prayer next, OnRow onRow) {
         Context context = table.getContext();
         Words words = new Words(context);
         table.removeAllViews();
@@ -36,6 +45,7 @@ public final class PrayerRows {
                 row.name.setTextColor(context.getColor(R.color.anis_text_muted));
                 row.time.setTextColor(context.getColor(R.color.anis_text_muted));
             }
+            onRow.show(prayer, row);
             table.addView(row.getRoot());
         }
         return left;

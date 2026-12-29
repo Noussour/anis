@@ -21,6 +21,8 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.Band;
+import io.github.noussour.anis.domain.Call;
+import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
@@ -41,6 +43,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
+import io.github.noussour.anis.ui.prayer.AdhanActivity;
 import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
@@ -382,6 +385,8 @@ public class ScreenshotTest extends ScreenDrawing {
 
     @Test
     public void prayers() throws Exception {
+        app.settings().setCallMode(Call.FAJR, CallMode.SOUND);
+        app.settings().setCallMode(Call.MAGHRIB, CallMode.VIBRATE);
         draw("prayers", new Intent(app, PrayersActivity.class));
     }
 
@@ -397,6 +402,16 @@ public class ScreenshotTest extends ScreenDrawing {
         app.setClock(Clock.fixed(maghrib.plusSeconds(312), ZoneId.of("Africa/Algiers")));
         draw("prayers_started", new Intent(app, PrayersActivity.class));
         draw("home_started", new Intent(app, HomeActivity.class));
+    }
+
+    @Test
+    public void adhan() throws Exception {
+        draw("adhan_off", new Intent(app, AdhanActivity.class));
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.settings().setCallMode(Call.FAJR, CallMode.SOUND);
+        app.settings().setCallMode(Call.DHUHR, CallMode.VIBRATE);
+        app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
+        draw("adhan", new Intent(app, AdhanActivity.class));
     }
 
     @Test

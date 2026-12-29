@@ -91,7 +91,7 @@ public final class Locator {
                     }
                     City city = nearest(app, place);
                     if (city != null && !city.code().equals(app.settings().city())) {
-                        Reminder.useCity(app, city.code());
+                        Alarms.useCity(app, city.code());
                         onChange.run();
                     }
                 });

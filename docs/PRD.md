@@ -214,6 +214,15 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-061 (Should, Android) Reminder.** Where the person turned it on, the app shall notify them before tarawih, also after the phone restarts.
 
+**FR-062 (Should, Android) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound, a vibration, or nothing.
+- AC-062-1: Everything is muted until the person chooses. One tap can choose for all the prayers. Sunrise is not a prayer and keeps its own choice.
+- AC-062-2: The alarm is exact, for the first prayer that is not muted, and prepares the one after it.
+- AC-062-3: On Friday, Jumu'ah takes the place of Dhuhr and has its own choice.
+- AC-062-4: The sound is one of the phone, or a recording that the person added to it. Anis brings none.
+- AC-062-5: Nothing sounds during tarawih mode (FR-056), nor more than half an hour late.
+- AC-062-6: It comes back after the phone restarts.
+- AC-062-7: The permission is asked when something is turned on. After a refusal, nothing changes and the app says where to allow it.
+
 **FR-064 (Should, Android) Timer.** The prayer times and home shall count to the next prayer, second by second.
 - AC-064-1: Before the prayer it is green, with a minus sign.
 - AC-064-2: For half an hour after its start it is red, with a plus sign. Then the next prayer comes.

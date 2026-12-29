@@ -11,7 +11,7 @@ import io.github.noussour.anis.domain.AccountForm.Field;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
-import io.github.noussour.anis.ui.prayer.Reminder;
+import io.github.noussour.anis.ui.prayer.Alarms;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +68,7 @@ public class SignUpActivity extends Screen {
                 () -> {
                     long id = app.accounts().signUp(name, email, password, city);
                     app.settings().setCityFollows(false);
-                    Reminder.useCity(app, city);
+                    Alarms.useCity(app, city);
                     return id;
                 },
                 id -> {

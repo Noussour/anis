@@ -2,6 +2,8 @@ package io.github.noussour.anis.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import io.github.noussour.anis.domain.Call;
+import io.github.noussour.anis.domain.CallMode;
 
 /** Choices of this phone, kept in SharedPreferences. They exist without an account. */
 public final class Settings {
@@ -117,6 +119,24 @@ public final class Settings {
 
     public void setCityFollows(boolean follows) {
         store.edit().putBoolean("cityFollows", follows).apply();
+    }
+
+    /** How a prayer is announced. Nothing, until the person asks for it. */
+    public CallMode callMode(Call call) {
+        return CallMode.valueOf(store.getString("call_" + call.name(), CallMode.OFF.name()));
+    }
+
+    public void setCallMode(Call call, CallMode mode) {
+        store.edit().putString("call_" + call.name(), mode.name()).apply();
+    }
+
+    /** Address of a sound of the phone, empty for its usual notification sound. */
+    public String callSound() {
+        return store.getString("callSound", "");
+    }
+
+    public void setCallSound(String address) {
+        store.edit().putString("callSound", address).apply();
     }
 
     /**

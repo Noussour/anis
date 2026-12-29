@@ -32,6 +32,8 @@ Turn on airplane mode first, and leave it on.
 | 15 | Turn on TalkBack or VoiceOver, go from home to Start | Every button has a name, in a logical order | QR-005 | |
 | 16 | Android: turn on the reminder, restart the phone, wait for it | The notification comes | FR-061 | |
 | 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your wilaya | FR-065 | |
+| 18 | Android: set one prayer to sound and the next to vibrate, lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062 | |
+| 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
 
 ## Voice, 10 minutes
 

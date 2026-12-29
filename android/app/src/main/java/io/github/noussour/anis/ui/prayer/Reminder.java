@@ -33,22 +33,10 @@ public final class Reminder {
 
     private Reminder() {}
 
-    /** Changes the city of the prayer times, and the hour of the reminder with it. */
-    public static void useCity(App app, String code) {
-        app.settings().setCity(code);
-        schedule(app);
-    }
-
     /** Sets the next alarm, or removes it when the reminder is off. */
     public static void schedule(App app) {
         AlarmManager alarms = app.getSystemService(AlarmManager.class);
-        Intent intent = new Intent(app, ReminderReceiver.class).setAction(ACTION);
-        PendingIntent alarm =
-                PendingIntent.getBroadcast(
-                        app,
-                        0,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent alarm = Alarms.intent(app, ACTION);
         alarms.cancel(alarm);
         if (!app.settings().reminder()) {
             return;

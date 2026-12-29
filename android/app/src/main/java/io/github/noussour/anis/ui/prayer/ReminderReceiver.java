@@ -6,7 +6,7 @@ import android.content.Intent;
 import io.github.noussour.anis.App;
 
 /**
- * Wakes up for the alarm of the reminder. The system forgets alarms when the phone restarts, so it
+ * Wakes up for the alarms of the prayers. The system forgets alarms when the phone restarts, so it
  * also wakes up then, and when the clock or the app changes.
  */
 public class ReminderReceiver extends BroadcastReceiver {
@@ -24,11 +24,15 @@ public class ReminderReceiver extends BroadcastReceiver {
                 }
                 Reminder.schedule(app);
             }
+            case Adhan.ACTION -> {
+                Adhan.show(app);
+                Adhan.schedule(app);
+            }
             case Intent.ACTION_BOOT_COMPLETED,
                     Intent.ACTION_MY_PACKAGE_REPLACED,
                     Intent.ACTION_TIME_CHANGED,
                     Intent.ACTION_TIMEZONE_CHANGED ->
-                    Reminder.schedule(app);
+                    Alarms.schedule(app);
             default -> {}
         }
     }
