@@ -18,12 +18,13 @@ struct FollowerTests {
         }
         struct Level: Decodable {
             let decibels: Double
-            let isPause: Bool
+            let isPause, isVoice: Bool
 
             init(from decoder: any Decoder) throws {
                 var values = try decoder.unkeyedContainer()
                 decibels = try values.decode(Double.self)
                 isPause = try values.decode(Bool.self)
+                isVoice = try values.decode(Bool.self)
             }
         }
         struct Prayer: Decodable {
@@ -73,7 +74,7 @@ struct FollowerTests {
 
     init() throws { fixture = try Shared.fixture("follower") }
 
-    @Test(arguments: 0..<6) func followsLikeTheReference(_ index: Int) {
+    @Test(arguments: 0..<7) func followsLikeTheReference(_ index: Int) {
         let example = fixture.cases[index]
         var follower = Follower(
             Passage(
@@ -126,6 +127,7 @@ struct FollowerTests {
         for level in fixture.levels {
             pause.add(decibels: level.decibels)
             #expect(pause.isPause == level.isPause)
+            #expect(pause.isVoice == level.isVoice)
         }
         #expect(Pause.decibels([Float](repeating: 0, count: 10)) == -90)
         #expect(abs(Pause.decibels([Float](repeating: 0.1, count: 10)) + 20) < 0.001)

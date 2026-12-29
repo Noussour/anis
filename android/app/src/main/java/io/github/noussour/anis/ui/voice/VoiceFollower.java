@@ -79,7 +79,8 @@ public final class VoiceFollower {
             return null;
         }
         waiting = 0;
-        String heard = Letters.of(recognizer.write(sound));
+        // In silence, the model can write words that nobody said.
+        String heard = pause.isVoice() ? Letters.of(recognizer.write(sound)) : "";
         synchronized (this) {
             if (forgets) {
                 return null; // The person moved while the model was working.

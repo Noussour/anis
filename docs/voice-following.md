@@ -9,7 +9,7 @@ The text follows the recitation, on the phone, without a network. Everything els
 | Just opened | Nothing recited yet: noises, other speech | Still, without a band |
 | Reciting | The expected passage | A band behind the words recited in the verse, from the first one heard. A long page scrolls with it, and turns when its last word is recited |
 | Al-Fatiha, another text | Speech that does not match | Still |
-| Silent | Nothing: ruku', sujud, pause | Still. No time limit |
+| Silent | Nothing: ruku', sujud, pause | Still, whatever the model writes. No time limit |
 | Lost, or no microphone | | Still. A tap turns the page |
 
 Rules, in [`follower.py`](../shared/reference/follower.py):
@@ -17,10 +17,11 @@ Rules, in [`follower.py`](../shared/reference/follower.py):
 1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below.
 2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters. Two are enough for a long move forward that goes on from the last place, with at most 25% of the letters wrong and every other place near it worse by 10%: that is a person whose last words were not understood, or who recites fast.
 3. The band covers whole words, never a verse that was only touched by one word. It starts at the first word heard: when more than 4 letters are missing before it, at the word after them. It always covers one word, so that the place is never lost. A word outside the band is not a mistake, and nothing says so.
-4. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
+4. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed. The page can turn then, but the band waits on the finished verse until a word of the next one is heard.
 5. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
 6. No correction, sound or vibration, ever.
-7. The rak'a count is an estimate. The person confirms it after the prayer.
+7. Without a voice for 1.5 seconds, the letters are ignored: in silence the model can invent sentences of 40 letters that are in the Quran. A voice is 6 decibels louder than the room, which is the softest tenth of the last 30 seconds.
+8. The rak'a count is an estimate. The person confirms it after the prayer.
 
 In tarawih mode, the microphone icon is gold while words are found, so the person sees that it works before starting to pray.
 
@@ -87,7 +88,7 @@ The text never opened at a verse that was not recited, except the second propose
 | Model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT. Trained partly on Warsh |
 | Not used | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0, which would decide the licence of the whole app. Not compared, because it writes sounds instead of letters |
 
-The model hears the last 7 seconds again every half second. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more.
+The model hears the last 7 seconds again every half second. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more. Rule 7 only looks at the loudness.
 
 Rejected earlier: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
 
@@ -135,6 +136,8 @@ One person read surahs 100 to 102 and Al-Fatiha in the reader of a Pixel 8 Pro, 
 | Behind | 2.0 s, in two places | 0.5 s |
 
 The model takes 0.17 s for an answer on this phone, at most 0.28 s, so every half second has one. In a simulation with letters, 12% and 22% of them wrong and up to 14 a second, both rules showed a wrong place in 0% of the answers. Reciting another text moved the passage in 1 of 600 cases with both.
+
+Said later on the same phone: the first verse, one word of the second one, the first verse again, then silence. The text went to the second verse too early, did not come back, and moved on alone. The same sequence with the voice of a computer and the noise of a room moved the text in the silence in 2 of 15 recordings, and in none with rule 7. With letters, in the 114 surahs, the band was on the first verse in 97% of the cases after it was said again, and in 1% before. The person's own recitation was never taken for silence. With noise 5 decibels under the voice, 2 to 3% of the answers were ignored, and with noise as loud as the voice all of them: the text then stays still.
 
 Not solved: with the voice of a computer that speaks fast, the model itself writes too few right letters, and the place is lost.
 

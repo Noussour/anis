@@ -94,6 +94,9 @@ def follower():
                       v[7], 0.5, v[8], 0.5, v[9], 0.5, v[10], 0.5, v[11], 3], moves={40: 1, 150: 8})
     # Fast, with words that are not understood, then one word in the middle of a verse.
     fast = follow(v, [v[0], v[1], v[2], word(30), v[4][20:], v[5], v[6], 4, v[7][8:22], 4], rate=10)
+    # The first verse, a word of the second one, the first verse again, then nothing.
+    again = follow([word(n) for n in (30, 26, 24, 33)], [])
+    again = follow(again["verses"], [again["verses"][0], 3, again["verses"][1][:5], 3, again["verses"][0], 20], rate=6)
     # A person starts on the page or not, after words that are also in verse 60 and two letters more, and goes on far away.
     w = [word(20 + int(dice.random() * 50)) for _ in range(150)]
     w[90] = w[12]  # Twice, so the nearest one is the right one
@@ -140,17 +143,19 @@ def follower():
     assert [any(step["left"] for step in prayer["steps"]) for prayer in everyday] == [False, True, True, False]
 
     pause, levels = Pause(), []
-    for i in range(140):
-        level = round(-50 + (0 if i % 23 > 17 or i > 120 else 28) + 4 * dice.random(), 2)
+    for i in range(560):  # A voice, a long silence, then a louder room, a voice in it, and the room again
+        room = -50 if i < 260 else -34
+        is_silent = i % 23 > 17 or 120 < i < 330 or i > 450
+        level = round(room + (0 if is_silent else 28 if i < 260 else 9) + 4 * dice.random(), 2)
         pause.add(level)
-        levels.append([level, pause.is_pause])
+        levels.append([level, pause.is_pause, pause.is_voice])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
     # Words, a sign before one of them, and the number of a verse after another one.
     text = " ".join([word(3), word(5), "\u06de", word(2), word(4), "\u0661\u0662", word(6)])
     bands = [{"start": start, "band": band, "lit": lit(text, start, band)} for start, band in [
         (0, (0, 1)), (0, (2, 4)), (0, (3, 8)), (0, (8, 9)), (0, (9, 14)), (0, (13, 14)), (0, (14, 20)), (0, (20, 30)),
         (100, (0, 100)), (100, (90, 104)), (100, (107, 112)), (100, (119, 400))]]
-    return {"cases": [near, far, *prayers, fast], "prayers": everyday, "words": {"text": text, "bands": bands}, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
+    return {"cases": [near, far, *prayers, fast, again], "prayers": everyday, "words": {"text": text, "bands": bands}, "levels": levels, "letters": {"input": spelled, "output": letters(spelled)}}
 
 
 def recalls():

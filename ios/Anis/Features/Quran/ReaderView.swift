@@ -174,11 +174,13 @@ struct ReaderView: View {
     /// Where the voice is.
     private var recited: Recited? {
         guard let passage, let place = voice.place else { return nil }
-        let verse = min(passage.verse(at: place), passage.verses - 1)
-        let start = passage.start(of: verse)
+        // The page turns with the last word, before the band goes to the next verse.
+        let next = min(passage.verse(at: place), passage.verses - 1)
         let band = voice.band ?? place..<place + 1
+        let verse = min(passage.verse(at: band.lowerBound), passage.verses - 1)
+        let start = passage.start(of: verse)
         let letters = band.lowerBound - start..<band.upperBound - start
-        return Recited(verse: verse + 1, letters: letters, page: app.index.firstPage(ofVerse: verse + 1))
+        return Recited(verse: verse + 1, letters: letters, page: app.index.firstPage(ofVerse: next + 1))
     }
 
     /// The letters on the screen.

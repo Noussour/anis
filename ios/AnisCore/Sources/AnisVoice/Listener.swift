@@ -96,8 +96,9 @@ public final class Listener {
         waiting += 1
         guard waiting >= 5, !isLate else { return nil }
         waiting = 0
-        let isFound = follower.hear(
-            recognizer.letters(in: sound), isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
+        // In silence, the model can write words that nobody said.
+        let heard = pause.isVoice ? recognizer.letters(in: sound) : []
+        let isFound = follower.hear(heard, isPause: pause.isPause, now: Double(pieces) * Pause.pieceLength)
         return Answer(place: follower.place, band: follower.band, isFound: isFound, hasLeft: follower.hasLeft)
     }
 }

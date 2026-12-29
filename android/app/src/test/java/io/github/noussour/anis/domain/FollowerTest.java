@@ -144,7 +144,8 @@ public class FollowerTest {
         for (int i = 0; i < levels.length(); i++) {
             JSONArray level = levels.getJSONArray(i);
             pause.add(level.getDouble(0));
-            assertEquals(level.getBoolean(1), pause.isPause());
+            assertEquals("pause " + i, level.getBoolean(1), pause.isPause());
+            assertEquals("voice " + i, level.getBoolean(2), pause.isVoice());
         }
         float[] samples = new float[10];
         assertEquals(-90, Pause.decibels(samples), 0);

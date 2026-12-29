@@ -37,8 +37,8 @@ print("seconds,verse,found")
 while let data = try FileHandle.standardInput.read(upToCount: Listener.piece * 4), data.count == Listener.piece * 4 {
     let samples = data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
     time += Pause.pieceLength
-    if let answer = listener.add(samples), let place = answer.place {
-        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: place)),\(answer.isFound)")
+    if let answer = listener.add(samples), answer.place != nil {
+        print("\(String(format: "%.1f", time)),\(first + passage.verse(at: answer.band.lowerBound)),\(answer.isFound)")
     }
 }
 let work = started.duration(to: .now) / .seconds(1)
