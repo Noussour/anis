@@ -65,7 +65,6 @@ public class EditProfileActivity extends MemberScreen {
         views.name.setText(account.name());
         views.email.setText(account.email());
         Fields.fillCities(views.city, cities, account.city());
-        SchoolChoice.select(views.school, account.school());
     }
 
     private void submit() {
@@ -75,8 +74,7 @@ public class EditProfileActivity extends MemberScreen {
             return;
         }
         String city = cities.get(views.city.getSelectedItemPosition()).code();
-        Account changed =
-                new Account(account.id(), name, email, city, SchoolChoice.selected(views.school));
+        Account changed = new Account(account.id(), name, email, city);
         load(
                 () -> {
                     app.accounts().update(changed);

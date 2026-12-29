@@ -44,11 +44,6 @@
     ["field_current_password", "password.current"],
     ["field_new_password", "password.new"],
     ["field_city", "prayers.city"],
-    ["field_school", "account.school"],
-    ["school_maliki", "school.maliki"],
-    ["school_hanafi", "school.hanafi"],
-    ["school_shafii", "school.shafii"],
-    ["school_hanbali", "school.hanbali"],
     ["profile_edit", "profile.edit"],
     ["profile_password", "password.title"],
     ["profile_logout", "account.logOut"],
@@ -401,6 +396,10 @@
     }
   ],
   "onlyiPhone": [
+    {
+      "reason": "Android no longer asks for the school of law. The iPhone still does.",
+      "keys": ["account.school", "school.maliki", "school.hanafi", "school.shafii", "school.hanbali"]
+    },
     {
       "reason": "A menu button. Android draws and names its own.",
       "keys": [

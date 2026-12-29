@@ -13,7 +13,6 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
-import io.github.noussour.anis.domain.School;
 import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.junit.Test;
@@ -35,14 +34,12 @@ public class GroupsActivityTest {
     /** AC-020-2: each group row shows role, member count and up to three member initial badges. */
     @Test
     public void showsRoleCountAndOverlappingMemberBadges() throws Exception {
-        long sara =
-                app.accounts().signUp("Sara", "sara@example.org", PASSWORD, "16", School.MALIKI);
-        long karim =
-                app.accounts().signUp("Karim", "karim@example.org", PASSWORD, "16", School.MALIKI);
-        app.accounts().signUp("Amina", "amina@example.org", PASSWORD, "16", School.MALIKI);
-        app.accounts().signUp("Yacine", "yacine@example.org", PASSWORD, "16", School.MALIKI);
-        app.accounts().signUp("Leila", "leila@example.org", PASSWORD, "16", School.MALIKI);
-        app.accounts().signUp("Nadia", "nadia@example.org", PASSWORD, "16", School.MALIKI);
+        long sara = app.accounts().signUp("Sara", "sara@example.org", PASSWORD, "16");
+        long karim = app.accounts().signUp("Karim", "karim@example.org", PASSWORD, "16");
+        app.accounts().signUp("Amina", "amina@example.org", PASSWORD, "16");
+        app.accounts().signUp("Yacine", "yacine@example.org", PASSWORD, "16");
+        app.accounts().signUp("Leila", "leila@example.org", PASSWORD, "16");
+        app.accounts().signUp("Nadia", "nadia@example.org", PASSWORD, "16");
 
         long family = app.groups().create(sara, "Benali family");
         app.groups().add(sara, family, "amina@example.org");

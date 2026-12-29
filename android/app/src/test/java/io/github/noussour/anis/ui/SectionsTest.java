@@ -29,7 +29,6 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
-import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.account.ProfileActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
@@ -322,8 +321,7 @@ public class SectionsTest {
                                 "Sara",
                                 "sara@example.org",
                                 "correct horse".toCharArray(),
-                                "16",
-                                School.MALIKI);
+                                "16");
         LocalDate first = LocalDate.of(2027, 2, 8);
         for (int i = 1; i <= count; i++) {
             app.khatmas()

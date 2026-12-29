@@ -16,7 +16,6 @@ import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.Problem;
-import io.github.noussour.anis.domain.School;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -195,16 +194,6 @@ public final class Words {
 
     public String city(City city) {
         return english() ? city.english() : city.arabic();
-    }
-
-    public String school(School school) {
-        return context.getString(
-                switch (school) {
-                    case MALIKI -> R.string.school_maliki;
-                    case HANAFI -> R.string.school_hanafi;
-                    case SHAFII -> R.string.school_shafii;
-                    case HANBALI -> R.string.school_hanbali;
-                });
     }
 
     public String problem(Problem problem, KhatmaKind kind) {

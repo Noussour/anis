@@ -241,29 +241,12 @@ public class ScreenshotTest extends ScreenDrawing {
                                 "Karim Mansouri",
                                 "karim@example.org",
                                 "ramadan-2027".toCharArray(),
-                                "16",
-                                io.github.noussour.anis.domain.School.MALIKI);
+                                "16");
         app.accounts()
-                .signUp(
-                        "Leila Haddad",
-                        "leila@example.org",
-                        "ramadan-2027".toCharArray(),
-                        "16",
-                        io.github.noussour.anis.domain.School.MALIKI);
+                .signUp("Leila Haddad", "leila@example.org", "ramadan-2027".toCharArray(), "16");
         app.accounts()
-                .signUp(
-                        "Nadia Toumi",
-                        "nadia@example.org",
-                        "ramadan-2027".toCharArray(),
-                        "16",
-                        io.github.noussour.anis.domain.School.MALIKI);
-        app.accounts()
-                .signUp(
-                        "Omar Ziani",
-                        "omar@example.org",
-                        "ramadan-2027".toCharArray(),
-                        "16",
-                        io.github.noussour.anis.domain.School.MALIKI);
+                .signUp("Nadia Toumi", "nadia@example.org", "ramadan-2027".toCharArray(), "16");
+        app.accounts().signUp("Omar Ziani", "omar@example.org", "ramadan-2027".toCharArray(), "16");
         long neighbours = app.groups().create(karim, "Neighbours");
         app.groups().add(karim, neighbours, "leila@example.org");
         app.groups().add(karim, neighbours, "nadia@example.org");

@@ -15,7 +15,6 @@ import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Planner;
 import io.github.noussour.anis.domain.Schedule;
-import io.github.noussour.anis.domain.School;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -78,7 +77,7 @@ public class StoriesTest {
             String name = names.getString(i);
             String email = name + number + "@example.org";
             char[] password = "ramadan-2027".toCharArray();
-            people.put(name, accounts.signUp(name, email, password, "16", School.MALIKI));
+            people.put(name, accounts.signUp(name, email, password, "16"));
         }
         long owner = people.get(names.getString(0));
         long group = names.length() == 1 ? 0 : groups.create(owner, "Family");

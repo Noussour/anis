@@ -14,7 +14,6 @@ import io.github.noussour.anis.domain.NightForm;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerText;
-import io.github.noussour.anis.domain.School;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -187,7 +186,7 @@ public class PrayerDraftTest {
     }
 
     private long signUp(String name) throws Exception {
-        return accounts.signUp(name, name + "@example.org", PASSWORD, "16", School.MALIKI);
+        return accounts.signUp(name, name + "@example.org", PASSWORD, "16");
     }
 
     private static KhatmaDraft plan(int target) {

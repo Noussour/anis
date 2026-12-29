@@ -6,7 +6,6 @@ import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.PasswordHasher;
-import io.github.noussour.anis.domain.School;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,9 +35,9 @@ public final class AccountRepository {
     }
 
     /** Creates the account and opens its session. */
-    public long signUp(String name, String email, char[] password, String city, School school)
+    public long signUp(String name, String email, char[] password, String city)
             throws EmailTakenException {
-        ContentValues values = profile(name, email, city, school);
+        ContentValues values = profile(name, email, city);
         putPassword(values, password);
         SQLiteDatabase db = database.getWritableDatabase();
         db.beginTransaction();
@@ -76,7 +75,7 @@ public final class AccountRepository {
     /** Returns the logged in person, or null for a guest. */
     public Account current() {
         String sql =
-                "SELECT u.id, u.display_name, u.email, u.city, u.school"
+                "SELECT u.id, u.display_name, u.email, u.city"
                         + " FROM session s JOIN user u ON u.id = s.user_id";
         try (Cursor c = database.getReadableDatabase().rawQuery(sql, null)) {
             if (!c.moveToFirst()) {
@@ -86,14 +85,12 @@ public final class AccountRepository {
                     c.getLong(c.getColumnIndexOrThrow("id")),
                     c.getString(c.getColumnIndexOrThrow("display_name")),
                     c.getString(c.getColumnIndexOrThrow("email")),
-                    c.getString(c.getColumnIndexOrThrow("city")),
-                    School.valueOf(c.getString(c.getColumnIndexOrThrow("school"))));
+                    c.getString(c.getColumnIndexOrThrow("city")));
         }
     }
 
     public void update(Account account) throws EmailTakenException {
-        ContentValues values =
-                profile(account.name(), account.email(), account.city(), account.school());
+        ContentValues values = profile(account.name(), account.email(), account.city());
         try {
             database.getWritableDatabase()
                     .update(TABLE, values, "id = ?", Sql.arguments(account.id()));
@@ -148,12 +145,11 @@ public final class AccountRepository {
         }
     }
 
-    private static ContentValues profile(String name, String email, String city, School school) {
+    private static ContentValues profile(String name, String email, String city) {
         ContentValues values = new ContentValues();
         values.put("display_name", name.trim());
         values.put("email", email.trim());
         values.put("city", city);
-        values.put("school", school.name());
         return values;
     }
 

@@ -19,7 +19,6 @@ import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Planner;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Schedule;
-import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import java.time.Clock;
 import java.time.Instant;
@@ -120,13 +119,12 @@ abstract class ScreenDrawing {
     }
 
     final long demoAccount() throws Exception {
-        return app.accounts()
-                .signUp("Sara Benali", "sara@example.org", PASSWORD, "16", School.MALIKI);
+        return app.accounts().signUp("Sara Benali", "sara@example.org", PASSWORD, "16");
     }
 
     final long demoGroup() throws Exception {
-        app.accounts().signUp("Yacine Benali", "yacine@example.org", PASSWORD, "31", School.MALIKI);
-        app.accounts().signUp("Amina Benali", "amina@example.org", PASSWORD, "16", School.MALIKI);
+        app.accounts().signUp("Yacine Benali", "yacine@example.org", PASSWORD, "31");
+        app.accounts().signUp("Amina Benali", "amina@example.org", PASSWORD, "16");
         long leader = demoAccount();
         long group = app.groups().create(leader, "Benali family");
         app.groups().add(leader, group, "yacine@example.org");
