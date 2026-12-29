@@ -226,6 +226,7 @@
     <string name="settings_language">Language</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
+    <string name="language_french">Français</string>
     <string name="language_system">Same as the device</string>
     <string name="settings_hours">Time format</string>
     <string name="hours_24">24 hours</string>

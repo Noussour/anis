@@ -1,25 +1,26 @@
 package io.github.noussour.anis.domain;
 
+import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 
 /** Understands a date typed in a search field, such as 8/2/2027, 02/2027, "8 February" or 2027. */
 public final class DateSearch {
-    /** Names used in Algeria, in the other Arab countries, and in English. */
+    /** Names used in Algeria, in the other Arab countries, in English and in French. */
     private static final List<List<String>> MONTHS =
             List.of(
-                    List.of("جانفي", "يناير", "january"),
-                    List.of("فيفري", "فبراير", "february"),
-                    List.of("مارس", "march"),
-                    List.of("أفريل", "أبريل", "april"),
-                    List.of("ماي", "مايو", "may"),
-                    List.of("جوان", "يونيو", "june"),
-                    List.of("جويلية", "يوليو", "july"),
-                    List.of("أوت", "أغسطس", "august"),
-                    List.of("سبتمبر", "september"),
-                    List.of("أكتوبر", "october"),
-                    List.of("نوفمبر", "november"),
-                    List.of("ديسمبر", "december"));
+                    List.of("جانفي", "يناير", "january", "janvier"),
+                    List.of("فيفري", "فبراير", "february", "fevrier"),
+                    List.of("مارس", "march", "mars"),
+                    List.of("أفريل", "أبريل", "april", "avril"),
+                    List.of("ماي", "مايو", "may", "mai"),
+                    List.of("جوان", "يونيو", "june", "juin"),
+                    List.of("جويلية", "يوليو", "july", "juillet"),
+                    List.of("أوت", "أغسطس", "august", "aout"),
+                    List.of("سبتمبر", "september", "septembre"),
+                    List.of("أكتوبر", "october", "octobre"),
+                    List.of("نوفمبر", "november", "novembre"),
+                    List.of("ديسمبر", "december", "decembre"));
 
     private static final int SHORTEST_NAME = 3;
 
@@ -70,7 +71,10 @@ public final class DateSearch {
     }
 
     private static int monthOf(String word) {
-        String latin = word.toLowerCase(Locale.ROOT);
+        String latin =
+                Normalizer.normalize(word, Normalizer.Form.NFD)
+                        .replaceAll("\\p{Mn}", "")
+                        .toLowerCase(Locale.ROOT);
         String arabic = SearchText.normalize(word);
         for (int i = 0; i < MONTHS.size(); i++) {
             for (String name : MONTHS.get(i)) {

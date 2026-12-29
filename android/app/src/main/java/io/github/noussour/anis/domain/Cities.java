@@ -51,6 +51,7 @@ public final class Cities {
         List<City> found = new ArrayList<>();
         for (City city : cities) {
             if (latin(city.english()).contains(latin)
+                    || latin(city.french()).contains(latin)
                     || city.code().equals(latin)
                     || !arabic.isEmpty() && SearchText.normalize(city.arabic()).contains(arabic)) {
                 found.add(city);

@@ -163,9 +163,11 @@ public class SettingsActivity extends Screen {
         if (chosen.isEmpty()) {
             return R.id.language_system;
         }
-        return chosen.get(0).getLanguage().equals(Language.ENGLISH)
-                ? R.id.language_english
-                : R.id.language_arabic;
+        return switch (chosen.get(0).getLanguage()) {
+            case Language.ENGLISH -> R.id.language_english;
+            case Language.FRENCH -> R.id.language_french;
+            default -> R.id.language_arabic;
+        };
     }
 
     /** AndroidX keeps the choice and recreates the screens. */
@@ -175,6 +177,8 @@ public class SettingsActivity extends Screen {
             tag = Language.ARABIC;
         } else if (id == R.id.language_english) {
             tag = Language.ENGLISH;
+        } else if (id == R.id.language_french) {
+            tag = Language.FRENCH;
         }
         app.settings().setLanguage(tag); // The reminder reads it when no screen is open.
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));

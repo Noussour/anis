@@ -170,6 +170,7 @@ public class LargeTextTest extends ScreenDrawing {
         String file = "large_" + name;
         draw(file + "_ar", screen, action, "ar-rDZ" + PHONE, Settings.Theme.DARK, check);
         draw(file + "_en", screen, action, "en" + PHONE, Settings.Theme.LIGHT, check);
+        draw(file + "_fr", screen, action, "fr" + PHONE, Settings.Theme.LIGHT, check);
     }
 
     private static void seesWholeWords(Activity activity) {

@@ -15,6 +15,7 @@ RES = ROOT / "android" / "app" / "src" / "main" / "res"
 CATALOG = ROOT / "ios" / "Anis" / "Resources" / "Localizable.xcstrings"
 WORDING = ROOT / "shared" / "spec" / "wording.json"
 LANGUAGES = {"ar": "values", "en": "values-en"}
+ANDROID_ONLY = {"fr": "values-fr"}  # Every text must be there. The iPhone has nothing to compare with yet.
 
 ESCAPE = re.compile(r"\\(u[0-9a-fA-F]{4}|.)", re.S)
 PLACE = re.compile(r"%%|%(?:(\d+)\$)?(?:l*[du]|[s@])")
@@ -80,7 +81,7 @@ def iphone(language):
 
 def main():
     wording = json.loads(WORDING.read_text(encoding="utf-8"))
-    apps = {"Android": {language: android(folder) for language, folder in LANGUAGES.items()},
+    apps = {"Android": {language: android(folder) for language, folder in {**LANGUAGES, **ANDROID_ONLY}.items()},
             "iPhone": {language: iphone(language) for language in LANGUAGES}}
     pairs = [(*pair, None) for pair in wording["same"]]
     pairs += [(entry["android"], entry["iphone"], entry["reason"]) for entry in wording["different"]]

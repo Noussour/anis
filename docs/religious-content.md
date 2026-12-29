@@ -128,6 +128,12 @@ Draft of the notice before an everyday prayer, **not approved**:
 
 > Scholars differ on reading from a mushaf or a screen during prayer, and their views are not the same for obligatory and voluntary prayers. Anis is a reading aid and gives no religious ruling. Ask a scholar you trust.
 
+The same two notices in French, **not approved** either. They translate the drafts above and add nothing:
+
+> Les savants divergent sur la lecture dans un mushaf ou sur un écran pendant la prière. Ce mode est destiné aux prières surérogatoires comme les tarawih. Anis est une aide à la lecture et ne donne aucun avis religieux. Demandez à un savant en qui vous avez confiance.
+
+> Les savants divergent sur la lecture dans un mushaf ou sur un écran pendant la prière, et leurs avis ne sont pas les mêmes pour les prières obligatoires et surérogatoires. Anis est une aide à la lecture et ne donne aucun avis religieux. Demandez à un savant en qui vous avez confiance.
+
 Drafts of the two lines before an everyday prayer, **not approved**:
 
 > Al-Fatiha is recited in every rak'a. The text stays on the surah that follows it.

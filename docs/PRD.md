@@ -269,6 +269,10 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-084-1: Every screen follows, up to twice the normal size, which is what the screens are drawn and tested with. A phone that asks for more keeps what it asks for.
 - AC-084-2: The Quran text does not change with it. It has its own size (FR-042).
 
+**FR-085 (Should, Android) French.** The app shall speak French, when the phone does or when the person chooses it.
+- AC-085-1: Every text is translated, with the names of the cities, and months can be searched in French.
+- AC-085-2: A phone in a language that Anis does not speak still gets Arabic.
+
 ## 9. Quality requirements
 
 | ID | Requirement |
@@ -276,7 +280,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 | QR-001 | The Android manifest has no `INTERNET` permission. The iPhone app makes no network call |
 | QR-002 | Text contrast is at least 4.5:1, and 7:1 on the tarawih screen. The design build checks it |
 | QR-003 | Touch targets are at least 48 dp or pt |
-| QR-004 | Every screen works in Arabic right-to-left, in English, in light and dark, and at 200% text size |
+| QR-004 | Every screen works in Arabic right-to-left, in English and French, in light and dark, and at 200% text size |
 | QR-005 | A screen reader names every control and reads rows as one item |
 | QR-006 | Database and password work never runs on the main thread |
 | QR-007 | Closing the app at any moment loses at most the current rak'a |
@@ -290,7 +294,7 @@ A wrong letter of Quran is worse than any bug. [religious-content.md](religious-
 ## 11. Assumptions and dependencies
 
 - Accounts live on one phone. A group gathers accounts of that phone, such as a family tablet. Sharing with another phone goes through an exported file. This follows from "no server".
-- Interface languages are Arabic (default) and English. French comes later.
+- Interface languages are Arabic (default) and English, and French on Android.
 - The number of rak'at is a setting. Anis never recommends one.
 - The Quran text and font come from the King Fahd Complex. Permission to redistribute them inside a public app is not confirmed.
 

@@ -23,8 +23,8 @@ public class LanguageTest {
     private final App app = ApplicationProvider.getApplicationContext();
 
     @Test
-    public void aFrenchPhoneShowsArabicFromRightToLeft() {
-        RuntimeEnvironment.setQualifiers("fr-rDZ");
+    public void aGermanPhoneShowsArabicFromRightToLeft() {
+        RuntimeEnvironment.setQualifiers("de-rDE");
         check("ar", View.LAYOUT_DIRECTION_RTL, View.TEXT_DIRECTION_RTL);
     }
 
@@ -32,6 +32,17 @@ public class LanguageTest {
     public void anEnglishPhoneShowsEnglish() {
         RuntimeEnvironment.setQualifiers("en-rUS");
         check("en", View.LAYOUT_DIRECTION_LTR, View.TEXT_DIRECTION_LTR);
+    }
+
+    /** FR-085: the names of cities and surahs are in Latin letters too. */
+    @Test
+    public void aFrenchPhoneShowsFrench() {
+        RuntimeEnvironment.setQualifiers("fr-rDZ");
+        check("fr", View.LAYOUT_DIRECTION_LTR, View.TEXT_DIRECTION_LTR);
+        Words words = new Words(app);
+        assertEquals("Alger", words.city(app.prayers().city("16")));
+        assertEquals("Oran", words.city(app.prayers().city("31")));
+        assertEquals("Prier maintenant", app.getString(R.string.verses_pray));
     }
 
     /** Before Android 13 the system does not know the choice made in the app. */

@@ -5,15 +5,19 @@ import android.content.res.Configuration;
 import android.os.Build;
 import io.github.noussour.anis.App;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * The language of the interface: the one chosen in the settings, or the one of the phone when Anis
- * speaks it, or Arabic. Without this, a French phone would show Arabic words laid out from left to
+ * speaks it, or Arabic. Without this, a German phone would show Arabic words laid out from left to
  * right. The size of the words comes with it, on top of the one of the phone (FR-084).
  */
 public final class Language {
     public static final String ARABIC = "ar-DZ";
     public static final String ENGLISH = "en";
+    public static final String FRENCH = "fr";
+
+    private static final Set<String> SPOKEN = Set.of("ar", ENGLISH, FRENCH);
 
     /** The largest text that the screens were drawn with, see LargeTextTest. */
     private static final float LARGEST = 2;
@@ -31,7 +35,7 @@ public final class Language {
             wanted = chosen;
         }
         String language = Locale.forLanguageTag(wanted).getLanguage();
-        if (!language.equals("ar") && !language.equals("en")) {
+        if (!SPOKEN.contains(language)) {
             wanted = ARABIC;
         }
         float size = size(phone.fontScale, App.of(context).settings().textSize());
