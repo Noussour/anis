@@ -19,16 +19,20 @@ public final class PrayerRows {
         void show(Prayer prayer, ItemPrayerBinding row);
     }
 
-    /** Makes {@code next} stand out. Returns the place of its timer, which is hidden. */
-    public static TextView show(TableLayout table, PrayerTimes times, Prayer next) {
-        return show(table, times, next, (prayer, row) -> {});
+    /**
+     * Makes {@code next} stand out. Returns the place of the timer in the row of {@code timed},
+     * which is hidden.
+     */
+    public static TextView show(TableLayout table, PrayerTimes times, Prayer next, Prayer timed) {
+        TextView[] left = new TextView[1];
+        show(table, times, next, (prayer, row) -> left[0] = prayer == timed ? row.left : left[0]);
+        return left[0];
     }
 
-    static TextView show(TableLayout table, PrayerTimes times, Prayer next, OnRow onRow) {
+    static void show(TableLayout table, PrayerTimes times, Prayer next, OnRow onRow) {
         Context context = table.getContext();
         Words words = new Words(context);
         table.removeAllViews();
-        TextView left = null;
         for (Prayer prayer : Prayer.values()) {
             ItemPrayerBinding row =
                     ItemPrayerBinding.inflate(LayoutInflater.from(context), table, false);
@@ -36,18 +40,17 @@ public final class PrayerRows {
             row.name.setText(words.prayer(prayer));
             row.time.setText(words.time(times.of(prayer)));
             if (prayer == next) {
-                left = row.left;
                 row.icon.setImageTintList(context.getColorStateList(R.color.anis_accent_text));
                 row.name.setTextAppearance(R.style.TextAppearance_Anis_Heading);
                 row.time.setTextAppearance(R.style.TextAppearance_Anis_Heading);
             }
-            if (prayer == Prayer.SUNRISE) { // The end of Fajr, not a prayer.
-                row.name.setTextColor(context.getColor(R.color.anis_text_muted));
-                row.time.setTextColor(context.getColor(R.color.anis_text_muted));
-            }
+            int colour =
+                    context.getColor(
+                            prayer == next ? R.color.anis_accent_text : R.color.anis_text_muted);
+            row.name.setTextColor(colour);
+            row.time.setTextColor(colour);
             onRow.show(prayer, row);
             table.addView(row.getRoot());
         }
-        return left;
     }
 }

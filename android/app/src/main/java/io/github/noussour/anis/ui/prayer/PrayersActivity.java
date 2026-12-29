@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.AdapterView;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
@@ -19,23 +18,15 @@ import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerTimes;
 import io.github.noussour.anis.ui.Ask;
-import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Words;
-import io.github.noussour.anis.ui.tarawih.PrepareActivity;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.IntConsumer;
 
 /**
- * Times of today for one city, computed on the phone, how each prayer is announced, and the
- * reminder before tarawih.
+ * Times of today for one city, computed on the phone, and how each prayer is announced. The
+ * notifications, the reminders and the qibla are one tap away.
  */
 public class PrayersActivity extends NotifyingScreen {
-    private static final int[] LEADS = {5, 10, 15, 30, 45, 60};
-
     /** The system sends this every minute, only while the screen is visible. */
     private final BroadcastReceiver everyMinute =
             new BroadcastReceiver() {
@@ -60,12 +51,12 @@ public class PrayersActivity extends NotifyingScreen {
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
         views.city.setOnClickListener(view -> startActivity(new Intent(this, CityActivity.class)));
-        views.adhan.setOnClickListener(
+        views.notifications.setOnClickListener(
                 view -> startActivity(new Intent(this, AdhanActivity.class)));
-        views.prayNow.setOnClickListener(view -> PrepareActivity.prayNow(this));
+        views.reminders.setOnClickListener(
+                view -> startActivity(new Intent(this, RemindersActivity.class)));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
-        setUpReminder();
     }
 
     @Override
@@ -109,52 +100,14 @@ public class PrayersActivity extends NotifyingScreen {
         views.nextName.setText(words.prayer(start.prayer()));
         views.nextTime.setText(words.time(start.time()));
         countdown.into(views.nextLeft, true);
-        views.arc.show(times, clock.hour(now), start.prayer(), Moon.ofEvening(today));
-        PrayerRows.show(
-                views.times, times, start.prayer(), (prayer, row) -> showCall(prayer, today, row));
-    }
-
-    private void setUpReminder() {
-        Words words = new Words(this);
-        List<String> choices = new ArrayList<>();
-        int selected = 0;
-        for (int i = 0; i < LEADS.length; i++) {
-            choices.add(
-                    getString(
-                            R.string.reminder_lead, words.duration(Duration.ofMinutes(LEADS[i]))));
-            if (LEADS[i] == app.settings().reminderLead()) {
-                selected = i;
-            }
-        }
-        Fields.fill(views.lead, choices, selected);
-        views.lead.setOnItemSelectedListener(
-                new OnChoice(position -> {
-                    app.settings().setReminderLead(LEADS[position]);
-                    Reminder.schedule(app);
-                }));
-        views.reminder.setOnClickListener(view -> onReminderTapped());
+        Prayer next = clock.next(now).prayer();
+        views.arc.show(times, clock.hour(now), next, Moon.ofEvening(today));
+        PrayerRows.show(views.times, times, next, (prayer, row) -> showCall(prayer, today, row));
     }
 
     @Override
     protected void showChoices() {
         showTimes();
-        boolean on = app.settings().reminder() && Reminder.isAllowed(this);
-        views.reminder.setChecked(on);
-        views.lead.setVisibility(on ? View.VISIBLE : View.GONE);
-    }
-
-    private void onReminderTapped() {
-        if (views.reminder.isChecked()) {
-            ifAllowed(() -> turnReminder(true));
-        } else {
-            turnReminder(false);
-        }
-    }
-
-    private void turnReminder(boolean on) {
-        app.settings().setReminder(on);
-        Reminder.schedule(app);
-        showChoices();
     }
 
     /** The icon in a row of the table: the three ways to announce that prayer. */
@@ -187,16 +140,5 @@ public class PrayersActivity extends NotifyingScreen {
                         })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
-    }
-
-    /** A Spinner also calls its listener once when it is filled, which changes nothing here. */
-    private record OnChoice(IntConsumer action) implements AdapterView.OnItemSelectedListener {
-        @Override
-        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-            action.accept(position);
-        }
-
-        @Override
-        public void onNothingSelected(AdapterView<?> parent) {}
     }
 }

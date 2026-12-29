@@ -30,12 +30,14 @@ Turn on airplane mode first, and leave it on.
 | 13 | Turn the phone on its side, on four screens | Nothing is cut and nothing is hidden | QR-004 | |
 | 14 | Change to English, to the light theme, then to the largest text of the system | Same | QR-004 | |
 | 15 | Turn on TalkBack or VoiceOver, go from home to Start | Every button has a name, in a logical order | QR-005 | |
-| 16 | Android: turn on the reminder, restart the phone, wait for it | The notification comes | FR-061 | |
+| 16 | Android: turn on the reminder of two prayers, restart the phone, wait for both | Each comes at its minute, before its prayer | FR-061 | |
 | 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your wilaya | FR-065 | |
 | 18 | Android: set one prayer to sound and the next to vibrate, lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062 | |
 | 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
-| 20 | Android: turn on the next prayer among the notifications, and look at a prayer time | The timer turns red with a plus, then the next prayer comes | FR-063, FR-064 | |
-| 21 | Android: go through the first pages with the finger, in Arabic then in English | The next page comes from the side of the reading, and nothing jumps | FR-082 | |
+| 20 | Android: allow the next prayer on home, then look at the notification at a prayer time and halfway to the next one | The timer turns red with a plus, then green with a minus for the next prayer | FR-063, FR-064 | |
+| 21 | Android: go through the first pages with the finger, in Arabic then in English | The next page comes from the side of the reading, nothing jumps and nothing scrolls | FR-082 | |
+| 22 | Android: in the reader, tap the name of the surah and choose another one, then tap the page and type a number | The text opens there | FR-040 | |
+| 23 | Android: look at the arc of the prayer times | The next prayer is white with a light that beats | FR-064 | |
 
 ## Voice, 10 minutes
 

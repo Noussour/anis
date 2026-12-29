@@ -31,6 +31,14 @@ public final class NextPrayer {
 
     private NextPrayer() {}
 
+    /** It is wanted, but this phone needs a permission that the person was never asked for. */
+    public static boolean hasToAsk(App app) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && app.settings().nextPrayerShown()
+                && !app.settings().notificationsAsked()
+                && !Reminder.isAllowed(app);
+    }
+
     /**
      * Shows it as the settings ask, or removes it. During tarawih mode nothing may appear (FR-056),
      * so the screen calls this again when the prayer is over.

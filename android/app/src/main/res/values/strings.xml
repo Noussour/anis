@@ -246,6 +246,8 @@
     <string name="quran_title">المصحف</string>
     <string name="quran_search">سورة أو آية 2:255 أو صفحة أو كلمة</string>
     <string name="reader_title">القراءة</string>
+    <string name="reader_page">الانتقال إلى صفحة</string>
+    <string name="reader_open">فتح</string>
     <string name="reader_size">حجم النصّ</string>
     <string name="reader_voice">متابعة صوتي</string>
     <string name="reader_voice_stop">إيقاف متابعة صوتي</string>
@@ -270,7 +272,7 @@
     <string name="prayers_in">بعد %1$s</string>
     <string name="prayers_since">بدأت منذ %1$s</string>
     <string name="prayer_jumuah">الجمعة</string>
-    <string name="adhan_title">الأذان والإشعارات</string>
+    <string name="adhan_title">إعدادات الإشعارات</string>
     <string name="adhan_all">كلّ الصلوات</string>
     <string name="adhan_mixed">مختلفة</string>
     <string name="adhan_sound">صوت</string>
@@ -306,14 +308,15 @@
     <string name="prayers_unverified">مواقيت تقريبية، اتّبع أذان مسجدك</string>
     <string name="duration_hours">%1$d س %2$d د</string>
     <string name="duration_minutes">%1$d د</string>
-    <string name="reminder_title">تذكير قبل العشاء</string>
-    <string name="reminder_lead">قبل العشاء بـ %1$s</string>
+    <string name="reminders_title">التذكيرات</string>
+    <string name="reminders_none">بلا تذكير</string>
+    <string name="reminders_lead">قبلها بـ %1$s</string>
+    <string name="reminders_before">قبل %2$s بـ %1$s</string>
+    <string name="next_prayer_ask">تبقى الصلاة القادمة وعدّادها أمامك دون صوت. يمكنك إيقافها من إعدادات الإشعارات.</string>
+    <string name="next_prayer_allow">السماح</string>
     <string name="reminder_blocked_title">الإشعارات مغلقة</string>
     <string name="reminder_blocked_body">اسمح لأنيس بالإشعارات في إعدادات الجهاز ليصل التذكير.</string>
     <string name="reminder_open_settings">فتح الإعدادات</string>
-    <string name="reminder_channel">تذكير قبل العشاء</string>
-    <string name="reminder_notification_title">العشاء حوالي %1$s</string>
-    <string name="reminder_notification_body">افتح أنيس لترى أين توقّفت.</string>
 
     <!-- Qibla -->
     <string name="qibla_title">القبلة</string>

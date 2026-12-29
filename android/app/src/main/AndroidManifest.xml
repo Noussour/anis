@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The reminder, the adhan and the next prayer, all off until the person turns them on. -->
+    <!-- The next prayer, asked once on home, and the reminders and the adhan, off until chosen. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -141,6 +141,11 @@
             android:name=".ui.prayer.AdhanActivity"
             android:exported="false"
             android:label="@string/adhan_title" />
+
+        <activity
+            android:name=".ui.prayer.RemindersActivity"
+            android:exported="false"
+            android:label="@string/reminders_title" />
 
         <activity
             android:name=".ui.prayer.CityActivity"

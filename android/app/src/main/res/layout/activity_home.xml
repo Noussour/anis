@@ -19,86 +19,116 @@
         android:paddingBottom="@dimen/space_4"
         tools:ignore="InefficientWeight">
 
-        <LinearLayout
-            android:id="@+id/tonight"
+        <!-- The corners are the same in every language, like the sections. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <io.github.noussour.anis.ui.sky.MoonView
-                android:id="@+id/moon"
-                android:layout_width="@dimen/moon_large"
-                android:layout_height="@dimen/moon_large"
-                app:seas="true" />
-
-            <TextView
-                android:id="@+id/tonight_label"
-                style="@style/Widget.Anis.Text.Sky.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                tools:text="@string/night_of" />
-
-            <TextView
-                android:id="@+id/tonight_range"
-                style="@style/Widget.Anis.Text.Sky.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_2"
-                android:accessibilityHeading="true"
-                tools:targetApi="28"
-                tools:text="@string/place" />
-
-            <TextView
-                android:id="@+id/surahs"
-                style="@style/Widget.Anis.Text.Sky"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                tools:text="@string/place" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layoutDirection="ltr">
 
             <LinearLayout
-                android:id="@+id/facts"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/pages"
-                    style="@style/Widget.Anis.Text.Fact.Sky"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:drawableStartCompat="@drawable/ic_quran"
-                    tools:text="84 – 106" />
-
-                <TextView
-                    android:id="@+id/rakaat"
-                    style="@style/Widget.Anis.Text.Fact.Sky"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_5"
-                    app:drawableStartCompat="@drawable/ic_arch"
-                    tools:text="8" />
-            </LinearLayout>
-
-            <io.github.noussour.anis.ui.Column
+                android:id="@+id/tonight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/space_5"
-                android:maxWidth="@dimen/width_button">
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:layoutDirection="locale"
+                android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/pray"
-                    style="@style/Widget.Anis.Button.Accent"
+                <io.github.noussour.anis.ui.sky.MoonView
+                    android:id="@+id/moon"
+                    android:layout_width="@dimen/moon_large"
+                    android:layout_height="@dimen/moon_large"
+                    app:seas="true" />
+
+                <TextView
+                    android:id="@+id/tonight_label"
+                    style="@style/Widget.Anis.Text.Sky.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/home_pray"
-                    app:icon="@drawable/ic_arch" />
-            </io.github.noussour.anis.ui.Column>
-        </LinearLayout>
+                    android:layout_marginTop="@dimen/space_4"
+                    tools:text="@string/night_of" />
+
+                <TextView
+                    android:id="@+id/tonight_range"
+                    style="@style/Widget.Anis.Text.Sky.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:accessibilityHeading="true"
+                    tools:targetApi="28"
+                    tools:text="@string/place" />
+
+                <TextView
+                    android:id="@+id/surahs"
+                    style="@style/Widget.Anis.Text.Sky"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    tools:text="@string/place" />
+
+                <LinearLayout
+                    android:id="@+id/facts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/pages"
+                        style="@style/Widget.Anis.Text.Fact.Sky"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:drawableStartCompat="@drawable/ic_quran"
+                        tools:text="84 – 106" />
+
+                    <TextView
+                        android:id="@+id/rakaat"
+                        style="@style/Widget.Anis.Text.Fact.Sky"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_5"
+                        app:drawableStartCompat="@drawable/ic_arch"
+                        tools:text="8" />
+                </LinearLayout>
+
+                <io.github.noussour.anis.ui.Column
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/space_5"
+                    android:maxWidth="@dimen/width_button">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pray"
+                        style="@style/Widget.Anis.Button.Accent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_pray"
+                        app:icon="@drawable/ic_arch" />
+                </io.github.noussour.anis.ui.Column>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/notifications"
+                style="@style/Widget.Anis.Button.Icon.Round"
+                android:layout_width="@dimen/size_touch"
+                android:layout_height="@dimen/size_touch"
+                android:layout_gravity="top|start"
+                android:contentDescription="@string/adhan_title"
+                android:tooltipText="@string/adhan_title"
+                app:icon="@drawable/ic_bell" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/qibla"
+                style="@style/Widget.Anis.Button.Icon.Round"
+                android:layout_width="@dimen/size_touch"
+                android:layout_height="@dimen/size_touch"
+                android:layout_gravity="top|end"
+                android:contentDescription="@string/qibla_title"
+                android:tooltipText="@string/qibla_title"
+                app:icon="@drawable/ic_kaaba" />
+        </FrameLayout>
     </io.github.noussour.anis.ui.sky.NightScene>
 
     <io.github.noussour.anis.ui.Column
@@ -194,14 +224,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/home_known"
-                app:icon="@drawable/ic_check" />
-
-            <io.github.noussour.anis.ui.TileView
-                android:id="@+id/qibla"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/qibla_title"
-                app:icon="@drawable/ic_kaaba" />
+                app:icon="@drawable/ic_heart" />
 
             <io.github.noussour.anis.ui.TileView
                 android:id="@+id/month"

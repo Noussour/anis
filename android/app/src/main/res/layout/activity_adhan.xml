@@ -38,6 +38,10 @@
                 app:drawableStartCompat="@drawable/ic_warning"
                 app:drawableTint="@color/anis_danger" />
 
+            <include
+                android:id="@+id/reminders"
+                layout="@layout/view_second" />
+
             <LinearLayout
                 android:id="@+id/calls"
                 android:layout_width="match_parent"

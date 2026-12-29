@@ -6,10 +6,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
 /** Answers "what comes next" for one city, at the hour of that city whatever the phone says. */
 public final class PrayerClock {
-    /** How long the time since the start of a prayer is shown, before the next one. */
+    /** An announcement is of no use later than this after the start. */
     public static final Duration JUST_STARTED = Duration.ofMinutes(30);
 
     /** The start of one line of the day. */
@@ -20,8 +21,8 @@ public final class PrayerClock {
     }
 
     /**
-     * What the timer shows. {@code left} is until the start of the next prayer, and negative while
-     * a prayer has just started.
+     * What the timer shows. {@code left} is until the start of the prayer, and negative since it
+     * started.
      */
     public record Countdown(Start start, Duration left) {
         public boolean isAhead() {
@@ -79,13 +80,38 @@ public final class PrayerClock {
         return last;
     }
 
-    /** The prayer that has just started, or else the next one. Sunrise is not a prayer. */
-    public Countdown countdown(Instant now) {
-        Start start = justStarted(now);
-        if (start == null || start.prayer() == Prayer.SUNRISE) {
-            start = after(now, one -> one.prayer() != Prayer.SUNRISE);
+    /** The first prayer after {@code now}. Sunrise is not a prayer. */
+    public Start next(Instant now) {
+        return after(now, start -> start.prayer() != Prayer.SUNRISE);
+    }
+
+    /** The prayer that started last, maybe yesterday. */
+    private Start last(Instant now) {
+        for (LocalDate date = today(now); ; date = date.minusDays(1)) {
+            PrayerTimes times = times(date);
+            for (int i = Prayer.values().length - 1; i >= 0; i--) {
+                Prayer prayer = Prayer.values()[i];
+                Start start = start(prayer, date, times);
+                if (prayer != Prayer.SUNRISE && !start.instant().isAfter(now)) {
+                    return start;
+                }
+            }
         }
-        return new Countdown(start, Duration.between(now, start.instant()));
+    }
+
+    /**
+     * The last prayer until the middle of the time between two prayers, then the next one, so that
+     * the timer always names the nearest.
+     */
+    public Countdown countdown(Instant now) {
+        Start last = last(now);
+        Start next = next(now);
+        Start nearest = now.isBefore(middle(last, next)) ? last : next;
+        return new Countdown(nearest, Duration.between(now, nearest.instant()));
+    }
+
+    private static Instant middle(Start last, Start next) {
+        return last.instant().plus(Duration.between(last.instant(), next.instant()).dividedBy(2));
     }
 
     private Start start(Prayer prayer, LocalDate date, PrayerTimes times) {
@@ -96,7 +122,7 @@ public final class PrayerClock {
     public Instant nextChange(Instant now) {
         Countdown shown = countdown(now);
         Instant start = shown.start().instant();
-        Instant change = shown.isAhead() ? start : start.plus(JUST_STARTED);
+        Instant change = shown.isAhead() ? start : middle(shown.start(), next(now));
         Instant midnight = instant(today(now).plusDays(1), LocalTime.MIDNIGHT);
         return midnight.isBefore(change) ? midnight : change;
     }
@@ -117,16 +143,41 @@ public final class PrayerClock {
         return begun == Prayer.SUNRISE ? null : begun;
     }
 
-    /** The next moment that is {@code lead} minutes before an Isha. */
-    public Instant nextReminder(Instant now, int lead) {
-        LocalDate date = today(now);
-        while (true) {
-            Instant reminder = instant(date, times(date).isha()).minus(Duration.ofMinutes(lead));
-            if (reminder.isAfter(now)) {
-                return reminder;
+    /**
+     * When the next reminder comes, or null without any. {@code lead} gives the minutes before each
+     * prayer, 0 for none.
+     */
+    public Instant nextReminder(Instant now, ToIntFunction<Call> lead) {
+        LocalDate today = today(now);
+        for (int day = 0; day <= 8; day++) { // One Friday at least.
+            LocalDate date = today.plusDays(day);
+            PrayerTimes times = times(date);
+            Instant first = null;
+            for (Prayer prayer : Prayer.values()) {
+                Start start = start(prayer, date, times);
+                int minutes = lead.applyAsInt(start.call());
+                Instant reminder = start.instant().minus(Duration.ofMinutes(minutes));
+                if (minutes > 0
+                        && reminder.isAfter(now)
+                        && (first == null || reminder.isBefore(first))) {
+                    first = reminder;
+                }
             }
-            date = date.plusDays(1);
+            if (first != null) {
+                return first;
+            }
         }
+        return null;
+    }
+
+    /** The prayer to remind of now, or null when it has started or is still too far. */
+    public Start toRemind(Instant now, ToIntFunction<Call> lead) {
+        Start next = after(now, start -> lead.applyAsInt(start.call()) > 0);
+        if (next == null) {
+            return null;
+        }
+        Duration minutes = Duration.ofMinutes(lead.applyAsInt(next.call()));
+        return next.instant().minus(minutes).isAfter(now) ? null : next;
     }
 
     private Instant instant(LocalDate date, LocalTime time) {

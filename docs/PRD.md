@@ -159,6 +159,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-040 (Must, both) Read.** The app shall show the Warsh text with the Complex's own font, and open any surah, page or verse.
 - AC-040-1: If the text's digest does not match, the app shows an explanation and no Quran text.
+- AC-040-2: On Android, the name of the surah and the page stand above the text. A tap on one opens the list of surahs, a tap on the other the choice of a page.
 
 **FR-041 (Must, both) Keep the place.** The app shall keep one ribbon, like the one of a paper mushaf, at the verse where the person stopped reading, show it in the margin of the page, and offer on home to continue from it.
 - AC-041-1: The person can touch any verse and put the ribbon there.
@@ -212,7 +213,10 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen Algerian city.
 - AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan.
 
-**FR-061 (Should, Android) Reminder.** Where the person turned it on, the app shall notify them before tarawih, also after the phone restarts.
+**FR-061 (Should, Android) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
+- AC-061-1: Each prayer has its own choice, from none to one hour before. One choice can set all of them. Sunrise is not in the list.
+- AC-061-2: Nothing comes after the start of the prayer, nor during tarawih mode (FR-056).
+- AC-061-3: The reminder that an older version had before Isha stays.
 
 **FR-062 (Should, Android) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound, a vibration, or nothing.
 - AC-062-1: Everything is muted until the person chooses. One tap can choose for all the prayers. Sunrise is not a prayer and keeps its own choice.
@@ -223,14 +227,16 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-062-6: It comes back after the phone restarts.
 - AC-062-7: The permission is asked when something is turned on. After a refusal, nothing changes and the app says where to allow it.
 
-**FR-063 (Could, Android) Next prayer among the notifications.** Where the person turned it on, a silent notification shall show the city, the Hijri date, the next prayer and its timer.
+**FR-063 (Could, Android) Next prayer among the notifications.** Unless the person turned it off, a silent notification shall show the city, the Hijri date, the nearest prayer and its timer.
 - AC-063-1: It stays there and counts without any work of the app.
-- AC-063-2: It changes when a prayer starts, half an hour later, and at midnight.
+- AC-063-2: It changes when a prayer starts, in the middle of the time between two prayers, and at midnight.
 - AC-063-3: During tarawih mode it does not appear or change.
+- AC-063-4: Where the phone needs a permission, home asks for it once and says why before.
 
-**FR-064 (Should, Android) Timer.** The prayer times and home shall count to the next prayer, second by second.
+**FR-064 (Should, Android) Timer.** The prayer times and home shall count from the last prayer or to the next one, whichever is nearer, second by second.
 - AC-064-1: Before the prayer it is green, with a minus sign.
-- AC-064-2: For half an hour after its start it is red, with a plus sign. Then the next prayer comes.
+- AC-064-2: From its start it is red, with a plus sign, until the middle of the time between two prayers. Then the next prayer comes.
+- AC-064-3: The next prayer stands out in the list of the day and on the arc, whatever the timer shows.
 
 **FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
 - AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.
@@ -261,6 +267,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-082-2: One tap skips everything. No page asks for a permission.
 - AC-082-3: Back goes one page back, and turning the phone keeps the page.
 - AC-082-4: The settings open the pages again.
+- AC-082-5: Each page fits in the window without scrolling, at every text size. The picture becomes smaller first, then the words.
 
 **FR-083 (Should, Android) Hours.** The person shall choose how the hours are written: 24 hours, 12 hours, or as the phone does.
 - AC-083-1: Every hour of the app follows at once, in the notifications too. Without a choice, it is the one of the phone.

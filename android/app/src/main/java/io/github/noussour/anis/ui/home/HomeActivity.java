@@ -1,14 +1,19 @@
 package io.github.noussour.anis.ui.home;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
@@ -32,8 +37,10 @@ import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
+import io.github.noussour.anis.ui.prayer.AdhanActivity;
 import io.github.noussour.anis.ui.prayer.Countdown;
 import io.github.noussour.anis.ui.prayer.Locator;
+import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayerRows;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
@@ -53,6 +60,7 @@ import java.util.stream.Collectors;
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
     private Countdown countdown;
+    private ActivityResultLauncher<String> permission;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
@@ -80,10 +88,39 @@ public class HomeActivity extends Screen {
         views.tonight.setVisibility(View.INVISIBLE);
         views.known.setOnClickListener(view -> KnownSurahsActivity.open(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
+        views.notifications.setOnClickListener(view -> open(AdhanActivity.class));
         views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
         views.times.setOnClickListener(view -> openSection(R.id.section_prayers));
         showTimes();
         views.groups.setOnClickListener(view -> open(GroupsActivity.class));
+        permission =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        granted -> NextPrayer.refresh(app));
+        if (NextPrayer.hasToAsk(app)) {
+            askToShowNextPrayer();
+        }
+    }
+
+    /** Once, and with the reason before the question of the system (FR-063). */
+    private void askToShowNextPrayer() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.next_prayer_title)
+                .setMessage(R.string.next_prayer_ask)
+                .setNegativeButton(R.string.battery_later, null)
+                .setPositiveButton(
+                        R.string.next_prayer_allow,
+                        (dialog, button) -> {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                permission.launch(Manifest.permission.POST_NOTIFICATIONS);
+                            }
+                        })
+                .setOnDismissListener(dialog -> {
+                    if (!isChangingConfigurations()) {
+                        app.settings().setNotificationsAsked();
+                    }
+                })
+                .show();
     }
 
     @Override
@@ -121,6 +158,7 @@ public class HomeActivity extends Screen {
     protected void onStart() {
         super.onStart();
         Locator.follow(app, this::showHour);
+        NextPrayer.refresh(app);
     }
 
     /** The sky and the next prayer. Again when another prayer starts. */
@@ -160,7 +198,10 @@ public class HomeActivity extends Screen {
         PrayerClock.Start start = clock.countdown(app.instant()).start();
         TextView left =
                 PrayerRows.show(
-                        views.times, clock.times(clock.today(app.instant())), start.prayer());
+                        views.times,
+                        clock.times(clock.today(app.instant())),
+                        clock.next(app.instant()).prayer(),
+                        start.prayer());
         left.setVisibility(View.VISIBLE);
         views.nextIcon.setImageResource(PrayerIcon.of(start.prayer()));
         views.nextName.setText(words.prayer(start.prayer()));

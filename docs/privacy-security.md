@@ -32,12 +32,12 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 | Permission | When it is asked | If refused |
 |---|---|---|
 | Microphone | When the person chooses to be followed by voice, or starts an everyday prayer. A model on the phone hears the last 4 seconds, and nothing is kept | Tap, and the steady pace |
-| Notifications | When the person turns on a reminder, the adhan or the next prayer | None of them |
+| Notifications | Once on home on Android, for the next prayer, after a window that says why. Else when the person turns on a reminder or the adhan | None of them |
 | Restart of the phone (Android) | Never asked, granted by the system. Sets the alarms again | |
 | Exact alarms (Android) | Never asked, granted by the system, for the adhan at its minute. On Android 12 the person can take it back | The adhan can be late |
 | Approximate location (Android) | When the person taps "Use my location". The screen says why before | The person picks a city in the list |
 
-Say why before the system dialog appears. Never ask at first start.
+Say why before the system dialog appears. Never ask in the pages of the first start.
 
 ## An honest limit
 

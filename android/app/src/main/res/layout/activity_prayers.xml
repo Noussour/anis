@@ -13,18 +13,53 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingHorizontal="@dimen/space_5"
+        android:paddingTop="@dimen/space_2"
         android:paddingBottom="@dimen/space_2"
         app:stars="false"
         app:town="false">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/city"
-            style="@style/Widget.Anis.Button.Sky"
-            android:layout_width="wrap_content"
+        <!-- The same places in every language, like the sections. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            app:icon="@drawable/ic_place"
-            tools:text="Alger" />
+            android:gravity="top"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/notifications"
+                style="@style/Widget.Anis.Button.Icon.Round"
+                android:layout_width="@dimen/size_touch"
+                android:layout_height="@dimen/size_touch"
+                android:contentDescription="@string/adhan_title"
+                android:tooltipText="@string/adhan_title"
+                app:icon="@drawable/ic_bell" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/city"
+                    style="@style/Widget.Anis.Button.Sky"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layoutDirection="locale"
+                    app:icon="@drawable/ic_place"
+                    tools:text="Alger" />
+            </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/qibla"
+                style="@style/Widget.Anis.Button.Icon.Round"
+                android:layout_width="@dimen/size_touch"
+                android:layout_height="@dimen/size_touch"
+                android:contentDescription="@string/qibla_title"
+                android:tooltipText="@string/qibla_title"
+                app:icon="@drawable/ic_kaaba" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/next_name"
@@ -86,51 +121,11 @@
         <View style="@style/Widget.Anis.Line" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/pray_now"
+            android:id="@+id/reminders"
             style="@style/Widget.Anis.Button.Row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/verses_pray"
-            app:icon="@drawable/ic_arch" />
-
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/adhan"
-            style="@style/Widget.Anis.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/adhan_title"
-            app:icon="@drawable/ic_sound" />
-
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/reminder"
-            style="@style/Widget.Anis.Switch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/reminder_title"
-            app:drawableStartCompat="@drawable/ic_bell" />
-
-        <Spinner
-            android:id="@+id/lead"
-            style="@style/Widget.Anis.Spinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_3"
-            android:contentDescription="@string/reminder_title"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/qibla"
-            style="@style/Widget.Anis.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/qibla_title"
-            app:icon="@drawable/ic_kaaba" />
+            android:text="@string/reminders_title"
+            app:icon="@drawable/ic_alarm" />
     </io.github.noussour.anis.ui.Column>
 </io.github.noussour.anis.ui.TwoPanes>

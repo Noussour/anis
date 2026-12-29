@@ -46,6 +46,10 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A31 Hours.** FR-083: 24 hours, 12 hours, or as the phone does. Drawn on a computer, not yet seen on a phone
 - [x] **A32 Size of the app text.** FR-084: a slider with an example, above the one of the Quran. Drawn on a computer, not yet seen on a phone
 - [x] **A33 French.** FR-085. Drawn on a computer with text at 200%, not yet read by another person
+- [x] **A34 First start without scrolling.** AC-082-5. Measured on three sizes of window, not yet seen on a phone
+- [x] **A35 Timer from the nearest prayer.** AC-064-2, AC-064-3. The next prayer stands out. Drawn on a computer, not yet seen on a phone
+- [x] **A36 Reminders of each prayer.** FR-061, and the next prayer shown from the start (AC-063-4). The alarms are tested, not yet heard on a phone
+- [x] **A37 Surah and page of the reader.** AC-040-2. Drawn on a computer, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)

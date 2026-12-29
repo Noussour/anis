@@ -128,10 +128,8 @@
     ["prayer_maghrib", "prayer.maghrib"],
     ["prayer_isha", "prayer.isha"],
     ["prayers_unverified", "prayers.unverified"],
-    ["reminder_title", "reminder.title"],
     ["reminder_blocked_title", "reminder.blocked"],
     ["reminder_open_settings", "reminder.openSettings"],
-    ["reminder_notification_title", "reminder.notification"],
     ["qibla_title", "qibla.title"],
     ["qibla_angle", "qibla.angle"],
     ["qibla_turn_right", "qibla.right"],
@@ -255,7 +253,6 @@
     ["share_night", "share.night"],
     ["reader_size", "reader.size"],
     ["reminder_blocked_body", "reminder.blockedBody"],
-    ["reminder_notification_body", "reminder.notificationBody"],
     ["microphone_refused_body", "microphone.refusedBody"],
     ["summary_discard_body", "summary.discardBody"],
     ["home_read", "home.read"],
@@ -288,6 +285,18 @@
     }
   ],
   "onlyAndroid": [
+    {
+      "reason": "The reader of the iPhone has no choice of a page yet.",
+      "keys": ["reader_page", "reader_open"]
+    },
+    {
+      "reason": "Android asks once to show the next prayer among the notifications.",
+      "keys": ["next_prayer_ask", "next_prayer_allow"]
+    },
+    {
+      "reason": "The reminder of each prayer is only on Android for now.",
+      "keys": ["reminders_title", "reminders_none", "reminders_lead", "reminders_before"]
+    },
     {
       "reason": "French is only on Android for now.",
       "keys": ["language_french"]
@@ -412,7 +421,6 @@
         "from_to",
         "duration_hours",
         "duration_minutes",
-        "reminder_lead",
         "reader_surah"
       ]
     },
@@ -461,12 +469,6 @@
       "keys": ["delete_account_leader_title", "delete_account_leader_action"]
     },
     {
-      "reason": "The list of notifications of Android names each kind. iOS has no such list.",
-      "keys": [
-        "reminder_channel"
-      ]
-    },
-    {
       "reason": "The iPhone does not mark the person who uses the app in a list of people yet.",
       "keys": [
         "group_you"
@@ -480,6 +482,10 @@
     }
   ],
   "onlyiPhone": [
+    {
+      "reason": "Android has a reminder for each prayer. The iPhone has the one before Isha.",
+      "keys": ["reminder.title", "reminder.notification", "reminder.notificationBody"]
+    },
     {
       "reason": "Android no longer asks for the school of law. The iPhone still does.",
       "keys": ["account.school", "school.maliki", "school.hanafi", "school.shafii", "school.hanbali"]

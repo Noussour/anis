@@ -2,7 +2,6 @@ package io.github.noussour.anis.ui.prayer;
 
 import android.Manifest;
 import android.app.AlarmManager;
-import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -20,12 +19,10 @@ import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.home.HomeActivity;
+import java.time.Duration;
 import java.time.Instant;
 
-/**
- * The notification before Isha (FR-061). One inexact alarm is set at a time, which needs no special
- * permission: the phone may delay it to save battery, and the screen says so.
- */
+/** The notification some minutes before each prayer that the person chose (FR-061). */
 public final class Reminder {
     static final String ACTION = "io.github.noussour.anis.REMINDER";
     private static final String CHANNEL = "reminder";
@@ -33,16 +30,14 @@ public final class Reminder {
 
     private Reminder() {}
 
-    /** Sets the next alarm, or removes it when the reminder is off. */
+    /** Sets the next alarm, or removes it when no prayer has a reminder. */
     public static void schedule(App app) {
-        AlarmManager alarms = app.getSystemService(AlarmManager.class);
         PendingIntent alarm = Alarms.intent(app, ACTION);
-        alarms.cancel(alarm);
-        if (!app.settings().reminder()) {
-            return;
+        app.getSystemService(AlarmManager.class).cancel(alarm);
+        Instant next = clock(app).nextReminder(app.instant(), app.settings()::reminderLead);
+        if (next != null) {
+            Alarms.setExact(app, AlarmManager.RTC_WAKEUP, next, alarm);
         }
-        Instant next = clock(app).nextReminder(app.instant(), app.settings().reminderLead());
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), alarm);
     }
 
     public static PrayerClock clock(App app) {
@@ -60,20 +55,23 @@ public final class Reminder {
         return granted && NotificationManagerCompat.from(context).areNotificationsEnabled();
     }
 
-    /** Shows the notification, except during tarawih mode, which stays silent (FR-056). */
+    /**
+     * Nothing when the prayer has started meanwhile, and never during tarawih mode, which stays
+     * silent (FR-056).
+     */
     static void show(App app) {
-        Context words = Language.apply(app);
-        if (!isAllowed(app) || app.isPraying()) {
+        PrayerClock.Start start = clock(app).toRemind(app.instant(), app.settings()::reminderLead);
+        if (start == null || app.isPraying() || !isAllowed(app)) {
             return;
         }
+        Context context = Language.apply(app);
+        Words words = new Words(context);
         NotificationManager manager = app.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(
                 new NotificationChannel(
                         CHANNEL,
-                        words.getString(R.string.reminder_channel),
+                        context.getString(R.string.reminders_title),
                         NotificationManager.IMPORTANCE_DEFAULT));
-        PrayerClock clock = clock(app);
-        String isha = new Words(words).time(clock.times(clock.today(app.instant())).isha());
         PendingIntent open =
                 PendingIntent.getActivity(
                         app,
@@ -83,17 +81,26 @@ public final class Reminder {
                                         Intent.FLAG_ACTIVITY_NEW_TASK
                                                 | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification notification =
+        String prayer = words.call(start.call());
+        Duration lead = Duration.ofMinutes(app.settings().reminderLead(start.call()));
+        manager.notify(
+                ID,
                 new NotificationCompat.Builder(app, CHANNEL)
-                        .setSmallIcon(R.drawable.ic_moon)
+                        .setSmallIcon(PrayerIcon.of(start.prayer()))
                         .setColor(app.getColor(R.color.anis_primary))
                         .setContentTitle(
-                                words.getString(R.string.reminder_notification_title, isha))
-                        .setContentText(words.getString(R.string.reminder_notification_body))
+                                context.getString(
+                                        R.string.adhan_notification_title,
+                                        prayer,
+                                        words.time(start.time())))
+                        .setContentText(
+                                context.getString(
+                                        R.string.reminders_before, words.duration(lead), prayer))
                         .setCategory(NotificationCompat.CATEGORY_REMINDER)
                         .setContentIntent(open)
+                        .setTimeoutAfter(
+                                Duration.between(app.instant(), start.instant()).toMillis())
                         .setAutoCancel(true)
-                        .build();
-        manager.notify(ID, notification);
+                        .build());
     }
 }
