@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One of the five main screens, above the sections. -->
+<!-- One of the five main screens, above the sections. They keep their places in every language. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -19,6 +19,7 @@
         style="@style/Widget.Anis.Sections"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layoutDirection="ltr"
         app:menu="@menu/sections"
         tools:viewBindingType="com.google.android.material.navigation.NavigationBarView" />
 </LinearLayout>
