@@ -61,6 +61,15 @@ public struct Passage: Sendable {
 
     fileprivate func isStart(_ place: Int) -> Bool { isWord[place] }
 
+    /// What is finished when the letters before `place` were heard: verses since the start, then words of the next one.
+    /// The last letters of a verse are often not heard, so it is finished without them, as in `Follower`.
+    public func finished(at place: Int) -> (verses: Int, words: Int) {
+        let verses = verse(at: place + Follower.nearly)
+        guard verses < self.verses, start(of: verses) < place else { return (verses, 0) }
+        let isEnd = place == count || isWord[place]
+        return (verses, isWord[start(of: verses)..<place].count { $0 } - (isEnd ? 0 : 1))
+    }
+
     /// The end of what was heard, or the middle, because the end can be a few letters too far.
     fileprivate func isCommon(_ end: Int, _ count: Int) -> Bool {
         common.contains { verse in
@@ -180,7 +189,7 @@ public struct Follower: Sendable {
     private static let shift = 500
     private static let kept = 8.0
     private static let skipped = 4
-    private static let nearly = 2
+    fileprivate static let nearly = 2
     private static let wait = 3.5
     private static let searchLetters = 16
     private static let searchSeconds = 1.0

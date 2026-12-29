@@ -12,6 +12,8 @@ make setup
 make dev
 ```
 
+`make setup` also installs a git hook that stops a commit holding a recording. If you had already run it, run `make hooks` once.
+
 `make` alone lists every command. The first Android build downloads about 3 GB, later builds use a cache.
 
 **On Windows,** work inside WSL 2: `make`, the scripts and the linked folders expect it.

@@ -107,7 +107,7 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
 ```
 
-It plays a file through the code of the iPhone app and prints the verse shown at each answer. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+It plays a file through the code of the iPhone app and prints what was finished at each answer, for example `36:5:3` for the third word of verse 5. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
 
 ## Results, 24 December 2026
 
@@ -222,8 +222,8 @@ For the same number of wrong moves, the three ways show about as many words. The
 | Position found again after sujud | Under 10 seconds |
 | Battery and heat | One hour on a real iPhone and a real Android phone |
 
-1. **Record** 5 to 8 people, with written consent, two full rak'at each. Include women, children, a low voice, 1 and 2 metres, a fan or a television, and one repeated verse. Delete the recordings after the project.
-2. **Mark** by hand the time each verse ends.
+1. **Record** 6 to 8 adults, with written consent, as the [recording guide](voice/recording-guide.md) says. **Not before the [legal check](voice/legal-check.md) is answered.** The [consent form](voice/consent.typ) is a draft. Delete the recordings after the project.
+2. **Mark** by hand the time each verse ends, see [marking and measuring](voice/measuring.md).
 3. **Replay** them with `make voice-check`.
 
 These limits are ours. The reciters above are professionals close to a microphone, so expect less from a person two metres away. Zero errors in 100 still leaves a real rate that may reach 3%, so tapping always remains available.

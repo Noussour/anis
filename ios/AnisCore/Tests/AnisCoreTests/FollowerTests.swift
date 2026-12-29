@@ -134,6 +134,14 @@ struct FollowerTests {
         }
     }
 
+    /// V3: a place in the letters becomes a position that a person can mark by hand.
+    @Test func saysWhichWordsAreFinished() {
+        let passage = Passage(verses: ["ببب تت", "ثثثث ج ححح"].map { Array($0.unicodeScalars) })
+        let finished = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 13].map { passage.finished(at: $0) }
+        #expect(finished.map(\.verses) == [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2])
+        #expect(finished.map(\.words) == [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0])
+    }
+
     /// FR-054: only the words that were recited have the band.
     @Test func findsTheWordsOfTheBand() {
         for example in fixture.words.bands {

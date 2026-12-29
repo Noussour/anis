@@ -72,6 +72,6 @@ Read [voice-following.md](voice-following.md) first.
 - [x] **V6** FR-043 in both apps. Tried with recordings in the iPhone Simulator, not yet with a voice on a phone
 - [x] **V7** The voice is found anywhere in the Quran, in both readers. Measured on recordings, not yet with a voice on a phone
 - [x] **V8** Al-Fatiha shows the next surah in an everyday prayer. Tried with letters and the voice of a computer
-- [ ] **V3** Record our own test set at 1 and 2 metres, with consent, and measure again
+- [ ] **V3** Record our own test set at 1 and 2 metres, with consent, and measure again. Ready: [guide](voice/recording-guide.md), form, measuring tool. Waiting for the [legal check](voice/legal-check.md) and the people
 - [ ] **V4** One hour on a real iPhone and a real Android phone
 - [ ] **V5** Go or no-go on 17 January 2027

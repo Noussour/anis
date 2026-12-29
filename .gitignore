@@ -22,6 +22,29 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 
+# Voices of people: never in git. scripts/check_recordings.py also stops `git add --force`
+/recordings/
+*.3gp
+*.aac
+*.aif
+*.aifc
+*.aiff
+*.amr
+*.caf
+*.flac
+*.m4a
+*.mov
+*.mp3
+*.mp4
+*.oga
+*.ogg
+*.opus
+*.qta
+*.wav
+*.wave
+*.webm
+*.wma
+
 # Personal
 .env
 .env.*
