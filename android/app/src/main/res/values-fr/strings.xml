@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Everywhere -->
+    <string name="app_name">Anis</string>
+    <string name="back">Retour</string>
+    <string name="close">Fermer</string>
+    <string name="cancel">Annuler</string>
+    <string name="save">Enregistrer</string>
+    <string name="delete">Supprimer</string>
+    <string name="failure_title">L’opération a échoué</string>
+    <string name="failure_body">Rien n’a changé. Réessayez, puis redémarrez l’application si cela se reproduit.</string>
+    <string name="not_allowed">Seul le responsable du groupe peut faire cela.</string>
+    <string name="quran_failure_title">Le texte du Coran n’a pas pu être ouvert</string>
+    <string name="quran_failure_body">Le texte enregistré ne correspond pas à sa copie de référence. Anis ne l’affichera donc pas. Réinstallez l’application.</string>
+    <string name="two_facts">%1$s · %2$s</string>
+
+    <!-- Sections -->
+    <string name="section_home">Accueil</string>
+    <string name="section_khatmas">Khatmas</string>
+    <string name="section_quran">Coran</string>
+    <string name="section_prayers">Prières</string>
+    <string name="section_profile">Compte</string>
+
+    <!-- Places in the mushaf -->
+    <string name="place">%1$s %2$d</string>
+    <string name="page">Page %1$d</string>
+    <string name="percent">%1$d\u00A0%%</string>
+    <string name="night_of">Nuit %1$d sur %2$d</string>
+    <string name="night">Nuit %1$d</string>
+    <string name="day_of">Jour %1$d sur %2$d</string>
+    <string name="day">Jour %1$d</string>
+
+    <!-- Form problems -->
+    <string name="problem_required">Remplissez ce champ</string>
+    <string name="problem_too_long">60 caractères au maximum</string>
+    <string name="problem_bad_email">Écrivez un e-mail comme nom@example.org</string>
+    <string name="problem_short_password">Au moins 8 caractères</string>
+    <string name="problem_different_passwords">Les deux mots de passe sont différents</string>
+    <string name="problem_bad_nights">De 1 à 30 nuits</string>
+    <string name="problem_bad_days">De 1 à 366 jours</string>
+    <string name="problem_nights_already_recited">Vous avez déjà noté plus de nuits que cela</string>
+    <string name="problem_days_already_read">Vous avez déjà noté plus de jours que cela</string>
+    <string name="problem_bad_rakaat">Un nombre pair de 2 à 40</string>
+    <string name="problem_no_group">Choisissez un groupe dont vous êtes responsable</string>
+    <string name="problem_empty_range">La fin doit venir après le début</string>
+    <string name="problem_range_already_recited">Vous avez déjà récité au-delà de cette fin</string>
+    <string name="problem_bad_verse">Cette sourate n’a pas de verset avec ce numéro</string>
+    <string name="problem_before_night_start">C’est avant le début</string>
+    <string name="problem_after_limit">C’est après la fin de ce que vous avez noté ensuite, ou de la khatma</string>
+    <string name="problem_bad_minutes">De 0 à 600 minutes</string>
+    <string name="problem_email_taken">Un compte de cet appareil utilise déjà cet e-mail</string>
+    <string name="problem_wrong_password">Ce mot de passe n’est pas correct</string>
+
+    <!-- Start -->
+    <string name="welcome_title">La sourate devant vous pendant la prière</string>
+    <string name="welcome_body">Votre mushaf, votre khatma et vos heures de prière au même endroit. Sans internet ni publicité</string>
+    <string name="welcome_mushaf_title">Le mushaf suit votre voix</string>
+    <string name="welcome_mushaf_body">Lisez la lecture de Warsh et cherchez-y. Pendant la prière, le texte grandit pour se lire de loin</string>
+    <string name="welcome_times_title">Chaque prière à son heure</string>
+    <string name="welcome_times_body">Adhan sonore ou par vibration pour chaque prière, temps restant avant la suivante, et qibla</string>
+    <string name="welcome_khatma_title">Une khatma à votre rythme</string>
+    <string name="welcome_khatma_body">Chaque jour ou en tarawih. Si vous manquez un jour, ses pages se répartissent sur les jours restants</string>
+    <string name="welcome_group_title">Terminez-la ensemble</string>
+    <string name="welcome_group_body">Un groupe pour votre famille sur ce téléphone. Tout ce que vous notez y reste</string>
+    <string name="welcome_next">Suivant</string>
+    <string name="welcome_skip">Passer</string>
+    <string name="welcome_again">Visite d’Anis</string>
+    <string name="welcome_start">Commencer</string>
+    <string name="welcome_login">J’ai un compte</string>
+
+    <!-- Accounts -->
+    <string name="login_title">Connexion</string>
+    <string name="login_action">Se connecter</string>
+    <string name="login_wrong">L’e-mail ou le mot de passe n’est pas correct</string>
+    <string name="login_no_account">Créer un compte</string>
+    <string name="login_done">Bienvenue, %1$s</string>
+    <string name="sign_up_title">Créer un compte</string>
+    <string name="sign_up_body">Reste sur cet appareil. Le mot de passe ne peut pas être récupéré.</string>
+    <string name="sign_up_action">Créer un compte</string>
+    <string name="sign_up_done">Votre compte est prêt</string>
+    <string name="field_name">Nom</string>
+    <string name="field_email">E-mail</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="field_password_help">Au moins 8 caractères</string>
+    <string name="field_password_again">Mot de passe, encore une fois</string>
+    <string name="field_current_password">Mot de passe actuel</string>
+    <string name="field_new_password">Nouveau mot de passe</string>
+    <string name="field_city">Ville</string>
+
+    <!-- Profile -->
+    <string name="profile_edit">Mes informations</string>
+    <string name="profile_password">Changer le mot de passe</string>
+    <string name="profile_logout">Se déconnecter</string>
+    <string name="profile_logout_done">La session est fermée</string>
+    <string name="profile_delete">Supprimer le compte</string>
+    <string name="profile_saved">Vos informations sont enregistrées</string>
+    <string name="password_title">Changer le mot de passe</string>
+    <string name="password_action">Changer le mot de passe</string>
+    <string name="password_done">Votre mot de passe a changé</string>
+    <string name="delete_account_title">Supprimer le compte\u00A0?</string>
+    <string name="delete_account_body">Vos khatmas et tout ce que vous avez noté disparaissent définitivement. Écrivez votre mot de passe pour confirmer.</string>
+    <string name="delete_account_done">Votre compte et toutes ses données sont supprimés</string>
+    <string name="delete_account_leader_title">Vous êtes responsable d’un groupe</string>
+    <string name="delete_account_leader_body">Confiez ou supprimez d’abord les groupes dont vous êtes responsable.</string>
+    <string name="delete_account_leader_action">Ouvrir mes groupes</string>
+
+    <!-- Home -->
+    <string name="home_example">Plan d’exemple</string>
+    <string name="home_pray">Prier</string>
+    <string name="settings">Réglages</string>
+
+    <!-- Example plan -->
+    <string name="plan_title">Plan de khatma</string>
+
+    <!-- Khatmas -->
+    <string name="khatmas_new">Nouvelle khatma</string>
+    <string name="khatmas_clear">Effacer la recherche et les filtres</string>
+    <string name="khatmas_search">Nom, date ou membre</string>
+    <string name="khatmas_filter">Filtrer et trier</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_status">État</string>
+    <string name="filter_sort">Trier par</string>
+    <string name="filter_any">Tous</string>
+    <string name="filter_from">À partir du</string>
+    <string name="filter_to">Jusqu’au</string>
+    <string name="filter_date_clear">Effacer la date</string>
+    <string name="sort_date">Date de début</string>
+    <string name="sort_name">Nom</string>
+    <string name="sort_progress">Avancement</string>
+    <string name="sort_descending">Décroissant</string>
+    <string name="sort_ascending">Croissant</string>
+    <string name="type_alone">Individuelle</string>
+    <string name="type_group">En groupe</string>
+    <string name="status_active">En cours</string>
+    <string name="status_paused">En pause</string>
+    <string name="status_finished">Terminée</string>
+    <string name="khatma_edit">Modifier</string>
+    <string name="khatma_pause">Mettre en pause</string>
+    <string name="khatma_resume">Reprendre</string>
+    <string name="khatma_share">Partager le plan</string>
+    <string name="khatma_deleted">La khatma est supprimée</string>
+    <string name="khatma_delete_title">Supprimer «\u00A0%1$s\u00A0» définitivement\u00A0?</string>
+    <string name="khatma_delete_body">Le plan et tout ce qui y est noté disparaissent définitivement.</string>
+    <string name="khatma_log">Noter ce que vous avez récité</string>
+    <string name="night_nothing">Rien de prévu</string>
+    <string name="night_state_recited">Notée</string>
+    <string name="night_state_next">Prochaine nuit</string>
+    <string name="day_state_next">Prochain jour</string>
+
+    <!-- Khatma form -->
+    <string name="khatma_form_new">Nouvelle khatma</string>
+    <string name="khatma_default_name">Khatma de Ramadan</string>
+    <string name="khatma_default_name_daily">Ma khatma</string>
+    <string name="khatma_kind_daily">Chaque jour</string>
+    <string name="khatma_kind_tarawih">Tarawih</string>
+    <string name="khatma_name">Nom de la khatma</string>
+    <string name="khatma_group">Groupe</string>
+    <string name="khatma_nights">Nuits</string>
+    <string name="khatma_days">Jours</string>
+    <string name="khatma_rakaat">Rak’at</string>
+    <string name="khatma_from">De la sourate</string>
+    <string name="khatma_to">Jusqu’à la fin de la sourate</string>
+    <string name="khatma_note">Note</string>
+    <string name="khatma_created">La khatma est créée</string>
+    <string name="khatma_saved">La khatma est enregistrée</string>
+
+    <!-- One night -->
+    <string name="night_where">Où s’est arrêtée votre récitation\u00A0?</string>
+    <string name="night_surah">Sourate</string>
+    <string name="night_verse">Verset</string>
+    <string name="night_minutes">Durée</string>
+    <string name="night_saved">Enregistré</string>
+    <string name="night_deleted">Supprimé</string>
+    <string name="night_delete_title">Supprimer ce que vous avez noté\u00A0?</string>
+    <string name="night_delete_body">Le plan est recalculé.</string>
+    <string name="rakaa">Rak’a %1$d</string>
+
+    <!-- Groups -->
+    <string name="groups_title">Groupes</string>
+    <string name="groups_new">Nouveau groupe</string>
+    <string name="groups_empty_title">Terminez une khatma ensemble</string>
+    <string name="group_role_leader">Vous en êtes responsable</string>
+    <string name="group_role_member">Membre</string>
+    <plurals name="group_members">
+        <item quantity="one">%1$d membre</item>
+        <item quantity="many">%1$d de membres</item>
+        <item quantity="other">%1$d membres</item>
+    </plurals>
+    <string name="group_more_members">+%1$d</string>
+    <string name="group_name">Nom du groupe</string>
+    <string name="group_create">Créer le groupe</string>
+    <string name="group_created">Le groupe est créé</string>
+    <string name="group_rename">Renommer</string>
+    <string name="group_add">Ajouter un membre</string>
+    <string name="group_add_action">Ajouter</string>
+    <string name="group_add_body">La personne doit avoir un compte sur cet appareil.</string>
+    <string name="group_added">Le membre est ajouté</string>
+    <string name="group_unknown_email">Aucun compte de cet appareil n’a cet e-mail</string>
+    <string name="group_already_member">Cette personne est déjà dans le groupe</string>
+    <string name="group_delete">Supprimer le groupe</string>
+    <string name="group_delete_title">Supprimer «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="group_delete_body">Les khatmas du groupe et tout ce qui y est noté disparaissent définitivement.</string>
+    <string name="group_deleted">Le groupe est supprimé</string>
+    <string name="group_leave">Quitter le groupe</string>
+    <string name="group_leave_title">Quitter «\u00A0%1$s\u00A0»\u00A0?</string>
+    <string name="group_leave_body">Vous ne verrez plus les khatmas de ce groupe. Le responsable pourra vous ajouter de nouveau.</string>
+    <string name="group_hand_over">Confier le groupe</string>
+    <string name="group_hand_over_title">Confier le groupe à %1$s\u00A0?</string>
+    <string name="group_hand_over_body">Vous devenez membre et ne pouvez plus modifier le groupe ni ses khatmas.</string>
+    <string name="group_remove">Retirer du groupe</string>
+    <string name="group_remove_title">Retirer %1$s\u00A0?</string>
+    <string name="group_remove_body">Cette personne ne verra plus les khatmas du groupe.</string>
+    <string name="group_you">%1$s (vous)</string>
+    <string name="group_member_actions">Actions pour %1$s</string>
+    <string name="role_leader">Responsable</string>
+
+    <!-- Shared plan -->
+    <string name="share_night">Nuit %1$d, %2$s\u00A0: %3$s</string>
+    <string name="share_day">Jour %1$d, %2$s\u00A0: %3$s</string>
+    <string name="share_footer">Riwaya de Warsh d’après Nafi’. Partagé depuis Anis.</string>
+
+    <!-- Settings -->
+    <string name="settings_theme">Thème</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_system">Comme l’appareil</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="language_french">Français</string>
+    <string name="language_system">Comme l’appareil</string>
+    <string name="settings_hours">Format de l’heure</string>
+    <string name="hours_24">24 heures</string>
+    <string name="hours_12">12 heures</string>
+    <string name="settings_text_size">Taille du texte de l’application</string>
+    <string name="settings_text_example">Les mots d’Anis ont cette taille</string>
+    <string name="settings_reading_size">Taille du texte du Coran</string>
+    <string name="settings_about">À propos d’Anis</string>
+    <string name="settings_about_rulings">Anis vous aide à lire. L’application ne donne aucun avis religieux.</string>
+
+    <!-- Quran -->
+    <string name="quran_title">Coran</string>
+    <string name="quran_search">Sourate, 2:255, page ou mot</string>
+    <string name="reader_title">Lecture</string>
+    <string name="reader_size">Taille du texte</string>
+    <string name="reader_voice">Suivre ma voix</string>
+    <string name="reader_voice_stop">Ne plus suivre ma voix</string>
+    <string name="reader_voice_hint">Récitez à partir de n’importe quel verset du Coran</string>
+    <string name="reader_ribbon">Là où ma lecture s’est arrêtée</string>
+    <string name="reader_stopped_here">Ma lecture s’arrête ici</string>
+    <string name="reader_ribbon_here">Le ruban est ici</string>
+    <string name="reader_ribbon_moves">Touchez un autre verset pour le choisir</string>
+    <string name="reader_voice_refused">Vous pouvez l’autoriser dans les réglages de l’appareil.</string>
+    <string name="reader_surah">Sourate %1$s</string>
+
+    <!-- Home tiles -->
+
+    <!-- Prayer times -->
+    <string name="prayers_title">Heures de prière</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Lever du soleil</string>
+    <string name="prayer_dhuhr">Dhohr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Icha</string>
+    <string name="prayers_in">Dans %1$s</string>
+    <string name="prayers_since">Commencée il y a %1$s</string>
+    <string name="prayer_jumuah">Joumoua</string>
+    <string name="adhan_title">Adhan</string>
+    <string name="adhan_all">Toutes les prières</string>
+    <string name="adhan_mixed">Différents</string>
+    <string name="adhan_sound">Son</string>
+    <string name="adhan_vibrate">Vibration</string>
+    <string name="adhan_off">Muet</string>
+    <string name="adhan_state">%1$s\u00A0: %2$s</string>
+    <string name="adhan_sound_title">Son de l’adhan</string>
+    <string name="adhan_change">Changer</string>
+    <string name="adhan_channel">Adhan</string>
+    <string name="adhan_channel_vibrate">Adhan, vibration seule</string>
+    <string name="adhan_notification_title">%1$s vers %2$s</string>
+    <string name="next_prayer_title">Prochaine prière dans les notifications</string>
+    <string name="next_prayer_why">Avec le temps restant et la date hégirienne du calendrier du téléphone, qui peut différer de la lune d’un jour</string>
+    <string name="next_prayer_name">%1$s, %2$s</string>
+    <string name="battery_title">L’adhan à l’heure</string>
+    <string name="battery_why">Votre téléphone peut le retarder pour économiser la batterie</string>
+    <string name="battery_action">Régler</string>
+    <string name="battery_steps">1. Ouvrez les réglages d’Anis\n2. Choisissez «\u00A0Batterie\u00A0»\n3. Choisissez «\u00A0Sans restriction\u00A0»</string>
+    <string name="battery_later">Plus tard</string>
+    <string name="city_search">Chercher une ville</string>
+    <string name="city_none">Aucune ville n’a ce nom</string>
+    <string name="city_locate">Utiliser ma position</string>
+    <string name="city_locate_why">Trouve la wilaya la plus proche. Votre position n’est jamais conservée ni envoyée</string>
+    <string name="city_locating">Recherche de la ville la plus proche…</string>
+    <string name="city_follows">La ville suit votre position. Choisissez-en une dans la liste pour arrêter</string>
+    <string name="city_found">Ville la plus proche\u00A0: %1$s</string>
+    <string name="city_unknown">Votre position n’a pas été trouvée. Choisissez votre ville dans la liste</string>
+    <string name="city_far">Vous êtes loin de toutes les villes de la liste. Choisissez-en une</string>
+    <string name="city_denied_title">La position n’est pas autorisée</string>
+    <string name="city_denied">Autorisez la position pour Anis dans les réglages du téléphone, ou choisissez votre ville dans la liste</string>
+    <string name="city_off_title">La position est désactivée</string>
+    <string name="city_off_body">Activez la position dans les réglages du téléphone, ou choisissez votre ville dans la liste</string>
+    <string name="prayers_unverified">Heures estimées, suivez l’adhan local</string>
+    <string name="duration_hours">%1$d\u00A0h %2$d\u00A0min</string>
+    <string name="duration_minutes">%1$d\u00A0min</string>
+    <string name="reminder_title">Rappel avant Icha</string>
+    <string name="reminder_lead">%1$s avant Icha</string>
+    <string name="reminder_blocked_title">Les notifications sont désactivées</string>
+    <string name="reminder_blocked_body">Autorisez les notifications d’Anis dans les réglages de l’appareil pour recevoir le rappel.</string>
+    <string name="reminder_open_settings">Ouvrir les réglages</string>
+    <string name="reminder_channel">Rappel avant Icha</string>
+    <string name="reminder_notification_title">Icha est vers %1$s</string>
+    <string name="reminder_notification_body">Ouvrez Anis pour retrouver votre place.</string>
+
+    <!-- Qibla -->
+    <string name="qibla_title">Qibla</string>
+    <string name="qibla_angle">%1$d° depuis le nord, %2$s</string>
+    <string name="qibla_turn_right">%1$d° à droite</string>
+    <string name="qibla_turn_left">%1$d° à gauche</string>
+    <string name="qibla_ahead">La qibla est devant vous</string>
+    <string name="qibla_rough">La boussole peut se tromper de %1$d°</string>
+    <string name="qibla_no_compass">Cet appareil n’a pas de boussole. Le haut du dessin est le nord.</string>
+
+    <!-- Tarawih: before -->
+    <string name="tarawih_title">Préparer</string>
+    <string name="tarawih_mode">Récitation</string>
+    <string name="tarawih_size">Taille du texte</string>
+    <string name="advance_tap">Toucher</string>
+    <string name="advance_scroll">Rythme régulier</string>
+    <string name="advance_speed">Vitesse</string>
+    <string name="microphone_refused_title">Le micro n’est pas disponible</string>
+    <string name="microphone_refused_body">Nous avons choisi le toucher. Vous pouvez autoriser le micro dans les réglages de l’appareil.</string>
+    <string name="tarawih_silence">Mettre l’appareil en silencieux</string>
+    <string name="tarawih_notice">Les savants divergent sur la lecture dans un mushaf ou sur un écran pendant la prière. Ce mode est destiné aux prières surérogatoires comme les tarawih. Anis est une aide à la lecture et ne donne aucun avis religieux. Demandez à un savant en qui vous avez confiance.</string>
+    <string name="tarawih_start">Commencer</string>
+
+    <!-- Tarawih: during -->
+    <string name="prayer_progress">Part de la rak’a déjà récitée</string>
+    <string name="reading_progress">Part de la lecture déjà faite</string>
+    <string name="prayer_rakaa">Rak’a %1$d sur %2$d</string>
+    <string name="prayer_stop">Fin de la rak’a %1$d</string>
+
+    <!-- Tarawih: after -->
+    <string name="summary_title">Confirmez ce que vous avez récité</string>
+    <string name="summary_last_verse">Dernier verset récité</string>
+    <string name="summary_back">Revenir au texte</string>
+    <string name="summary_discard">Ne pas enregistrer</string>
+    <string name="summary_discard_title">Quitter sans enregistrer\u00A0?</string>
+    <string name="summary_discard_body">Votre plan reste comme il était.</string>
+    <string name="summary_gone_title">Cette khatma n’existe plus</string>
+    <string name="summary_gone_body">Elle a été supprimée, ou ce compte n’est plus dans son groupe. Cette prière ne peut pas être enregistrée.</string>
+    <string name="summary_guest">Elle vient du plan d’exemple, donc elle n’est pas enregistrée.</string>
+    <string name="summary_done">Terminé</string>
+    <string name="prayer_forward">Avancer</string>
+    <string name="prayer_back">Reculer</string>
+    <plurals name="rakaat_count">
+        <item quantity="one">%1$d rak’a</item>
+        <item quantity="many">%1$d de rak’at</item>
+        <item quantity="other">%1$d rak’at</item>
+    </plurals>
+    <string name="home_read">Lire</string>
+    <string name="home_continue">Continuer</string>
+    <string name="home_stopped">Votre place · page %1$d</string>
+    <string name="home_month">Mon plan</string>
+    <string name="home_known">Par cœur</string>
+    <string name="home_waiting">Une prière n’est pas encore enregistrée</string>
+    <string name="home_waiting_daily">Une lecture n’est pas encore enregistrée</string>
+    <string name="home_confirm">Confirmer</string>
+    <string name="khatmas_first">Commencez votre première khatma</string>
+    <string name="khatma_over">Les nuits prévues sont terminées</string>
+    <string name="khatma_over_daily">Les jours prévus sont terminés</string>
+    <string name="from_to">%1$s – %2$s</string>
+    <string name="night_pages">Pages %1$s</string>
+    <string name="less">Moins\u00A0: %1$s</string>
+    <string name="more">Plus\u00A0: %1$s</string>
+    <string name="night_log">Noter</string>
+    <string name="nights_after">Ensuite</string>
+    <string name="night_state_missed">Non notée</string>
+    <string name="night_state_later">Plus tard</string>
+    <string name="khatma_load">%1$s chaque nuit</string>
+    <string name="khatma_alone">Par moi-même</string>
+    <string name="days_shown">Jours %1$s</string>
+    <string name="days_before">Jours précédents</string>
+    <string name="days_after">Jours suivants</string>
+    <plurals name="khatma_pages_daily">
+        <item quantity="one">Environ %1$d page chaque jour</item>
+        <item quantity="many">Environ %1$d de pages chaque jour</item>
+        <item quantity="other">Environ %1$d pages chaque jour</item>
+    </plurals>
+    <string name="khatma_first_evening">Commence le</string>
+    <plurals name="khatma_pages">
+        <item quantity="one">Environ %1$d page chaque nuit</item>
+        <item quantity="many">Environ %1$d de pages chaque nuit</item>
+        <item quantity="other">Environ %1$d pages chaque nuit</item>
+    </plurals>
+    <string name="rakaa_stop">Rak’a %1$d jusqu’à %2$s</string>
+    <string name="part_of">%1$s sur %2$s</string>
+    <string name="advance_voice">Voix</string>
+    <string name="tarawih_distance">Lisible à %1$s</string>
+    <string name="tarawih_finish">Terminer</string>
+    <string name="tarawih_finish_hint">Pour terminer, en haut</string>
+    <string name="tarawih_voluntary">Pour les prières surérogatoires seulement</string>
+    <string name="zone_play">Commencer</string>
+    <string name="zone_stop">Arrêter</string>
+    <string name="prayers_about">Les heures sont calculées et n’ont pas encore été comparées au tableau officiel. Suivez l’adhan local, surtout pour le Maghrib.</string>
+    <string name="qibla_north">N</string>
+    <string name="qibla_calibrate">Bougez l’appareil en formant un\u00A08</string>
+    <string name="search_nothing">Aucun résultat</string>
+    <string name="about_offline">Fonctionne sans internet et n’envoie rien.</string>
+    <string name="about_text">Texte du Coran dans la riwaya de Warsh d’après Nafi’, du Complexe du Roi Fahd.</string>
+
+    <!-- A prayer with chosen verses -->
+    <string name="verses_pray">Prier maintenant</string>
+    <string name="pray_mode_prayer">Prière</string>
+    <string name="pray_mode_place">De n’importe où</string>
+    <string name="pray_which">Quelle prière\u00A0?</string>
+    <string name="pray_voluntary">Surérogatoire</string>
+    <string name="pray_quiet">Dhohr et Asr se récitent à voix basse, et le téléphone peut ne pas l’entendre. Touchez la moitié basse de l’écran pour avancer.</string>
+    <string name="pray_fatiha">Al-Fatiha est récitée dans chaque rak’a. Le texte reste sur la sourate qui la suit.</string>
+    <string name="pray_learn">À apprendre</string>
+    <string name="pray_review">À réviser</string>
+    <string name="pray_others">Autres sourates</string>
+    <string name="pray_known">Ce que je connais par cœur</string>
+    <string name="pray_known_why">Marquez les sourates que vous connaissez. Elles reviennent de temps en temps pour être révisées, chacune avec une nouvelle à apprendre.</string>
+    <string name="pray_any_verse">Récitez à partir d’ici ou de n’importe où. Le texte vous suit.</string>
+    <string name="pray_microphone_refused">Le micro n’est pas disponible. Touchez la moitié basse de l’écran pour avancer.</string>
+    <string name="recall_question">Comment avez-vous récité\u00A0?</string>
+    <string name="recall_by_heart">Par cœur</string>
+    <string name="recall_with_text">Avec le texte</string>
+    <string name="recall_why">Cela choisit les sourates de vos prochaines prières. La réponse reste sur votre téléphone, et vous pouvez passer.</string>
+    <string name="verses_next">La prochaine lecture commence à %1$s.</string>
+    <string name="verses_from">De</string>
+    <string name="verses_to">À</string>
+    <string name="verses_not_saved">Cette prière est en dehors de votre khatma, donc rien n’est noté.</string>
+    <string name="verses_disputed">Les savants divergent sur la lecture sur un écran pendant la prière</string>
+    <string name="verses_notice">Les savants divergent sur la lecture dans un mushaf ou sur un écran pendant la prière, et leurs avis ne sont pas les mêmes pour les prières obligatoires et surérogatoires. Anis est une aide à la lecture et ne donne aucun avis religieux. Demandez à un savant en qui vous avez confiance.</string>
+</resources>

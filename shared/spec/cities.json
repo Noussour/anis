@@ -14,7 +14,7 @@
   {"code": "13", "ar": "تلمسان", "en": "Tlemcen", "latitude": 34.8828, "longitude": -1.3167, "declination": 1.2},
   {"code": "14", "ar": "تيارت", "en": "Tiaret", "latitude": 35.3667, "longitude": 1.3167, "declination": 1.8},
   {"code": "15", "ar": "تيزي وزو", "en": "Tizi Ouzou", "latitude": 36.7169, "longitude": 4.0497, "declination": 2.4},
-  {"code": "16", "ar": "الجزائر", "en": "Algiers", "latitude": 36.7764, "longitude": 3.0586, "declination": 2.2},
+  {"code": "16", "ar": "الجزائر", "en": "Algiers", "fr": "Alger", "latitude": 36.7764, "longitude": 3.0586, "declination": 2.2},
   {"code": "17", "ar": "الجلفة", "en": "Djelfa", "latitude": 34.6667, "longitude": 3.25, "declination": 2.1},
   {"code": "18", "ar": "جيجل", "en": "Jijel", "latitude": 36.8206, "longitude": 5.7667, "declination": 2.7},
   {"code": "19", "ar": "سطيف", "en": "Sétif", "latitude": 36.19, "longitude": 5.41, "declination": 2.6},

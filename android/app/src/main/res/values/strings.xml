@@ -231,6 +231,7 @@
     <string name="settings_language">اللغة</string>
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
+    <string name="language_french">Français</string>
     <string name="language_system">مثل الجهاز</string>
     <string name="settings_hours">صيغة الوقت</string>
     <string name="hours_24">24 ساعة</string>

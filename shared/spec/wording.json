@@ -289,6 +289,10 @@
   ],
   "onlyAndroid": [
     {
+      "reason": "French is only on Android for now.",
+      "keys": ["language_french"]
+    },
+    {
       "reason": "The size of the app text is only on Android for now.",
       "keys": ["settings_text_size", "settings_text_example"]
     },

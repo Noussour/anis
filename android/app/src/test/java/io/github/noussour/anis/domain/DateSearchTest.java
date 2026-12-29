@@ -20,6 +20,8 @@ public class DateSearchTest {
         assertEquals("2027-02-__", DateSearch.pattern("02/2027"));
         assertEquals("2027-__-__", DateSearch.pattern("2027"));
         assertEquals("____-08-__", DateSearch.pattern("أوت"));
+        assertEquals("____-08-__", DateSearch.pattern("Août"));
+        assertEquals("2027-02-08", DateSearch.pattern("8 février 2027"));
     }
 
     @Test

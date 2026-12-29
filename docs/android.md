@@ -68,7 +68,7 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 - Also rely on the database constraints: they catch what the form forgot.
 
 **Text and design**
-- Every visible string is in `values/strings.xml` (Arabic, default) and `values-en/strings.xml`.
+- Every visible string is in `values/strings.xml` (Arabic, default), `values-en/strings.xml` and `values-fr/strings.xml`.
 - Only `@color/anis_*`, `@dimen/*` and `TextAppearance.Anis.*`. Generated files are never edited.
 - Rows and icons have a content description, or `importantForAccessibility="no"` when decorative.
 

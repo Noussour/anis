@@ -46,8 +46,8 @@ public final class Words {
         return context.getResources().getConfiguration().getLocales().get(0);
     }
 
-    private boolean english() {
-        return locale().getLanguage().equals("en");
+    private boolean arabic() {
+        return locale().getLanguage().equals("ar");
     }
 
     public String number(int value) {
@@ -80,9 +80,8 @@ public final class Words {
         tenths.setMaximumFractionDigits(1);
         // The Arabic word for "two metres" would need another case after "from", so only its
         // letter.
-        boolean arabic = locale().getLanguage().equals("ar");
         MeasureFormat.FormatWidth width =
-                arabic ? MeasureFormat.FormatWidth.NARROW : MeasureFormat.FormatWidth.SHORT;
+                arabic() ? MeasureFormat.FormatWidth.NARROW : MeasureFormat.FormatWidth.SHORT;
         return MeasureFormat.getInstance(locale(), width, tenths)
                 .format(new Measure(metres, MeasureUnit.METER));
     }
@@ -206,7 +205,7 @@ public final class Words {
     }
 
     public String surah(Surah surah) {
-        return english() ? surah.nameLatin() : surah.nameArabic();
+        return arabic() ? surah.nameArabic() : surah.nameLatin();
     }
 
     /** Surah and number of one verse. */
@@ -218,7 +217,7 @@ public final class Words {
     public String place(Verse verse) {
         return context.getString(
                 R.string.place,
-                english() ? verse.surahNameLatin() : verse.surahNameArabic(),
+                arabic() ? verse.surahNameArabic() : verse.surahNameLatin(),
                 verse.number());
     }
 
@@ -251,7 +250,7 @@ public final class Words {
 
     /** Digits have no direction: the mark keeps the first number on the right in Arabic. */
     public String numbers(int first, int last) {
-        return (english() ? "" : "\u200F")
+        return (arabic() ? "\u200F" : "")
                 + context.getString(R.string.from_to, number(first), number(last));
     }
 
@@ -264,7 +263,11 @@ public final class Words {
     }
 
     public String city(City city) {
-        return english() ? city.english() : city.arabic();
+        return switch (locale().getLanguage()) {
+            case Language.ENGLISH -> city.english();
+            case Language.FRENCH -> city.french();
+            default -> city.arabic();
+        };
     }
 
     public String problem(Problem problem, KhatmaKind kind) {

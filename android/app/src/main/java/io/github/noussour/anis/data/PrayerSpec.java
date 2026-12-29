@@ -48,6 +48,7 @@ public final class PrayerSpec {
                                 city.getString("code"),
                                 city.getString("ar"),
                                 city.getString("en"),
+                                city.optString("fr", city.getString("en")),
                                 city.getDouble("latitude"),
                                 city.getDouble("longitude"),
                                 city.getDouble("declination")));
