@@ -14,8 +14,8 @@ The text follows the recitation, on the phone, without a network. Everything els
 
 Rules, in [`follower.py`](../shared/reference/follower.py):
 
-1. Search near the last position: 250 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below. The person may stop anywhere and go on from another place, for example to say a verse again. That counts as 2 wrong letters at the start of a word and 5 elsewhere, so the words said again are found from their own letters, and the ones said before them do not hide them.
-2. A move of up to 25 letters forward needs one answer with at most 10% of the letters wrong, or two answers that agree. Any longer move, and any move back, must be the same for 0.4 seconds, with at most 25% of the letters wrong and every other place worse; when it is less clear, for 1.5 seconds. Time counts and not the number of answers, so a slow phone follows the same rules.
+1. A letter counts only when its time in the sound holds still for 0.4 seconds, and so do the ones before it. The model knows the Quran: it writes the rest of a verse before it is said, with the letters pressed together at the end of the sound, and they move when more is heard. All the letters help to know the verse. Only the ones that count say how far the band goes.
+2. The letters are followed one by one, up to 1,500 letters before and after the last place. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below. A person may stop anywhere and go on from the start of another word, for example to say a verse again. A new place needs about 8 right letters, and must be better than every other place by 2 letters. The nearest one wins. When other words were heard before it, it needs 20 letters, because surahs share short phrases. Old mistakes are forgotten, and a pause makes a new start more probable.
 3. The band covers whole words, never a verse that was only touched by one word. It starts at the first word heard: when more than 4 letters are missing before it, at the word after them. It always covers one word, so that the place is never lost. A word outside the band is not a mistake, and nothing says so.
 4. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed. The page can turn then, but the band waits on the finished verse until a word of the next one is heard.
 5. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
@@ -88,7 +88,7 @@ The text never opened at a verse that was not recited, except the second propose
 | Model | [Abdou quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) | 36 MB, MIT. Trained partly on Warsh |
 | Not used | [Talqin zipformer Warsh](https://huggingface.co/TalqinApp/talqin-zipformer-warsh) | AGPL-3.0, which would decide the licence of the whole app. Not compared, because it writes sounds instead of letters |
 
-The model hears the last 4 seconds again every 0.2 seconds. The letters of the last 8 seconds are kept, and each answer writes the ones of its own 4 seconds again, except the first 0.8 seconds, where the cut makes them wrong too often. Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more. Rule 7 only looks at the loudness.
+The model hears the last 4 seconds again every 0.2 seconds. Each letter is followed from one answer to the next, and counts once (rule 1). Its letters are compared with the letters of the passage: they are never shown and never judge a recitation. A voice detector before the model was rejected: in a noisy room it missed half of the recitation or more. Rule 7 only looks at the loudness.
 
 Rejected earlier: Whisper models, which can [produce text from non-speech audio](https://arxiv.org/abs/2501.11378), and Apple's transcriber, for which [Apple said Arabic was listed by mistake](https://developer.apple.com/forums/thread/797835).
 
@@ -158,6 +158,34 @@ The person then said Al-Fatiha to its last verse, and the second one again: the 
 After a breath, a person often says the last 2 to 5 words again. The band went back to them in 47 of 91 cases when only the start of a verse was cheap, and in 68 of 91 with the start of any word.
 
 24 noises and voices that do not recite moved nothing in surahs 113 and 114, nor in the whole Quran. Then 17 of them were followed in 32 other surahs from three places: 4 of 1,632 cases moved the text, and 1 with the rules before. That one, a mumbled voice, moved it in both. The other three are one whisper, for which the model invents 34 letters in a row that fit Al-Fatiha. No rule that compares letters can refuse them. The model works more often, on less sound. Its time on the phone, and the battery, are still to be measured with this version.
+
+The band went too far in a verse, and the second verse was still not found again on the phone: the next section says why.
+
+### The model says the end before the person, 29 December 2026
+
+The same person recited in the reader of the same phone: Al-Fatiha, its second verse again, other verses in another order, a verse word by word, then the start of Al-Baqara. The letters of 723 answers were kept with their times, and not the sound. Played again through the rules, they give exactly what the phone showed, so other rules can be compared on a real recitation.
+
+1. After 1.2 seconds of sound, the model had written the whole first verse of Al-Fatiha, which took 5 seconds to say. The band covered words that nobody had said. The simulations with letters did not have this.
+2. In a long sound, the letters move in the window and were written several times. The last 64 letters were compared together, so these mistakes hid the verses said after them.
+
+| | Rules of 28 December | Now |
+|---|---|---|
+| Al-Fatiha and its verses again: another verse shown | 38% of the answers | 24% |
+| The band is ahead of the voice | 21% | 5% |
+| Words that never had the band | 13 of 41 | 3 of 41 |
+| Al-Baqara, not used to choose the numbers: another verse shown | 54% | 24% |
+| The band is ahead of the voice | 22% | 22% |
+| Words that never had the band | 25 of 67 | 11 of 67 |
+| Delay of a word, half / 90% | 0.6 / 1.5 s | 1.3 / 2.2 s |
+| Noises that moved the text | 5 of 408 | 4 of 408 |
+
+What was really said is taken from the middle of the windows, so these numbers compare rules and are not exact. The delay before looks shorter because whole verses had the band at once.
+
+With letters, 10% of them wrong: Al-Fatiha then its second verse again was shown in 20 of 20 cases, an earlier verse again in 38 of 38, half within 1.2 seconds. Another surah moved the text in 1 of 158 cases. Before a new place needed 20 letters after other words, it was 12 of 158. The cost is that, after some verses that the model hears badly, short verses are found later: in the recording of surahs 113 and 114, the last two are not found any more.
+
+The noises that still move the text are a tone and a mumbled voice, for which the model writes words of the Quran.
+
+On the phone an answer took 0.12 seconds at first and 0.19 after one minute, and 180 of 723 took more than 0.2 seconds, so some were skipped. The phone went from 33 to 35 degrees in 4 minutes, on its cable. One person is not enough: the test of V3 is still needed.
 
 ## What other apps do
 

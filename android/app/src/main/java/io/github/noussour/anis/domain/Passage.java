@@ -93,13 +93,9 @@ public final class Passage {
         return verse;
     }
 
-    /** Whether a word starts at each place, from {@code from} to {@code until}. */
-    boolean[] starts(int from, int until) {
-        boolean[] starts = new boolean[until - from + 1];
-        for (int i = 0; i < starts.length; i++) {
-            starts[i] = words.get(from + i);
-        }
-        return starts;
+    /** Whether a word starts at this place. */
+    boolean isWord(int place) {
+        return words.get(place);
     }
 
     int partAt(int place) {

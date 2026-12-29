@@ -80,7 +80,7 @@ public final class PrayerFollower {
     }
 
     /** Returns whether the person was found. */
-    public boolean hear(String heard, boolean isPause, double now) {
+    public boolean hear(Transcript.Heard heard, boolean isPause, double now) {
         if (left) {
             return whole.hear(heard, isPause, now);
         }
@@ -95,8 +95,7 @@ public final class PrayerFollower {
         if (here < 0) {
             left = true;
         } else {
-            chosen.move(here);
-            chosen.arrive(here, Math.max(0, here - whole.heard()));
+            chosen.go(here, whole.heard());
             expect();
         }
         return true;

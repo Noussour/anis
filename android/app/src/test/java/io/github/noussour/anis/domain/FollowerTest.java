@@ -56,7 +56,7 @@ public class FollowerTest {
                 JSONArray look = step.getJSONArray("look");
                 follower.look(look.getInt(0), look.getInt(1));
             }
-            boolean found = follower.hear(step.getString("heard"), step.getBoolean("pause"), now);
+            boolean found = follower.hear(heard(step), step.getBoolean("pause"), now);
             assertEquals("at " + now, step.getBoolean("found"), found);
             assertEquals("at " + now, step.getInt("position"), follower.position());
             assertEquals("at " + now, step.getInt("verse"), follower.verse());
@@ -99,8 +99,7 @@ public class FollowerTest {
                 if (step.has("move")) {
                     follower.move(step.getInt("move"));
                 }
-                boolean found =
-                        follower.hear(step.getString("heard"), step.getBoolean("pause"), now);
+                boolean found = follower.hear(heard(step), step.getBoolean("pause"), now);
                 assertEquals("at " + now, step.getBoolean("found"), found);
                 assertEquals("at " + now, step.getBoolean("left"), follower.hasLeft());
                 assertEquals("at " + now, step.getInt("position"), follower.position());
@@ -108,6 +107,10 @@ public class FollowerTest {
                 assertEquals("at " + now, band(step.getJSONArray("band")), follower.band());
             }
         }
+    }
+
+    private static Transcript.Heard heard(JSONObject step) throws Exception {
+        return new Transcript.Heard(step.getString("said"), step.getString("guess"));
     }
 
     private static Band band(JSONArray numbers) throws Exception {
@@ -129,9 +132,9 @@ public class FollowerTest {
         }
     }
 
-    /** FR-054: short windows of sound make one text. */
+    /** FR-054: the end of a verse that nobody said yet does not count. */
     @Test
-    public void joinsTheLettersOfTheWindows() throws Exception {
+    public void countsOnlyTheLettersThatHoldStill() throws Exception {
         Transcript transcript = new Transcript();
         JSONArray windows = fixture.getJSONArray("windows");
         for (int i = 0; i < windows.length(); i++) {
@@ -143,14 +146,10 @@ public class FollowerTest {
                 parts[j] = written.getJSONArray(j).getString(0);
                 times[j] = (float) written.getJSONArray(j).getDouble(1);
             }
-            String text =
+            Transcript.Heard heard =
                     transcript.add(
-                            parts,
-                            times,
-                            window.getDouble("start"),
-                            window.getBoolean("whole"),
-                            window.getDouble("now"));
-            assertEquals("window " + i, window.getString("text"), text);
+                            parts, times, window.getDouble("start"), window.getDouble("now"));
+            assertEquals("window " + i, heard(window), heard);
         }
     }
 
