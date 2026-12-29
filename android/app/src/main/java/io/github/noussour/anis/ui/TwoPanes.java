@@ -30,6 +30,7 @@ import io.github.noussour.anis.ui.sky.WideScene;
 public final class TwoPanes extends LinearLayout {
     private final boolean onlyWhenLow;
     private final boolean hasTown;
+    private final boolean still;
     private View top;
     private View bottom;
     private View footer;
@@ -58,6 +59,7 @@ public final class TwoPanes extends LinearLayout {
         TypedArray values = context.obtainStyledAttributes(attributes, R.styleable.TwoPanes);
         onlyWhenLow = values.getBoolean(R.styleable.TwoPanes_onlyWhenLow, false);
         hasTown = values.getBoolean(R.styleable.TwoPanes_wideTown, true) || Room.isHigh(context);
+        still = values.getBoolean(R.styleable.TwoPanes_still, false);
         values.recycle();
     }
 
@@ -189,7 +191,7 @@ public final class TwoPanes extends LinearLayout {
     }
 
     private ScrollView pane(int id, View content) {
-        ScrollView pane = new ScrollView(getContext());
+        ScrollView pane = still ? new StillPane(getContext()) : new ScrollView(getContext());
         pane.setId(id); // Keeps its place when the screen is created again.
         pane.setFillViewport(true);
         pane.setClipToPadding(false);
@@ -206,6 +208,25 @@ public final class TwoPanes extends LinearLayout {
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.CENTER_HORIZONTAL));
         return pane;
+    }
+
+    /** Its content is never higher than it, so there is nothing to scroll. */
+    private static final class StillPane extends ScrollView {
+        StillPane(Context context) {
+            super(context);
+            setOverScrollMode(OVER_SCROLL_NEVER);
+        }
+
+        @Override
+        protected void measureChildWithMargins(
+                View child, int widthSpec, int widthUsed, int heightSpec, int heightUsed) {
+            int across = getPaddingLeft() + getPaddingRight() + widthUsed;
+            int room = MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom();
+            child.measure(
+                    getChildMeasureSpec(widthSpec, across, child.getLayoutParams().width),
+                    MeasureSpec.makeMeasureSpec(
+                            Math.max(0, room), MeasureSpec.getMode(heightSpec)));
+        }
     }
 
     private static LayoutParams share(int width, int height) {

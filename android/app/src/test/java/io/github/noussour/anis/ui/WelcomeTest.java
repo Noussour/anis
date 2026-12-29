@@ -7,8 +7,10 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
@@ -20,6 +22,7 @@ import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.RuntimeEnvironment;
 
 /** FR-082: the pages of the first start. */
 @RunWith(AndroidJUnit4.class)
@@ -61,6 +64,38 @@ public class WelcomeTest {
             });
         }
         assertTrue(app.settings().welcomeSeen());
+    }
+
+    /** AC-082-5: on a small phone with the largest text too, everything is on the screen. */
+    @Test
+    public void nothingScrolls() {
+        for (String window :
+                new String[] {"ar-w411dp-h891dp", "fr-w320dp-h533dp", "fr-w640dp-h360dp"}) {
+            for (float size : new float[] {1, 2}) {
+                RuntimeEnvironment.setQualifiers(window);
+                RuntimeEnvironment.setFontScale(size);
+                try (ActivityScenario<WelcomeActivity> screen =
+                        ActivityScenario.launch(WelcomeActivity.class)) {
+                    screen.onActivity(activity -> checkThatItFits(activity, window + " " + size));
+                }
+            }
+        }
+    }
+
+    private static void checkThatItFits(Activity activity, String window) {
+        View pane = activity.findViewById(R.id.first_pane);
+        assertFalse(window, pane.canScrollVertically(1) || pane.canScrollVertically(-1));
+        ViewGroup pages = activity.findViewById(R.id.pages);
+        for (int i = 0; i < pages.getChildCount(); i++) {
+            ViewGroup page = (ViewGroup) pages.getChildAt(i);
+            View body = page.findViewById(R.id.body);
+            assertTrue(window, page.getTop() >= 0 && page.getBottom() <= pages.getHeight());
+            assertTrue(window, body.getBottom() <= page.getHeight());
+        }
+        Rect shown = new Rect();
+        View last = activity.findViewById(R.id.login);
+        assertTrue(window, last.getGlobalVisibleRect(shown));
+        assertEquals(window, last.getHeight(), shown.height());
     }
 
     /** AC-082-2. */

@@ -37,6 +37,8 @@
         <attr name="android:maxWidth" />
     </declare-styleable>
     <declare-styleable name="TwoPanes">
+        <!-- Nothing scrolls: the parts share the height of the window and make their content fit. -->
+        <attr name="still" format="boolean" />
         <!-- Only a low window has no room for one part under the other. -->
         <attr name="onlyWhenLow" format="boolean" />
         <!-- Side by side, the night behind the two parts has a town. A high window always has one. -->

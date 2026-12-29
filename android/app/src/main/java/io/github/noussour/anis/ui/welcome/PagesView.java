@@ -12,8 +12,8 @@ import android.widget.FrameLayout;
 import io.github.noussour.anis.R;
 
 /**
- * Pages on top of each other, one visible, that follow the finger. All have the height of the
- * highest, so nothing jumps. In Arabic the next page comes from the left.
+ * Pages on top of each other, one visible, that follow the finger. All have the same height, so
+ * nothing jumps. In Arabic the next page comes from the left.
  */
 public final class PagesView extends FrameLayout {
     /** {@code position} is 1.5 halfway between the second page and the third. */
@@ -101,7 +101,7 @@ public final class PagesView extends FrameLayout {
         place();
     }
 
-    /** The page moves only to the side, so a long one still scrolls up and down. */
+    /** The page moves only to the side. */
     @Override
     public boolean onInterceptTouchEvent(MotionEvent event) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
