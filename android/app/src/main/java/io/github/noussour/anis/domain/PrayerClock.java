@@ -5,11 +5,25 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.function.Predicate;
 
 /** Answers "what comes next" for one city, at the hour of that city whatever the phone says. */
 public final class PrayerClock {
-    /** The next prayer and how long until it starts. */
-    public record Next(Prayer prayer, LocalTime time, Duration left) {}
+    /** How long the time since the start of a prayer is shown, before the next one. */
+    public static final Duration JUST_STARTED = Duration.ofMinutes(30);
+
+    /** The start of one line of the day. */
+    public record Start(Prayer prayer, LocalDate day, LocalTime time, Instant instant) {}
+
+    /**
+     * What the timer shows. {@code left} is until the start of the next prayer, and negative while
+     * a prayer has just started.
+     */
+    public record Countdown(Start start, Duration left) {
+        public boolean isAhead() {
+            return !left.isNegative() && !left.isZero();
+        }
+    }
 
     private final City city;
     private final PrayerTimes.Method method;
@@ -31,17 +45,47 @@ public final class PrayerClock {
         return PrayerTimes.of(date, city.latitude(), city.longitude(), method);
     }
 
-    public Next next(Instant now) {
+    /** The first start after {@code now} that is wanted, or null when none is in eight days. */
+    public Start after(Instant now, Predicate<Start> wanted) {
         LocalDate today = today(now);
-        for (LocalDate date = today; ; date = date.plusDays(1)) {
+        for (int day = 0; day <= 8; day++) { // One Friday at least.
+            LocalDate date = today.plusDays(day);
             PrayerTimes times = times(date);
             for (Prayer prayer : Prayer.values()) {
-                Instant start = instant(date, times.of(prayer));
-                if (prayer != Prayer.SUNRISE && start.isAfter(now)) {
-                    return new Next(prayer, times.of(prayer), Duration.between(now, start));
+                Start start = start(prayer, date, times);
+                if (start.instant().isAfter(now) && wanted.test(start)) {
+                    return start;
                 }
             }
         }
+        return null;
+    }
+
+    /** The line of the day that started less than {@link #JUST_STARTED} ago, or null. */
+    public Start justStarted(Instant now) {
+        LocalDate today = today(now);
+        PrayerTimes times = times(today);
+        Start last = null;
+        for (Prayer prayer : Prayer.values()) {
+            Start start = start(prayer, today, times);
+            if (!start.instant().isAfter(now) && start.instant().plus(JUST_STARTED).isAfter(now)) {
+                last = start;
+            }
+        }
+        return last;
+    }
+
+    /** The prayer that has just started, or else the next one. Sunrise is not a prayer. */
+    public Countdown countdown(Instant now) {
+        Start start = justStarted(now);
+        if (start == null || start.prayer() == Prayer.SUNRISE) {
+            start = after(now, one -> one.prayer() != Prayer.SUNRISE);
+        }
+        return new Countdown(start, Duration.between(now, start.instant()));
+    }
+
+    private Start start(Prayer prayer, LocalDate date, PrayerTimes times) {
+        return new Start(prayer, date, times.of(prayer), instant(date, times.of(prayer)));
     }
 
     /**

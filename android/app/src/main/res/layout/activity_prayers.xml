@@ -45,10 +45,13 @@
 
         <TextView
             android:id="@+id/next_left"
-            style="@style/Widget.Anis.Text.Sky.Label"
-            android:layout_width="match_parent"
+            style="@style/Widget.Anis.Text.Countdown"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            tools:text="@string/prayers_in" />
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_1"
+            android:background="@drawable/bg_countdown"
+            tools:text="−0:47:13" />
 
         <io.github.noussour.anis.ui.sky.DayArc
             android:id="@+id/arc"

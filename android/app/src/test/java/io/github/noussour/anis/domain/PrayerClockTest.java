@@ -1,6 +1,7 @@
 package io.github.noussour.anis.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -26,15 +27,36 @@ public class PrayerClockTest {
     @Test
     public void theNextPrayerSkipsSunriseAndCrossesMidnight() {
         PrayerTimes today = clock.times(DAY);
-        PrayerClock.Next afterFajr = clock.next(at(DAY, 7, 0));
+        PrayerClock.Countdown afterFajr = clock.countdown(at(DAY, 7, 0));
         assertTrue(today.fajr().isBefore(LocalTime.of(7, 0)));
-        assertEquals(Prayer.DHUHR, afterFajr.prayer());
+        assertEquals(Prayer.DHUHR, afterFajr.start().prayer());
 
-        PrayerClock.Next atNight = clock.next(at(DAY, 23, 0));
-        assertEquals(Prayer.FAJR, atNight.prayer());
-        assertEquals(clock.times(DAY.plusDays(1)).fajr(), atNight.time());
-        assertEquals(
-                Duration.ofHours(1).plusSeconds(atNight.time().toSecondOfDay()), atNight.left());
+        PrayerClock.Countdown atNight = clock.countdown(at(DAY, 23, 0));
+        LocalTime fajr = atNight.start().time();
+        assertEquals(Prayer.FAJR, atNight.start().prayer());
+        assertEquals(clock.times(DAY.plusDays(1)).fajr(), fajr);
+        assertEquals(Duration.ofHours(1).plusSeconds(fajr.toSecondOfDay()), atNight.left());
+    }
+
+    /** AC-064-1, AC-064-2: ahead of the prayer, then since its start for half an hour. */
+    @Test
+    public void theTimerTurnsWhenThePrayerStarts() {
+        Instant maghrib = DAY.atTime(clock.times(DAY).maghrib()).toInstant(ZoneOffset.ofHours(1));
+        PrayerClock.Countdown before = clock.countdown(maghrib.minusSeconds(1));
+        assertTrue(before.isAhead());
+        assertEquals(Duration.ofSeconds(1), before.left());
+
+        PrayerClock.Countdown started = clock.countdown(maghrib);
+        assertFalse(started.isAhead());
+        assertEquals(Prayer.MAGHRIB, started.start().prayer());
+
+        PrayerClock.Countdown last = clock.countdown(maghrib.plusSeconds(30 * 60 - 1));
+        assertFalse(last.isAhead());
+        assertEquals(Duration.ofSeconds(-(30 * 60 - 1)), last.left());
+
+        PrayerClock.Countdown next = clock.countdown(maghrib.plusSeconds(30 * 60));
+        assertTrue(next.isAhead());
+        assertEquals(Prayer.ISHA, next.start().prayer());
     }
 
     /** FR-058, with the hours of Algiers on 11 February 2027. */

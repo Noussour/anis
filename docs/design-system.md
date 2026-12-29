@@ -50,6 +50,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | Two views of one screen, a prayer or a reading from any place, share one control at the top | [Apple on segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls), [Material on segmented buttons](https://m3.material.io/components/segmented-buttons/guidelines) |
 | After an everyday prayer, one question for each surah, which can be left without an answer | The person alone knows if they looked at the text ([everyday-prayer.md](everyday-prayer.md)) |
 | Two wheels to choose where the verses start, two for where they stop. Another surah is proposed whole | The same wheels as after a prayer, so there is nothing new to learn |
+| The timer is green with − before a prayer and red with + for half an hour after its start. On a sky it stands on `sky-ground` | A choice of the owner of the app. The sign says the same as the colour ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)) |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.
@@ -68,6 +69,7 @@ Use the role, never the palette and never a hex value.
 | `primary` | Selected state, controls | `#6139c9` | `#bfa8f8` |
 | `accent` | **Today, now or done** | `#eeb52f` | `#f7c548` |
 | `outline`, `outline-strong` | Thin lines, edge of a control | | |
+| `ahead`, `elapsed` | Timer before a prayer, and after its start. Always with a sign | `#1a6b3f`, `#b3261e` | `#8fe3b0`, `#ffb4ab` |
 | `danger` | Error, deletion | | |
 | `sky-*`, `on-sky-*` | The night scene, same in both themes | `#2b1d5e` | `#2b1d5e` |
 | `sky-dawn-*`, `sky-day-*`, `sky-dusk-*` | The sky of home outside the night, same in both themes | `#35297a`, `#4b3aa8`, `#43216b` | the same |
@@ -134,6 +136,7 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | A number with − and +. Holding a button goes on | `ui/StepperView` | `Stepper` |
 | One of a few usual values | `Widget.Anis.Chip` | The lengths in `KhatmaForm` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
+| Timer of a prayer | `ui/prayer/Countdown` | |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |

@@ -14,6 +14,8 @@
     <color name="anis_accent">#F7C548</color>
     <color name="anis_on_accent">#1D1433</color>
     <color name="anis_accent_text">#FFDC85</color>
+    <color name="anis_ahead">#8FE3B0</color>
+    <color name="anis_elapsed">#FFB4AB</color>
     <color name="anis_danger">#FFB4AB</color>
     <color name="anis_on_danger">#1D1433</color>
 </resources>

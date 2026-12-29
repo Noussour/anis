@@ -156,12 +156,11 @@
 
             <TextView
                 android:id="@+id/next_left"
-                style="@style/Widget.Anis.Text.Label"
+                style="@style/Widget.Anis.Text.Countdown"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_4"
-                android:textColor="@color/anis_text_muted"
-                tools:text="31 min" />
+                tools:text="−0:31:07" />
         </LinearLayout>
 
         <!-- The whole day instead of the next prayer, where the window has room for it. -->

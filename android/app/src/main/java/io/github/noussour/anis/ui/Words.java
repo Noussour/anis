@@ -15,6 +15,7 @@ import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Prayer;
+import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.Problem;
 import java.text.NumberFormat;
 import java.time.Duration;
@@ -132,6 +133,25 @@ public final class Words {
                     case MAGHRIB -> R.string.prayer_maghrib;
                     case ISHA -> R.string.prayer_isha;
                 });
+    }
+
+    /** Minus before the prayer, plus after its start. */
+    public String countdown(PrayerClock.Countdown countdown) {
+        long seconds = countdown.left().abs().getSeconds();
+        return String.format(
+                locale(),
+                "%s%d:%02d:%02d",
+                countdown.isAhead() ? "\u2212" : "+",
+                seconds / 3600,
+                seconds / 60 % 60,
+                seconds % 60);
+    }
+
+    /** The same for a screen reader, to the minute. */
+    public String spokenCountdown(PrayerClock.Countdown countdown) {
+        return context.getString(
+                countdown.isAhead() ? R.string.prayers_in : R.string.prayers_since,
+                duration(countdown.left().abs()));
     }
 
     public String surah(Surah surah) {

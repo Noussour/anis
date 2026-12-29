@@ -25,6 +25,8 @@ import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.Passage;
+import io.github.noussour.anis.domain.Prayer;
+import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.PrayerFollower;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
@@ -42,6 +44,7 @@ import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
+import io.github.noussour.anis.ui.prayer.Reminder;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
@@ -379,6 +382,20 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void prayers() throws Exception {
         draw("prayers", new Intent(app, PrayersActivity.class));
+    }
+
+    /** AC-064-1, AC-064-2: green with a minus before Maghrib, then red with a plus. */
+    @Test
+    public void beforeAndAfterAPrayer() throws Exception {
+        PrayerClock clock = Reminder.clock(app);
+        Instant noon = Instant.parse("2027-02-11T12:00:00Z");
+        Instant maghrib = clock.after(noon, one -> one.prayer() == Prayer.MAGHRIB).instant();
+        app.setClock(Clock.fixed(maghrib.minusSeconds(2833), ZoneId.of("Africa/Algiers")));
+        draw("prayers_ahead", new Intent(app, PrayersActivity.class));
+        draw("home_ahead", new Intent(app, HomeActivity.class));
+        app.setClock(Clock.fixed(maghrib.plusSeconds(312), ZoneId.of("Africa/Algiers")));
+        draw("prayers_started", new Intent(app, PrayersActivity.class));
+        draw("home_started", new Intent(app, HomeActivity.class));
     }
 
     @Test

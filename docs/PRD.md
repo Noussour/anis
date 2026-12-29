@@ -214,6 +214,10 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-061 (Should, Android) Reminder.** Where the person turned it on, the app shall notify them before tarawih, also after the phone restarts.
 
+**FR-064 (Should, Android) Timer.** The prayer times and home shall count to the next prayer, second by second.
+- AC-064-1: Before the prayer it is green, with a minus sign.
+- AC-064-2: For half an hour after its start it is red, with a plus sign. Then the next prayer comes.
+
 **FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.
 - AC-070-2: With poor accuracy or no compass, the app shows the angle in degrees and says how to recalibrate.

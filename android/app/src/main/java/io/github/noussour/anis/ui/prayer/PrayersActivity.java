@@ -46,6 +46,7 @@ public class PrayersActivity extends Screen {
             };
 
     private ActivityPrayersBinding views;
+    private Countdown countdown;
     private ActivityResultLauncher<String> permission;
     private List<City> cities;
 
@@ -65,6 +66,7 @@ public class PrayersActivity extends Screen {
                             }
                         });
         darkenStatusBar();
+        countdown = new Countdown(app, this::showTimes);
         cities = app.prayers().cities();
         views.unverified.setVisibility(
                 app.prayers().method().verified() ? View.GONE : View.VISIBLE);
@@ -96,8 +98,14 @@ public class PrayersActivity extends Screen {
     @Override
     protected void onResume() {
         super.onResume();
-        showTimes();
+        countdown.start();
         showReminder();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        countdown.stop();
     }
 
     private void chooseCity() {
@@ -130,13 +138,13 @@ public class PrayersActivity extends Screen {
         Instant now = app.instant();
         LocalDate today = clock.today(now);
         PrayerTimes times = clock.times(today);
-        PrayerClock.Next next = clock.next(now);
+        PrayerClock.Start start = clock.countdown(now).start();
         views.city.setText(words.city(app.prayers().city(app.settings().city())));
-        views.nextName.setText(words.prayer(next.prayer()));
-        views.nextTime.setText(words.time(next.time()));
-        views.nextLeft.setText(getString(R.string.prayers_in, words.duration(next.left())));
-        views.arc.show(times, clock.hour(now), next.prayer(), Moon.ofEvening(today));
-        PrayerRows.show(views.times, times, next.prayer());
+        views.nextName.setText(words.prayer(start.prayer()));
+        views.nextTime.setText(words.time(start.time()));
+        countdown.into(views.nextLeft, true);
+        views.arc.show(times, clock.hour(now), start.prayer(), Moon.ofEvening(today));
+        PrayerRows.show(views.times, times, start.prayer());
     }
 
     private void setUpReminder() {
