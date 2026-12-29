@@ -15,7 +15,7 @@ Work from top to bottom. Push each finished step directly to `main`. Tick a step
 Read [android.md](android.md) first. Course topics for each step are in [course-map.md](course-map.md).
 
 - [x] **A1 Accounts.** FR-001, FR-002, FR-006, FR-080. `AccountRepository`, `SessionRepository`, `SignUpActivity`, `LoginActivity`, form validation in `domain/`, `HomeActivity` with a grid of tiles
-- [x] **A2 Profile.** FR-003, FR-004, FR-005. View, edit with radio buttons for the school, change password, delete with a dialog
+- [x] **A2 Profile.** FR-003, FR-004, FR-005. View, edit, change password, delete with a dialog
 - [x] **A3 Khatma.** FR-010 to FR-017. `KhatmaRepository`, form, list, details with the plan, night log, recalculation
 - [x] **A4 Find.** FR-031 to FR-033. Search field, type and status filters, date range, sort
 - [x] **A5 Groups.** FR-007, FR-020, FR-021. Role checks in the repository, handover, export through a `FileProvider`
@@ -36,6 +36,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A21 Fill a wide window.** AC-012-2: larger moons, panels as high as their rows, short screens in the middle. Drawn in Docker, not yet seen on a tablet
 - [x] **A22 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Drawn in Docker, not yet seen on a phone
 - [x] **A23 Large text.** QR-004: every main screen drawn with text at 200%, in both languages. `LargeTextTest` fails when a word is cut
+- [x] **A24 No school of law.** FR-003: removed from the forms and the code of Android
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)

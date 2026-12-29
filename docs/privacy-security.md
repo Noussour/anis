@@ -6,7 +6,7 @@ Prayer is private. Anis collects nothing, because it has nowhere to send it.
 
 | Data | Where | Removed when |
 |---|---|---|
-| Name, email, city, school of law | `user.db` on the phone | Account deleted |
+| Name, email, city. On the iPhone, the school of law. Android no longer asks for it, and its old column stays unused | `user.db` on the phone | Account deleted |
 | Password | PBKDF2 hash and salt, never the password | Account deleted |
 | Khatmas, nights, rak'at, groups | `user.db` | Khatma or account deleted |
 | Surahs known by heart, and when they were last recited in a prayer | `user.db`, also for a guest | Account deleted, or app deleted for a guest |

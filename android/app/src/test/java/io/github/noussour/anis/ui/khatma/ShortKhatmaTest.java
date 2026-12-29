@@ -17,7 +17,6 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
-import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.account.SignUpActivity;
 import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
@@ -37,12 +36,7 @@ public class ShortKhatmaTest {
         app = ApplicationProvider.getApplicationContext();
         long user =
                 app.accounts()
-                        .signUp(
-                                "Sara",
-                                "sara@example.org",
-                                "correct horse".toCharArray(),
-                                "16",
-                                School.MALIKI);
+                        .signUp("Sara", "sara@example.org", "correct horse".toCharArray(), "16");
         khatma =
                 app.khatmas()
                         .create(

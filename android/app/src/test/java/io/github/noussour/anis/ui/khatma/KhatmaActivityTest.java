@@ -17,7 +17,6 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
-import io.github.noussour.anis.domain.School;
 import java.time.LocalDate;
 import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
@@ -36,12 +35,7 @@ public class KhatmaActivityTest {
         app = ApplicationProvider.getApplicationContext();
         user =
                 app.accounts()
-                        .signUp(
-                                "Sara",
-                                "sara@example.org",
-                                "correct horse".toCharArray(),
-                                "16",
-                                School.MALIKI);
+                        .signUp("Sara", "sara@example.org", "correct horse".toCharArray(), "16");
     }
 
     /** AC-012-2: a week in a row on a tablet, and moons larger than on a phone. */

@@ -9,7 +9,6 @@ import io.github.noussour.anis.databinding.ActivitySignUpBinding;
 import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
 import io.github.noussour.anis.domain.City;
-import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.prayer.Reminder;
@@ -34,9 +33,7 @@ public class SignUpActivity extends Screen {
         fields.put(Field.CONFIRMATION, views.confirmationLayout);
         cities = app.prayers().cities();
         Fields.fillCities(views.city, cities, app.settings().city());
-        if (savedInstanceState == null) {
-            SchoolChoice.select(views.school, School.MALIKI);
-        } else {
+        if (savedInstanceState != null) {
             leaveIfLoggedIn();
         }
         views.submit.setOnClickListener(view -> submit());
@@ -66,11 +63,10 @@ public class SignUpActivity extends Screen {
             return;
         }
         String city = cities.get(views.city.getSelectedItemPosition()).code();
-        School school = SchoolChoice.selected(views.school);
         views.submit.setEnabled(false);
         load(
                 () -> {
-                    long id = app.accounts().signUp(name, email, password, city, school);
+                    long id = app.accounts().signUp(name, email, password, city);
                     Reminder.useCity(app, city);
                     return id;
                 },

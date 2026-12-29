@@ -75,11 +75,6 @@
     <string name="field_current_password">كلمة السرّ الحالية</string>
     <string name="field_new_password">كلمة السرّ الجديدة</string>
     <string name="field_city">المدينة</string>
-    <string name="field_school">المذهب</string>
-    <string name="school_maliki">مالكي</string>
-    <string name="school_hanafi">حنفي</string>
-    <string name="school_shafii">شافعي</string>
-    <string name="school_hanbali">حنبلي</string>
 
     <!-- Profile -->
     <string name="profile_edit">معلوماتي</string>

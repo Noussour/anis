@@ -18,7 +18,6 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
-import io.github.noussour.anis.domain.School;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -39,12 +38,7 @@ public class KhatmasActivityTest {
         app = ApplicationProvider.getApplicationContext();
         user =
                 app.accounts()
-                        .signUp(
-                                "Sara",
-                                "sara@example.org",
-                                "correct horse".toCharArray(),
-                                "16",
-                                School.MALIKI);
+                        .signUp("Sara", "sara@example.org", "correct horse".toCharArray(), "16");
     }
 
     /** AC-011-1: active khatma is shown in the hero, other khatmas below; filters hide the hero. */

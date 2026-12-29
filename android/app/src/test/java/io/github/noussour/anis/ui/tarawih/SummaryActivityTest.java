@@ -24,7 +24,6 @@ import io.github.noussour.anis.domain.Night;
 import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.domain.Recall;
-import io.github.noussour.anis.domain.School;
 import io.github.noussour.anis.ui.khatma.VersePicker;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -51,12 +50,7 @@ public class SummaryActivityTest {
         app = ApplicationProvider.getApplicationContext();
         user =
                 app.accounts()
-                        .signUp(
-                                "Sara",
-                                "sara@example.org",
-                                "correct horse".toCharArray(),
-                                "16",
-                                School.MALIKI);
+                        .signUp("Sara", "sara@example.org", "correct horse".toCharArray(), "16");
         LocalDate first = LocalDate.of(2027, 2, 8);
         khatma =
                 app.khatmas()

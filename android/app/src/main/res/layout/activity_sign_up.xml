@@ -138,54 +138,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_2" />
 
-                <TextView
-                    style="@style/Widget.Anis.Text.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_5"
-                    android:text="@string/field_school" />
-
-                <RadioGroup
-                    android:id="@+id/school"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_1">
-
-                    <RadioButton
-                        android:id="@+id/school_maliki"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="@dimen/size_touch"
-                        android:text="@string/school_maliki" />
-
-                    <RadioButton
-                        android:id="@+id/school_hanafi"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="@dimen/size_touch"
-                        android:text="@string/school_hanafi" />
-
-                    <RadioButton
-                        android:id="@+id/school_shafii"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="@dimen/size_touch"
-                        android:text="@string/school_shafii" />
-
-                    <RadioButton
-                        android:id="@+id/school_hanbali"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="@dimen/size_touch"
-                        android:text="@string/school_hanbali" />
-                </RadioGroup>
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/submit"
                     style="@style/Widget.Anis.Button.Accent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_submit"
+                    android:layout_marginTop="@dimen/space_6"
                     android:text="@string/sign_up_action" />
 
             </io.github.noussour.anis.ui.Column>

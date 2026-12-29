@@ -21,7 +21,6 @@ import io.github.noussour.anis.domain.NightLog;
 import io.github.noussour.anis.domain.Progress;
 import io.github.noussour.anis.domain.Recall;
 import io.github.noussour.anis.domain.Role;
-import io.github.noussour.anis.domain.School;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -63,9 +62,7 @@ public class RepositoriesTest {
     public void signsUpLogsOutAndLogsIn() throws Exception {
         assertNull(accounts.current());
         long sara = signUp("Sara", "sara@example.org");
-        assertEquals(
-                new Account(sara, "Sara", "sara@example.org", "16", School.MALIKI),
-                accounts.current());
+        assertEquals(new Account(sara, "Sara", "sara@example.org", "16"), accounts.current());
         accounts.logOut();
         assertNull(accounts.current());
 
@@ -91,16 +88,11 @@ public class RepositoriesTest {
     public void editsTheProfile() throws Exception {
         signUp("Omar", "omar@example.org");
         long sara = signUp("Sara", "sara@example.org");
-        accounts.update(new Account(sara, "Sara B", "sara.b@example.org", "31", School.HANAFI));
-        assertEquals(
-                new Account(sara, "Sara B", "sara.b@example.org", "31", School.HANAFI),
-                accounts.current());
+        accounts.update(new Account(sara, "Sara B", "sara.b@example.org", "31"));
+        assertEquals(new Account(sara, "Sara B", "sara.b@example.org", "31"), accounts.current());
         assertThrows(
                 AccountRepository.EmailTakenException.class,
-                () ->
-                        accounts.update(
-                                new Account(
-                                        sara, "Sara", "omar@example.org", "31", School.HANAFI)));
+                () -> accounts.update(new Account(sara, "Sara", "omar@example.org", "31")));
         assertEquals("sara.b@example.org", accounts.current().email());
     }
 
@@ -591,7 +583,7 @@ public class RepositoriesTest {
     }
 
     private long signUp(String name, String email) throws Exception {
-        return accounts.signUp(name, email, PASSWORD, "16", School.MALIKI);
+        return accounts.signUp(name, email, PASSWORD, "16");
     }
 
     private static KhatmaDraft draft(String name, long groupId, String firstEvening) {

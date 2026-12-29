@@ -88,7 +88,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-002-1: A wrong email and a wrong password give the same message.
 - AC-002-2: After logging out, the Back button does not return to a restricted screen.
 
-**FR-003 (Must, Android; Should, iPhone) Profile.** The app shall show the profile and let its owner edit the name, email, city and school of law.
+**FR-003 (Must, Android; Should, iPhone) Profile.** The app shall show the profile and let its owner edit the name, email and city. The iPhone app still shows the school of law, which Android no longer asks for.
 - AC-003-1: An invalid email is refused with an error on the field, and the stored value does not change.
 
 **FR-004 (Must, Android; Should, iPhone) Change password.** When the current password is correct, the app shall replace the hash and the salt.
