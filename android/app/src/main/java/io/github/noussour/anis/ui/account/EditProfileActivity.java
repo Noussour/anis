@@ -18,7 +18,7 @@ import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.group.GroupsActivity;
-import io.github.noussour.anis.ui.prayer.Reminder;
+import io.github.noussour.anis.ui.prayer.Alarms;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -84,7 +84,7 @@ public class EditProfileActivity extends MemberScreen {
                     // The city of the prayer times may be another one, chosen on their screen.
                     if (!saved.city().equals(account.city())) {
                         app.settings().setCityFollows(false);
-                        Reminder.useCity(app, saved.city());
+                        Alarms.useCity(app, saved.city());
                     }
                     Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
                     finish();

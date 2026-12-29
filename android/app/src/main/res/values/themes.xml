@@ -380,6 +380,18 @@
         <item name="strokeWidth">0dp</item>
     </style>
 
+    <!-- The same with a picture, for a choice that is also written beside it -->
+    <style name="Widget.Anis.Button.Segment.Icon">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">52dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">@dimen/size_icon</item>
+        <item name="iconTint">@color/chip_text</item>
+    </style>
+
     <!-- The wheels that choose a verse -->
     <style name="ThemeOverlay.Anis.Wheel" parent="">
         <item name="android:textColorPrimary">@color/anis_text</item>

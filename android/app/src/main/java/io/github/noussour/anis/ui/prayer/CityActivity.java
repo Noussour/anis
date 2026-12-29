@@ -106,7 +106,7 @@ public class CityActivity extends Screen {
 
     private void choose(City city) {
         app.settings().setCityFollows(false);
-        Reminder.useCity(app, city.code());
+        Alarms.useCity(app, city.code());
         finish();
     }
 
@@ -146,7 +146,7 @@ public class CityActivity extends Screen {
             return;
         }
         app.settings().setCityFollows(true);
-        Reminder.useCity(app, city.code());
+        Alarms.useCity(app, city.code());
         String found = getString(R.string.city_found, new Words(this).city(city));
         Toast.makeText(this, found, Toast.LENGTH_LONG).show();
         finish();

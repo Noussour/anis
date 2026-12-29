@@ -59,6 +59,20 @@ public class PrayerClockTest {
         assertEquals(Prayer.ISHA, next.start().prayer());
     }
 
+    /** AC-062-3: the calls include sunrise, and Friday has its own. */
+    @Test
+    public void findsTheNextCallThatIsWanted() {
+        PrayerClock.Start sunrise = clock.after(at(DAY, 7, 0), start -> true);
+        assertEquals(Call.SUNRISE, sunrise.call());
+        PrayerClock.Start friday = clock.after(at(DAY, 7, 0), one -> one.call() == Call.JUMUAH);
+        assertEquals(LocalDate.of(2027, 2, 12), friday.day());
+        assertEquals(Prayer.DHUHR, friday.prayer());
+        PrayerClock.Start dhuhr =
+                clock.after(friday.instant().minusSeconds(1), one -> one.call() == Call.DHUHR);
+        assertEquals(LocalDate.of(2027, 2, 13), dhuhr.day());
+        assertNull(clock.after(at(DAY, 7, 0), start -> false));
+    }
+
     /** FR-058, with the hours of Algiers on 11 February 2027. */
     @Test
     public void knowsWhichPrayerItIs() {

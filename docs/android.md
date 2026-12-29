@@ -108,7 +108,9 @@ The light APK is the release build: about 50 MB instead of 120, for 64-bit phone
 - A `ListView` forgets its place when it is laid out without rows, which happens when a screen is created again and its rows come from the background. Save `list.onSaveInstanceState()` and give it back with the rows, as `KhatmasActivity` does.
 - Robolectric has no stack of activities. `SectionsTest` checks the intents. The order of the screens needs a phone.
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
-- The reminder uses an inexact alarm, so it can be late. An exact one needs a permission that Anis does not ask for.
+- The reminder uses an inexact alarm, so it can be late. The adhan uses exact ones (`Alarms.setExact`), with `USE_EXACT_ALARM` from Android 13. Google Play accepts that permission only for alarm and calendar apps, so a publication there needs a declaration, or `SCHEDULE_EXACT_ALARM` alone.
+- The sound of a notification channel never changes after its creation. `Adhan` makes a new channel for each sound and deletes the old one.
+- Some makers stop the alarms of apps that they consider unused. The adhan screen then leads to the battery settings.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.
 - A `ListView` reports its first row before it draws anything. `TarawihActivity` waits for a child, or it would save the start of the text as the place.
 - `RelativeSizeSpan` does not give an exact width, because each size rounds its letters. `QuranTextView` measures again.

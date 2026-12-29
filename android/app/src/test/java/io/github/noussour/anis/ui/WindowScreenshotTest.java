@@ -17,6 +17,7 @@ import io.github.noussour.anis.ui.home.HomeActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
+import io.github.noussour.anis.ui.prayer.AdhanActivity;
 import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
@@ -105,6 +106,7 @@ public class WindowScreenshotTest extends ScreenDrawing {
             new Intent(app, ReaderActivity.class),
             new Intent(app, PrayersActivity.class),
             new Intent(app, QiblaActivity.class),
+            new Intent(app, AdhanActivity.class),
             new Intent(app, CityActivity.class),
             new Intent(app, ProfileActivity.class),
             new Intent(app, SettingsActivity.class),

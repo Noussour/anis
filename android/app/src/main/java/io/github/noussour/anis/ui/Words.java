@@ -11,6 +11,8 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
+import io.github.noussour.anis.domain.Call;
+import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
@@ -132,6 +134,28 @@ public final class Words {
                     case ASR -> R.string.prayer_asr;
                     case MAGHRIB -> R.string.prayer_maghrib;
                     case ISHA -> R.string.prayer_isha;
+                });
+    }
+
+    public String call(Call call) {
+        return context.getString(
+                switch (call) {
+                    case FAJR -> R.string.prayer_fajr;
+                    case SUNRISE -> R.string.prayer_sunrise;
+                    case DHUHR -> R.string.prayer_dhuhr;
+                    case JUMUAH -> R.string.prayer_jumuah;
+                    case ASR -> R.string.prayer_asr;
+                    case MAGHRIB -> R.string.prayer_maghrib;
+                    case ISHA -> R.string.prayer_isha;
+                });
+    }
+
+    public String callMode(CallMode mode) {
+        return context.getString(
+                switch (mode) {
+                    case SOUND -> R.string.adhan_sound;
+                    case VIBRATE -> R.string.adhan_vibrate;
+                    case OFF -> R.string.adhan_off;
                 });
     }
 

@@ -40,6 +40,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A25 Sections as pictures.** AC-080-1: no words, and the same places in both languages. Drawn on a computer, not yet seen on a phone
 - [x] **A26 Timer.** FR-064: green before a prayer, red after its start. Drawn on a computer, not yet seen on a phone
 - [x] **A27 Nearest city.** FR-065: one tap, and a list with a search. Tested with invented places, not yet on a phone
+- [x] **A28 Adhan.** FR-062: sound, vibration or nothing for each prayer. The alarms are tested, not yet heard on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)

@@ -13,7 +13,11 @@ public final class PrayerClock {
     public static final Duration JUST_STARTED = Duration.ofMinutes(30);
 
     /** The start of one line of the day. */
-    public record Start(Prayer prayer, LocalDate day, LocalTime time, Instant instant) {}
+    public record Start(Prayer prayer, LocalDate day, LocalTime time, Instant instant) {
+        public Call call() {
+            return Call.of(prayer, day);
+        }
+    }
 
     /**
      * What the timer shows. {@code left} is until the start of the next prayer, and negative while

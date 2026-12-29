@@ -1,27 +1,25 @@
 package io.github.noussour.anis.ui.prayer;
 
-import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.View;
 import android.widget.AdapterView;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityPrayersBinding;
+import io.github.noussour.anis.databinding.ItemPrayerBinding;
+import io.github.noussour.anis.domain.Call;
+import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.Moon;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerTimes;
 import io.github.noussour.anis.ui.Ask;
 import io.github.noussour.anis.ui.Fields;
-import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import java.time.Duration;
@@ -31,8 +29,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-/** Times of today for one city, computed on the phone, and the reminder before tarawih. */
-public class PrayersActivity extends Screen {
+/**
+ * Times of today for one city, computed on the phone, how each prayer is announced, and the
+ * reminder before tarawih.
+ */
+public class PrayersActivity extends NotifyingScreen {
     private static final int[] LEADS = {5, 10, 15, 30, 45, 60};
 
     /** The system sends this every minute, only while the screen is visible. */
@@ -46,23 +47,12 @@ public class PrayersActivity extends Screen {
 
     private ActivityPrayersBinding views;
     private Countdown countdown;
-    private ActivityResultLauncher<String> permission;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityPrayersBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), R.id.section_prayers);
-        permission =
-                registerForActivityResult(
-                        new ActivityResultContracts.RequestPermission(),
-                        granted -> {
-                            if (granted) {
-                                turnReminder(true);
-                            } else {
-                                explainBlocked();
-                            }
-                        });
         darkenStatusBar();
         countdown = new Countdown(app, this::showTimes);
         views.unverified.setVisibility(
@@ -70,6 +60,8 @@ public class PrayersActivity extends Screen {
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
         views.city.setOnClickListener(view -> startActivity(new Intent(this, CityActivity.class)));
+        views.adhan.setOnClickListener(
+                view -> startActivity(new Intent(this, AdhanActivity.class)));
         views.prayNow.setOnClickListener(view -> PrepareActivity.prayNow(this));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
@@ -97,7 +89,7 @@ public class PrayersActivity extends Screen {
     protected void onResume() {
         super.onResume();
         countdown.start();
-        showReminder();
+        showChoices();
     }
 
     @Override
@@ -118,7 +110,8 @@ public class PrayersActivity extends Screen {
         views.nextTime.setText(words.time(start.time()));
         countdown.into(views.nextLeft, true);
         views.arc.show(times, clock.hour(now), start.prayer(), Moon.ofEvening(today));
-        PrayerRows.show(views.times, times, start.prayer());
+        PrayerRows.show(
+                views.times, times, start.prayer(), (prayer, row) -> showCall(prayer, today, row));
     }
 
     private void setUpReminder() {
@@ -142,39 +135,57 @@ public class PrayersActivity extends Screen {
         views.reminder.setOnClickListener(view -> onReminderTapped());
     }
 
-    private void showReminder() {
+    @Override
+    protected void showChoices() {
+        showTimes();
         boolean on = app.settings().reminder() && Reminder.isAllowed(this);
         views.reminder.setChecked(on);
         views.lead.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     private void onReminderTapped() {
-        if (!views.reminder.isChecked() || Reminder.isAllowed(this)) {
-            turnReminder(views.reminder.isChecked());
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        if (views.reminder.isChecked()) {
+            ifAllowed(() -> turnReminder(true));
         } else {
-            explainBlocked();
+            turnReminder(false);
         }
     }
 
     private void turnReminder(boolean on) {
         app.settings().setReminder(on);
         Reminder.schedule(app);
-        showReminder();
+        showChoices();
     }
 
-    private void explainBlocked() {
-        showReminder();
-        Intent open =
-                new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+    /** The icon in a row of the table: the three ways to announce that prayer. */
+    private void showCall(Prayer prayer, LocalDate today, ItemPrayerBinding row) {
+        Words words = new Words(this);
+        Call call = Call.of(prayer, today);
+        CallMode mode = app.settings().callMode(call);
+        row.call.setVisibility(View.VISIBLE);
+        row.call.setIconResource(CallIcon.of(mode));
+        row.call.setContentDescription(
+                getString(R.string.adhan_state, words.call(call), words.callMode(mode)));
+        row.call.setOnClickListener(view -> chooseMode(call));
+    }
+
+    private void chooseMode(Call call) {
+        Words words = new Words(this);
+        CallMode[] modes = CallMode.values();
+        String[] names = new String[modes.length];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = words.callMode(modes[i]);
+        }
         new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.reminder_blocked_title)
-                .setMessage(R.string.reminder_blocked_body)
+                .setTitle(words.call(call))
+                .setSingleChoiceItems(
+                        names,
+                        app.settings().callMode(call).ordinal(),
+                        (dialog, position) -> {
+                            dialog.dismiss();
+                            setCallMode(call, modes[position]);
+                        })
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(
-                        R.string.reminder_open_settings, (dialog, button) -> startActivity(open))
                 .show();
     }
 

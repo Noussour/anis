@@ -44,4 +44,16 @@
         android:layout_height="wrap_content"
         android:textAlignment="viewEnd"
         tools:text="19:36" />
+
+    <!-- How this prayer is announced -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/call"
+        style="@style/Widget.Anis.Button.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_2"
+        android:visibility="gone"
+        app:iconTint="@color/anis_text_muted"
+        tools:icon="@drawable/ic_sound"
+        tools:visibility="visible" />
 </TableRow>
