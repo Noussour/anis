@@ -12,11 +12,14 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
+import io.github.noussour.anis.databinding.DialogPageBinding;
 import io.github.noussour.anis.databinding.DialogSizeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.ui.Fields;
+import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.khatma.VersePicker;
 import java.util.List;
 
 /**
@@ -57,6 +60,9 @@ final class ReaderPane {
             }
             return true;
         });
+        LargeText.stack(views.place);
+        views.surah.setOnClickListener(view -> chooseSurah());
+        views.page.setOnClickListener(view -> choosePage());
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
     }
 
@@ -151,11 +157,12 @@ final class ReaderPane {
         int page = index.firstPageOf(verse);
         if (surah.number() != shownSurah) {
             shownSurah = surah.number();
-            views.toolbar.setTitle(new Words(screen).surah(surah));
+            views.surah.setText(new Words(screen).surah(surah));
+            views.place.setVisibility(View.VISIBLE);
         }
         if (page != shownPage) {
             shownPage = page;
-            views.toolbar.setSubtitle(screen.getString(R.string.page, page));
+            views.page.setText(screen.getString(R.string.page, page));
         }
     }
 
@@ -186,6 +193,48 @@ final class ReaderPane {
             views.verses.scrollListBy(fifths * views.verses.getHeight() / 5);
         }
         return true;
+    }
+
+    /** The list opens at the surah that is on the screen. */
+    private void chooseSurah() {
+        Words words = new Words(screen);
+        String[] names = new String[index.surahs().size()];
+        for (Surah surah : index.surahs()) {
+            names[surah.number() - 1] =
+                    screen.getString(
+                            R.string.two_facts, words.number(surah.number()), words.surah(surah));
+        }
+        new MaterialAlertDialogBuilder(screen)
+                .setTitle(R.string.night_surah)
+                .setSingleChoiceItems(
+                        names,
+                        shownSurah - 1,
+                        (dialog, position) -> {
+                            dialog.dismiss();
+                            open(index.surahs().get(position).firstVerse());
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void choosePage() {
+        DialogPageBinding form = DialogPageBinding.inflate(screen.getLayoutInflater());
+        VersePicker.setUp(form.number);
+        form.number.setMinValue(1);
+        form.number.setMaxValue(index.pages());
+        form.number.setValue(shownPage);
+        new MaterialAlertDialogBuilder(screen)
+                .setTitle(R.string.reader_page)
+                .setView(form.getRoot())
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(
+                        R.string.reader_open,
+                        (dialog, button) -> {
+                            form.number.clearFocus(); // A number still being typed counts.
+                            int page = form.number.getValue();
+                            screen.load(() -> app.quran().firstVerseOfPage(page), this::open);
+                        })
+                .show();
     }
 
     private void askForSize() {

@@ -66,7 +66,7 @@ public final class VersePicker extends LinearLayout {
     }
 
     /** The chosen line is a field inside the wheel, which follows the alignment of the theme. */
-    private static void setUp(NumberPicker wheel) {
+    public static void setUp(NumberPicker wheel) {
         for (int i = 0; i < wheel.getChildCount(); i++) {
             wheel.getChildAt(i).setTextAlignment(TEXT_ALIGNMENT_CENTER);
         }

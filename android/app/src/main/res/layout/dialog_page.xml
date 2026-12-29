@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wheel. A touch on its number opens the keyboard, for a page that is far. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/space_6"
+    android:paddingTop="@dimen/space_3">
+
+    <NumberPicker
+        android:id="@+id/number"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:contentDescription="@string/reader_page"
+        android:theme="@style/ThemeOverlay.Anis.Wheel" />
+</FrameLayout>
