@@ -77,12 +77,15 @@ Copy the shape of [`KhatmasActivity`](../android/app/src/main/java/io/github/nou
 | | |
 |---|---|
 | Build the APK | `make android` |
+| Build a small APK to send to a phone | `make android-light` |
 | All tests | `make test-android` |
 | Draw the screens, on a phone and in larger windows | `make android-screens`, then look at `android/app/src/test/screenshots/` |
 | Lint and format | `make lint`, `make format` |
 | Anything else | `docker compose run --rm android ./gradlew <task>` |
 
 Install the APK on a teammate's phone with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, or send the file.
+
+The light APK is the release build: about 50 MB instead of 120, for 64-bit phones only. R8 shortens its code, so try the voice, an account and a prayer in it. It is signed with the debug key of this computer, so it replaces the debug app without losing data, and it must never go to a store.
 
 ## Definition of done for a step
 
