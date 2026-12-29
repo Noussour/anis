@@ -77,7 +77,9 @@ public class LoginActivity extends Screen {
                         return null;
                     }
                     Account account = app.accounts().current();
-                    Reminder.useCity(app, account.city());
+                    if (!app.settings().cityFollows()) {
+                        Reminder.useCity(app, account.city());
+                    }
                     return account;
                 },
                 this::onAnswer);

@@ -33,6 +33,7 @@ The Android app is graded against "Projet : développement d'une application mob
 | Native app justified: microphone, compass, offline (ch. 1) | PRD, demo introduction |
 | dp and sp, densities (ch. 2, TD 1) | `size_mushaf_tarawih`: letters near 6 mm. The text size slider |
 | Activity life cycle (ch. 3) | `ReaderActivity.onPause` saves the place, `TarawihActivity` saves the rak'a |
+| Location, asked at the moment of its use | `Locator`, `CityActivity`: the nearest city |
 | Service (ch. 3) | `VoiceService`, bound to the reader or the tarawih screen, with its own thread |
 | `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarm). A dynamic one in `PrayersActivity` (each minute) |
 | `ContentProvider` (ch. 3) | `FileProvider` for the exported plan |

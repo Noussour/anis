@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityPrayersBinding;
-import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerTimes;
@@ -48,7 +47,6 @@ public class PrayersActivity extends Screen {
     private ActivityPrayersBinding views;
     private Countdown countdown;
     private ActivityResultLauncher<String> permission;
-    private List<City> cities;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,12 +65,11 @@ public class PrayersActivity extends Screen {
                         });
         darkenStatusBar();
         countdown = new Countdown(app, this::showTimes);
-        cities = app.prayers().cities();
         views.unverified.setVisibility(
                 app.prayers().method().verified() ? View.GONE : View.VISIBLE);
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
-        views.city.setOnClickListener(view -> chooseCity());
+        views.city.setOnClickListener(view -> startActivity(new Intent(this, CityActivity.class)));
         views.prayNow.setOnClickListener(view -> PrepareActivity.prayNow(this));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
@@ -87,6 +84,7 @@ public class PrayersActivity extends Screen {
                 everyMinute,
                 new IntentFilter(Intent.ACTION_TIME_TICK),
                 ContextCompat.RECEIVER_NOT_EXPORTED);
+        Locator.follow(app, this::showTimes);
     }
 
     @Override
@@ -106,30 +104,6 @@ public class PrayersActivity extends Screen {
     protected void onPause() {
         super.onPause();
         countdown.stop();
-    }
-
-    private void chooseCity() {
-        Words words = new Words(this);
-        String[] names = new String[cities.size()];
-        int current = 0;
-        for (int i = 0; i < names.length; i++) {
-            names[i] = words.city(cities.get(i));
-            if (cities.get(i).code().equals(app.settings().city())) {
-                current = i;
-            }
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.field_city)
-                .setSingleChoiceItems(
-                        names,
-                        current,
-                        (dialog, position) -> {
-                            Reminder.useCity(app, cities.get(position).code());
-                            showTimes();
-                            dialog.dismiss();
-                        })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     private void showTimes() {

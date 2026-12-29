@@ -110,6 +110,15 @@ public final class Settings {
         store.edit().putString("city", code).apply();
     }
 
+    /** The city follows the person, until they choose one in the list. */
+    public boolean cityFollows() {
+        return store.getBoolean("cityFollows", false);
+    }
+
+    public void setCityFollows(boolean follows) {
+        store.edit().putBoolean("cityFollows", follows).apply();
+    }
+
     /**
      * The verse with the ribbon, where the person stopped reading, 0 when nothing was read. A new
      * account continues where the guest was.

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".ui.prayer.CityActivity">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Anis.Toolbar.Back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/field_city" />
+
+    <io.github.noussour.anis.ui.SceneList
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <io.github.noussour.anis.ui.sky.NightScene
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="@dimen/space_6">
+
+            <io.github.noussour.anis.ui.sky.MoonView
+                android:layout_width="@dimen/moon_large"
+                android:layout_height="@dimen/moon_large"
+                app:phase="45"
+                app:seas="true" />
+        </io.github.noussour.anis.ui.sky.NightScene>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <io.github.noussour.anis.ui.Column
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:maxWidth="@dimen/width_readable"
+                android:paddingHorizontal="@dimen/space_5">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Anis.Search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/space_3">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/search"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/city_search"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </io.github.noussour.anis.ui.Column>
+
+            <TextView
+                android:id="@+id/nothing"
+                style="@style/Widget.Anis.Text.Empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/city_none"
+                android:visibility="gone" />
+
+            <io.github.noussour.anis.ui.ReadableList
+                android:id="@+id/cities"
+                style="@style/Widget.Anis.List"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:choiceMode="singleChoice"
+                tools:listitem="@layout/item_city" />
+        </LinearLayout>
+    </io.github.noussour.anis.ui.SceneList>
+</LinearLayout>

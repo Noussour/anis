@@ -83,6 +83,7 @@ public class EditProfileActivity extends MemberScreen {
                 saved -> {
                     // The city of the prayer times may be another one, chosen on their screen.
                     if (!saved.city().equals(account.city())) {
+                        app.settings().setCityFollows(false);
                         Reminder.useCity(app, saved.city());
                     }
                     Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
