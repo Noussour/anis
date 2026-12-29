@@ -51,6 +51,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | After an everyday prayer, one question for each surah, which can be left without an answer | The person alone knows if they looked at the text ([everyday-prayer.md](everyday-prayer.md)) |
 | Two wheels to choose where the verses start, two for where they stop. Another surah is proposed whole | The same wheels as after a prayer, so there is nothing new to learn |
 | The timer is green with − before a prayer and red with + for half an hour after its start. On a sky it stands on `sky-ground` | A choice of the owner of the app. The sign says the same as the colour ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)) |
+| "Use my location" is one button above the list of cities, with what happens to the place under it. The question of the system comes only after the tap | [Apple on privacy](https://developer.apple.com/design/human-interface-guidelines/privacy): ask when the person uses the feature, and say why |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.

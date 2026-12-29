@@ -218,6 +218,12 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-064-1: Before the prayer it is green, with a minus sign.
 - AC-064-2: For half an hour after its start it is red, with a plus sign. Then the next prayer comes.
 
+**FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
+- AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.
+- AC-065-2: The city then follows the person each time the app opens, until they choose one in the list.
+- AC-065-3: More than 400 km from every city, or without an answer, nothing changes and the screen says so.
+- AC-065-4: The search forgives accents, capitals and hamzas.
+
 **FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.
 - AC-070-2: With poor accuracy or no compass, the app shows the angle in degrees and says how to recalibrate.

@@ -33,6 +33,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
 import io.github.noussour.anis.ui.prayer.Countdown;
+import io.github.noussour.anis.ui.prayer.Locator;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayerRows;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
@@ -114,6 +115,12 @@ public class HomeActivity extends Screen {
     protected void onPause() {
         super.onPause();
         countdown.stop();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Locator.follow(app, this::showHour);
     }
 
     /** The sky and the next prayer. Again when another prayer starts. */

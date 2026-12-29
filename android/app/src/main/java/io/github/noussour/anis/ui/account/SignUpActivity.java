@@ -67,6 +67,7 @@ public class SignUpActivity extends Screen {
         load(
                 () -> {
                     long id = app.accounts().signUp(name, email, password, city);
+                    app.settings().setCityFollows(false);
                     Reminder.useCity(app, city);
                     return id;
                 },

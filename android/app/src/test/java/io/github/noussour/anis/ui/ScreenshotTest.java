@@ -41,6 +41,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
+import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
@@ -396,6 +397,15 @@ public class ScreenshotTest extends ScreenDrawing {
         app.setClock(Clock.fixed(maghrib.plusSeconds(312), ZoneId.of("Africa/Algiers")));
         draw("prayers_started", new Intent(app, PrayersActivity.class));
         draw("home_started", new Intent(app, HomeActivity.class));
+    }
+
+    @Test
+    public void city() throws Exception {
+        draw("city", new Intent(app, CityActivity.class));
+        draw(
+                "city_none",
+                new Intent(app, CityActivity.class),
+                screen -> screen.<TextView>findViewById(R.id.search).setText("zzz"));
     }
 
     @Test

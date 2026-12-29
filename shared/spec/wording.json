@@ -295,6 +295,24 @@
       ]
     },
     {
+      "reason": "The nearest city is only on Android for now.",
+      "keys": [
+        "city_search",
+        "city_none",
+        "city_locate",
+        "city_locate_why",
+        "city_locating",
+        "city_follows",
+        "city_found",
+        "city_unknown",
+        "city_far",
+        "city_denied_title",
+        "city_denied",
+        "city_off_title",
+        "city_off_body"
+      ]
+    },
+    {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
       "keys": [
         "login_done",

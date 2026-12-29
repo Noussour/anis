@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Above the cities: the one tap that finds the nearest, and what happens to the place. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_3"
+    android:paddingBottom="@dimen/space_3">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/locate"
+        style="@style/Widget.Anis.Button.Quiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/city_locate"
+        app:icon="@drawable/ic_locate" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/progress"
+        style="@style/Widget.Anis.Progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/state"
+        style="@style/Widget.Anis.Text.Note"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/city_locate_why"
+        app:drawableStartCompat="@drawable/ic_lock" />
+</LinearLayout>

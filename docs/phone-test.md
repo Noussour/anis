@@ -31,6 +31,7 @@ Turn on airplane mode first, and leave it on.
 | 14 | Change to English, to the light theme, then to the largest text of the system | Same | QR-004 | |
 | 15 | Turn on TalkBack or VoiceOver, go from home to Start | Every button has a name, in a logical order | QR-005 | |
 | 16 | Android: turn on the reminder, restart the phone, wait for it | The notification comes | FR-061 | |
+| 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your wilaya | FR-065 | |
 
 ## Voice, 10 minutes
 
