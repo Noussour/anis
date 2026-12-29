@@ -179,7 +179,7 @@ final class ReaderAdapter extends BaseAdapter {
         } else {
             text = (QuranTextView) recycled;
         }
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, QuranFont.pixels(text.getContext(), size));
         text.setVerse(getItem(position).drawable());
         showState(text, position);
         return text;

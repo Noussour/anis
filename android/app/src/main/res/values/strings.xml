@@ -235,6 +235,8 @@
     <string name="settings_hours">صيغة الوقت</string>
     <string name="hours_24">24 ساعة</string>
     <string name="hours_12">12 ساعة</string>
+    <string name="settings_text_size">حجم نصّ التطبيق</string>
+    <string name="settings_text_example">كلمات أنيس بهذا الحجم</string>
     <string name="settings_reading_size">حجم نصّ المصحف</string>
     <string name="settings_about">عن أنيس</string>
     <string name="settings_about_rulings">أنيس مساعد على القراءة، ولا يعطي حكمًا شرعيًّا.</string>

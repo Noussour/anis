@@ -33,6 +33,7 @@ public abstract class Screen extends AppCompatActivity {
             window -> setFold(Fold.in(window));
     private WindowInfoTrackerCallbackAdapter windows;
     private Rect fold;
+    private int textSize;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -48,6 +49,7 @@ public abstract class Screen extends AppCompatActivity {
                 .setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         EdgeToEdge.enable(this);
         app = App.of(this);
+        textSize = app.settings().textSize();
         windows = new WindowInfoTrackerCallbackAdapter(WindowInfoTracker.getOrCreate(this));
     }
 
@@ -60,6 +62,9 @@ public abstract class Screen extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        if (textSize != app.settings().textSize()) {
+            recreate(); // Changed in the settings, above this screen.
+        }
         windows.addWindowLayoutInfoListener(this, ContextCompat.getMainExecutor(this), onWindow);
     }
 

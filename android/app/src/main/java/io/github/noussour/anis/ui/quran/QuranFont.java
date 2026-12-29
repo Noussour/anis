@@ -6,6 +6,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.TextPaint;
 import android.text.style.MetricAffectingSpan;
+import android.util.TypedValue;
 import androidx.annotation.NonNull;
 import io.github.noussour.anis.data.Verse;
 import java.util.regex.Matcher;
@@ -54,5 +55,13 @@ public final class QuranFont {
         public void updateDrawState(@NonNull TextPaint paint) {
             paint.setTypeface(qaloon);
         }
+    }
+
+    /** A size in sp, of the phone alone: the size of the words of the app does not change it. */
+    public static float pixels(Context context, float size) {
+        return TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                size,
+                context.getApplicationContext().getResources().getDisplayMetrics());
     }
 }

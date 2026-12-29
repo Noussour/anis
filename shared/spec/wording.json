@@ -289,6 +289,10 @@
   ],
   "onlyAndroid": [
     {
+      "reason": "The size of the app text is only on Android for now.",
+      "keys": ["settings_text_size", "settings_text_example"]
+    },
+    {
       "reason": "The choice of the hours is only on Android for now.",
       "keys": ["settings_hours", "hours_24", "hours_12"]
     },
