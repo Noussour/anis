@@ -111,6 +111,44 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_5"
                 android:accessibilityHeading="true"
+                android:text="@string/settings_hours"
+                tools:targetApi="28" />
+
+            <RadioGroup
+                android:id="@+id/hours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1">
+
+                <RadioButton
+                    android:id="@+id/hours_24"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    tools:text="@string/two_facts" />
+
+                <RadioButton
+                    android:id="@+id/hours_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    tools:text="@string/two_facts" />
+
+                <RadioButton
+                    android:id="@+id/hours_system"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/size_touch"
+                    tools:text="@string/two_facts" />
+
+            </RadioGroup>
+
+            <TextView
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_5"
+                android:accessibilityHeading="true"
                 android:text="@string/settings_reading_size"
                 tools:targetApi="28" />
 

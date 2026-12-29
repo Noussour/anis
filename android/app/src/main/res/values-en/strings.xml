@@ -227,6 +227,9 @@
     <string name="language_arabic">العربية</string>
     <string name="language_english">English</string>
     <string name="language_system">Same as the device</string>
+    <string name="settings_hours">Time format</string>
+    <string name="hours_24">24 hours</string>
+    <string name="hours_12">12 hours</string>
     <string name="settings_reading_size">Size of the Quran text</string>
     <string name="settings_about">About Anis</string>
     <string name="settings_about_rulings">Anis helps you read. It gives no religious ruling.</string>
