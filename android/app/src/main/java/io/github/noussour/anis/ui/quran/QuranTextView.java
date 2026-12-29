@@ -2,7 +2,11 @@ package io.github.noussour.anis.ui.quran;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 import android.os.Build;
+import android.text.Layout;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -10,8 +14,13 @@ import android.text.TextPaint;
 import android.text.style.RelativeSizeSpan;
 import android.util.AttributeSet;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatTextView;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.domain.Band;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Quran text that never cuts a word between two lines. At a size made for a distance, a few words
@@ -27,6 +36,12 @@ public final class QuranTextView extends AppCompatTextView {
     private final int left;
     private final int right;
 
+    private final Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float round = getResources().getDimension(R.dimen.radius_control);
+    private final int gap = getResources().getDimensionPixelSize(R.dimen.space_1);
+
+    @Nullable private Band recited;
+
     private Spanned verse = new SpannableString("");
 
     /** What the view holds: the verse, or the verse with its widest words made smaller. */
@@ -40,6 +55,7 @@ public final class QuranTextView extends AppCompatTextView {
         super(context, attributes);
         left = getPaddingLeft();
         right = getPaddingRight();
+        band.setColor(context.getColor(R.color.anis_verse_here));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             // Android 15 breaks lines by the drawn width of the letters. With the long tails of
             // this font, it can put two words on a line that has room for one.
@@ -90,8 +106,46 @@ public final class QuranTextView extends AppCompatTextView {
         getPaint().setColor(getCurrentTextColor());
         canvas.save();
         canvas.translate(getTotalPaddingLeft(), getTotalPaddingTop());
+        if (recited != null) {
+            for (RectF place : places(getLayout(), recited)) {
+                // Two lines are close, but do not touch.
+                place.inset(-gap, gap / 4f);
+                canvas.drawRoundRect(place, round, round, band);
+            }
+        }
         getLayout().draw(canvas);
         canvas.restore();
+    }
+
+    /** Shows the letters of this verse that are recited. Null shows none. */
+    void setRecited(@Nullable Band letters) {
+        if (!Objects.equals(letters, recited)) {
+            recited = letters;
+            invalidate();
+        }
+    }
+
+    @Nullable
+    Band recited() {
+        return recited;
+    }
+
+    /** Where the words with these letters are, on each of their lines. */
+    public static List<RectF> places(Layout layout, Band letters) {
+        List<RectF> places = new ArrayList<>();
+        Band words = letters.in(layout.getText(), 0);
+        for (int i = 0; words != null && i < layout.getLineCount(); i++) {
+            int from = Math.max(words.from(), layout.getLineStart(i));
+            int until = Math.min(words.until(), layout.getLineVisibleEnd(i));
+            if (from < until) {
+                Path shape = new Path();
+                layout.getSelectionPath(from, until, shape);
+                RectF place = new RectF();
+                shape.computeBounds(place, true);
+                places.add(place);
+            }
+        }
+        return places;
     }
 
     /** The view is already being measured when it changes its own text. */

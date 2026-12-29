@@ -284,7 +284,11 @@ public class TarawihActivity extends Screen {
         }
         heard |= found;
         if (answer == null || heard) {
-            views.text.follow(answer == null ? -1 : answer.place());
+            if (answer == null) {
+                views.text.follow(-1, null);
+            } else {
+                views.text.follow(answer.place(), answer.band());
+            }
         }
     }
 

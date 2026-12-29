@@ -61,6 +61,7 @@ public class FollowerTest {
             assertEquals("at " + now, step.getInt("position"), follower.position());
             assertEquals("at " + now, step.getInt("verse"), follower.verse());
             assertEquals("at " + now, step.getInt("place"), follower.place());
+            assertEquals("at " + now, band(step.getJSONArray("band")), follower.band());
             assertEquals("at " + now, step.getBoolean("looking"), follower.isLooking());
         }
     }
@@ -104,7 +105,27 @@ public class FollowerTest {
                 assertEquals("at " + now, step.getBoolean("left"), follower.hasLeft());
                 assertEquals("at " + now, step.getInt("position"), follower.position());
                 assertEquals("at " + now, step.getInt("place"), follower.place());
+                assertEquals("at " + now, band(step.getJSONArray("band")), follower.band());
             }
+        }
+    }
+
+    private static Band band(JSONArray numbers) throws Exception {
+        return new Band(numbers.getInt(0), numbers.getInt(1));
+    }
+
+    /** FR-054: only the words that were recited have the band. */
+    @Test
+    public void findsTheWordsOfTheBand() throws Exception {
+        JSONObject words = fixture.getJSONObject("words");
+        JSONArray bands = words.getJSONArray("bands");
+        for (int i = 0; i < bands.length(); i++) {
+            JSONObject example = bands.getJSONObject(i);
+            Band found =
+                    band(example.getJSONArray("band"))
+                            .in(words.getString("text"), example.getInt("start"));
+            JSONArray lit = example.optJSONArray("lit");
+            assertEquals("band " + i, lit == null ? null : band(lit), found);
         }
     }
 

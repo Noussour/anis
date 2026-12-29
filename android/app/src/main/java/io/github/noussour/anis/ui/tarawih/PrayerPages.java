@@ -1,8 +1,6 @@
 package io.github.noussour.anis.ui.tarawih;
 
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.text.Layout;
 import android.text.Spannable;
@@ -26,17 +24,15 @@ import java.util.List;
  * that is longer than the screen scrolls, and a tap goes on by one of its parts.
  */
 final class PrayerPages {
-    /** A verse on a line, from 0 in the passage, and where it is from the left edge. */
-    record Place(int verse, float left, float right) {}
-
     /**
      * One line. The name of a surah and the room for the mark have no letters.
      *
      * @param letters null for the others
      * @param surah null for the others
      * @param end letters of the prayer before the end of the line
+     * @param verses the ones on the line, from 0 in the passage
      */
-    record Line(@Nullable Layout letters, @Nullable String surah, int end, List<Place> verses) {
+    record Line(@Nullable Layout letters, @Nullable String surah, int end, List<Integer> verses) {
         boolean isMark() {
             return letters == null && surah == null;
         }
@@ -278,7 +274,7 @@ final class PrayerPages {
         SpannableStringBuilder whole = new SpannableStringBuilder();
         int[] from = new int[paragraph.size()];
         int[] to = new int[paragraph.size()];
-        for (int i = 0; i < from.length; i++) {
+        for (int i = 0; i < paragraph.size(); i++) {
             if (i > 0) {
                 whole.append(' ');
             }
@@ -299,24 +295,14 @@ final class PrayerPages {
             CharSequence content = whole.subSequence(start, stop);
             Layout line = layout(content, paint, width);
             end += Letters.of(content).length();
-            List<Place> places = new ArrayList<>();
+            List<Integer> on = new ArrayList<>();
             for (int j = 0; j < from.length; j++) {
-                int first = Math.max(from[j], start) - start;
-                int last = Math.min(to[j], stop) - start;
-                if (first < last) {
-                    places.add(place(paragraph.get(j), line, first, last));
+                if (Math.max(from[j], start) < Math.min(to[j], stop)) {
+                    on.add(paragraph.get(j));
                 }
             }
-            lines.add(new Line(line, null, end, places));
+            lines.add(new Line(line, null, end, on));
         }
-    }
-
-    private static Place place(int verse, Layout line, int first, int last) {
-        Path shape = new Path();
-        line.getSelectionPath(first, last, shape);
-        RectF bounds = new RectF();
-        shape.computeBounds(bounds, true);
-        return new Place(verse, bounds.left, bounds.right);
     }
 
     private static Layout layout(CharSequence text, TextPaint paint, int width) {

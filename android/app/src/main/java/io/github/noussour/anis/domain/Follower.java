@@ -19,6 +19,10 @@ public final class Follower {
     private static final int CONFIRM_FAR = 4;
     private static final int AGREE_BACK = 6;
     private static final int AGREE_AHEAD = 30;
+    private static final int JOINED = 10;
+    private static final int SKIPPED = 4;
+    private static final double SURE_ERRORS = 0.25;
+    private static final double SURE_CLEAR = 0.1;
     private static final int NEARLY = 2;
     private static final double WAIT = 3.5;
     private static final int SEARCH_LETTERS = 16;
@@ -32,6 +36,10 @@ public final class Follower {
 
     private final Passage passage;
     private int position;
+
+    /** The first letter that was heard without a gap until the position, or -1. */
+    private int first = -1;
+
     private int verse;
     private int last;
     private int agreed;
@@ -65,6 +73,7 @@ public final class Follower {
     /** The person moved the text by hand. */
     public void move(int place) {
         position = place;
+        first = -1;
         verse = passage.verseAt(place);
         last = place;
         agreed = 0;
@@ -92,6 +101,31 @@ public final class Follower {
             return passage.length();
         }
         return Math.min(Math.max(position, passage.startOf(verse)), passage.endOf(verse) - 1);
+    }
+
+    /**
+     * The letters to show as recited: from the first one heard in the verse to the last one, and at
+     * least one. A word that was not heard yet is outside, and nothing says that it is missing.
+     */
+    public Band band() {
+        int shown = Math.min(verse, passage.verses() - 1);
+        int start = passage.startOf(shown);
+        int end = passage.endOf(shown);
+        int place = Math.min(Math.max(position, start), end - 1);
+        int from = Math.min(Math.max(first < 0 ? place : first, start), place);
+        return new Band(from, place == end - 1 ? end : Math.max(place, from + 1));
+    }
+
+    /** The last {@code count} letters before this place were heard. */
+    void arrive(int place, int count) {
+        int start = Math.max(0, place - count);
+        first = first < 0 || start > position + SKIPPED ? start : Math.min(first, start);
+        position = place;
+    }
+
+    /** Letters heard without a gap until the position. */
+    int heard() {
+        return position - first;
     }
 
     /**
@@ -199,10 +233,27 @@ public final class Follower {
         }
         agreed = agreed > 0 && agrees(end, last) ? agreed + 1 : 1;
         last = end;
-        if (agreed >= (far ? CONFIRM_FAR : CONFIRM) && (!far || heard.length() >= FAR_LETTERS)) {
-            position = end;
+        boolean sure = goesOn(end, heard.length()) && isClear(costs, best, heard.length());
+        if (agreed >= (far && !sure ? CONFIRM_FAR : CONFIRM)
+                && (!far || heard.length() >= FAR_LETTERS)) {
+            arrive(end, heard.length());
         }
         return true;
+    }
+
+    /** After words that were not understood, a person who simply went on is far too. */
+    private boolean goesOn(int end, int count) {
+        return position < end && end <= position + count + JOINED;
+    }
+
+    /** Few errors, and every other place is worse. */
+    private static boolean isClear(int[] costs, int best, int count) {
+        int other = count;
+        for (int i = 0; i < costs.length; i++) {
+            other = Math.abs(i - best) > AGREE_AHEAD ? Math.min(other, costs[i]) : other;
+        }
+        return costs[best] / (double) count <= SURE_ERRORS
+                && (other - costs[best]) / (double) count >= SURE_CLEAR;
     }
 
     /**
@@ -236,6 +287,7 @@ public final class Follower {
             return false;
         }
         move(end);
+        arrive(end, heard.length());
         return true;
     }
 

@@ -83,7 +83,7 @@ Consequences for the app:
 
 - Everything is ready before the opening takbir. Nothing invites the person to open the app during prayer.
 - During prayer: no sound, vibration, colour or message about a mistake. Being prompted from outside the prayer invalidates it for Hanafis ([Dar al-Ifta 8481](https://www.dar-alifta.org/ar/fatwa/details/21604/)).
-- The band shows the verse that is being recited. It never says that a word is right or wrong.
+- The band shows the words being recited, as a place in the text. It never says that a word is right or wrong: it goes on over a word that was heard badly, and a word outside it is not marked as missing. A band that grows word by word is a question for the scholar too.
 - We found **no fatwa about an app that listens and moves the text**. This is an open question for a scholar, not something we decide.
 
 ## Other facts the app depends on

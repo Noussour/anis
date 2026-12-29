@@ -24,6 +24,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
+import io.github.noussour.anis.domain.Band;
 import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.PrayerFollower;
@@ -171,7 +172,7 @@ final class ReaderVoice {
         if (session != null) {
             screen.unbindService(session);
             session = null;
-            show(0);
+            show(0, null);
             showState();
         }
     }
@@ -220,18 +221,15 @@ final class ReaderVoice {
         if (answer.place() >= 0) {
             int verse = Math.min(passage.verseAt(answer.place()), passage.verses() - 1);
             int start = passage.startOf(verse);
-            show(verse + 1);
+            show(verse + 1, answer.band().after(start));
             onRecited.accept(verse + 1);
             follow((float) (answer.place() - start) / Math.max(passage.endOf(verse) - start, 1));
         }
     }
 
-    private void show(int verse) {
-        if (verse == recited) {
-            return;
-        }
+    private void show(int verse, @Nullable Band letters) {
         recited = verse;
-        adapter.setRecited(verse);
+        adapter.setRecited(verse, letters);
         adapter.showStates(list);
         views.voiceHint.setVisibility(isOn() && recited == 0 ? View.VISIBLE : View.GONE);
     }
@@ -280,7 +278,7 @@ final class ReaderVoice {
         int row = recited == 0 ? -1 : adapter.rowOf(recited);
         if (row < list.getFirstVisiblePosition() || row > list.getLastVisiblePosition()) {
             leaves = true;
-            show(0);
+            show(0, null);
             look();
         }
     }

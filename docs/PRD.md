@@ -168,7 +168,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-042 (Must, both) Text size.** The app shall let the person change the mushaf text size separately from the interface text size.
 
-**FR-043 (Should, both) Follow a person who reads aloud.** Where the person turns on the microphone in the reader, the app shall find the verse being recited anywhere in the Quran, open its page, put a band behind it, and scroll and turn the pages with the voice. All of it runs on the phone, and the app never corrects.
+**FR-043 (Should, both) Follow a person who reads aloud.** Where the person turns on the microphone in the reader, the app shall find the verse being recited anywhere in the Quran, open its page, put a band behind the words recited, and scroll and turn the pages with the voice. All of it runs on the phone, and the app never corrects.
 - AC-043-1: The person can start at any verse of the Quran, and go on in another surah without a touch. No verse has a band until the place is found.
 - AC-043-2: When the person moves to another page, the band goes away, and the verses of that page are the first ones looked for.
 - AC-043-3: Listening stops when the person leaves the reader or opens another app.
@@ -190,7 +190,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-053 (Should, both) Steady pace.** Where the person chose it before the prayer, the app shall highlight the verses one after the other at a fixed pace, scroll and turn the pages, and stop at the end of each rak'a until a tap.
 
-**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall highlight the verse being recited, keep its line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except in a reading from any place, or after another surah than the proposed one (FR-058). All of it runs on the phone.
+**FR-054 (Should, both) Follow the voice.** Where the person chose it before the prayer, the app shall put a band behind the words recited in the verse, keep their line in the upper third of the screen, and turn the page when its last word is recited. The page turns alone only forward, except in a reading from any place, or after another surah than the proposed one (FR-058). All of it runs on the phone.
 
 **FR-055 (Should, both) Lost.** If the words are not found, the app shall leave the text still and accept a tap. Without a microphone nothing is highlighted.
 

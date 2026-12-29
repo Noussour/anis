@@ -69,6 +69,10 @@ public struct Follower: Sendable {
     private static let confirm = 2
     private static let confirmFar = 4
     private static let agree = -6...30
+    private static let joined = 10
+    private static let skipped = 4
+    private static let sureErrors = 0.25
+    private static let sureClear = 0.1
     private static let nearly = 2
     private static let wait = 3.5
     private static let searchLetters = 16
@@ -83,6 +87,8 @@ public struct Follower: Sendable {
     public let passage: Passage
     /// Letters recited since the start of the passage.
     public private(set) var position = 0
+    /// The first letter that was heard without a gap until `position`.
+    private var first: Int?
     /// The verse being recited, from 0, or the number of verses when everything is finished.
     public private(set) var verse = 0
     private var last = 0
@@ -101,6 +107,7 @@ public struct Follower: Sendable {
     /// The person moved the text by hand.
     public mutating func move(to position: Int) {
         self.position = position
+        first = nil
         verse = passage.verse(at: position)
         last = position
         agreed = 0
@@ -122,6 +129,26 @@ public struct Follower: Sendable {
         verse == passage.verses
             ? passage.count : min(max(position, passage.start(of: verse)), passage.end(of: verse) - 1)
     }
+
+    /// The letters to show as recited: from the first one heard in the verse to the last one, and at least one. A word
+    /// that was not heard yet is outside, and nothing says that it is missing.
+    public var band: Range<Int> {
+        let shown = min(verse, passage.verses - 1)
+        let (start, end) = (passage.start(of: shown), passage.end(of: shown))
+        let place = min(max(position, start), end - 1)
+        let from = min(max(first ?? place, start), place)
+        return from..<(place == end - 1 ? end : max(place, from + 1))
+    }
+
+    /// The last `count` letters before this place were heard.
+    fileprivate mutating func arrive(at place: Int, count: Int) {
+        let start = max(0, place - count)
+        first = first.map { start > position + Self.skipped ? start : min($0, start) } ?? start
+        position = place
+    }
+
+    /// Letters heard without a gap until the position.
+    fileprivate var heard: Int { position - (first ?? position) }
 
     /// `heard` is what the model wrote for the last 7 seconds, and `now` is in seconds. Returns whether it was found.
     @discardableResult
@@ -204,10 +231,20 @@ public struct Follower: Sendable {
         }
         agreed = agreed > 0 && Self.agree.contains(end - last) ? agreed + 1 : 1
         last = end
-        if agreed >= (isFar ? Self.confirmFar : Self.confirm), !isFar || heard.count >= Self.farLetters {
-            position = end
+        // After words that were not understood, a person who simply went on is far too.
+        let goesOn = position < end && end <= position + heard.count + Self.joined
+        let isSure = goesOn && Self.isClear(costs, best.index, count)
+        if agreed >= (isFar && !isSure ? Self.confirmFar : Self.confirm), !isFar || heard.count >= Self.farLetters {
+            arrive(at: end, count: heard.count)
         }
         return true
+    }
+
+    /// Few errors, and every other place is worse.
+    private static func isClear(_ costs: [Int], _ best: Int, _ count: Double) -> Bool {
+        let others = costs.indices.lazy.filter { abs($0 - best) > agree.upperBound }.map { costs[$0] }
+        let other = others.min().map(Double.init) ?? count
+        return Double(costs[best]) / count <= sureErrors && (other - Double(costs[best])) / count >= sureClear
     }
 
     /// Looks in the whole passage. A place must be much better than every other one, and more so when it is far.
@@ -232,6 +269,7 @@ public struct Follower: Sendable {
         lastFar = end
         guard agreedFar >= Self.confirmSearch, heard.count >= Self.searchLetters else { return false }
         move(to: end)
+        arrive(at: end, count: heard.count)
         return true
     }
 
@@ -287,6 +325,8 @@ public struct PrayerFollower: Sendable {
     /// The letter to show. Nil while the person is looked for.
     public var place: Int? { current.isLooking ? nil : current.place }
     public var position: Int { current.position }
+    /// The letters to show as recited.
+    public var band: Range<Int> { current.band }
 
     /// The person moved the text by hand.
     public mutating func move(to position: Int) {
@@ -307,6 +347,7 @@ public struct PrayerFollower: Sendable {
         guard whole?.hear(heard, isPause: isPause, now: now) == true, let place = whole?.position else { return false }
         if let here = placeInChosen(place) {
             chosen.move(to: here)
+            chosen.arrive(at: here, count: whole?.heard ?? 0)
             expect()
         } else {
             hasLeft = true
@@ -339,6 +380,25 @@ public enum Letters {
 
     public static func of(_ text: some StringProtocol) -> [Unicode.Scalar] {
         text.unicodeScalars.map { folded[$0] ?? $0 }.filter(kept.contains)
+    }
+
+    /// The characters of `text` to put the band behind, counted as in `NSString`: whole words, from the first to the last
+    /// one with a letter of `band`. `start` is the number of letters before `text`. The number of a verse goes with the
+    /// word before it, and any other sign with the word after it.
+    public static func lit(_ text: String, from start: Int, band: Range<Int>) -> Range<Int>? {
+        var found: Range<Int>?
+        var (before, place) = (start, 0)
+        for word in text.split(separator: " ", omittingEmptySubsequences: false) {
+            let (count, length) = (of(word).count, word.utf16.count)
+            let isNumber = count == 0 && word.unicodeScalars.first?.properties.numericType != nil
+            let letters = isNumber ? before - 1..<before : before..<before + max(count, 1)
+            if length > 0, letters.lowerBound < band.upperBound, letters.upperBound > band.lowerBound {
+                found = (found?.lowerBound ?? place)..<place + length
+            }
+            before += count
+            place += length + 1
+        }
+        return found
     }
 }
 

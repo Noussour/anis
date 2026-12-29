@@ -56,7 +56,8 @@ struct PrayerView: View {
                     text: content.text, pages: content.pages, passage: content.passage, verses: content.verses,
                     surahs: content.surahs, size: preferences.tarawihSize, advance: advance,
                     speed: preferences.speed, startRow: current.row, startRakaat: current.rakaat,
-                    isActive: scenePhase == .active, heard: isInPassage ? voice.place : nil, onMove: remember,
+                    isActive: scenePhase == .active, heard: isInPassage ? voice.place : nil,
+                    band: isInPassage ? voice.band : nil, onMove: remember,
                     onTurn: voice.move
                 )
                 .id(content.night)

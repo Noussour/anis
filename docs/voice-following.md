@@ -7,7 +7,7 @@ The text follows the recitation, on the phone, without a network. Everything els
 | State | Heard | Screen |
 |---|---|---|
 | Just opened | Nothing recited yet: noises, other speech | Still, without a band |
-| Reciting | The expected passage | A band behind the verse being recited. A long page scrolls with it, and turns when its last word is recited |
+| Reciting | The expected passage | A band behind the words recited in the verse, from the first one heard. A long page scrolls with it, and turns when its last word is recited |
 | Al-Fatiha, another text | Speech that does not match | Still |
 | Silent | Nothing: ruku', sujud, pause | Still. No time limit |
 | Lost, or no microphone | | Still. A tap turns the page |
@@ -15,11 +15,12 @@ The text follows the recitation, on the phone, without a network. Everything els
 Rules, in [`follower.py`](../shared/reference/follower.py):
 
 1. Search near the last position: 120 letters back, 250 ahead. In the prayer of a khatma, nowhere else, because the passage is known. In an everyday prayer, the rest of the Quran is searched too: see below.
-2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters.
-3. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
-4. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
-5. No correction, sound or vibration, ever.
-6. The rak'a count is an estimate. The person confirms it after the prayer.
+2. Two answers in a row must agree before a move, and four before a jump of more than about 25 letters. Two are enough for a long move forward that goes on from the last place, with at most 25% of the letters wrong and every other place near it worse by 10%: that is a person whose last words were not understood, or who recites fast.
+3. The band covers whole words, never a verse that was only touched by one word. It starts at the first word heard: when more than 4 letters are missing before it, at the word after them. It always covers one word, so that the place is never lost. A word outside the band is not a mistake, and nothing says so.
+4. The band goes to the next verse only when the current one is surely finished: the next one has started, or the voice pauses, or 3.5 seconds passed.
+5. The page turns alone only forward. The band can go back inside the page, when a person repeats a verse.
+6. No correction, sound or vibration, ever.
+7. The rak'a count is an estimate. The person confirms it after the prayer.
 
 In tarawih mode, the microphone icon is gold while words are found, so the person sees that it works before starting to pray.
 
@@ -124,6 +125,18 @@ Seven reciters of Warsh, surahs 36 and 67, from [recordings published for resear
 - Silence, another recitation, silence, as in ruku', sujud and Al-Fatiha: no wrong move in 56 cases, and the place found again in 0.7 to 5.2 seconds.
 - The iPhone code gives the same results as the reference on surah 67, in the studio and in the room.
 - One answer takes about 50 ms on a Mac.
+
+## On a real phone, 28 December 2026
+
+One person read surahs 100 to 102 and Al-Fatiha in the reader of a Pixel 8 Pro, 99 seconds, 6 letters a second. Only the letters written by the model were kept, not the sound. "Behind" is more than 15 letters after the words heard.
+
+| | Four answers for every long move | Two when the person goes on |
+|---|---|---|
+| Behind | 2.0 s, in two places | 0.5 s |
+
+The model takes 0.17 s for an answer on this phone, at most 0.28 s, so every half second has one. In a simulation with letters, 12% and 22% of them wrong and up to 14 a second, both rules showed a wrong place in 0% of the answers. Reciting another text moved the passage in 1 of 600 cases with both.
+
+Not solved: with the voice of a computer that speaks fast, the model itself writes too few right letters, and the place is lost.
 
 ## Still to prove, on real phones
 

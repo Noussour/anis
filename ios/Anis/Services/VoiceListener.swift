@@ -9,6 +9,8 @@ import Observation
 final class VoiceListener {
     /// The letter being recited. Nil before it is known, and when the microphone is refused, missing or taken by a call.
     private(set) var place: Int?
+    /// The letters to show as recited. Nil together with `place`.
+    private(set) var band: Range<Int>?
     /// Whether the last words were found in the text.
     private(set) var isFollowing = false
     private(set) var isListening = false
@@ -82,6 +84,7 @@ final class VoiceListener {
     /// The person left the last place, and is probably between these letters now.
     func look(in letters: Range<Int>) {
         place = nil
+        band = nil
         leaves = true
         events?.yield(.start(.somewhere(letters)))
     }
@@ -91,13 +94,17 @@ final class VoiceListener {
         guard events != nil else { return }
         if answer.place == nil { leaves = false }
         hasHeard = hasHeard || answer.isFound
-        if hasHeard, !leaves { place = answer.place ?? place }
+        if hasHeard, !leaves, let heard = answer.place {
+            place = heard
+            band = answer.band
+        }
         isFollowing = answer.isFound
         hasLeft = answer.hasLeft
     }
 
     private func end() {
         place = nil
+        band = nil
         isFollowing = false
         isListening = false
         events = nil
