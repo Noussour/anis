@@ -1,9 +1,13 @@
 package io.github.noussour.anis.ui;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.icu.text.MeasureFormat;
+import android.icu.text.SimpleDateFormat;
 import android.icu.util.Measure;
 import android.icu.util.MeasureUnit;
+import android.icu.util.TimeZone;
+import android.icu.util.ULocale;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.TextView;
@@ -23,7 +27,9 @@ import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.Locale;
 
 /** Turns values into words in the language of the interface. */
@@ -176,6 +182,16 @@ public final class Words {
         return context.getString(
                 countdown.isAhead() ? R.string.prayers_in : R.string.prayers_since,
                 duration(countdown.left().abs()));
+    }
+
+    /** The day in the calendar of the phone, which can differ from the local moon by a day. */
+    @SuppressLint("SimpleDateFormat") // It has a language, of a kind that Lint does not know.
+    public String hijri(LocalDate day) {
+        ULocale calendar =
+                ULocale.forLocale(locale()).setKeywordValue("calendar", "islamic-umalqura");
+        SimpleDateFormat format = new SimpleDateFormat("d MMMM y", calendar);
+        format.setTimeZone(TimeZone.GMT_ZONE);
+        return format.format(new Date(day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()));
     }
 
     public String surah(Surah surah) {

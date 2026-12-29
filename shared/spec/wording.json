@@ -336,6 +336,14 @@
       ]
     },
     {
+      "reason": "The next prayer among the notifications is only on Android for now.",
+      "keys": [
+        "next_prayer_title",
+        "next_prayer_why",
+        "next_prayer_name"
+      ]
+    },
+    {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
       "keys": [
         "login_done",

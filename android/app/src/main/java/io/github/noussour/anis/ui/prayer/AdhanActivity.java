@@ -28,7 +28,10 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** How each prayer is announced, with one tap for each choice (FR-062). */
+/**
+ * How each prayer is announced, with one tap for each choice (FR-062), and the next prayer among
+ * the notifications (FR-063).
+ */
 public class AdhanActivity extends NotifyingScreen {
     private final Map<Call, ItemCallBinding> rows = new EnumMap<>(Call.class);
     private ActivityAdhanBinding views;
@@ -59,12 +62,14 @@ public class AdhanActivity extends NotifyingScreen {
         fill(views.battery, R.drawable.ic_clock, R.string.battery_title, R.string.battery_action);
         views.battery.caption.setText(R.string.battery_why);
         views.battery.row.setOnClickListener(view -> explainBattery());
+        views.next.setOnClickListener(view -> turnNext(views.next.isChecked()));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         showChoices(); // The person may come back from the settings of the phone.
+        NextPrayer.refresh(app);
     }
 
     private ItemCallBinding addRow(@DrawableRes int icon, String name, Consumer<CallMode> choose) {
@@ -146,8 +151,10 @@ public class AdhanActivity extends NotifyingScreen {
             }
         }
         show(all, common);
+        boolean next = app.settings().nextPrayerShown();
         boolean allowed = Reminder.isAllowed(this);
-        views.blocked.setVisibility(anyCall && !allowed ? View.VISIBLE : View.GONE);
+        views.next.setChecked(next && allowed);
+        views.blocked.setVisibility((anyCall || next) && !allowed ? View.VISIBLE : View.GONE);
         views.sound.getRoot().setVisibility(anySound ? View.VISIBLE : View.GONE);
         PowerManager power = getSystemService(PowerManager.class);
         boolean mayBeLate = !power.isIgnoringBatteryOptimizations(getPackageName());
@@ -212,6 +219,19 @@ public class AdhanActivity extends NotifyingScreen {
         boolean usual = chosen == null || chosen.equals(Settings.System.DEFAULT_NOTIFICATION_URI);
         app.settings().setCallSound(usual ? "" : chosen.toString());
         showSound();
+    }
+
+    private void turnNext(boolean on) {
+        Runnable change =
+                () -> {
+                    app.settings().setNextPrayerShown(on);
+                    NextPrayer.refresh(app);
+                };
+        if (on) {
+            ifAllowed(change);
+        } else {
+            change.run();
+        }
     }
 
     /** Shown only to a person who asked for the adhan, and never by itself. */

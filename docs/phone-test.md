@@ -34,6 +34,7 @@ Turn on airplane mode first, and leave it on.
 | 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your wilaya | FR-065 | |
 | 18 | Android: set one prayer to sound and the next to vibrate, lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062 | |
 | 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
+| 20 | Android: turn on the next prayer among the notifications, and look at a prayer time | The timer turns red with a plus, then the next prayer comes | FR-063, FR-064 | |
 
 ## Voice, 10 minutes
 

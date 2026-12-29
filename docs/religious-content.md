@@ -104,7 +104,7 @@ The other times agree within one minute with AlAdhan, checked in `shared/tests/t
 - show the later time (three minutes after sunset, rounded up), because breaking the fast early is the worse mistake;
 - show "unverified, follow your local adhan" on the same screen.
 
-The adhan of Anis (FR-062) says "around" with its hour, because of the same doubt. No recording of an adhan is in the app: one would need its licence, and a person who reads religious content to approve it.
+The adhan of Anis (FR-062) says "around" with its hour, because of the same doubt. No recording of an adhan is in the app: one would need its licence, and a person who reads religious content to approve it. The Hijri date comes from the calendar of the phone, Umm al-Qura, and the screen says that it can differ from the moon by a day.
 
 ## Algerian law
 

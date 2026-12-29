@@ -37,6 +37,7 @@ import io.github.noussour.anis.ui.Fold;
 import io.github.noussour.anis.ui.Insets;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.quran.QuranFont;
 import io.github.noussour.anis.ui.voice.VoiceFollower;
 import io.github.noussour.anis.ui.voice.VoiceService;
@@ -406,6 +407,7 @@ public class TarawihActivity extends Screen {
     protected void onPause() {
         super.onPause();
         app.setPraying(false);
+        NextPrayer.refresh(app); // It waited for the end of the prayer.
         if (views != null) {
             views.text.pause();
             if (!isFinishing()) {

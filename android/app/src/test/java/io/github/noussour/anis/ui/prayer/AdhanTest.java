@@ -1,6 +1,7 @@
 package io.github.noussour.anis.ui.prayer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -148,6 +149,38 @@ public class AdhanTest {
         new ReminderReceiver().onReceive(app, new Intent(Intent.ACTION_BOOT_COMPLETED));
         assertEquals(1, alarms.getScheduledAlarms().size());
         assertEquals(0, shadowOf(notifications).size());
+    }
+
+    /** AC-063-1: it stays, makes no sound and counts by itself. */
+    @Test
+    public void theNextPrayerStaysAmongTheNotifications() {
+        app.settings().setNextPrayerShown(true);
+        NextPrayer.refresh(app);
+        Notification shown = shown();
+        assertTrue((shown.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+        assertEquals(
+                NotificationManager.IMPORTANCE_LOW,
+                notifications.getNotificationChannel(shown.getChannelId()).getImportance());
+        View drawn = shown.contentView.apply(app, null);
+        assertNotNull(drawn.findViewById(R.id.left));
+        assertEquals(
+                start(Call.ASR).toEpochMilli(), alarms.peekNextScheduledAlarm().getTriggerAtMs());
+        app.settings().setNextPrayerShown(false);
+        NextPrayer.refresh(app);
+        assertEquals(0, shadowOf(notifications).size());
+        assertNull(alarms.peekNextScheduledAlarm());
+    }
+
+    /** AC-063-3. */
+    @Test
+    public void theNextPrayerWaitsForTheEndOfTarawih() {
+        app.settings().setNextPrayerShown(true);
+        app.setPraying(true);
+        NextPrayer.refresh(app);
+        assertEquals(0, shadowOf(notifications).size());
+        app.setPraying(false);
+        NextPrayer.refresh(app);
+        assertEquals(1, shadowOf(notifications).size());
     }
 
     /** AC-062-1: one tap for all, and sunrise keeps its own choice. */

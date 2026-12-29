@@ -223,6 +223,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-062-6: It comes back after the phone restarts.
 - AC-062-7: The permission is asked when something is turned on. After a refusal, nothing changes and the app says where to allow it.
 
+**FR-063 (Could, Android) Next prayer among the notifications.** Where the person turned it on, a silent notification shall show the city, the Hijri date, the next prayer and its timer.
+- AC-063-1: It stays there and counts without any work of the app.
+- AC-063-2: It changes when a prayer starts, half an hour later, and at midnight.
+- AC-063-3: During tarawih mode it does not appear or change.
+
 **FR-064 (Should, Android) Timer.** The prayer times and home shall count to the next prayer, second by second.
 - AC-064-1: Before the prayer it is green, with a minus sign.
 - AC-064-2: For half an hour after its start it is red, with a plus sign. Then the next prayer comes.
