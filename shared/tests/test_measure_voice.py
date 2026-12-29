@@ -8,6 +8,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "measure_voice.py"
 sys.path.insert(0, str(SCRIPT.parent))
 from measure_voice import BadFile, measure, position, read_labels, read_output  # noqa: E402
+from replay_recordings import parts  # noqa: E402
 
 # Four verses of ten seconds, a stop of twenty seconds, then two more verses.
 PRAYER = [(10, "start 36:0"), (20, "36:1"), (30, "36:2"), (40, "36:3"), (50, "36:4"), (50, "stop"),
@@ -135,6 +136,14 @@ class MeasureVoiceTest(unittest.TestCase):
         failed = subprocess.run(run, capture_output=True, text=True)
         self.assertEqual(failed.returncode, 1)
         self.assertIn("P02", failed.stderr)
+
+    def test_the_passage_is_what_was_marked(self):
+        labels = [(1, "start 55:0"), (9, "55:77"), (9, "stop"), (20, "start 77:0"), (30, "77:2"), (31, "start 77:1"),
+                  (40, "77:3:4"), (40, "stop"), (50, "start 77:3"), (60, "77:5"), (60, "stop")]
+        self.write(labels, [])
+        first, second = position("55:0")[0], position("77:0")[0]
+        found = parts(read_labels(self.folder / "P01.labels.txt"))
+        self.assertEqual(found, [(first + 1, first + 77), (second + 1, second + 5)])
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisUITests ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-light android-screens android-shell \
-        test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset hooks
+        test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset hooks voice-measure
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -94,6 +94,11 @@ voice: ## Download and verify the speech model and library
 voice-check: quran voice ## Follow a recording: make voice-check SOUND=file FIRST=3701 LAST=3783
 	@ffmpeg -v error -i "$(SOUND)" -ac 1 -ar 16000 -f f32le - | \
 		swift run --quiet -c release --package-path ios/AnisCore voice-check shared $(FIRST) $(LAST)
+
+voice-measure: quran voice ## Replay marked recordings and compare: make voice-measure DIR=folder, see docs/voice/measuring.md
+	@swift build --quiet -c release --package-path ios/AnisCore --product voice-check
+	@python3 scripts/replay_recordings.py "$(DIR)"
+	@python3 scripts/measure_voice.py "$(DIR)"
 
 design: ## Turn tokens and SVG files into app resources
 	@python3 scripts/build_design.py

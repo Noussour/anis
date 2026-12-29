@@ -3,8 +3,10 @@
 `scripts/measure_voice.py` compares what the recogniser followed with what the person recited. It needs two small files for each recording, in one folder outside the repository, and neither the sound nor the text of the Quran.
 
 ```bash
-python3 scripts/measure_voice.py ~/anis-recordings/run-1
+make voice-measure DIR=~/anis-recordings/run-1
 ```
+
+This plays each `NAME.wav` through the code of the iPhone app, writes `NAME.output.csv`, then prints the measures. The passage that the app follows is made of the marked verses.
 
 Tests with made-up numbers: `shared/tests/test_measure_voice.py`, in `make test-shared`.
 
@@ -45,7 +47,7 @@ This is what Audacity writes with [File, Export Other, Export Labels](https://ma
 
 ## `NAME.output.csv`, what the voice following answered
 
-**Still to do:** `make voice-check` prints the verse shown on the screen (`seconds,verse,found`), not this file. Before the first measure, decide how a shown verse becomes a finished position, above all for the last verse before a stop.
+`make voice-check` prints it for one recording, and `make voice-measure` writes it for all of them. The position is the last word that is whole behind the band. A verse is finished when at most 2 of its letters are missing, which is the rule of the app, because the last letters are often not heard. So the last verse before a stop needs no special case.
 
 One line for each answer, which stays true until the next one. The time is when the answer was **given**, not when the word was said. Without a position, `sure` is `no`.
 

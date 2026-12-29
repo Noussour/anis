@@ -107,7 +107,7 @@ Rejected earlier: Whisper models, which can [produce text from non-speech audio]
 make voice-check SOUND=recitation.mp3 FIRST=5219 LAST=5249
 ```
 
-It plays a file through the code of the iPhone app and prints the verse shown at each answer. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
+It plays a file through the code of the iPhone app and prints what was finished at each answer, for example `36:5:3` for the third word of verse 5. With `FIRST=1 LAST=6214`, the person is looked for in the whole Quran. In a debug build in the Simulator, the variable `ANIS_SOUND` gives a raw file (32-bit floats, one channel, 16000 per second) in place of the microphone.
 
 ## Results, 24 December 2026
 
