@@ -11,8 +11,10 @@ import android.icu.util.ULocale;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.TextView;
+import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
+import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.domain.Call;
@@ -106,10 +108,19 @@ public final class Words {
         return DateTimeFormatter.ofPattern(pattern, locale()).format(date);
     }
 
+    /** As the person chose, or as the phone writes it. */
     public String time(LocalTime time) {
-        return DateTimeFormatter.ofPattern(
-                        DateFormat.is24HourFormat(context) ? "HH:mm" : "h:mm a", locale())
-                .format(time);
+        return time(time, App.of(context).settings().hours());
+    }
+
+    public String time(LocalTime time, Settings.Hours hours) {
+        boolean whole =
+                switch (hours) {
+                    case TWENTY_FOUR -> true;
+                    case TWELVE -> false;
+                    case SYSTEM -> DateFormat.is24HourFormat(context);
+                };
+        return DateTimeFormatter.ofPattern(whole ? "HH:mm" : "h:mm a", locale()).format(time);
     }
 
     /** First letter of a name, for its badge. */

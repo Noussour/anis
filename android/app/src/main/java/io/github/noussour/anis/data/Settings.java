@@ -28,6 +28,13 @@ public final class Settings {
         SYSTEM
     }
 
+    /** How the hours are written. */
+    public enum Hours {
+        TWENTY_FOUR,
+        TWELVE,
+        SYSTEM
+    }
+
     /** How the text moves in tarawih mode. */
     public enum Advance {
         TAP,
@@ -57,6 +64,14 @@ public final class Settings {
 
     public void setTheme(Theme theme) {
         store.edit().putString("theme", theme.name()).apply();
+    }
+
+    public Hours hours() {
+        return Hours.valueOf(store.getString("hours", Hours.SYSTEM.name()));
+    }
+
+    public void setHours(Hours hours) {
+        store.edit().putString("hours", hours.name()).apply();
     }
 
     /** Size of the mushaf text in the reader, in sp. */

@@ -289,6 +289,10 @@
   ],
   "onlyAndroid": [
     {
+      "reason": "The choice of the hours is only on Android for now.",
+      "keys": ["settings_hours", "hours_24", "hours_12"]
+    },
+    {
       "reason": "The timer of the next prayer is only on Android for now.",
       "keys": [
         "prayers_since"

@@ -262,6 +262,9 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-082-3: Back goes one page back, and turning the phone keeps the page.
 - AC-082-4: The settings open the pages again.
 
+**FR-083 (Should, Android) Hours.** The person shall choose how the hours are written: 24 hours, 12 hours, or as the phone does.
+- AC-083-1: Every hour of the app follows at once, in the notifications too. Without a choice, it is the one of the phone.
+
 ## 9. Quality requirements
 
 | ID | Requirement |
