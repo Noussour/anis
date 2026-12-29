@@ -3,9 +3,11 @@ package io.github.noussour.anis.ui.settings;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
+import com.google.android.material.slider.Slider;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Verse;
@@ -24,6 +26,7 @@ public class SettingsActivity extends Screen {
     private static final LocalTime EXAMPLE = LocalTime.of(18, 30);
 
     private ActivitySettingsBinding views;
+    private boolean isSliding;
 
     private record Example(Verse verse, Typeface font) {}
 
@@ -45,6 +48,7 @@ public class SettingsActivity extends Screen {
         views.language.setOnCheckedChangeListener((group, id) -> chooseLanguage(id));
 
         setUpHours();
+        setUpTextSize();
 
         Fields.slide(
                 views.size,
@@ -53,11 +57,59 @@ public class SettingsActivity extends Screen {
                 app.settings().readingSize(),
                 size -> {
                     app.settings().setReadingSize(size);
-                    views.example.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+                    showReadingSize(size);
                 });
-        views.example.setTextSize(TypedValue.COMPLEX_UNIT_SP, app.settings().readingSize());
+        showReadingSize(app.settings().readingSize());
         views.tour.setOnClickListener(view -> WelcomeActivity.showAgain(this));
         load(() -> new Example(app.quran().verse(1), QuranFont.get(this)), this::show);
+    }
+
+    private void showReadingSize(int size) {
+        views.example.setTextSize(TypedValue.COMPLEX_UNIT_PX, QuranFont.pixels(this, size));
+    }
+
+    /**
+     * The example follows the finger. The screens change when the finger leaves, because a line
+     * that grows would push the slider away.
+     */
+    private void setUpTextSize() {
+        int step = Settings.TEXT_SIZE_STEP;
+        int current = app.settings().textSize();
+        float pixels = views.textExample.getTextSize();
+        views.textSize.setLabelFormatter(value -> new Words(this).percent((int) value * step));
+        Fields.slide(
+                views.textSize,
+                Settings.TEXT_SIZE_MIN / step,
+                Settings.TEXT_SIZE_MAX / step,
+                current / step,
+                value -> {
+                    app.settings().setTextSize(value * step);
+                    views.textExample.setTextSize(
+                            TypedValue.COMPLEX_UNIT_PX, pixels * value * step / current);
+                    if (!isSliding) { // By a keyboard or a screen reader.
+                        applyTextSize(current);
+                    }
+                });
+        views.textSize.addOnSliderTouchListener(
+                new Slider.OnSliderTouchListener() {
+                    @Override
+                    public void onStartTrackingTouch(@NonNull Slider slider) {
+                        isSliding = true;
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(@NonNull Slider slider) {
+                        isSliding = false;
+                        applyTextSize(current);
+                    }
+                });
+    }
+
+    /** The screens below do the same when the person comes back to them. */
+    private void applyTextSize(int current) {
+        if (app.settings().textSize() != current) {
+            views.textSize.post(this::recreate);
+        }
     }
 
     private void show(Example example) {

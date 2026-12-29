@@ -10,6 +10,11 @@ public final class Settings {
     /** Stands for nobody where an account is expected. */
     public static final long GUEST = 0;
 
+    /** Size of the words of the app, in percent of the size of the phone. */
+    public static final int TEXT_SIZE_MIN = 80;
+
+    public static final int TEXT_SIZE_MAX = 160;
+    public static final int TEXT_SIZE_STEP = 10;
     public static final int READING_SIZE_MIN = 20;
     public static final int READING_SIZE_MAX = 48;
     public static final int TARAWIH_SIZE_MIN = 44;
@@ -72,6 +77,15 @@ public final class Settings {
 
     public void setHours(Hours hours) {
         store.edit().putString("hours", hours.name()).apply();
+    }
+
+    /** Size of the words of the app, in percent. The Quran text has a size of its own. */
+    public int textSize() {
+        return store.getInt("textSize", 100);
+    }
+
+    public void setTextSize(int percent) {
+        store.edit().putInt("textSize", percent).apply();
     }
 
     /** Size of the mushaf text in the reader, in sp. */

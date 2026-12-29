@@ -265,6 +265,10 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-083 (Should, Android) Hours.** The person shall choose how the hours are written: 24 hours, 12 hours, or as the phone does.
 - AC-083-1: Every hour of the app follows at once, in the notifications too. Without a choice, it is the one of the phone.
 
+**FR-084 (Should, Android) Size of the app text.** The person shall choose the size of the words of the app, from 80% to 160% of the size of the phone.
+- AC-084-1: Every screen follows, up to twice the normal size, which is what the screens are drawn and tested with. A phone that asks for more keeps what it asks for.
+- AC-084-2: The Quran text does not change with it. It has its own size (FR-042).
+
 ## 9. Quality requirements
 
 | ID | Requirement |

@@ -398,6 +398,10 @@ public class ScreenshotTest extends ScreenDrawing {
     @Test
     public void settings() throws Exception {
         draw("settings", new Intent(app, SettingsActivity.class));
+        draw(
+                "settings_sizes",
+                new Intent(app, SettingsActivity.class),
+                screen -> screen.findViewById(R.id.scroll).scrollTo(0, 100_000));
     }
 
     @Test
