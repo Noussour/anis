@@ -104,9 +104,12 @@ public final class Room {
             Configuration size = resources.getConfiguration();
             boolean rightToLeft = size.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             int window = Math.round(size.screenWidthDp * resources.getDisplayMetrics().density);
+            // The sections are always on the left, which is the side of the list only in English.
             width =
-                    (rightToLeft ? window - upright.right : upright.left)
-                            - resources.getDimensionPixelSize(R.dimen.width_sections);
+                    rightToLeft
+                            ? window - upright.right
+                            : upright.left
+                                    - resources.getDimensionPixelSize(R.dimen.width_sections);
         }
         LinearLayout.LayoutParams column =
                 new LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.MATCH_PARENT);

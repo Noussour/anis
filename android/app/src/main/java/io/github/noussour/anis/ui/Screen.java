@@ -139,6 +139,9 @@ public abstract class Screen extends AppCompatActivity {
     /** Shows the layout of one of the five main screens. */
     protected final void showSection(View content, int section) {
         ScreenSectionsBinding views = ScreenSectionsBinding.inflate(getLayoutInflater());
+        // The sections keep their places in every language. Only the content follows it.
+        views.sectionContent.setLayoutDirection(
+                getResources().getConfiguration().getLayoutDirection());
         views.sectionContent.addView(content);
         setContentView(views.getRoot());
         showScene(content);
