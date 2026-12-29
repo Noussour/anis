@@ -24,6 +24,7 @@ public final class Alarms {
     public static void schedule(App app) {
         Reminder.schedule(app);
         Adhan.schedule(app);
+        NextPrayer.refresh(app);
     }
 
     static PendingIntent intent(App app, String action) {

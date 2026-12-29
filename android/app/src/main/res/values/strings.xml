@@ -264,6 +264,9 @@
     <string name="adhan_channel">الأذان</string>
     <string name="adhan_channel_vibrate">الأذان بالاهتزاز فقط</string>
     <string name="adhan_notification_title">%1$s حوالي %2$s</string>
+    <string name="next_prayer_title">الصلاة القادمة في الإشعارات</string>
+    <string name="next_prayer_why">مع عدّادها والتاريخ الهجري من تقويم الهاتف، وقد يختلف بيوم عن رؤية الهلال</string>
+    <string name="next_prayer_name">%1$s، %2$s</string>
     <string name="battery_title">الأذان في وقته</string>
     <string name="battery_why">قد يؤخّره الهاتف لتوفير البطارية</string>
     <string name="battery_action">ضبط</string>

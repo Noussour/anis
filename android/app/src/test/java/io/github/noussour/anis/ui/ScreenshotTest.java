@@ -6,12 +6,15 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Binder;
 import android.text.Layout;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario.ActivityAction;
@@ -46,6 +49,7 @@ import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.prayer.AdhanActivity;
 import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
+import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
@@ -411,6 +415,7 @@ public class ScreenshotTest extends ScreenDrawing {
         app.settings().setCallMode(Call.FAJR, CallMode.SOUND);
         app.settings().setCallMode(Call.DHUHR, CallMode.VIBRATE);
         app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
+        app.settings().setNextPrayerShown(true);
         draw("adhan", new Intent(app, AdhanActivity.class));
     }
 
@@ -421,6 +426,25 @@ public class ScreenshotTest extends ScreenDrawing {
                 "city_none",
                 new Intent(app, CityActivity.class),
                 screen -> screen.<TextView>findViewById(R.id.search).setText("zzz"));
+    }
+
+    /** FR-063, as Android puts it among the notifications. */
+    @Test
+    public void nextPrayerNotification() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.settings().setNextPrayerShown(true);
+        draw(
+                "notification",
+                new Intent(app, SettingsActivity.class),
+                screen -> {
+                    NextPrayer.refresh(app);
+                    NotificationManager shown = app.getSystemService(NotificationManager.class);
+                    Notification next = shadowOf(shown).getAllNotifications().get(0);
+                    FrameLayout place = new FrameLayout(screen);
+                    place.setPadding(48, 200, 48, 0);
+                    place.addView(next.contentView.apply(screen, place));
+                    screen.setContentView(place);
+                });
     }
 
     @Test

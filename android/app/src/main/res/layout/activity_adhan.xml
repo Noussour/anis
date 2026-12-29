@@ -53,6 +53,21 @@
                 android:id="@+id/battery"
                 layout="@layout/view_second" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/next"
+                style="@style/Widget.Anis.Switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_5"
+                android:text="@string/next_prayer_title"
+                app:drawableStartCompat="@drawable/ic_bell" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_5"
+                android:text="@string/next_prayer_why" />
         </io.github.noussour.anis.ui.Column>
     </ScrollView>
 </LinearLayout>

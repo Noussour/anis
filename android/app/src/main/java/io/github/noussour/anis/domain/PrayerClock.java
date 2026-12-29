@@ -92,6 +92,15 @@ public final class PrayerClock {
         return new Start(prayer, date, times.of(prayer), instant(date, times.of(prayer)));
     }
 
+    /** When the words of the countdown change: another prayer, its start, or another day. */
+    public Instant nextChange(Instant now) {
+        Countdown shown = countdown(now);
+        Instant start = shown.start().instant();
+        Instant change = shown.isAhead() ? start : start.plus(JUST_STARTED);
+        Instant midnight = instant(today(now).plusDays(1), LocalTime.MIDNIGHT);
+        return midnight.isBefore(change) ? midnight : change;
+    }
+
     /**
      * The prayer whose time it is. Null between sunrise and Dhuhr, when only voluntary prayers are
      * left. The night until Fajr belongs to Isha.

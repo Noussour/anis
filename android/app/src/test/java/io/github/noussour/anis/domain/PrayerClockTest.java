@@ -73,6 +73,16 @@ public class PrayerClockTest {
         assertNull(clock.after(at(DAY, 7, 0), start -> false));
     }
 
+    /** AC-063-2. */
+    @Test
+    public void theNotificationChangesWithThePrayerAndTheDay() {
+        Instant isha = DAY.atTime(clock.times(DAY).isha()).toInstant(ZoneOffset.ofHours(1));
+        assertEquals(isha, clock.nextChange(isha.minusSeconds(60)));
+        assertEquals(isha.plusSeconds(30 * 60), clock.nextChange(isha));
+        Instant midnight = DAY.plusDays(1).atStartOfDay().toInstant(ZoneOffset.ofHours(1));
+        assertEquals(midnight, clock.nextChange(isha.plusSeconds(30 * 60)));
+    }
+
     /** FR-058, with the hours of Algiers on 11 February 2027. */
     @Test
     public void knowsWhichPrayerItIs() {

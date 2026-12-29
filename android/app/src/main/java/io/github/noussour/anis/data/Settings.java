@@ -139,6 +139,15 @@ public final class Settings {
         store.edit().putString("callSound", address).apply();
     }
 
+    /** The next prayer stays among the notifications. */
+    public boolean nextPrayerShown() {
+        return store.getBoolean("nextPrayerShown", false);
+    }
+
+    public void setNextPrayerShown(boolean shown) {
+        store.edit().putBoolean("nextPrayerShown", shown).apply();
+    }
+
     /**
      * The verse with the ribbon, where the person stopped reading, 0 when nothing was read. A new
      * account continues where the guest was.

@@ -7,7 +7,7 @@ import io.github.noussour.anis.App;
 
 /**
  * Wakes up for the alarms of the prayers. The system forgets alarms when the phone restarts, so it
- * also wakes up then, and when the clock or the app changes.
+ * also wakes up then, and when the clock, the language or the app changes.
  */
 public class ReminderReceiver extends BroadcastReceiver {
     @Override
@@ -28,10 +28,12 @@ public class ReminderReceiver extends BroadcastReceiver {
                 Adhan.show(app);
                 Adhan.schedule(app);
             }
+            case NextPrayer.ACTION -> NextPrayer.refresh(app);
             case Intent.ACTION_BOOT_COMPLETED,
                     Intent.ACTION_MY_PACKAGE_REPLACED,
                     Intent.ACTION_TIME_CHANGED,
-                    Intent.ACTION_TIMEZONE_CHANGED ->
+                    Intent.ACTION_TIMEZONE_CHANGED,
+                    Intent.ACTION_LOCALE_CHANGED ->
                     Alarms.schedule(app);
             default -> {}
         }
