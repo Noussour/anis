@@ -31,7 +31,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | No gradient, glow, or card around everything. Space and thin lines separate | The usual signs of a generated interface ([list](https://supercharge.design/blog/60-signs-of-ai-slop-in-ui-design), opinion) |
 | Dark by default, with larger and heavier text, and a light theme | Small text on a dark screen is harder to read ([NN/g](https://www.nngroup.com/articles/dark-mode/)) |
 | The moon shows the date, never the progress | It shrinks after night 15, which would look like losing ground |
-| The sky of home follows the prayer: first light at Fajr, a sun from sunrise, a pink line after sunset, the night from Isha. Only home does it, and the other skies stay at night | Home names the prayer of this hour, and the picture says the same. The background of [Apple Weather](https://www.macrumors.com/guide/ios-15-weather-app) changes through the day and the night, and [Simple Salah Times](https://mwm.ai/apps/simple-salah-times/6760982824) has a sky for each prayer. We found no study and no review about it, so this is an opinion |
+| The sky of home follows the prayer: first light at Fajr, a sun from sunrise, a pink line after sunset, the night from Isha. Only home and the first start do it, and the other skies stay at night | Home names the prayer of this hour, and the picture says the same. The background of [Apple Weather](https://www.macrumors.com/guide/ios-15-weather-app) changes through the day and the night, and [Simple Salah Times](https://mwm.ai/apps/simple-salah-times/6760982824) has a sky for each prayer. We found no study and no review about it, so this is an opinion |
 | At Maghrib the sun is not drawn | The time starts when it has set |
 | Before a prayer, everything to choose is in one view, and hints come last | People spend 57% of their viewing time on the first screen of a web page ([NN/g](https://www.nngroup.com/articles/scrolling-and-attention/)). The notice that scholars differ was there, and it must be seen before the start |
 | The slider for the distance touches the text it changes. The window on the text grows only when the finger leaves the slider | Things that are close are seen as belonging together ([NN/g](https://www.nngroup.com/articles/chunking/)). A slider that moves under the finger is hard to hold (opinion) |
@@ -54,6 +54,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | "Use my location" is one button above the list of cities, with what happens to the place under it. The question of the system comes only after the tap | [Apple on privacy](https://developer.apple.com/design/human-interface-guidelines/privacy): ask when the person uses the feature, and say why |
 | Each prayer has three pictures, sound, vibration, muted, and the choice is written under its name. A first row changes all of them | The person sees and changes everything in one view, instead of opening a list for each prayer ([NN/g on recognition](https://www.nngroup.com/articles/recognition-and-recall/)). A widely used prayer app has one list for each (opinion) |
 | Help about the battery is one line of the adhan screen, never a window that opens by itself | [Apple on notifications](https://developer.apple.com/design/human-interface-guidelines/managing-notifications): the settings of notifications belong inside the app. A window at the start interrupts everybody for the few phones that need it (opinion) |
+| The first start has five short pages that can be skipped and opened again from the settings. The sky goes from dawn to night under the finger, and the page of the times shows the real day | [Apple on onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding): fast, fun and optional, easy to find later, and no setup that can wait |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
 **Moon.** The phase comes from [`shared/reference/moon.py`](../shared/reference/moon.py), checked against the phases [published for Algiers](https://www.timeanddate.com/moon/phases/algeria/algiers?year=2027). In North Africa the evening crescent of February is lit from the lower right.
@@ -140,6 +141,7 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | One of a few usual values | `Widget.Anis.Chip` | The lengths in `KhatmaForm` |
 | Surah and verse | `ui/khatma/VersePicker` | `VersePicker` |
 | Timer of a prayer | `ui/prayer/Countdown` | |
+| Pages that follow the finger | `ui/welcome/PagesView` | |
 | Quiet action | `Widget.Anis.Button.Quiet`, `.Text`, `.Danger`, `.Row` | `.buttonStyle(.quiet)`, `.rowStyle()` |
 | Field, list, line | `Widget.Anis.Field`, `.List`, `.Line` | `FormField`, `.plainRowStyle()` |
 | Number badge | `@drawable/bg_star_badge` | `StarBadge` |

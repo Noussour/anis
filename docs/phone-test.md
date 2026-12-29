@@ -35,6 +35,7 @@ Turn on airplane mode first, and leave it on.
 | 18 | Android: set one prayer to sound and the next to vibrate, lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062 | |
 | 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
 | 20 | Android: turn on the next prayer among the notifications, and look at a prayer time | The timer turns red with a plus, then the next prayer comes | FR-063, FR-064 | |
+| 21 | Android: go through the first pages with the finger, in Arabic then in English | The next page comes from the side of the reading, and nothing jumps | FR-082 | |
 
 ## Voice, 10 minutes
 

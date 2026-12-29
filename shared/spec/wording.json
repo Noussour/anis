@@ -344,6 +344,23 @@
       ]
     },
     {
+      "reason": "The pages of the first start are only on Android for now.",
+      "keys": [
+        "welcome_body",
+        "welcome_mushaf_title",
+        "welcome_mushaf_body",
+        "welcome_times_title",
+        "welcome_times_body",
+        "welcome_khatma_title",
+        "welcome_khatma_body",
+        "welcome_group_title",
+        "welcome_group_body",
+        "welcome_next",
+        "welcome_skip",
+        "welcome_again"
+      ]
+    },
+    {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
       "keys": [
         "login_done",

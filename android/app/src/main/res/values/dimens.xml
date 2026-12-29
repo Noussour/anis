@@ -6,6 +6,11 @@
     <dimen name="picture">116dp</dimen>
     <!-- The path of the sun over the times of a day -->
     <dimen name="day_arc">96dp</dimen>
+    <!-- The pages of the first screen, where a low window leaves no room for more than the words -->
+    <dimen name="page_picture">72dp</dimen>
+    <dimen name="page_moon">72dp</dimen>
+    <dimen name="page_arc">40dp</dimen>
+    <dimen name="page_gap">8dp</dimen>
     <!-- Rows of two lines, and of one -->
     <dimen name="size_row_high">52dp</dimen>
     <dimen name="size_row_time">46dp</dimen>

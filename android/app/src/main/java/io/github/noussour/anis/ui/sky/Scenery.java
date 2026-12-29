@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
+import androidx.annotation.ColorInt;
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -19,6 +20,10 @@ final class Scenery {
         if (colour != 0) {
             this.art.setTint(context.getColor(colour));
         }
+    }
+
+    void tint(@ColorInt int colour) {
+        art.setTint(colour);
     }
 
     /** {@code strength} goes from 0 to 1. */

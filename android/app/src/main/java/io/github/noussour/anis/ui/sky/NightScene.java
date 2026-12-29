@@ -9,6 +9,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import androidx.annotation.ColorRes;
+import androidx.core.graphics.ColorUtils;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.Room;
@@ -39,6 +41,10 @@ public final class NightScene extends LinearLayout {
     private Scenery glow;
     private Scenery hills;
     private Scenery lights;
+
+    /** Behind the lights while they go on or off, or null. */
+    private Scenery windows;
+
     private final boolean low;
     private final Rect space =
             new Rect(getPaddingLeft(), getPaddingTop(), getPaddingRight(), getPaddingBottom());
@@ -71,8 +77,49 @@ public final class NightScene extends LinearLayout {
         paint();
     }
 
+    /**
+     * Between two skies, for a movement that the finger leads. {@code part} goes from 0, the first
+     * one, to 1. It paints the layers that {@link #show} created.
+     */
+    public void blend(SkyHour from, SkyHour to, float part) {
+        SkyLook one = SkyLook.of(from);
+        SkyLook two = SkyLook.of(to);
+        if (hasTown) {
+            int shape = mix(one.shape(), two.shape(), part);
+            hills.tint(shape);
+            if (glow == null) {
+                glow = new Scenery(getContext(), R.drawable.art_hills, look.sky());
+            }
+            // A sky without a glow has it in its own colour, where nobody sees it.
+            glow.tint(
+                    mix(
+                            one.glow() == 0 ? one.sky() : one.glow(),
+                            two.glow() == 0 ? two.sky() : two.glow(),
+                            part));
+            if (windows == null) {
+                windows = new Scenery(getContext(), R.drawable.art_town_lights, look.shape());
+                lights = new Scenery(getContext(), R.drawable.art_town_lights, 0);
+            }
+            windows.tint(shape);
+            lights.fade((one.isLit() ? 1 - part : 0) + (two.isLit() ? part : 0));
+        }
+        if (stars != null) {
+            stars.fade(one.stars() + (two.stars() - one.stars()) * part);
+        }
+        if (!isWide) {
+            setBackgroundColor(mix(one.sky(), two.sky(), part));
+        }
+        invalidate();
+    }
+
+    private int mix(@ColorRes int one, @ColorRes int two, float part) {
+        Context context = getContext();
+        return ColorUtils.blendARGB(context.getColor(one), context.getColor(two), part);
+    }
+
     private void paint() {
         Context context = getContext();
+        windows = null;
         if (hasTown) {
             hills = new Scenery(context, R.drawable.art_hills, look.shape());
             glow =
@@ -139,6 +186,9 @@ public final class NightScene extends LinearLayout {
             }
             hills.draw(canvas, room, top - Math.round(height * HILLS_RISE), height);
             town.draw(canvas, room, top, height);
+            if (windows != null) {
+                windows.draw(canvas, room, top, height);
+            }
             lights.draw(canvas, room, top, height);
         }
     }
