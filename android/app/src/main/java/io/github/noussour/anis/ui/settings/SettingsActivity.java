@@ -13,6 +13,7 @@ import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.quran.QuranFont;
+import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 
 /** Choices of this phone, the same for every account. Each one applies at once. */
 public class SettingsActivity extends Screen {
@@ -47,6 +48,7 @@ public class SettingsActivity extends Screen {
                     views.example.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
                 });
         views.example.setTextSize(TypedValue.COMPLEX_UNIT_SP, app.settings().readingSize());
+        views.tour.setOnClickListener(view -> WelcomeActivity.showAgain(this));
         load(() -> new Example(app.quran().verse(1), QuranFont.get(this)), this::show);
     }
 

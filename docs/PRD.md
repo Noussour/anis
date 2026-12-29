@@ -256,6 +256,12 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
 - AC-081-7: The sky follows the prayer of this hour: dawn from Fajr, day from sunrise, dusk from Maghrib, night from Isha. It is a picture: the name of the prayer and the times say the rest.
 
+**FR-082 (Should, Android) First start.** At the first start, five pages shall show what the app does: the text, the mushaf, the times, the khatma and the groups.
+- AC-082-1: The sky goes from dawn to night with the pages. The last one leads to home or to an account.
+- AC-082-2: One tap skips everything. No page asks for a permission.
+- AC-082-3: Back goes one page back, and turning the phone keeps the page.
+- AC-082-4: The settings open the pages again.
+
 ## 9. Quality requirements
 
 | ID | Requirement |

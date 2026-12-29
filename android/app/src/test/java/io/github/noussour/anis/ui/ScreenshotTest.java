@@ -84,9 +84,22 @@ import org.robolectric.annotation.GraphicsMode;
 public class ScreenshotTest extends ScreenDrawing {
     private static final String PHONE = "-w411dp-h891dp-420dpi";
 
+    /** AC-082-1: a day of sky in five pages. */
     @Test
     public void welcome() throws Exception {
-        draw("welcome", new Intent(app, WelcomeActivity.class));
+        Intent welcome = new Intent(app, WelcomeActivity.class);
+        draw("welcome", welcome);
+        for (int page = 2; page <= 5; page++) {
+            int taps = page - 1;
+            draw(
+                    "welcome_" + page,
+                    welcome,
+                    screen -> {
+                        for (int i = 0; i < taps; i++) {
+                            screen.findViewById(R.id.start).performClick();
+                        }
+                    });
+        }
     }
 
     @Test

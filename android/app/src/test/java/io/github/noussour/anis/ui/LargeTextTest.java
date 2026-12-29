@@ -39,6 +39,7 @@ import io.github.noussour.anis.ui.settings.SettingsActivity;
 import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
+import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.Before;
@@ -67,6 +68,22 @@ public class LargeTextTest extends ScreenDrawing {
         draw("quran", new Intent(app, QuranActivity.class));
         draw("prayers", new Intent(app, PrayersActivity.class));
         draw("profile", new Intent(app, ProfileActivity.class));
+    }
+
+    @Test
+    public void welcome() throws Exception {
+        Intent welcome = new Intent(app, WelcomeActivity.class);
+        for (int page = 1; page <= 5; page++) {
+            int taps = page - 1;
+            draw(
+                    "welcome_" + page,
+                    welcome,
+                    screen -> {
+                        for (int i = 0; i < taps; i++) {
+                            screen.findViewById(R.id.start).performClick();
+                        }
+                    });
+        }
     }
 
     @Test

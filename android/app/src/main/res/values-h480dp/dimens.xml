@@ -3,6 +3,10 @@
     <dimen name="moon_large">116dp</dimen>
     <dimen name="picture">200dp</dimen>
     <dimen name="day_arc">170dp</dimen>
+    <dimen name="page_picture">200dp</dimen>
+    <dimen name="page_moon">116dp</dimen>
+    <dimen name="page_arc">120dp</dimen>
+    <dimen name="page_gap">20dp</dimen>
     <dimen name="size_row_high">64dp</dimen>
     <dimen name="size_row_time">56dp</dimen>
     <dimen name="space_submit">24dp</dimen>

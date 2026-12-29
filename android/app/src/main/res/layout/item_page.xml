@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One page of the first screen: a picture, a title and one sentence. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/page_picture">
+
+        <io.github.noussour.anis.ui.sky.MoonView
+            android:id="@+id/moon"
+            android:layout_width="@dimen/page_moon"
+            android:layout_height="@dimen/page_moon"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/art"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/page_picture"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            tools:src="@drawable/art_mushaf" />
+
+        <LinearLayout
+            android:id="@+id/day"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <io.github.noussour.anis.ui.sky.DayArc
+                android:id="@+id/arc"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/page_arc" />
+
+            <TextView
+                android:id="@+id/prayer"
+                style="@style/Widget.Anis.Text.Sky"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="@string/next_prayer_name" />
+
+            <TextView
+                android:id="@+id/left"
+                style="@style/Widget.Anis.Text.Countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:background="@drawable/bg_countdown"
+                tools:text="−0:47:13" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/Widget.Anis.Text.Sky.Display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/page_gap"
+        android:accessibilityHeading="true"
+        tools:targetApi="28"
+        tools:text="@string/welcome_title" />
+
+    <TextView
+        android:id="@+id/body"
+        style="@style/Widget.Anis.Text.Sky"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        tools:text="@string/welcome_body" />
+</LinearLayout>
