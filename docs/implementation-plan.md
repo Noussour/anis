@@ -38,6 +38,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A23 Large text.** QR-004: every main screen drawn with text at 200%, in both languages. `LargeTextTest` fails when a word is cut
 - [x] **A24 No school of law.** FR-003: removed from the forms and the code of Android
 - [x] **A25 Sections as pictures.** AC-080-1: no words, and the same places in both languages. Drawn on a computer, not yet seen on a phone
+- [x] **A26 Timer.** FR-064: green before a prayer, red after its start. Drawn on a computer, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)

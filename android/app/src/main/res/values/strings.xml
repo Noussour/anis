@@ -250,6 +250,7 @@
     <string name="prayer_maghrib">المغرب</string>
     <string name="prayer_isha">العشاء</string>
     <string name="prayers_in">بعد %1$s</string>
+    <string name="prayers_since">بدأت منذ %1$s</string>
     <string name="prayers_unverified">مواقيت تقريبية، اتّبع أذان مسجدك</string>
     <string name="duration_hours">%1$d س %2$d د</string>
     <string name="duration_minutes">%1$d د</string>

@@ -27,6 +27,8 @@ PAIRS = [
     ("text-muted", ("background", "surface", "surface-tint"), TEXT),
     ("primary", ("background", "surface"), TEXT),
     ("accent-text", ("background", "surface"), TEXT),
+    ("ahead", ("background", "surface"), TEXT),
+    ("elapsed", ("background", "surface"), TEXT),
     ("danger", ("background", "surface"), TEXT),
     ("on-primary", ("primary",), TEXT),
     ("on-accent", ("accent",), TEXT),
@@ -90,6 +92,8 @@ class Tokens:
             test("sky", self.always, "on-sky", back, 7.0)
             test("sky", self.always, "sky-accent", back, CONTROL)
         test("sky", self.always, "on-sky-accent", "sky-accent", 7.0)
+        for front in ("sky-ahead", "sky-elapsed"):
+            test("sky", self.always, front, "sky-ground", 7.0)
         if failures:
             sys.exit("contrast too low:\n  " + "\n  ".join(failures))
 

@@ -245,6 +245,7 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="prayers_in">In %1$s</string>
+    <string name="prayers_since">Started %1$s ago</string>
     <string name="prayers_unverified">Estimated times, follow your local adhan</string>
     <string name="duration_hours">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>

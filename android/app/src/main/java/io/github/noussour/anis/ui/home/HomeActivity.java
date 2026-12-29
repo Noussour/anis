@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -31,6 +32,7 @@ import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
+import io.github.noussour.anis.ui.prayer.Countdown;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
 import io.github.noussour.anis.ui.prayer.PrayerRows;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
@@ -49,6 +51,7 @@ import java.util.stream.Collectors;
  */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
+    private Countdown countdown;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
@@ -70,6 +73,7 @@ public class HomeActivity extends Screen {
         views = ActivityHomeBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), R.id.section_home);
         darkenStatusBar();
+        countdown = new Countdown(app, this::showHour);
         LargeText.stack(views.nextPrayer);
         LargeText.pair(views.tools);
         views.tonight.setVisibility(View.INVISIBLE);
@@ -85,6 +89,7 @@ public class HomeActivity extends Screen {
     protected void onFold(@Nullable Rect fold) {
         super.onFold(fold);
         showTimes();
+        showNextPrayer(); // The timer is in one of the two.
     }
 
     /** The whole day where there is room for it, or only the next prayer. */
@@ -101,12 +106,23 @@ public class HomeActivity extends Screen {
     @Override
     protected void onResume() {
         super.onResume();
+        countdown.start();
+        load(this::read, this::show);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        countdown.stop();
+    }
+
+    /** The sky and the next prayer. Again when another prayer starts. */
+    private void showHour() {
         views.moon.show(Moon.ofEvening(app.now().toLocalDate()));
         SkyHour hour = SkyHour.of(Reminder.clock(app).current(app.instant()));
         views.moon.show(hour);
         views.panes.showSky(hour);
         showNextPrayer();
-        load(this::read, this::show);
     }
 
     private State read() throws Exception {
@@ -134,12 +150,15 @@ public class HomeActivity extends Screen {
     private void showNextPrayer() {
         Words words = new Words(this);
         PrayerClock clock = Reminder.clock(app);
-        PrayerClock.Next next = clock.next(app.instant());
-        PrayerRows.show(views.times, clock.times(clock.today(app.instant())), next.prayer());
-        views.nextIcon.setImageResource(PrayerIcon.of(next.prayer()));
-        views.nextName.setText(words.prayer(next.prayer()));
-        views.nextTime.setText(words.time(next.time()));
-        views.nextLeft.setText(words.duration(next.left()));
+        PrayerClock.Start start = clock.countdown(app.instant()).start();
+        TextView left =
+                PrayerRows.show(
+                        views.times, clock.times(clock.today(app.instant())), start.prayer());
+        left.setVisibility(View.VISIBLE);
+        views.nextIcon.setImageResource(PrayerIcon.of(start.prayer()));
+        views.nextName.setText(words.prayer(start.prayer()));
+        views.nextTime.setText(words.time(start.time()));
+        countdown.into(views.times.getVisibility() == View.VISIBLE ? left : views.nextLeft, false);
     }
 
     private void show(State state) {

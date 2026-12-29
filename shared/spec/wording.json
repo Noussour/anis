@@ -289,6 +289,12 @@
   ],
   "onlyAndroid": [
     {
+      "reason": "The timer of the next prayer is only on Android for now.",
+      "keys": [
+        "prayers_since"
+      ]
+    },
+    {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
       "keys": [
         "login_done",
