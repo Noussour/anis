@@ -90,14 +90,12 @@ public final class VoiceFollower {
         }
         waiting = 0;
         // In silence, the model can write words that nobody said.
-        String heard = "";
+        Transcript.Heard heard = Transcript.Heard.NOTHING;
         double now = pieces * Pause.PIECE_MILLIS / 1000.0;
         if (pause.isVoice()) {
             Written written = recognizer.write(sound);
             double start = now - sound.length / (double) RATE;
-            // The first window is not cut, so its first letters are right.
-            boolean whole = sound.length < WINDOW;
-            heard = transcript.add(written.parts(), written.times(), start, whole, now);
+            heard = transcript.add(written.parts(), written.times(), start, now);
         }
         synchronized (this) {
             if (forgets) {

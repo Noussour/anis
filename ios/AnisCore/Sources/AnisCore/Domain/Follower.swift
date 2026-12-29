@@ -59,10 +59,7 @@ public struct Passage: Sendable {
     /// Where the part after this one starts, or nil for the last one.
     fileprivate func next(after part: Int) -> Int? { part + 1 < parts.count ? start(ofPart: part + 1) : nil }
 
-    /// The places in these letters where a word starts, counted from the first one.
-    fileprivate func starts(in letters: Range<Int>) -> [Int] {
-        (letters.lowerBound...letters.upperBound).filter { isWord[$0] }.map { $0 - letters.lowerBound }
-    }
+    fileprivate func isStart(_ place: Int) -> Bool { isWord[place] }
 
     /// The end of what was heard, or the middle, because the end can be a few letters too far.
     fileprivate func isCommon(_ end: Int, _ count: Int) -> Bool {
@@ -72,27 +69,116 @@ public struct Passage: Sendable {
     }
 }
 
+/// How well the letters fit each place around the last one, when a person can stop anywhere and go on from another place,
+/// for example to say a verse again. The same rules as in shared/reference/follower.py, which explains the numbers:
+/// hundredths of a letter.
+private struct Paths: Sendable {
+    private static let most = 1000
+    private static let fits = 100
+    private static let other = 200
+    private static let gap = 150
+    private static let held = 20
+    private static let inside = 100
+    private static let away = 300
+    private static let near = 400
+
+    /// The first place, and how well the path to each place fits.
+    let first: Int
+    private(set) var fits: [Int]
+    /// Where the path to each place began.
+    private(set) var begins: [Int]
+    /// Where each path was when the guess began, or -1 when it began in the guess. Empty for the letters that count.
+    private(set) var reached: [Int] = []
+    private var letter: Unicode.Scalar?
+
+    init(_ places: ClosedRange<Int>) {
+        first = places.lowerBound
+        fits = [Int](repeating: 0, count: places.count)
+        begins = Array(places)
+    }
+
+    /// The same paths, to go on with letters that do not count yet.
+    var guess: Paths {
+        var copy = self
+        copy.reached = Array(first..<first + fits.count)
+        return copy
+    }
+
+    /// The same paths between two other places.
+    func between(_ places: ClosedRange<Int>) -> Paths {
+        var moved = Paths(places)
+        moved.letter = letter
+        for place in places where fits.indices.contains(place - first) {
+            moved.fits[place - places.lowerBound] = fits[place - first]
+            moved.begins[place - places.lowerBound] = begins[place - first]
+        }
+        return moved
+    }
+
+    mutating func hear(_ heard: Unicode.Scalar, in passage: Passage, near position: Int) {
+        let isGuess = !reached.isEmpty
+        var nextFits = [0]
+        var nextBegins = [first]
+        var nextReached = isGuess ? [-1] : []
+        nextFits.reserveCapacity(fits.count)
+        nextBegins.reserveCapacity(fits.count)
+        nextReached.reserveCapacity(reached.count)
+        let isHeld = heard == letter
+        letter = heard
+        for index in 0..<fits.count - 1 {
+            let place = first + index
+            var (fit, begin, at) = (fits[index], begins[index], isGuess ? reached[index] : -1)
+            let start =
+                (passage.isStart(place) ? 0 : -Self.inside) - (abs(place - position) >= Self.near ? Self.away : 0)
+            if start > fit { (fit, begin, at) = (start, place, -1) }
+            let isRight = passage.letters[place] == heard
+            fit += isRight ? Self.fits : -Self.other
+            let more = fits[index + 1] - (isHeld && isRight ? Self.held : Self.gap)
+            if more > fit { (fit, begin, at) = (more, begins[index + 1], isGuess ? reached[index + 1] : -1) }
+            let less = nextFits[index] - Self.gap
+            if less > fit { (fit, begin, at) = (less, nextBegins[index], isGuess ? nextReached[index] : -1) }
+            if fit <= 0 { (fit, begin, at) = (0, place + 1, -1) }
+            nextFits.append(min(fit, Self.most))
+            nextBegins.append(begin)
+            if isGuess { nextReached.append(at) }
+        }
+        (fits, begins, reached) = (nextFits, nextBegins, nextReached)
+    }
+
+    /// The voice paused: a new start is as probable as going on.
+    mutating func rest() { fits = fits.map { $0 / 2 } }
+
+    /// The person was found at this place, after letters that began at `begin`.
+    mutating func find(_ place: Int, from begin: Int, fit: Int) {
+        fits[place - first] = fit
+        begins[place - first] = begin
+    }
+}
+
 /// Finds where a person is in a known passage, from the letters a speech model hears. The same rules as in
 /// shared/reference/follower.py, which explains the numbers. It never corrects or judges.
 public struct Follower: Sendable {
-    private static let back = 250
     private static let ahead = 250
-    private static let shortest = 10
     private static let longest = 64
     private static let mostErrors = 0.3
-    private static let distanceCost = 0.01
-    private static let againWord = 2
-    private static let again = 5
-    private static let far = 25
-    private static let behind = 2
     private static let farLetters = 24
-    private static let fewErrors = 0.1
-    private static let sureErrors = 0.25
-    private static let sureClear = 1.0
-    private static let sureLetters = 6
-    private static let sureSeconds = 0.4
-    private static let unsureSeconds = 1.5
     private static let agree = -6...30
+    private static let distance = 300
+    private static let alive = 300
+    private static let known = 400
+    private static let sure = 800
+    private static let clearPath = 200
+    private static let sameEnds = 3
+    private static let stepBack = 2
+    private static let stepAhead = 30
+    private static let few = 3
+    private static let enough = 3
+    private static let missedLetters = 6
+    private static let long = 20
+    private static let quietAnswers = 3
+    private static let frame = 1500
+    private static let shift = 500
+    private static let kept = 8.0
     private static let skipped = 4
     private static let nearly = 2
     private static let wait = 3.5
@@ -112,37 +198,59 @@ public struct Follower: Sendable {
     private var first: Int?
     /// The verse being recited, from 0, or the number of verses when everything is finished.
     public private(set) var verse = 0
-    private var last = 0
-    private var agreed = 0
-    /// When the answers began to agree.
-    private var agreedFrom = 0.0
     private var since: Double?
     private var lastFar = 0
+    /// When the answers of a search began to agree.
     private var farFrom: Double?
     private var span: Range<Int>?
     /// The part whose opening was heard.
     private var opened: Int?
     private var heardOpening: Double?
     private var openingFrom: Double?
+    /// The letters of the last 8 seconds that count, with the time of the answer.
+    private var recent: [(letter: Unicode.Scalar, time: Double)] = []
+    private var paths: Paths
+    /// The place in the middle of the paths.
+    private var middle = 0
+    /// Where a path begins that is not near the last place, and how many answers say it.
+    private var elsewhere: Int?
+    private var times = 0
+    /// Letters since the person was last followed.
+    private var missed = 0
+    /// Answers without a voice until now.
+    private var quiet = 0
 
-    public init(_ passage: Passage) { self.passage = passage }
+    public init(_ passage: Passage) {
+        self.passage = passage
+        paths = Paths(Self.frame(around: 0..<0, in: passage))
+    }
+
+    private static func frame(around letters: Range<Int>, in passage: Passage) -> ClosedRange<Int> {
+        max(0, letters.lowerBound - frame)...min(passage.count, letters.upperBound + frame)
+    }
 
     /// The person moved the text by hand.
     public mutating func move(to position: Int) {
         self.position = position
         first = nil
         verse = passage.verse(at: position)
-        last = position
-        agreed = 0
         farFrom = nil
         since = nil
         span = nil
+        recent = []
+        elsewhere = nil
+        times = 0
+        missed = 0
+        quiet = 0
+        middle = position
+        paths = Paths(Self.frame(around: position..<position, in: passage))
     }
 
     /// The person starts anywhere, probably between these letters. Nothing is known until the place is found.
     public mutating func look(in letters: Range<Int>) {
         move(to: letters.lowerBound)
         span = letters.lowerBound..<letters.upperBound + Self.ahead
+        paths = Paths(Self.frame(around: letters, in: passage))
     }
 
     public var isLooking: Bool { span != nil }
@@ -166,7 +274,7 @@ public struct Follower: Sendable {
     }
 
     /// The letters from `from` to this place were heard.
-    fileprivate mutating func arrive(at place: Int, from start: Int) {
+    private mutating func arrive(at place: Int, from start: Int) {
         if let first, start <= position + Self.skipped, place >= first {
             self.first = min(start, first)
         } else {
@@ -175,14 +283,28 @@ public struct Follower: Sendable {
         position = place
     }
 
+    /// The last `count` letters were heard before this place.
+    fileprivate mutating func go(to place: Int, after count: Int) {
+        move(to: place)
+        let begin = max(0, place - count)
+        arrive(at: place, from: begin)
+        paths.find(place, from: begin, fit: Self.sure)
+    }
+
     /// Letters heard without a gap until the position.
     fileprivate var heard: Int { position - (first ?? position) }
 
-    /// `heard` is what the model wrote for the last 8 seconds, and `now` is in seconds. Returns whether it was found.
+    /// `heard` holds the letters since the last answer, and nothing in silence. `now` is in seconds. Returns whether the
+    /// person was found.
     @discardableResult
-    public mutating func hear(_ heard: [Unicode.Scalar], isPause: Bool, now: Double) -> Bool {
-        let found = locate(heard, now)
-        listenForOpening(heard, found: found, now: now)
+    public mutating func hear(_ heard: Transcript.Heard, isPause: Bool, now: Double) -> Bool {
+        recent = recent.filter { now - $0.time < Self.kept } + heard.said.map { ($0, now) }
+        let text = heard.isNothing ? [] : (recent.map(\.letter) + heard.guess).suffix(Self.longest)[...]
+        quiet = isPause || heard.isNothing ? quiet + 1 : 0
+        if quiet == Self.quietAnswers { paths.rest() }
+        var found = isNear(heard)
+        if found { farFrom = nil } else { found = passage.isSearched && search(text, now) }
+        listenForOpening(text, found: found, now: now)
         let reached = passage.verse(at: position + Self.nearly)
         var sure = passage.verse(at: position - Self.nearly - 1)
         if reached > max(sure, verse) {
@@ -200,8 +322,7 @@ public struct Follower: Sendable {
     }
 
     /// Heard once more, the opening says that the next part begins, even when the end of the last one was not heard.
-    private mutating func listenForOpening(_ all: [Unicode.Scalar], found: Bool, now: Double) {
-        let heard = all.suffix(Self.longest)
+    private mutating func listenForOpening(_ heard: ArraySlice<Unicode.Scalar>, found: Bool, now: Double) {
         guard !found, !passage.opening.isEmpty, heard.count >= Self.farLetters,
             let cost = Self.costs(heard, passage.opening).min(),
             Double(cost) / Double(heard.count) <= Self.openingErrors
@@ -227,98 +348,64 @@ public struct Follower: Sendable {
         opened = part
     }
 
-    private mutating func locate(_ all: [Unicode.Scalar], _ now: Double) -> Bool {
-        // The window cuts the first letter.
-        let heard = (all.count > Self.shortest + 1 ? all.dropFirst() : all[...]).suffix(Self.longest)
-        guard heard.count >= Self.shortest else {
-            agreed = 0
-            farFrom = nil
+    private mutating func isNear(_ heard: Transcript.Heard) -> Bool {
+        if abs(position - middle) > Self.shift {
+            middle = position
+            paths = paths.between(Self.frame(around: position..<position, in: passage))
+        }
+        for letter in heard.said { paths.hear(letter, in: passage, near: position) }
+        if heard.isNothing { return false }
+        missed += heard.said.count
+        var all = paths.guess
+        for letter in heard.guess { all.hear(letter, in: passage, near: position) }
+        let places = all.fits.indices.filter { all.fits[$0] >= Self.alive }
+        let scores = all.fits.indices.map { all.fits[$0] - min(Self.distance, abs(all.first + $0 - position)) }
+        guard var best = places.first else {
+            elsewhere = nil
             return false
         }
-        if span == nil, isNear(heard, now) {
-            farFrom = nil
+        for index in places where scores[index] > scores[best] { best = index }
+        let (end, begin, reached) = (all.first + best, all.begins[best], all.reached[best])
+        if goesOn(to: end, from: begin, fit: all.fits[best]) {
+            elsewhere = nil
+            missed = 0
+            if reached > max(begin, position - Self.stepBack - 1) { arrive(at: reached, from: begin) }
             return true
         }
-        agreed = 0
-        return passage.isSearched && search(heard, now)
-    }
-
-    private mutating func isNear(_ heard: ArraySlice<Unicode.Scalar>, _ now: Double) -> Bool {
-        let near = max(0, position - Self.back)..<min(passage.count, position + Self.ahead)
-        let (costs, begins) = Self.paths(heard, passage.letters[near], starts: passage.starts(in: near))
-        let scores = costs.indices.map {
-            Double(costs[$0]) + Self.distanceCost * Double(abs(near.lowerBound + $0 - position))
+        let other = places.lazy.filter { all.begins[$0] != begin && abs($0 - best) > Self.sameEnds }
+            .map { scores[$0] }.max()
+        // Two surahs can share some words, so other words before them ask for more.
+        let isLost = missed + heard.guess.count - (end - begin) > Self.missedLetters
+        guard all.fits[best] >= Self.sure, !isLost || end - begin >= Self.long,
+            scores[best] - (other ?? 0) >= Self.clearPath,
+            !passage.isCommon(end, end - begin)
+        else {
+            elsewhere = nil
+            return false
         }
-        var best = 0
-        for index in scores.indices where scores[index] < scores[best] { best = index }
-        let end = near.lowerBound + best
-        let errors = Double(costs[best]) / Double(heard.count)
-        let isShort = position - Self.behind <= end && end <= position + Self.far
-        guard errors <= Self.mostErrors, isShort || !passage.isCommon(end, heard.count) else { return false }
-        if agreed == 0 || !Self.agree.contains(end - last) {
-            agreed = 0
-            agreedFrom = now
-        }
-        agreed += 1
-        last = end
-        let moves: Bool
-        if isShort {
-            moves = agreed > 1 || errors <= Self.fewErrors
-        } else {
-            let said = best - begins[best]
-            let around = max(6, min(Self.agree.upperBound, said / 2))
-            let other = scores.indices.lazy.filter { abs($0 - best) > around }.map { scores[$0] }.min()
-            let isSure =
-                errors <= Self.sureErrors && said >= Self.sureLetters
-                && (other ?? Double(heard.count)) - scores[best] >= Self.sureClear
-            moves =
-                agreed > 1 && now - agreedFrom >= (isSure ? Self.sureSeconds : Self.unsureSeconds)
-                && (isSure || heard.count >= Self.farLetters)
-        }
-        if moves { arrive(at: end, from: near.lowerBound + begins[best]) }
+        times = elsewhere == begin ? times + 1 : 1
+        elsewhere = begin
+        guard reached >= begin + Self.few || times >= Self.enough else { return false }
+        (span, first, elsewhere, since) = (nil, nil, nil, nil)
+        missed = 0
+        arrive(at: max(reached, begin + 1), from: begin)
+        verse = passage.verse(at: position - 1)
         return true
     }
 
-    /// Fewest wrong letters for each place where what was heard can end, for a person who can also stop anywhere and go
-    /// on from another place, for example to say some words again. That costs a little, and less at one of `starts`.
-    /// `begins` is where the text that was said last, without going elsewhere, begins.
-    private static func paths(
-        _ heard: ArraySlice<Unicode.Scalar>, _ text: ArraySlice<Unicode.Scalar>, starts: [Int]
-    ) -> (costs: [Int], begins: [Int]) {
-        let text = Array(text)
-        var cost = [Int](repeating: 0, count: text.count + 1)
-        var begin = Array(cost.indices)
-        var after = cost
-        var first = begin
-        for (row, letter) in heard.enumerated() {
-            if row > 0, let fewest = cost.min() {
-                for place in cost.indices where cost[place] > fewest + again {
-                    cost[place] = fewest + again
-                    begin[place] = place
-                }
-                for place in starts where cost[place] > fewest + againWord {
-                    cost[place] = fewest + againWord
-                    begin[place] = place
-                }
-            }
-            after[0] = cost[0] + 1
-            first[0] = begin[0]
-            for place in text.indices {
-                let other = cost[place] + (letter == text[place] ? 0 : 1)
-                let more = cost[place + 1] + 1
-                let less = after[place] + 1
-                after[place + 1] = min(other, more, less)
-                first[place + 1] =
-                    other <= min(more, less) ? begin[place] : more <= less ? begin[place + 1] : first[place]
-            }
-            swap(&cost, &after)
-            swap(&begin, &first)
-        }
-        return (cost, begin)
+    /// Whether this path goes on from the last place, or starts there when nothing was heard yet.
+    private func goesOn(to end: Int, from begin: Int, fit: Int) -> Bool {
+        span == nil && position - Self.stepBack <= end && end <= position + Self.stepAhead
+            && begin <= position + Self.skipped
+            && (first != nil || begin >= position - Self.stepBack && fit >= Self.known)
     }
 
     /// Looks in the whole passage. A place must be much better than every other one, and more so when it is far.
     private mutating func search(_ heard: ArraySlice<Unicode.Scalar>, _ now: Double) -> Bool {
+        guard heard.count >= Self.searchLetters else {
+            farFrom = nil
+            return false
+        }
         let count = Double(heard.count)
         let near = span ?? position - Self.around..<position + Self.around
         let costs = Self.costs(heard, passage.letters[...])
@@ -338,9 +425,8 @@ public struct Follower: Sendable {
         let from = farFrom.flatMap { Self.agree.contains(end - lastFar) ? $0 : nil } ?? now
         farFrom = from
         lastFar = end
-        guard now - from >= Self.searchSeconds, heard.count >= Self.searchLetters else { return false }
-        move(to: end)
-        arrive(at: end, from: max(0, end - heard.count))
+        guard now - from >= Self.searchSeconds else { return false }
+        go(to: end, after: heard.count)
         return true
     }
 
@@ -409,7 +495,7 @@ public struct PrayerFollower: Sendable {
     public mutating func look(in letters: Range<Int>) { chosen.look(in: letters) }
 
     @discardableResult
-    public mutating func hear(_ heard: [Unicode.Scalar], isPause: Bool, now: Double) -> Bool {
+    public mutating func hear(_ heard: Transcript.Heard, isPause: Bool, now: Double) -> Bool {
         if hasLeft { return whole?.hear(heard, isPause: isPause, now: now) == true }
         if chosen.hear(heard, isPause: isPause, now: now) {
             expect()
@@ -417,8 +503,7 @@ public struct PrayerFollower: Sendable {
         }
         guard whole?.hear(heard, isPause: isPause, now: now) == true, let place = whole?.position else { return false }
         if let here = placeInChosen(place) {
-            chosen.move(to: here)
-            chosen.arrive(at: here, from: max(0, here - (whole?.heard ?? 0)))
+            chosen.go(to: here, after: whole?.heard ?? 0)
             expect()
         } else {
             hasLeft = true
@@ -478,28 +563,106 @@ public enum Letters {
     }
 }
 
-/// The letters of the last 8 seconds, from windows of sound that are shorter, so that an answer needs less work. Each
-/// window writes its own letters again, because the last ones change when more is heard. The older ones stay.
+/// Follows each letter from one window of sound to the next, and says which ones were really said. The model writes a
+/// verse that it knows before its end is said, with the last letters pressed together at the end of the sound. When more
+/// is heard, those letters move, and the ones that were said stay. The same rules as in shared/reference/follower.py.
+/// Times are in hundredths of a second.
 public struct Transcript: Sendable {
-    private static let kept = 8.0
-    /// At the start of a window, the letters are often wrong. Never a multiple of 0.02.
-    private static let edge = 0.81
+    /// How long a letter must hold still to count, and how much it may move meanwhile.
+    private static let settled = 40
+    private static let still = 10
+    /// How much a letter can move between two windows and be the same one.
+    private static let same = 45
+    private static let cut = 4
 
-    private var letters: [(letter: Unicode.Scalar, time: Double)] = []
+    /// The letters of one window. Nothing in silence.
+    public struct Heard: Equatable, Sendable {
+        /// The letters that count from now on.
+        public let said: [Unicode.Scalar]
+        /// The ones after them, that perhaps nobody said yet.
+        public let guess: [Unicode.Scalar]
+
+        public init(said: [Unicode.Scalar] = [], guess: [Unicode.Scalar] = []) {
+            self.said = said
+            self.guess = guess
+        }
+
+        fileprivate var isNothing: Bool { said.isEmpty && guess.isEmpty }
+    }
+
+    private struct Letter: Sendable {
+        let letter: Unicode.Scalar
+        let time: Int
+        /// Where it began to hold still, and since when.
+        var place: Int
+        var since: Int
+        var counts = false
+    }
+
+    private var written: [Letter] = []
+    /// The time of the last letter that counts.
+    private var end = -cut - 1
 
     public init() {}
 
-    /// Returns all the letters that are kept. `written` holds what the model wrote, with its time in the window. The
-    /// window starts at `start`. When it `isWhole`, nothing was said before it, so its first letters are not cut.
-    public mutating func add(
-        _ written: [(text: String, time: Double)], start: Double, isWhole: Bool, now: Double
-    ) -> [Unicode.Scalar] {
-        let edge = isWhole ? start : start + Self.edge
-        letters = letters.filter { $0.time > now - Self.kept && $0.time < edge }
-        for (text, time) in written where start + time >= edge {
-            letters += Letters.of(text).map { ($0, start + time) }
+    /// `written` holds what the model wrote, with its time in the window. The window starts at `start`.
+    public mutating func add(_ written: [(text: String, time: Double)], start: Double, now: Double) -> Heard {
+        let answer = Self.hundredths(now)
+        var letters = written.flatMap { text, seconds in
+            let time = Self.hundredths(start) + Self.hundredths(seconds)
+            return Letters.of(text).map { Letter(letter: $0, time: time, place: time, since: answer) }
         }
-        return letters.map(\.letter)
+        let last = Self.join(self.written, &letters)
+        if let last { end = max(end, letters[last].time) }
+        var (said, guess) = ([Unicode.Scalar](), [Unicode.Scalar]())
+        for index in letters.indices where index > last ?? -1 {
+            let letter = letters[index]
+            if last == nil, letter.time <= end + Self.cut { continue }
+            guess.append(letter.letter)
+            if answer - letter.since >= Self.settled {
+                letters[index].counts = true
+                end = letter.time
+                // The ones before it were said too.
+                said += guess
+                guess = []
+            }
+        }
+        self.written = letters
+        return Heard(said: said, guess: guess)
+    }
+
+    private static func hundredths(_ seconds: Double) -> Int { Int((100 * seconds).rounded()) }
+
+    /// Finds the letters that are the same in two windows: in the same order, and as near as possible. Returns the last
+    /// new one that counts already.
+    private static func join(_ old: [Letter], _ letters: inout [Letter]) -> Int? {
+        var best = [[Int]](repeating: [Int](repeating: 0, count: letters.count + 1), count: old.count + 1)
+        for i in old.indices.reversed() {
+            for j in letters.indices.reversed() {
+                let apart = abs(old[i].time - letters[j].time)
+                let isSame = old[i].letter == letters[j].letter && apart <= same
+                best[i][j] = max(best[i + 1][j], best[i][j + 1], isSame ? best[i + 1][j + 1] + 100 - apart : 0)
+            }
+        }
+        var last: Int?
+        var (i, j) = (0, 0)
+        while i < old.count, j < letters.count {
+            if best[i][j] == best[i + 1][j] {
+                i += 1
+            } else if best[i][j] == best[i][j + 1] {
+                j += 1
+            } else {
+                if abs(letters[j].time - old[i].place) <= still {
+                    letters[j].place = old[i].place
+                    letters[j].since = old[i].since
+                }
+                letters[j].counts = old[i].counts
+                if letters[j].counts { last = j }
+                i += 1
+                j += 1
+            }
+        }
+        return last
     }
 }
 

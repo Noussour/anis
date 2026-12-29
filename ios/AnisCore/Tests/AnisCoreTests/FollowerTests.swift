@@ -6,7 +6,7 @@ import Testing
 struct FollowerTests {
     struct Fixture: Decodable {
         struct Step: Decodable {
-            let heard: String
+            let said, guess: String
             let pause: Bool
             let now: Double
             let move: Int?
@@ -29,7 +29,7 @@ struct FollowerTests {
         }
         struct Prayer: Decodable {
             struct Step: Decodable {
-                let heard: String
+                let said, guess: String
                 let pause: Bool
                 let now: Double
                 let move: Int?
@@ -64,9 +64,8 @@ struct FollowerTests {
                 }
             }
             let start, now: Double
-            let whole: Bool
             let written: [Part]
-            let text: String
+            let said, guess: String
         }
         struct Spelling: Decodable {
             let input, output, words: String
@@ -91,6 +90,10 @@ struct FollowerTests {
 
     init() throws { fixture = try Shared.fixture("follower") }
 
+    private func heard(_ said: String, _ guess: String) -> Transcript.Heard {
+        Transcript.Heard(said: Array(said.unicodeScalars), guess: Array(guess.unicodeScalars))
+    }
+
     @Test(arguments: 0..<9) func followsLikeTheReference(_ index: Int) {
         let example = fixture.cases[index]
         var follower = Follower(
@@ -100,7 +103,7 @@ struct FollowerTests {
         for step in example.steps {
             if let place = step.move { follower.move(to: place) }
             if let look = step.look { follower.look(in: look[0]..<look[1]) }
-            let found = follower.hear(Array(step.heard.unicodeScalars), isPause: step.pause, now: step.now)
+            let found = follower.hear(heard(step.said, step.guess), isPause: step.pause, now: step.now)
             #expect(found == step.found, "at \(step.now)")
             #expect(follower.position == step.position, "at \(step.now)")
             #expect(follower.verse == step.verse, "at \(step.now)")
@@ -122,7 +125,7 @@ struct FollowerTests {
             whole: whole, starts: parts.map { whole.start(of: $0.lowerBound) })
         for step in example.steps {
             if let place = step.move { follower.move(to: place) }
-            let found = follower.hear(Array(step.heard.unicodeScalars), isPause: step.pause, now: step.now)
+            let found = follower.hear(heard(step.said, step.guess), isPause: step.pause, now: step.now)
             #expect(found == step.found, "at \(step.now)")
             #expect(follower.hasLeft == step.left, "at \(step.now)")
             #expect(follower.position == step.position, "at \(step.now)")
@@ -139,13 +142,13 @@ struct FollowerTests {
         }
     }
 
-    /// FR-054: short windows of sound make one text.
-    @Test func joinsTheLettersOfTheWindows() {
+    /// FR-054: the end of a verse that nobody said yet does not count.
+    @Test func countsOnlyTheLettersThatHoldStill() {
         var transcript = Transcript()
         for window in fixture.windows {
-            let text = transcript.add(
-                window.written.map { ($0.text, $0.time) }, start: window.start, isWhole: window.whole, now: window.now)
-            #expect(String(String.UnicodeScalarView(text)) == window.text, "at \(window.now)")
+            let letters = transcript.add(
+                window.written.map { ($0.text, $0.time) }, start: window.start, now: window.now)
+            #expect(letters == heard(window.said, window.guess), "at \(window.now)")
         }
     }
 

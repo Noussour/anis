@@ -60,27 +60,39 @@ def follower():
     def word(length):
         return "".join(alphabet[int(dice.random() * len(alphabet))] for _ in range(length))
 
+    def listen(sound, rate, answers):
+        """What `Transcript` gives for each answer. A letter counts half a second after it was said. The letters after it
+        are a guess, and the model also guesses a few that nobody said. 6% of the letters are wrong."""
+        written = [c and (alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c) for c in sound]
+        counted = 0
+        for step in range(1, answers * len(sound) // rate):
+            until = step * rate // answers
+            if not any(sound[max(0, until - 3 * rate // 2):until]):
+                yield step, until, "", ""  # Silence
+                continue
+            settled = max(counted, until - rate // 2)
+            guess = [c for c in written[settled:until] if c] + [c for c in sound[until:until + int(dice.random() * 6)] if c]
+            yield step, until, "".join(c for c in written[counted:settled] if c), "".join(guess)
+            counted = settled
+
     def follow(verses, said, common=(), searches=False, moves=None, looks=None, opening="", parts=(0,), rate=4, answers=2):
         """`said` holds texts, and numbers for seconds of silence. `moves` and `looks` are by step and by the text said."""
         passage = Follower(verses, common, searches, opening, parts)
-        sound, starts = [], []  # Letter by letter: (letter or None for silence, whether it is a pause)
+        sound, starts = [], []  # Letter by letter, and None for silence
         for part in said:
             starts.append(answers * len(sound) // rate + 1)
-            sound += [(None, True)] * int(part * rate) if isinstance(part, (int, float)) else [(c, False) for c in part]
+            sound += [None] * int(part * rate) if isinstance(part, (int, float)) else list(part)
         looks = {starts[part]: span for part, span in (looks or {}).items()}
         steps = []
-        for step in range(1, answers * len(sound) // rate):
-            until = step * rate // answers  # Letters and answers in a second
-            window = [c for c, _ in sound[max(0, until - 7 * rate):until] if c]
-            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-            case = {"heard": heard, "pause": sound[until - 1][1], "now": step / answers}
+        for step, until, counts, guess in listen(sound, rate, answers):
+            case = {"said": counts, "guess": guess, "pause": sound[until - 1] is None, "now": step / answers}
             if step in (moves or {}):
                 case["move"] = passage.start(moves[step])
                 passage.move(case["move"])
             if step in looks:
                 case["look"] = [passage.start(verse) for verse in looks[step]]
                 passage.look(*case["look"])
-            case["found"] = passage.hear(heard, case["pause"], case["now"])
+            case["found"] = passage.hear(counts, guess, case["pause"], case["now"])
             case |= {"position": passage.position, "verse": passage.verse, "place": passage.place,
                      "band": passage.band, "looking": passage.is_looking}
             steps.append(case)
@@ -135,15 +147,12 @@ def follower():
         for part in [opening, 1, *first, 2, word(12), 8, opening, 1, *second, 3]:
             sound += [None] * (part * 4) if isinstance(part, int) else list(part)
         steps = []
-        for step in range(1, len(sound) // 2):
-            until = 2 * step
-            window = [c for c in sound[max(0, until - 28):until] if c]
-            heard = "".join(alphabet[int(dice.random() * len(alphabet))] if dice.random() < 0.06 else c for c in window)
-            case = {"heard": heard, "pause": sound[until - 1] is None, "now": step / 2}
+        for step, until, counts, guess in listen(sound, 4, 2):
+            case = {"said": counts, "guess": guess, "pause": sound[until - 1] is None, "now": step / 2}
             if step in (moves or {}):
                 case["move"] = moves[step]
                 follower.move(moves[step])
-            case |= {"found": follower.hear(heard, case["pause"], case["now"]), "left": follower.has_left,
+            case |= {"found": follower.hear(counts, guess, case["pause"], case["now"]), "left": follower.has_left,
                      "position": follower.current.position, "place": follower.current.place,
                      "band": follower.current.band}
             steps.append(case)
@@ -162,15 +171,25 @@ def follower():
         pause.add(level)
         levels.append([level, pause.is_pause, pause.is_voice])
     spelled = " ".join(chr(c) for c in range(0x0621, 0x06D4) if chr(c).isalpha() or 0x064B <= c <= 0x0670)
-    # Windows of 4 seconds. The last letters of each one change, and so do the first ones.
-    transcript, windows, tokens = Transcript(), [], [(word(1), 0.2 * i + 0.03) for i in range(70)]
-    for step in range(1, 24):
-        now = 0.6 * step
-        start = max(0, round(now - 4, 1))
-        heard = [[c if start == 0 or time > start + 0.4 else word(1), round(time - start, 2)] for c, time in tokens
-                 if start <= time < now - 0.2] + [[" ", round(now - start - 0.2, 2)], [word(1) + "\u064e", round(now - start - 0.1, 2)]]
-        windows.append({"start": start, "whole": start == 0, "now": round(now, 1), "written": heard,
-                        "text": transcript.add(heard, start, start == 0, round(now, 1))})
+    # Windows of 4 seconds. The model writes the rest of the verse before it is said, pressed at the end of the sound, and
+    # what was cut, pressed at the start. A letter is held from 5 to 7 seconds, and one is heard wrong for a moment.
+    verse = word(60)
+    times = [0.12 + 0.16 * i + (2 if i > 30 else 0) for i in range(60)]
+    transcript, windows, all_said = Transcript(), [], ""
+    for step in range(1, 66):
+        now, start = round(0.2 * step, 1), max(0, round(0.2 * step - 4, 1))
+        inside = [i for i in range(60) if start <= times[i] < now - 0.1]
+        before = [i for i in range(max(0, inside[0] - 3), inside[0])] if inside else []
+        after = [i for i in range(60) if times[i] >= now - 0.1][:step % 5 + 2]
+        heard = [[verse[i], round(0.04 * k, 2)] for k, i in enumerate(before)]
+        heard += [["\u0628" if step == 20 and i == inside[-4] else verse[i], round(times[i] - start, 2)] for i in inside]
+        heard += [[" ", round(now - start - 0.3, 2)]]
+        heard += [[verse[i] + "\u064e", round(now - start - 0.04 * (len(after) - k), 2)] for k, i in enumerate(after)]
+        said, guess = transcript.add(heard, start, now)
+        windows.append({"start": start, "now": now, "written": heard, "said": said, "guess": guess})
+        all_said += said
+        assert len(all_said) <= sum(time < now for time in times) + 1  # Never what was not said yet
+    assert verse in [all_said[:i] + all_said[i + 1:] for i in range(61)]  # Every letter once, and the wrong one
     # Words, a sign before one of them, and the number of a verse after another one.
     text = " ".join([word(3), word(5), "\u06de", word(2), word(4), "\u0661\u0662", word(6)])
     bands = [{"start": start, "band": band, "lit": lit(text, start, band)} for start, band in [

@@ -110,13 +110,11 @@ public final class Listener {
         guard waiting >= 2, !isLate else { return nil }
         waiting = 0
         // In silence, the model can write words that nobody said.
-        var heard: [Unicode.Scalar] = []
+        var heard = Transcript.Heard()
         let now = Double(pieces) * Pause.pieceLength
         if pause.isVoice {
-            // The first window is not cut, so its first letters are right.
             heard = transcript.add(
-                recognizer.write(sound), start: now - Double(sound.count) / Double(Self.rate),
-                isWhole: sound.count < Self.window, now: now)
+                recognizer.write(sound), start: now - Double(sound.count) / Double(Self.rate), now: now)
         }
         let isFound = follower.hear(heard, isPause: pause.isPause, now: now)
         return Answer(place: follower.place, band: follower.band, isFound: isFound, hasLeft: follower.hasLeft)
