@@ -17,13 +17,14 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import com.k2fsa.sherpa.onnx.OfflineRecognizer;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
+import com.k2fsa.sherpa.onnx.OfflineRecognizerResult;
 import com.k2fsa.sherpa.onnx.OfflineStream;
 import io.github.noussour.anis.domain.PrayerFollower;
 import java.util.function.Consumer;
 
 /**
  * Follows the voice while a screen with the text is bound to it (FR-043 and FR-054). The model runs
- * on the phone, and the sound stays in memory for 7 seconds: nothing is written or sent. The work
+ * on the phone, and the sound stays in memory for 4 seconds: nothing is written or sent. The work
  * runs on its own thread, because a service runs on the main one.
  */
 public class VoiceService extends Service {
@@ -134,7 +135,8 @@ public class VoiceService extends Service {
             try {
                 stream.acceptWaveform(sound, VoiceFollower.RATE);
                 model.decode(stream);
-                return model.getResult(stream).getText();
+                OfflineRecognizerResult result = model.getResult(stream);
+                return new VoiceFollower.Written(result.getTokens(), result.getTimestamps());
             } finally {
                 stream.release();
             }

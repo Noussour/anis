@@ -204,7 +204,7 @@ struct ReaderView: View {
             let common = app.index.saidBeforeReciting.map { $0 - 1 }
             passage = try? await app.read { quran in
                 Passage(
-                    verses: try quran.quran.verses(from: 0, to: count).map { Letters.of($0.text) },
+                    verses: try quran.quran.verses(from: 0, to: count).map { Letters.words($0.text) },
                     common: Set(common), isSearched: true)
             }
         }

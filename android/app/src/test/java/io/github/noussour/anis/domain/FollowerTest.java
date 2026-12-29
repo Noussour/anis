@@ -34,7 +34,7 @@ public class FollowerTest {
         List<String> verses = new ArrayList<>();
         JSONArray texts = example.getJSONArray("verses");
         for (int i = 0; i < texts.length(); i++) {
-            verses.add(Letters.of(texts.getString(i)));
+            verses.add(Letters.words(texts.getString(i)));
         }
         Set<Integer> common = new HashSet<>(numbers(example.getJSONArray("common")));
         Follower follower =
@@ -75,7 +75,7 @@ public class FollowerTest {
             List<String> verses = new ArrayList<>();
             JSONArray texts = example.getJSONArray("whole");
             for (int j = 0; j < texts.length(); j++) {
-                verses.add(Letters.of(texts.getString(j)));
+                verses.add(Letters.words(texts.getString(j)));
             }
             Passage whole =
                     new Passage(verses, new HashSet<>(numbers(example.getJSONArray("common"))));
@@ -129,6 +129,31 @@ public class FollowerTest {
         }
     }
 
+    /** FR-054: short windows of sound make one text. */
+    @Test
+    public void joinsTheLettersOfTheWindows() throws Exception {
+        Transcript transcript = new Transcript();
+        JSONArray windows = fixture.getJSONArray("windows");
+        for (int i = 0; i < windows.length(); i++) {
+            JSONObject window = windows.getJSONObject(i);
+            JSONArray written = window.getJSONArray("written");
+            String[] parts = new String[written.length()];
+            float[] times = new float[parts.length];
+            for (int j = 0; j < parts.length; j++) {
+                parts[j] = written.getJSONArray(j).getString(0);
+                times[j] = (float) written.getJSONArray(j).getDouble(1);
+            }
+            String text =
+                    transcript.add(
+                            parts,
+                            times,
+                            window.getDouble("start"),
+                            window.getBoolean("whole"),
+                            window.getDouble("now"));
+            assertEquals("window " + i, window.getString("text"), text);
+        }
+    }
+
     private static List<Integer> numbers(JSONArray array) throws Exception {
         List<Integer> numbers = new ArrayList<>();
         for (int i = 0; i < array.length(); i++) {
@@ -157,5 +182,7 @@ public class FollowerTest {
     public void foldsTheLetters() throws Exception {
         JSONObject letters = fixture.getJSONObject("letters");
         assertEquals(letters.getString("output"), Letters.of(letters.getString("input")));
+        String spaced = " " + letters.getString("input") + "  \u0661 ";
+        assertEquals(letters.getString("words"), Letters.words(spaced));
     }
 }

@@ -6,32 +6,33 @@ package io.github.noussour.anis.domain;
  * judges.
  */
 public final class Follower {
-    private static final int BACK = 120;
+    private static final int BACK = 250;
     private static final int AHEAD = 250;
     private static final int SHORTEST = 10;
     private static final int LONGEST = 64;
     private static final double MOST_ERRORS = 0.3;
-    private static final double DISTANCE_COST = 0.001;
+    private static final double DISTANCE_COST = 0.01;
     private static final int FAR = 25;
-    private static final int BEHIND = 20;
+    private static final int BEHIND = 2;
     private static final int FAR_LETTERS = 24;
-    private static final int CONFIRM = 2;
-    private static final int CONFIRM_FAR = 4;
+    private static final double FEW_ERRORS = 0.1;
+    private static final double SURE_ERRORS = 0.25;
+    private static final double SURE_CLEAR = 1;
+    private static final int SURE_LETTERS = 6;
+    private static final double SURE_SECONDS = 0.4;
+    private static final double UNSURE_SECONDS = 1.5;
     private static final int AGREE_BACK = 6;
     private static final int AGREE_AHEAD = 30;
-    private static final int JOINED = 10;
     private static final int SKIPPED = 4;
-    private static final double SURE_ERRORS = 0.25;
-    private static final double SURE_CLEAR = 0.1;
     private static final int NEARLY = 2;
     private static final double WAIT = 3.5;
     private static final int SEARCH_LETTERS = 16;
-    private static final int CONFIRM_SEARCH = 3;
+    private static final double SEARCH_SECONDS = 1;
     private static final double CLEAR = 0.15;
     private static final double ELSEWHERE = 0.15;
     private static final int AROUND = 1500;
     private static final double OPENING_ERRORS = 0.25;
-    private static final int CONFIRM_OPENING = 4;
+    private static final double OPENING_SECONDS = 1.5;
     private static final double OPENING_GAP = 20;
 
     private final Passage passage;
@@ -43,8 +44,13 @@ public final class Follower {
     private int verse;
     private int last;
     private int agreed;
+
+    /** When the answers began to agree. The other ones are -1 when they do not. */
+    private double agreedFrom;
+
+    private double farFrom = -1;
+    private double openingFrom = -1;
     private int lastFar;
-    private int agreedFar;
     private double since = -1;
 
     /** Where the page ends while the place of the person is not known, or 0. */
@@ -54,7 +60,6 @@ public final class Follower {
     private int opened = -1;
 
     private double heardOpening = Double.NEGATIVE_INFINITY;
-    private int agreedOpening;
 
     public Follower(Passage passage) {
         this.passage = passage;
@@ -77,7 +82,7 @@ public final class Follower {
         verse = passage.verseAt(place);
         last = place;
         agreed = 0;
-        agreedFar = 0;
+        farFrom = -1;
         since = -1;
         lookUntil = 0;
     }
@@ -120,10 +125,10 @@ public final class Follower {
         return new Band(from, place == end - 1 ? end : Math.max(place, from + 1));
     }
 
-    /** The last {@code count} letters before this place were heard. */
-    void arrive(int place, int count) {
-        int start = Math.max(0, place - count);
-        first = first < 0 || start > position + SKIPPED ? start : Math.min(first, start);
+    /** The letters from {@code from} to this place were heard. */
+    void arrive(int place, int from) {
+        boolean goesOn = first >= 0 && from <= position + SKIPPED && place >= first;
+        first = goesOn ? Math.min(from, first) : from;
         position = place;
     }
 
@@ -133,11 +138,11 @@ public final class Follower {
     }
 
     /**
-     * {@code heard} is what the model wrote for the last 7 seconds, and {@code now} is in seconds.
+     * {@code heard} is what the model wrote for the last 8 seconds, and {@code now} is in seconds.
      * Returns whether it was found.
      */
     public boolean hear(String heard, boolean isPause, double now) {
-        boolean found = locate(heard);
+        boolean found = locate(heard, now);
         listenForOpening(heard, found, now);
         int reached = passage.verseAt(position + NEARLY);
         int sure = passage.verseAt(position - NEARLY - 1);
@@ -166,11 +171,11 @@ public final class Follower {
                 || passage.opening.isEmpty()
                 || heard.length() < FAR_LETTERS
                 || fewest(heard, passage.opening) / (double) heard.length() > OPENING_ERRORS) {
-            agreedOpening = 0;
+            openingFrom = -1;
             return;
         }
-        agreedOpening++;
-        if (agreedOpening < CONFIRM_OPENING) {
+        openingFrom = openingFrom < 0 ? now : openingFrom;
+        if (now - openingFrom < OPENING_SECONDS) {
             return;
         }
         boolean isNew = now - heardOpening >= OPENING_GAP;
@@ -199,72 +204,81 @@ public final class Follower {
         return fewest;
     }
 
-    private boolean locate(String all) {
+    private boolean locate(String all, double now) {
         // The window cuts the first letter.
-        int first = all.length() > SHORTEST + 1 ? 1 : 0;
-        String heard = all.substring(Math.max(first, all.length() - LONGEST));
+        int cut = all.length() > SHORTEST + 1 ? 1 : 0;
+        String heard = all.substring(Math.max(cut, all.length() - LONGEST));
         if (heard.length() < SHORTEST) {
             agreed = 0;
-            agreedFar = 0;
+            farFrom = -1;
             return false;
         }
-        if (!isLooking() && isNear(heard)) {
-            agreedFar = 0;
+        if (!isLooking() && isNear(heard, now)) {
+            farFrom = -1;
             return true;
         }
         agreed = 0;
-        return passage.isSearched() && search(heard);
+        return passage.isSearched() && search(heard, now);
     }
 
-    private boolean isNear(String heard) {
-        double count = heard.length();
-        int first = Math.max(0, position - BACK);
+    private boolean isNear(String heard, double now) {
+        int from = Math.max(0, position - BACK);
         int until = Math.min(passage.length(), position + AHEAD);
-        int[] costs = costs(heard, passage.letters, first, until);
+        Paths paths = Paths.of(heard, passage.letters, from, until, passage.starts(from, until));
+        double[] scores = new double[paths.costs().length];
         int best = 0;
-        double bestScore = Double.MAX_VALUE;
-        for (int i = 0; i < costs.length; i++) {
-            double score = costs[i] / count + DISTANCE_COST * Math.abs(first + i - position);
-            if (score < bestScore) {
-                best = i;
-                bestScore = score;
-            }
+        for (int i = 0; i < scores.length; i++) {
+            scores[i] = paths.costs()[i] + DISTANCE_COST * Math.abs(from + i - position);
+            best = scores[i] < scores[best] ? i : best;
         }
-        int end = first + best;
-        boolean far = end > position + FAR || end < position - BEHIND;
-        if (costs[best] / count > MOST_ERRORS || far && passage.isCommon(end, heard.length())) {
+        int end = from + best;
+        double errors = paths.costs()[best] / (double) heard.length();
+        boolean small = end >= position - BEHIND && end <= position + FAR;
+        if (errors > MOST_ERRORS || !small && passage.isCommon(end, heard.length())) {
             return false;
         }
-        agreed = agreed > 0 && agrees(end, last) ? agreed + 1 : 1;
+        if (agreed == 0 || !agrees(end, last)) {
+            agreed = 0;
+            agreedFrom = now;
+        }
+        agreed++;
         last = end;
-        boolean sure = goesOn(end, heard.length()) && isClear(costs, best, heard.length());
-        if (agreed >= (far && !sure ? CONFIRM_FAR : CONFIRM)
-                && (!far || heard.length() >= FAR_LETTERS)) {
-            arrive(end, heard.length());
+        int said = best - paths.begins()[best];
+        boolean moves;
+        if (small) {
+            moves = agreed > 1 || errors <= FEW_ERRORS;
+        } else {
+            boolean sure =
+                    errors <= SURE_ERRORS
+                            && said >= SURE_LETTERS
+                            && other(scores, best, said, heard.length()) - scores[best]
+                                    >= SURE_CLEAR;
+            moves =
+                    agreed > 1
+                            && now - agreedFrom >= (sure ? SURE_SECONDS : UNSURE_SECONDS)
+                            && (sure || heard.length() >= FAR_LETTERS);
+        }
+        if (moves) {
+            arrive(end, from + paths.begins()[best]);
         }
         return true;
     }
 
-    /** After words that were not understood, a person who simply went on is far too. */
-    private boolean goesOn(int end, int count) {
-        return position < end && end <= position + count + JOINED;
-    }
-
-    /** Few errors, and every other place is worse. */
-    private static boolean isClear(int[] costs, int best, int count) {
-        int other = count;
-        for (int i = 0; i < costs.length; i++) {
-            other = Math.abs(i - best) > AGREE_AHEAD ? Math.min(other, costs[i]) : other;
+    /** The best score that is not of the same place. */
+    private static double other(double[] scores, int best, int said, int count) {
+        int around = Math.max(6, Math.min(AGREE_AHEAD, said / 2));
+        double other = Double.MAX_VALUE;
+        for (int i = 0; i < scores.length; i++) {
+            other = Math.abs(i - best) > around ? Math.min(other, scores[i]) : other;
         }
-        return costs[best] / (double) count <= SURE_ERRORS
-                && (other - costs[best]) / (double) count >= SURE_CLEAR;
+        return other == Double.MAX_VALUE ? count : other;
     }
 
     /**
      * Looks in the whole passage. A place must be much better than every other one, and more so
      * when it is far.
      */
-    private boolean search(String heard) {
+    private boolean search(String heard, double now) {
         double count = heard.length();
         int from = isLooking() ? position : position - AROUND;
         int until = isLooking() ? lookUntil : position + AROUND;
@@ -282,16 +296,16 @@ public final class Follower {
         if (costs[end] / count > MOST_ERRORS
                 || other - scores[end] < CLEAR
                 || passage.isCommon(end, heard.length())) {
-            agreedFar = 0;
+            farFrom = -1;
             return false;
         }
-        agreedFar = agreedFar > 0 && agrees(end, lastFar) ? agreedFar + 1 : 1;
+        farFrom = farFrom < 0 || !agrees(end, lastFar) ? now : farFrom;
         lastFar = end;
-        if (agreedFar < CONFIRM_SEARCH || heard.length() < SEARCH_LETTERS) {
+        if (now - farFrom < SEARCH_SECONDS || heard.length() < SEARCH_LETTERS) {
             return false;
         }
         move(end);
-        arrive(end, heard.length());
+        arrive(end, Math.max(0, end - heard.length()));
         return true;
     }
 

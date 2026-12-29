@@ -1,13 +1,13 @@
 package io.github.noussour.anis.ui.voice;
 
 import io.github.noussour.anis.domain.Band;
-import io.github.noussour.anis.domain.Letters;
 import io.github.noussour.anis.domain.Pause;
 import io.github.noussour.anis.domain.PrayerFollower;
+import io.github.noussour.anis.domain.Transcript;
 
 /**
- * Follows a voice in a known passage. It keeps the last 7 seconds of sound in memory and forgets
- * the rest. One thread uses it, except {@link #move} and {@link #look}.
+ * Follows a voice in a known passage. It keeps the last 4 seconds of sound in memory, and the
+ * letters of the last 8. One thread uses it, except {@link #move} and {@link #look}.
  */
 public final class VoiceFollower {
     /** Samples per second of the sound it expects, in one channel. */
@@ -16,12 +16,17 @@ public final class VoiceFollower {
     /** Samples in one piece. */
     static final int PIECE = RATE * Pause.PIECE_MILLIS / 1000;
 
-    private static final int WINDOW = 70 * PIECE;
-    private static final int PIECES_PER_ANSWER = 5;
+    private static final int WINDOW = 40 * PIECE;
+    private static final int PIECES_PER_ANSWER = 2;
+
+    /**
+     * What the model wrote, and when each part was said, in seconds from the start of the sound.
+     */
+    record Written(String[] parts, float[] times) {}
 
     /** Writes the letters of some sound. */
     interface Recognizer {
-        String write(float[] sound);
+        Written write(float[] sound);
     }
 
     /**
@@ -35,6 +40,7 @@ public final class VoiceFollower {
 
     private final PrayerFollower follower;
     private final Pause pause = new Pause();
+    private Transcript transcript = new Transcript();
     private float[] sound = new float[0];
     private int pieces;
     private int waiting;
@@ -44,8 +50,9 @@ public final class VoiceFollower {
         this.follower = follower;
     }
 
-    /** The person moved the text by hand. */
+    /** The person moved the text by hand. What was said before does not count. */
     synchronized void move(int place) {
+        forgets = true;
         follower.move(place);
     }
 
@@ -59,13 +66,16 @@ public final class VoiceFollower {
     }
 
     /**
-     * Adds one piece of sound. There is an answer after each half second and null in between. When
+     * Adds one piece of sound. There is an answer after each 0.2 seconds and null in between. When
      * the piece is late, no answer is made: a slow phone never falls behind the voice.
      */
     Answer add(Recognizer recognizer, float[] piece, boolean late) {
         synchronized (this) {
-            sound = forgets ? new float[0] : sound;
-            forgets = false;
+            if (forgets) {
+                sound = new float[0];
+                transcript = new Transcript();
+                forgets = false;
+            }
         }
         int kept = Math.min(sound.length, WINDOW - piece.length);
         float[] next = new float[kept + piece.length];
@@ -80,12 +90,19 @@ public final class VoiceFollower {
         }
         waiting = 0;
         // In silence, the model can write words that nobody said.
-        String heard = pause.isVoice() ? Letters.of(recognizer.write(sound)) : "";
+        String heard = "";
+        double now = pieces * Pause.PIECE_MILLIS / 1000.0;
+        if (pause.isVoice()) {
+            Written written = recognizer.write(sound);
+            double start = now - sound.length / (double) RATE;
+            // The first window is not cut, so its first letters are right.
+            boolean whole = sound.length < WINDOW;
+            heard = transcript.add(written.parts(), written.times(), start, whole, now);
+        }
         synchronized (this) {
             if (forgets) {
                 return null; // The person moved while the model was working.
             }
-            double now = pieces * Pause.PIECE_MILLIS / 1000.0;
             boolean found = follower.hear(heard, pause.isPause(), now);
             int place = follower.isLooking() ? -1 : follower.place();
             return new Answer(place, follower.band(), found, follower.hasLeft());

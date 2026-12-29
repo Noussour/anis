@@ -96,7 +96,7 @@ public final class PrayerFollower {
             left = true;
         } else {
             chosen.move(here);
-            chosen.arrive(here, whole.heard());
+            chosen.arrive(here, Math.max(0, here - whole.heard()));
             expect();
         }
         return true;
