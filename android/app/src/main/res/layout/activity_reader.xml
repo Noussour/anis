@@ -13,36 +13,43 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:menu="@menu/reader"
-        app:title="@string/reader_title" />
+        app:title="@string/reader_title">
 
-    <!-- Where the text is. Each one opens the choice of another place. -->
-    <LinearLayout
-        android:id="@+id/place"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_5"
-        android:visibility="invisible">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/surah"
-            style="@style/Widget.Anis.Button.Quiet"
-            android:layout_width="0dp"
+        <!-- Where the text is. A touch on the surah or on the page opens the choice of another. -->
+        <LinearLayout
+            android:id="@+id/place"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:icon="@drawable/ic_open_list"
-            app:iconGravity="textEnd" />
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/page"
-            style="@style/Widget.Anis.Button.Quiet"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/space_3"
-            app:icon="@drawable/ic_open_list"
-            app:iconGravity="textEnd" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/surah"
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="@dimen/size_touch"
+                android:paddingTop="@dimen/space_2"
+                android:paddingStart="0dp"
+                android:paddingEnd="@dimen/space_3" />
+
+            <TextView
+                android:id="@+id/page"
+                style="@style/Widget.Anis.Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:minWidth="@dimen/size_touch"
+                android:paddingStart="0dp"
+                android:paddingEnd="@dimen/space_3"
+                android:paddingBottom="@dimen/space_2" />
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <FrameLayout
         android:layout_width="match_parent"

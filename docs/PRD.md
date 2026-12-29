@@ -159,7 +159,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-040 (Must, both) Read.** The app shall show the Warsh text with the Complex's own font, and open any surah, page or verse.
 - AC-040-1: If the text's digest does not match, the app shows an explanation and no Quran text.
-- AC-040-2: On Android, the name of the surah and the page stand above the text. A tap on one opens the list of surahs, a tap on the other the choice of a page.
+- AC-040-2: On Android, the name of the surah and the page are the title of the reader. A tap on one opens the list of surahs, a tap on the other the choice of a page.
 
 **FR-041 (Must, both) Keep the place.** The app shall keep one ribbon, like the one of a paper mushaf, at the verse where the person stopped reading, show it in the margin of the page, and offer on home to continue from it.
 - AC-041-1: The person can touch any verse and put the ribbon there.

@@ -4,6 +4,9 @@ import android.graphics.Typeface;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AbsListView;
+import androidx.annotation.StringRes;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
@@ -16,7 +19,6 @@ import io.github.noussour.anis.databinding.DialogPageBinding;
 import io.github.noussour.anis.databinding.DialogSizeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.ui.Fields;
-import io.github.noussour.anis.ui.LargeText;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.khatma.VersePicker;
@@ -60,10 +62,20 @@ final class ReaderPane {
             }
             return true;
         });
-        LargeText.stack(views.place);
         views.surah.setOnClickListener(view -> chooseSurah());
         views.page.setOnClickListener(view -> choosePage());
+        name(views.surah, R.string.night_surah);
+        name(views.page, R.string.reader_page);
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
+    }
+
+    /** What a touch does, for a screen reader. */
+    private static void name(View view, @StringRes int action) {
+        ViewCompat.replaceAccessibilityAction(
+                view,
+                AccessibilityActionCompat.ACTION_CLICK,
+                view.getContext().getString(action),
+                null);
     }
 
     /** Called each time that the ribbon has another place. */
@@ -158,6 +170,7 @@ final class ReaderPane {
         if (surah.number() != shownSurah) {
             shownSurah = surah.number();
             views.surah.setText(new Words(screen).surah(surah));
+            views.toolbar.setTitle(null);
             views.place.setVisibility(View.VISIBLE);
         }
         if (page != shownPage) {
@@ -197,17 +210,10 @@ final class ReaderPane {
 
     /** The list opens at the surah that is on the screen. */
     private void chooseSurah() {
-        Words words = new Words(screen);
-        String[] names = new String[index.surahs().size()];
-        for (Surah surah : index.surahs()) {
-            names[surah.number() - 1] =
-                    screen.getString(
-                            R.string.two_facts, words.number(surah.number()), words.surah(surah));
-        }
         new MaterialAlertDialogBuilder(screen)
                 .setTitle(R.string.night_surah)
                 .setSingleChoiceItems(
-                        names,
+                        new SurahChoice(screen, index.surahs(), shownSurah),
                         shownSurah - 1,
                         (dialog, position) -> {
                             dialog.dismiss();
