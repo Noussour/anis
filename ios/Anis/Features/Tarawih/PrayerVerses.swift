@@ -131,7 +131,7 @@ struct PrayerVerses: View {
                 propose()
             }
         } label: {
-            IconLabel("home.known", .iconCheck).frame(maxWidth: .infinity)
+            IconLabel("home.known", .iconHeart).frame(maxWidth: .infinity)
         }
         .buttonStyle(.quiet)
         .accessibilityLabel(Text("pray.known"))

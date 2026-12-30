@@ -79,7 +79,7 @@ struct HomeView: View {
                 NavigationLink {
                     KnownSurahs(memory: today.memory) { _ in }
                 } label: {
-                    TileLabel("home.known", .iconCheck)
+                    TileLabel("home.known", .iconHeart)
                 }
                 .accessibilityIdentifier("home.known")
             }
