@@ -61,6 +61,7 @@ final class ReaderVoice {
     /** The verse being recited, or 0 before it is known. */
     private int recited;
 
+    /** Called with the verse being recited, or with 0 when nobody is heard any more. */
     private final IntConsumer onRecited;
 
     /** The person left the last place, but an answer about it can still come. */
@@ -120,6 +121,11 @@ final class ReaderVoice {
                                         explainRefusal();
                                     }
                                 });
+    }
+
+    /** The verse being recited, or 0. */
+    int recited() {
+        return recited;
     }
 
     boolean isOn() {
@@ -222,7 +228,6 @@ final class ReaderVoice {
             int verse = passage.verseAt(answer.band().from());
             int start = passage.startOf(verse);
             show(verse + 1, answer.band().after(start));
-            onRecited.accept(verse + 1);
             int last = answer.band().until() - 1;
             follow((float) (last - start) / Math.max(passage.endOf(verse) - start, 1));
         }
@@ -232,6 +237,7 @@ final class ReaderVoice {
         recited = verse;
         adapter.setRecited(verse, letters);
         adapter.showStates(list);
+        onRecited.accept(verse);
         views.voiceHint.setVisibility(isOn() && recited == 0 ? View.VISIBLE : View.GONE);
     }
 

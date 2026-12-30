@@ -27,6 +27,8 @@ struct ReaderView: View {
     /// The verse that the person touched, to put the ribbon there.
     @State private var chosen: Int?
     @State private var isPrepared = false
+    /// The first verse on the screen, for each page.
+    @State private var tops: [Int: Int] = [:]
     /// Waits until the person really reads the new page.
     @State private var reading: Task<Void, Never>?
     @Environment(\.scenePhase) private var scenePhase
@@ -45,6 +47,8 @@ struct ReaderView: View {
                     margins: margins(geometry, page, columns)
                 ) { touched in
                     withAnimation { chosen = chosen == touched ? nil : touched }
+                } scroll: {
+                    tops[page] = $0
                 }
             }
             .onChange(of: columns, initial: true) { self.columns = columns }
@@ -245,7 +249,10 @@ struct ReaderView: View {
     /// The first verse of the page on the screen.
     private var first: Int? { page.flatMap(app.index.firstVerse(ofPage:)) }
 
-    private var title: String { first.map { app.index.surah(ofVerse: $0).name(in: locale) } ?? "" }
+    /// The verse that the voice is at, or the first one on the screen.
+    private var title: String {
+        (recited?.verse ?? page.flatMap { tops[$0] } ?? first).map { app.index.name(ofVerse: $0, in: locale) } ?? ""
+    }
 }
 
 /// What the person can do with the verse they touched.
@@ -390,6 +397,8 @@ private struct MushafPage: View {
     let ribbon: Int
     let margins: EdgeInsets
     let touch: (Int) -> Void
+    /// Called with the first verse on the screen.
+    let scroll: (Int) -> Void
 
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
@@ -398,6 +407,8 @@ private struct MushafPage: View {
     @State private var verses: [Verse] = []
     @State private var position = ScrollPosition()
     @State private var visible = CGRect.zero
+    /// Where the page comes out from behind the bar at the top.
+    @State private var edge: CGFloat = 0
 
     var body: some View {
         ScrollView {
@@ -420,6 +431,7 @@ private struct MushafPage: View {
                     .accessibilityLabel(Text("quran.page \(page)"))
                     .accessibilityIdentifier("reader.page.\(page)")
             }
+            .onPreferenceChange(TopVerse.self) { if let top = $0 { scroll(top) } }
             // Long lines are hard to follow, whatever the size of the letters.
             .frame(maxWidth: max(Room.readable, preferences.readingSize * 24))
             .padding(margins)
@@ -431,6 +443,11 @@ private struct MushafPage: View {
             $0.visibleRect
         } action: {
             visible = $1
+        }
+        .onScrollGeometryChange(for: CGFloat.self) {
+            $0.visibleRect.minY + $0.contentInsets.top
+        } action: {
+            edge = $1
         }
         .task(id: page) { await load() }
     }
@@ -503,6 +520,7 @@ private struct MushafPage: View {
                 .onTapGesture { point in
                     if let verse = verse(at: point, on: layouts, geometry) { touch(verse) }
                 }
+                .preference(key: TopVerse.self, value: top(of: layouts, geometry))
             if let line = lines(of: ribbon, on: layouts, geometry).first {
                 Image(.iconBookmarkOn)
                     .resizable()
@@ -526,6 +544,18 @@ private struct MushafPage: View {
                     return $0[VerseID.self] != nil && letters.minX <= point.x && point.x <= letters.maxX
                 }
                 return run?[VerseID.self]?.id
+            }
+        }
+        return nil
+    }
+
+    /// The verse of the first line that is at least half on the screen.
+    private func top(of layouts: Text.LayoutKey.Value, _ geometry: GeometryProxy) -> Int? {
+        let start = edge - geometry.frame(in: .named(Self.space)).minY
+        for text in layouts {
+            let origin = geometry[text.origin]
+            for line in text.layout where line.typographicBounds.rect.midY + origin.y >= start {
+                if let verse = line.compactMap({ $0[VerseID.self]?.id }).min() { return verse }
             }
         }
         return nil
@@ -587,6 +617,12 @@ private struct MushafPage: View {
 private struct Target: Equatable {
     let line: CGRect?
     let height: CGFloat
+}
+
+/// The first verse on the screen, in the first part of the page that has one.
+private struct TopVerse: PreferenceKey {
+    static let defaultValue: Int? = nil
+    static func reduce(value: inout Int?, nextValue: () -> Int?) { value = value ?? nextValue() }
 }
 
 /// Says to which verse some letters belong, without changing them.

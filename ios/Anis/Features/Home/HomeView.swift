@@ -64,7 +64,7 @@ struct HomeView: View {
     @ViewBuilder private func second(_ today: Today, _ prayer: Prayer?) -> some View {
         if let plan = today.plan {
             if plan.comesFirst(at: prayer) {
-                PrayerRow(prayer: prayer, memory: today.memory)
+                PrayerRow(prayer: prayer)
                 Line()
             } else if !plan.khatma.isExample {
                 KhatmaRow(plan: plan) { createsKhatma = true }.accessibilityIdentifier("home.khatma")
@@ -160,7 +160,7 @@ private struct Sky: View {
                 {
                     TarawihCard(plan: plan, number: next.night, night: night)
                 } else {
-                    PrayerCard(prayer: prayer, memory: today.memory)
+                    PrayerCard(prayer: prayer)
                 }
             }
         }
@@ -176,21 +176,15 @@ private struct Sky: View {
     }
 }
 
-/// The prayer of this hour, and the surahs that the next screen proposes for it.
+/// The prayer of this hour. Nothing to choose first: the person recites from any place.
 private struct PrayerCard: View {
     let prayer: Prayer?
-    let memory: [Int: Recall]
 
     @Environment(AppModel.self) private var app
-    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: Space.x3) {
             Text(prayer?.name ?? "pray.voluntary").skyTitle()
-            Text(verbatim: app.proposal(from: memory, in: locale))
-                .anisText(.body)
-                .foregroundStyle(Color(.anisOnSky))
-                .multilineTextAlignment(.center)
             Button {
                 app.prayNow()
             } label: {
@@ -331,15 +325,12 @@ private struct KhatmaRow: View {
 
 private struct PrayerRow: View {
     let prayer: Prayer?
-    let memory: [Int: Recall]
 
     @Environment(AppModel.self) private var app
-    @Environment(\.locale) private var locale
 
     var body: some View {
         SecondRow(
-            icon: prayer?.icon ?? .iconMoon, title: Text(prayer?.name ?? "pray.voluntary"),
-            caption: Text(verbatim: app.proposal(from: memory, in: locale)), action: "home.pray"
+            icon: prayer?.icon ?? .iconMoon, title: Text(prayer?.name ?? "pray.voluntary"), action: "home.pray"
         ) { app.prayNow() }
     }
 }
@@ -349,15 +340,6 @@ extension KhatmaPlan {
     func place(_ number: Int) -> LocalizedStringKey {
         let nights = khatma.draft.nights
         return khatma.draft.kind == .daily ? "day.of \(number) \(nights)" : "night.of \(number) \(nights)"
-    }
-}
-
-extension AppModel {
-    /// The names of the surahs that "Pray now" opens with.
-    fileprivate func proposal(from memory: [Int: Recall], in locale: Locale) -> String {
-        Recalls.suggest(memory, now: Int(Date.now.timeIntervalSince1970))
-            .map { index.surahs[$0 - 1].name(in: locale) }
-            .joined(separator: " · ")
     }
 }
 

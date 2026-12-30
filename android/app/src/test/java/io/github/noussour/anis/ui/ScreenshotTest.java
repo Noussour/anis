@@ -507,10 +507,9 @@ public class ScreenshotTest extends ScreenDrawing {
     public void prepareChosenVerses() throws Exception {
         app.recalls().set(Settings.GUEST, 112, true);
         Intent now = new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L);
-        draw("prepare_chosen", now);
+        draw("prepare_chosen", now, screen -> screen.findViewById(R.id.mode_prayer).performClick());
         app.settings().setStartVerse(255);
-        app.settings().setAdvance(Settings.Advance.SCROLL_WITH_VOICE);
-        draw("prepare_place", now, screen -> screen.findViewById(R.id.mode_place).performClick());
+        draw("prepare_place", now);
         draw("known_surahs", new Intent(app, KnownSurahsActivity.class));
     }
 
@@ -534,7 +533,7 @@ public class ScreenshotTest extends ScreenDrawing {
         draw(
                 "prepare_far_en_light",
                 new Intent(app, PrepareActivity.class).putExtra("khatmaId", -1L),
-                screen -> screen.findViewById(R.id.mode_place).performClick(),
+                screen -> {},
                 "en" + PHONE,
                 Settings.Theme.LIGHT,
                 ScreenshotTest::seesAWholeLine);

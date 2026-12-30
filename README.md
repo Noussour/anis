@@ -2,7 +2,7 @@
 
 **Anis** (أنيس, "companion") puts the surah in front of you while you pray, follows your voice, and helps you learn it. It also helps you finish the Quran, a little every day or in tarawih at home, even if you have not memorised it.
 
-- **Pray now.** It knows which prayer it is and proposes two surahs, one to learn and one to review, so you do not always recite the same ones.
+- **Pray now.** It knows which prayer it is and follows your voice from any place of the Quran. It can also propose two surahs, one to learn and one to review, so you do not always recite the same ones.
 - **A plan that forgives.** Choose a week, a month, a year, or the nights of Ramadan. Miss one, and the rest is recalculated from where you really stopped.
 - **Tarawih mode.** Large Warsh text, a dark quiet screen, and the exact place to stop in each rak'a.
 - **Hands free, in time.** During prayer or simple reading, the text follows your voice and shows the verse you recite. If it loses you, it waits. It never corrects you.

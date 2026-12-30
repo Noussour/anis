@@ -163,6 +163,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-041 (Must, both) Keep the place.** The app shall keep one ribbon, like the one of a paper mushaf, at the verse where the person stopped reading, show it in the margin of the page, and offer on home to continue from it.
 - AC-041-1: The person can touch any verse and put the ribbon there.
+- AC-041-0: The top of the reader names the surah and the verse where the voice is, or else the first verse on the screen, and follows them.
 - AC-041-2: The ribbon goes alone with someone who reads on from it: to the next verses, once they stayed on the screen for 5 seconds, or to the verse that the voice is at. It never goes back alone.
 - AC-041-3: Opening a surah, a page or a search result does not move the ribbon. Only the first reading of all puts it without being asked.
 - AC-041-4: "Continue" opens the page of the ribbon, scrolled to its verse, with a band behind it until the page is turned.
@@ -179,10 +180,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-050 (Must, iPhone; Should, Android) Prepare.** Before the prayer starts, the app shall show tonight's portion, the text size, the way the text advances, and a reminder to silence the phone. Nothing is asked after the start.
 - AC-050-1: For tarawih, a notice states that the mode is for voluntary prayers and that the schools of law differ on reading from a mushaf in prayer. Its wording comes from [religious-content.md](religious-content.md).
 - AC-050-2: An everyday prayer (FR-058) has no choice of movement, and the microphone is asked for at the start. If it is refused, the prayer can start with touches.
-- AC-050-3: On an ordinary phone, at the ordinary text size and one metre, the text, its size, the two surahs, the ways to change them and the notice are seen without scrolling.
+- AC-050-3: On an ordinary phone, at the ordinary text size and one metre, the text, its size, the choice of the verses (from any place, or two surahs) and the notice are seen without scrolling.
 - AC-050-4: The first line of the preview is whole at every size, once the finger has left the slider.
 
-**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the page number, the rak'a number, a bar with the progress of the rak'a, and the stop mark. A daily reading has no rak'a, so the bar shows the progress of the whole reading.
+**FR-051 (Must, iPhone; Should, Android) Show.** While tarawih mode is open, the app shall keep the screen on, use a dark background, and show only the text, the name of the surah, the page number, the rak'a number, a bar with the progress of the rak'a, and the stop mark. A daily reading has no rak'a, so the bar shows the progress of the whole reading.
+- AC-051-0: In a prayer from any place with the voice, the name of the surah appears once the voice is found, never before. It changes only with the surah. The number of the verse is in the text, and not at the top, where it would change every few seconds.
 - AC-051-1: The bar is empty at the first word of the rak'a, never goes back while the recitation goes on, and is full at the mark.
 
 **FR-052 (Must, iPhone; Should, Android) Pages.** The app shall show the pages of the mushaf one at a time. A new rak'a starts a new page. A page that does not fit at the chosen size scrolls until its end, and only then the next page comes. A tap on the lower half goes on by a screen, a tap on the upper half goes back by one, and a swipe to the side turns a whole page. The first words of the next page are visible at the end of a page, except where a rak'a ends.
@@ -199,13 +201,13 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-057 (Must, iPhone; Should, Android) Confirm.** When tarawih mode closes, the app shall show its estimate of the rak'at and the last verse, and save them only after the person confirms or corrects them.
 
-**FR-058 (Should, both) Everyday prayer.** At any time of the day and without a khatma, the app shall name the prayer of this hour, propose two surahs for its first two rak'at, and follow the voice through them. The reasons are in [everyday-prayer.md](everyday-prayer.md).
+**FR-058 (Should, both) Everyday prayer.** At any time of the day and without a khatma, the app shall name the prayer of this hour and follow the voice from any place of the Quran. The person can choose two surahs instead, proposed for the first two rak'at. The reasons are in [everyday-prayer.md](everyday-prayer.md).
 - AC-058-1: The two surahs are different, in the order of the mushaf, and not the same from one prayer to the next. The person can ask for others, or choose any verses.
 - AC-058-2: Al-Fatiha never moves the text to itself. When it is heard once more, the verses of the next rak'a are shown.
 - AC-058-3: Nothing is saved in a khatma. A khatma prayer that waits for a confirmation is confirmed first.
 - AC-058-4: Before the start, a notice says that scholars differ, and gives no ruling. Its wording comes from [religious-content.md](religious-content.md).
 - AC-058-5: After the prayer, the person can say for each surah whether it was recited by heart. The answer, and the list of known surahs, decide what is proposed next.
-- AC-058-6: Instead of a prayer, the person can read from any verse, with touches, at a steady pace or with the voice. The next reading starts where the last one stopped.
+- AC-058-6: "From any place" is what opens first. It follows the voice until the person chooses touches or a steady pace, and this choice does not change the one of a khatma. The next prayer starts where the last one stopped.
 - AC-058-7: If the person recites another surah than the proposed one, the text goes to it without a touch, and follows the voice anywhere until the end. The question of AC-058-5 is then for the surahs that were recited.
 
 ### Prayer times and qibla
@@ -253,12 +255,12 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-080 (Must, both) Screens.** The app shall offer a start screen, home, login, sign up, lists, details, forms and profile, with Back returning to the previous screen.
 - AC-080-1: On Android, the five sections are pictures without words, in the same places in both languages. Their names are there for a screen reader and after a long press.
 
-**FR-081 (Must, both) Home.** When the app opens, home shall name the prayer of this hour, show the two surahs proposed for it, and offer "Pray now" as its only prominent action. The reasons are in [problem.md](problem.md).
+**FR-081 (Must, both) Home.** When the app opens, home shall name the prayer of this hour and offer "Pray now" as its only prominent action. The reasons are in [problem.md](problem.md).
 - AC-081-1: This needs no account, no khatma and no plan. Home never asks to create one.
 - AC-081-2: In a khatma of tarawih, from Isha until the night is logged, that night comes first and the everyday prayer is the line below.
 - AC-081-3: A khatma in progress is one line under the prayer, with its next verses. Without one, the line is not there. The example plan of a guest is in the list of khatmas only, except after Isha in Sha'ban and Ramadan, when it is a tarawih.
 - AC-081-4: A prayer of a khatma that waits for a confirmation comes before everything, because nothing else can start.
-- AC-081-5: "Pray now" opens with the same two surahs that home shows.
+- AC-081-5: "Pray now" opens on "From any place" (AC-058-6). Home names no surah, because nothing has to be chosen before the prayer.
 - AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
 - AC-081-7: The sky follows the prayer of this hour: dawn from Fajr, day from sunrise, dusk from Maghrib, night from Isha. It is a picture: the name of the prayer and the times say the rest.
 

@@ -134,7 +134,7 @@ public class ReaderActivityTest {
 
     /** The list reports every movement. The title follows the text, and rests in between. */
     @Test
-    public void changesTheTitleOnlyWithTheSurahOrThePage() throws Exception {
+    public void changesTheTitleOnlyWithTheVerse() throws Exception {
         MushafIndex index = app.quran().index();
         try (ActivityScenario<Activity> screen = open(300)) {
             screen.onActivity(activity -> {
@@ -147,6 +147,11 @@ public class ReaderActivityTest {
                 assertEquals(List.of(), titles);
                 assertEquals(List.of(), pages);
             });
+            screen.onActivity(activity ->
+                    activity.<ListView>findViewById(R.id.verses)
+                            .setSelection(new RowOf(index).verse(301)));
+            shadowOf(Looper.getMainLooper()).idle();
+            screen.onActivity(activity -> assertPlace(activity, index, 301));
             int next = index.surahOf(300).end() + 1;
             screen.onActivity(activity ->
                     activity.<ListView>findViewById(R.id.verses)
@@ -396,8 +401,7 @@ public class ReaderActivityTest {
 
     private void assertPlace(Activity activity, MushafIndex index, int verse) {
         TextView surahName = activity.findViewById(R.id.surah);
-        Surah surah = index.surahOf(verse);
-        assertEquals(new Words(activity).surah(surah), surahName.getText().toString());
+        assertEquals(new Words(activity).place(index, verse), surahName.getText().toString());
         assertEquals(
                 activity.getString(R.string.page, index.firstPageOf(verse)),
                 activity.<TextView>findViewById(R.id.page).getText().toString());

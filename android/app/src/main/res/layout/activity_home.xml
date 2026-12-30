@@ -59,14 +59,6 @@
                     tools:targetApi="28"
                     tools:text="@string/place" />
 
-                <TextView
-                    android:id="@+id/surahs"
-                    style="@style/Widget.Anis.Text.Sky"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_3"
-                    tools:text="@string/place" />
-
                 <LinearLayout
                     android:id="@+id/facts"
                     android:layout_width="wrap_content"

@@ -426,7 +426,7 @@
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">صلِّ الآن</string>
-    <string name="pray_mode_prayer">الصلاة</string>
+    <string name="pray_mode_prayer">سورتان</string>
     <string name="pray_mode_place">من موضع أختاره</string>
     <string name="pray_which">أيّ صلاة؟</string>
     <string name="pray_voluntary">نافلة</string>

@@ -24,6 +24,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.Settings.Advance;
+import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityTarawihBinding;
 import io.github.noussour.anis.domain.KhatmaKind;
@@ -75,7 +76,7 @@ public class TarawihActivity extends Screen {
                     if (leaves) {
                         return; // The last word of a text that is being replaced.
                     }
-                    showPlace(page);
+                    showPlace(row, page);
                     showProgress(progress);
                     // Before the first touch, the estimate of the last time stays.
                     int rakaat = views.text.isStarted() ? finished : draft.rakaat();
@@ -170,7 +171,12 @@ public class TarawihActivity extends Screen {
 
     /** An everyday prayer always follows the voice. */
     private Advance advance() {
-        return draft.isEveryday() ? Advance.SCROLL_WITH_VOICE : app.settings().advance();
+        if (draft.isEveryday()) {
+            return Advance.SCROLL_WITH_VOICE;
+        }
+        return draft.verses().isAnywhere()
+                ? app.settings().placeAdvance()
+                : app.settings().advance();
     }
 
     private Text read() throws Exception {
@@ -247,12 +253,35 @@ public class TarawihActivity extends Screen {
         listen();
     }
 
-    private void showPlace(PrayerText.Page page) {
+    /**
+     * No number of a verse here: it would change every few seconds under the eyes of someone who
+     * prays, and the text has it.
+     */
+    private void showPlace(int row, PrayerText.Page page) {
+        Surah surah = surahAt(row);
+        views.surah.setVisibility(surah == null ? View.GONE : View.VISIBLE);
+        views.surah.setText(surah == null ? null : new Words(this).surah(surah));
         views.page.setText(new Words(this).number(page.number()));
         views.page.setContentDescription(getString(R.string.page, page.number()));
         int total = draft.verses().rakaaEnds().size();
         views.rakaa.setText(new Words(this).of(page.rakaa(), total));
         views.rakaa.setContentDescription(getString(R.string.prayer_rakaa, page.rakaa(), total));
+    }
+
+    /** Null until the voice finds the person, who may recite from any place. */
+    @Nullable
+    private Surah surahAt(int row) {
+        boolean waits = shown.night().isAnywhere() && advance() == Advance.SCROLL_WITH_VOICE;
+        if (waits && !views.text.isStarted()) {
+            return null;
+        }
+        List<PrayerText.Row> rows = views.text.rows();
+        for (int i = Math.min(row, rows.size() - 1); i >= 0; i--) {
+            if (!rows.get(i).isMark()) {
+                return shown.index().surahOf(rows.get(i).verse());
+            }
+        }
+        return null;
     }
 
     private void showProgress(float progress) {

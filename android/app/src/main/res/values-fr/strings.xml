@@ -413,7 +413,7 @@
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">Prier maintenant</string>
-    <string name="pray_mode_prayer">Prière</string>
+    <string name="pray_mode_prayer">Deux sourates</string>
     <string name="pray_mode_place">De n’importe où</string>
     <string name="pray_which">Quelle prière\u00A0?</string>
     <string name="pray_voluntary">Surérogatoire</string>

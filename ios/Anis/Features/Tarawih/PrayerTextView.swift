@@ -41,6 +41,8 @@ struct PrayerMove {
     let finished: Int
     /// How much of the rak'a is recited, from 0 to 1.
     let progress: Double
+    /// The person or the voice moved the text. Before that, it only shows where the last reading stopped.
+    let hasMoved: Bool
 }
 
 final class PrayerTextController: UIViewController, UIScrollViewDelegate {
@@ -370,7 +372,8 @@ final class PrayerTextController: UIViewController, UIScrollViewDelegate {
         let finished = isTouched ? page.rakaa - (isFinished ? 0 : 1) : content.startRakaat
         let rakaa = pages.letters(ofRakaa: page.rakaa)
         let progress = isAtStop ? 1 : Double(letter - rakaa.lowerBound) / Double(max(rakaa.count, 1))
-        let move = PrayerMove(row: row, page: page, finished: finished, progress: progress.clamped(to: 0...1))
+        let move = PrayerMove(
+            row: row, page: page, finished: finished, progress: progress.clamped(to: 0...1), hasMoved: isTouched)
         // Not during a layout pass of SwiftUI.
         Task { content.onMove(move) }
     }

@@ -110,6 +110,10 @@ public final class PrayerTextView extends FrameLayout {
         return started;
     }
 
+    List<PrayerText.Row> rows() {
+        return content.text().rows();
+    }
+
     /** The first letter on the screen. */
     int firstLetter() {
         return view.page().startOf(view.firstLine());

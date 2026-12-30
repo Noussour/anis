@@ -116,7 +116,7 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 |---|---|---|
 | Quran text, signs and rendering, with the usual dots | Warsh specialist | To do |
 | Notices before tarawih mode and before an everyday prayer, planner wording | Scholar, Maliki fiqh first | To do |
-| Everyday prayer: the surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
+| Everyday prayer: "from any place" or two surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
 

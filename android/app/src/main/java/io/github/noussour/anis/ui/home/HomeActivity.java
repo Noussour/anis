@@ -17,7 +17,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
-import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.databinding.ActivityHomeBinding;
 import io.github.noussour.anis.databinding.ViewSecondBinding;
 import io.github.noussour.anis.domain.Account;
@@ -26,7 +25,6 @@ import io.github.noussour.anis.domain.Moon;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.PrayerDraft;
-import io.github.noussour.anis.domain.Recalls;
 import io.github.noussour.anis.domain.Schedule;
 import io.github.noussour.anis.domain.SkyHour;
 import io.github.noussour.anis.ui.LargeText;
@@ -49,9 +47,6 @@ import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Main screen: what to recite in the prayer of this hour (FR-081). The khatma comes second, except
@@ -65,14 +60,12 @@ public class HomeActivity extends Screen {
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
      * person without an active khatma. {@code waiting} was not confirmed, or is null. {@code
-     * proposed} names the surahs that "Pray now" opens with. {@code ribbon} is the verse where
-     * reading stopped, or 0.
+     * ribbon} is the verse where reading stopped, or 0.
      */
     private record State(
             Account account,
             KhatmaState khatma,
             PrayerDraft waiting,
-            List<Surah> proposed,
             MushafIndex index,
             int ribbon) {}
 
@@ -174,20 +167,13 @@ public class HomeActivity extends Screen {
         Account account = app.accounts().current();
         long user = account == null ? Settings.GUEST : account.id();
         MushafIndex index = app.quran().index();
-        List<Surah> surahs = index.surahs();
         int ribbon = app.settings().readingVerse(user);
-        List<Surah> proposed = new ArrayList<>();
-        long now = app.instant().getEpochSecond();
-        for (int number : Recalls.suggest(app.recalls().all(user), now, List.of())) {
-            proposed.add(surahs.get(number - 1));
-        }
         return account == null
-                ? new State(null, KhatmaState.example(app), null, proposed, index, ribbon)
+                ? new State(null, KhatmaState.example(app), null, index, ribbon)
                 : new State(
                         account,
                         KhatmaState.current(app, user),
                         app.drafts().read(user),
-                        proposed,
                         index,
                         ribbon);
     }
@@ -217,7 +203,6 @@ public class HomeActivity extends Screen {
         views.month.setOnClickListener(view -> KhatmaActivity.open(this, khatma.khatma().id()));
         views.tonightLabel.setVisibility(View.GONE);
         views.facts.setVisibility(View.GONE);
-        views.surahs.setVisibility(View.GONE);
         views.second.getRoot().setVisibility(View.GONE);
         showReading(state.index(), state.ribbon());
         Prayer prayer = Reminder.clock(app).current(app.instant());
@@ -235,13 +220,11 @@ public class HomeActivity extends Screen {
             showSecond(
                     prayerIcon(prayer),
                     prayerName(prayer),
-                    names(state.proposed()),
+                    null,
                     R.string.home_pray,
                     view -> PrepareActivity.prayNow(this));
         } else {
             views.tonightRange.setText(prayerName(prayer));
-            views.surahs.setVisibility(View.VISIBLE);
-            views.surahs.setText(names(state.proposed()));
             offer(R.string.verses_pray, R.drawable.ic_arch, view -> PrepareActivity.prayNow(this));
             if (own) {
                 showKhatma(khatma);
@@ -312,11 +295,6 @@ public class HomeActivity extends Screen {
                 daily ? R.string.day_of : R.string.night_of,
                 next.night(),
                 khatma.khatma().nights());
-    }
-
-    private String names(List<Surah> surahs) {
-        Words words = new Words(this);
-        return surahs.stream().map(words::surah).collect(Collectors.joining(" · "));
     }
 
     private String prayerName(@Nullable Prayer prayer) {

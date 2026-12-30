@@ -27,7 +27,11 @@ final class JourneyTests: XCTestCase {
         phone.tap("tarawih.start")
         let question = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         phone.wait(for: "the question of the system") { question.exists }
-        question.buttons.element(boundBy: 0).tap()  // "Don't Allow", in the language of the phone.
+        // "Don't Allow", in the language of the phone. The question ignores a tap while it is still opening.
+        phone.wait(for: "the question to close") {
+            if question.exists { question.buttons.element(boundBy: 0).tap() }
+            return !question.waitForExistence(timeout: 1)
+        }
         let answer = phone.app.alerts.firstMatch
         phone.wait(for: "the app to offer touches") { answer.exists }
         answer.buttons.matching(identifier: "tarawih.start").firstMatch.tap()
@@ -171,6 +175,11 @@ final class JourneyTests: XCTestCase {
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "300")
         phone.tap("page.300")
         phone.see("reader.page.300")
+        let bar = phone.app.navigationBars.firstMatch
+        let title = bar.identifier
+        XCTAssertNotNil(title.last?.wholeNumberValue, title)
+        phone.app.swipeUp(velocity: .slow)
+        phone.wait(for: "the title to follow the text") { bar.identifier != title }  // AC-041-0
         goBack(phone)
         search.tap()
         search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3) + "\n")

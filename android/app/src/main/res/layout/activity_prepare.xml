@@ -80,7 +80,7 @@
                     tools:text="1.0 m" />
             </LinearLayout>
 
-            <!-- Only outside a khatma: a prayer, or a reading from any place. -->
+            <!-- Only outside a khatma: from any place, or two surahs. -->
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/mode"
                 android:layout_width="match_parent"
@@ -92,20 +92,20 @@
                 tools:visibility="visible">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mode_prayer"
-                    style="@style/Widget.Anis.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/pray_mode_prayer" />
-
-                <com.google.android.material.button.MaterialButton
                     android:id="@+id/mode_place"
                     style="@style/Widget.Anis.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/pray_mode_place" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mode_prayer"
+                    style="@style/Widget.Anis.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/pray_mode_prayer" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <io.github.noussour.anis.ui.tarawih.PrayerVerses
@@ -118,7 +118,6 @@
                 android:id="@+id/start_verse"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_4"
                 android:visibility="gone" />
 
             <LinearLayout

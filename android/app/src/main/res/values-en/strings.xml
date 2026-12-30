@@ -409,7 +409,7 @@
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">Pray now</string>
-    <string name="pray_mode_prayer">Prayer</string>
+    <string name="pray_mode_prayer">Two surahs</string>
     <string name="pray_mode_place">From any place</string>
     <string name="pray_which">Which prayer?</string>
     <string name="pray_voluntary">Voluntary</string>

@@ -39,7 +39,7 @@ And about the apps:
 
 | Decision | From |
 |---|---|
-| Home opens on the prayer of this hour, with the two surahs already chosen and one gold button | The daily habit is prayer. [Apple](https://developer.apple.com/design/human-interface-guidelines/buttons): the prominent style is for the most likely action, on one or two buttons at most |
+| Home opens on the prayer of this hour, with one gold button, and nothing to choose first: the voice finds any place of the Quran | The daily habit is prayer. [Apple](https://developer.apple.com/design/human-interface-guidelines/buttons): the prominent style is for the most likely action, on one or two buttons at most |
 | The khatma is one line below, only for a person who has one. Nobody is asked to start one on home | [NN/g](https://www.nngroup.com/articles/progressive-disclosure/): show the few most important options first, and the special ones later |
 | In a night of tarawih, from Isha until it is logged, the two change places | At that hour, the most likely action is tarawih |
 | "By heart" is one tap from home | The surahs people know are the heart of the problem, and the proposals depend on this list |

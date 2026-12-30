@@ -9,6 +9,7 @@ struct PrayerView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var content: Content?
     @State private var move: PrayerMove?
@@ -39,7 +40,7 @@ struct PrayerView: View {
                 .accessibilityLabel("tarawih.finish")
                 .accessibilityIdentifier("tarawih.finish")
                 Spacer()
-                if let move { place(move.page) }
+                if let move { place(move) }
             }
             .foregroundStyle(Color(.anisPrayerDim))
             .padding(.horizontal, Space.x4)
@@ -85,9 +86,14 @@ struct PrayerView: View {
         }
     }
 
-    /// The page of the mushaf, and the rak'a of a prayer. An ordinary reading has none.
-    private func place(_ page: PrayerText.Page) -> some View {
-        HStack(spacing: Space.x4) {
+    /// The surah and the page of the mushaf, and the rak'a of a prayer. An ordinary reading has none. No number of a verse
+    /// here: it would change every few seconds under the eyes of someone who prays, and the text has it.
+    private func place(_ move: PrayerMove) -> some View {
+        let page = move.page
+        return HStack(spacing: Space.x4) {
+            if let surah = surah(at: move) {
+                Text(verbatim: surah.name(in: locale)).lineLimit(1).accessibilityIdentifier("tarawih.surah")
+            }
             if advance == .voice {
                 // Bright while the words are found, so that the person knows it before starting.
                 Image(.iconVoice)
@@ -116,8 +122,18 @@ struct PrayerView: View {
         .anisText(.label)
     }
 
+    /// Nil until the voice finds the person, who may recite from any place.
+    private func surah(at move: PrayerMove) -> Surah? {
+        guard let content, move.hasMoved || advance != .voice || !content.night.isAnywhere else { return nil }
+        let row = content.text.rows.prefix(move.row + 1).last { !$0.isMark }
+        guard case .verse(let id, _) = row else { return nil }
+        return app.index.surah(ofVerse: id)
+    }
+
     /// An everyday prayer always follows the voice.
-    private var advance: Preferences.Advance { draft.isEveryday ? .voice : preferences.advance }
+    private var advance: Preferences.Advance {
+        draft.isEveryday ? .voice : night.isAnywhere ? preferences.placeAdvance : preferences.advance
+    }
 
     /// The prayer as it is now. The person may have left the proposed verses.
     private var current: PrayerDraft { app.draft ?? draft }

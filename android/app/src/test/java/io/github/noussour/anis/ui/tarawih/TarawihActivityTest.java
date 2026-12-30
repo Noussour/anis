@@ -117,10 +117,13 @@ public class TarawihActivityTest {
         }
     }
 
-    /** FR-058: a reading from a chosen place follows the voice everywhere, forward and back. */
+    /**
+     * FR-058: a prayer from any place follows the voice everywhere, forward and back, whatever the
+     * khatma does. FR-051: the surah is named once the voice is found.
+     */
     @Test
     public void opensWhereTheVoiceIs() {
-        app.settings().setAdvance(Advance.SCROLL_WITH_VOICE);
+        app.settings().setAdvance(Advance.TAP);
         app.drafts()
                 .save(
                         new PrayerDraft(
@@ -137,7 +140,9 @@ public class TarawihActivityTest {
         try (ActivityScenario<TarawihActivity> screen = ActivityScenario.launch(intent)) {
             waitForText();
             screen.onActivity(activity -> {
+                assertEquals(View.GONE, activity.findViewById(R.id.surah).getVisibility());
                 hear(activity, 200_000);
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.surah).getVisibility());
             });
             waitForText();
             int far = app.drafts().read(0).row();

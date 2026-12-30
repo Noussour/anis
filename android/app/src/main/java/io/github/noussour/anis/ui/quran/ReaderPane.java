@@ -12,7 +12,6 @@ import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
-import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
 import io.github.noussour.anis.databinding.DialogPageBinding;
@@ -41,7 +40,9 @@ final class ReaderPane {
     private boolean listens;
     private int asked;
 
-    /** The surah and the page named at the top, 0 before the text is shown. */
+    /** The verse, its surah and its page named at the top, 0 before the text is shown. */
+    private int shownVerse;
+
     private int shownSurah;
 
     private int shownPage;
@@ -126,7 +127,7 @@ final class ReaderPane {
         views.loading.setVisibility(View.GONE);
         views.verses.setAdapter(adapter);
         ribbon = new ReaderRibbon(views, adapter, index, userId, () -> onRibbon.run());
-        voice = new ReaderVoice(screen, views, adapter, text.verses(), index, ribbon::onRecited);
+        voice = new ReaderVoice(screen, views, adapter, text.verses(), index, this::onRecited);
         goTo(asked);
         views.verses.setOnScrollListener(
                 new AbsListView.OnScrollListener() {
@@ -138,7 +139,7 @@ final class ReaderPane {
 
                     @Override
                     public void onScroll(AbsListView list, int top, int visible, int total) {
-                        showPlace(adapter.verseAt(top));
+                        showPlace();
                         ribbon.showState();
                     }
                 });
@@ -163,13 +164,25 @@ final class ReaderPane {
         return adapter == null ? asked : adapter.verseAt(views.verses.getFirstVisiblePosition());
     }
 
-    /** Called for every movement of the list, so it changes nothing while the place is the same. */
-    private void showPlace(int verse) {
-        Surah surah = index.surahOf(verse);
+    /** {@code verse} is 0 when nobody is heard. */
+    private void onRecited(int verse) {
+        if (verse > 0) {
+            ribbon.onRecited(verse);
+        }
+        showPlace();
+    }
+
+    /**
+     * The verse that the voice is at, or the first one on the screen. Called for every movement of
+     * the list, so it changes nothing while the place is the same.
+     */
+    private void showPlace() {
+        int verse = voice.recited() > 0 ? voice.recited() : place();
         int page = index.firstPageOf(verse);
-        if (surah.number() != shownSurah) {
-            shownSurah = surah.number();
-            views.surah.setText(new Words(screen).surah(surah));
+        if (verse != shownVerse) {
+            shownVerse = verse;
+            shownSurah = index.surahOf(verse).number();
+            views.surah.setText(new Words(screen).place(index, verse));
             views.toolbar.setTitle(null);
             views.place.setVisibility(View.VISIBLE);
         }

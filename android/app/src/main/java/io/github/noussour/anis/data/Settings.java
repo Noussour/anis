@@ -114,6 +114,18 @@ public final class Settings {
         store.edit().putString("advance", advance.name()).apply();
     }
 
+    /**
+     * How the text moves in a prayer from any place, outside a khatma. The voice, until the person
+     * chooses.
+     */
+    public Advance placeAdvance() {
+        return Advance.valueOf(store.getString("placeAdvance", Advance.SCROLL_WITH_VOICE.name()));
+    }
+
+    public void setPlaceAdvance(Advance advance) {
+        store.edit().putString("placeAdvance", advance.name()).apply();
+    }
+
     /** From 1, slow, to 10. */
     public int speed() {
         return store.getInt("speed", 4);

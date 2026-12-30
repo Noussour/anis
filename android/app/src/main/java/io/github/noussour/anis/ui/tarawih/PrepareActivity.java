@@ -44,7 +44,7 @@ import java.util.Map;
 public class PrepareActivity extends Screen {
     private static final String KHATMA_ID = "khatmaId";
 
-    /** Stands for no khatma: the prayer of this time, or a reading from any place (FR-058). */
+    /** Stands for no khatma: a prayer from any place, or with two surahs proposed (FR-058). */
     private static final long NOW = -1;
 
     private static final String READS = "reads";
@@ -58,8 +58,11 @@ public class PrepareActivity extends Screen {
     /** Whether the text can be shown. Before that, nothing can start. */
     private boolean ready;
 
-    /** Outside a khatma: a reading from the verse that the person chooses, instead of a prayer. */
+    /** Outside a khatma: from the verse that the person chooses, and not two surahs. */
     private boolean reads;
+
+    /** How many verses the Quran has. */
+    private int verses;
 
     /** {@code draft} is the prayer to start. {@code waiting} means another one is not confirmed. */
     private record State(
@@ -88,14 +91,14 @@ public class PrepareActivity extends Screen {
                 registerForActivityResult(
                         new ActivityResultContracts.RequestPermission(),
                         granted -> {
-                            if (isEveryday()) {
-                                startEveryday(granted);
+                            if (isNow()) {
+                                startNow(granted);
                             } else if (!granted) {
                                 choose(Advance.TAP);
                                 explainRefusal();
                             }
                         });
-        reads = savedInstanceState != null && savedInstanceState.getBoolean(READS);
+        reads = isNow() && (savedInstanceState == null || savedInstanceState.getBoolean(READS));
         setUpText();
         setUpAdvance();
         int notice = isNow() ? R.string.verses_disputed : R.string.tarawih_voluntary;
@@ -133,6 +136,10 @@ public class PrepareActivity extends Screen {
     /** An everyday prayer always follows the voice. */
     private boolean isEveryday() {
         return isNow() && !reads;
+    }
+
+    private Advance advance() {
+        return reads ? app.settings().placeAdvance() : app.settings().advance();
     }
 
     private long userId() {
@@ -232,6 +239,7 @@ public class PrepareActivity extends Screen {
         views.firstVerse.setTypeface(now.font());
         views.verses.show(now.index(), now.prayer(), now.memory(), this::showFirstVerse);
         MushafIndex index = now.index();
+        verses = index.verses();
         views.startVerse.chooseStart(() -> {
             app.settings().setStartVerse(views.startVerse.verse());
             showFirstVerse();
@@ -248,13 +256,9 @@ public class PrepareActivity extends Screen {
         showMode();
         makeReady();
         views.start.setOnClickListener(view -> {
-            if (reads) {
-                // It may go on until the end of the Quran, or anywhere else with the voice.
-                int row = app.settings().startVerse() - 1;
-                Night all = Night.chosen(List.of(), index.verses());
-                start(draft(0, 0, 0, all).at(row, 0, app.instant()));
-            } else if (mayListen()) {
-                startEveryday(true);
+            boolean byVoice = isEveryday() || advance() == Advance.SCROLL_WITH_VOICE;
+            if (!byVoice || mayListen()) {
+                startNow(true);
             } else {
                 microphone.launch(Manifest.permission.RECORD_AUDIO);
             }
@@ -262,12 +266,19 @@ public class PrepareActivity extends Screen {
     }
 
     /** The microphone is asked for when it is needed. Without it, a tap still turns the pages. */
-    private void startEveryday(boolean listens) {
+    private void startNow(boolean listens) {
         List<Night.Part> rakaat = views.verses.rakaat();
         if (rakaat.isEmpty()) {
             return; // The screen was created again, and is not ready.
         }
-        PrayerDraft draft = draft(0, 0, 0, Night.chosen(rakaat, 0));
+        PrayerDraft draft;
+        if (reads) {
+            // It may go on until the end of the Quran, or anywhere else with the voice.
+            Night all = Night.chosen(List.of(), verses);
+            draft = draft(0, 0, 0, all).at(app.settings().startVerse() - 1, 0, app.instant());
+        } else {
+            draft = draft(0, 0, 0, Night.chosen(rakaat, 0));
+        }
         if (listens) {
             start(draft);
             return;
@@ -284,7 +295,7 @@ public class PrepareActivity extends Screen {
         views.fatiha.setVisibility(reads ? View.GONE : View.VISIBLE);
         views.startVerse.setVisibility(reads ? View.VISIBLE : View.GONE);
         views.advance.setVisibility(reads ? View.VISIBLE : View.GONE);
-        choose(app.settings().advance());
+        choose(advance());
         showFirstVerse();
     }
 
@@ -353,22 +364,27 @@ public class PrepareActivity extends Screen {
     }
 
     private void setUpAdvance() {
-        Advance advance = app.settings().advance();
-        // The permission may have been taken back in the settings of the phone.
-        boolean refused = advance == Advance.SCROLL_WITH_VOICE && !mayListen();
+        Advance advance = advance();
+        // The permission may have been taken back in the settings of the phone. Outside a khatma,
+        // the start asks for it.
+        boolean refused = !isNow() && advance == Advance.SCROLL_WITH_VOICE && !mayListen();
         choose(refused ? Advance.TAP : advance);
         views.advanceTap.setOnClickListener(view -> choose(Advance.TAP));
         views.advanceScroll.setOnClickListener(view -> choose(Advance.SCROLL));
         views.advanceVoice.setOnClickListener(view -> {
             choose(Advance.SCROLL_WITH_VOICE);
-            if (!mayListen()) {
+            if (!isNow() && !mayListen()) {
                 microphone.launch(Manifest.permission.RECORD_AUDIO);
             }
         });
     }
 
     private void choose(Advance advance) {
-        app.settings().setAdvance(advance);
+        if (reads) {
+            app.settings().setPlaceAdvance(advance);
+        } else if (!isNow()) {
+            app.settings().setAdvance(advance);
+        }
         views.advanceTap.setSelected(advance == Advance.TAP);
         views.advanceScroll.setSelected(advance == Advance.SCROLL);
         views.advanceVoice.setSelected(advance == Advance.SCROLL_WITH_VOICE);

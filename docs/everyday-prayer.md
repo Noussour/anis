@@ -1,6 +1,6 @@
 # Everyday prayer
 
-"Pray now" is the main action of home, and [problem.md](problem.md) says why. It helps someone who does not know much of the Quran by heart: it knows which prayer it is, proposes two surahs, follows the voice, and brings each surah back until it is known. It never says what must be recited. The rulings below come from others and are for the team, not for the app: read [religious-content.md](religious-content.md) first.
+"Pray now" is the main action of home, and [problem.md](problem.md) says why. It helps someone who does not know much of the Quran by heart: it knows which prayer it is and follows the voice from any place of the Quran. Someone who wants to learn can take two surahs instead, which come back until they are known. It never says what must be recited. The rulings below come from others and are for the team, not for the app: read [religious-content.md](religious-content.md) first.
 
 ## What happens in the prayer, and what the app does with it
 
@@ -16,13 +16,14 @@
 ## Before the prayer
 
 1. **The prayer is already named**, from the prayer times of the city. Between sunrise and Dhuhr it says "voluntary". The night until Fajr counts as Isha. A tap changes it, for example for a missed prayer.
-2. **Two surahs are already there**, each with "to learn" or "to review". Someone in a hurry only presses Start. "Other surahs" proposes two others, and a tap on a row opens the wheels for any verses.
-3. **There is no choice of movement.** An everyday prayer always follows the voice. The microphone is asked for at Start. If it is refused, the person can still pray with touches.
-4. "What I know by heart" is a list to tick, from the last surah to the second. Al-Fatiha is not in it.
-
-"From any place" is the other half of the screen: one verse to start from, then touch, steady pace or voice, until the person stops. The next reading starts where this one stopped. With the voice, any other place of the Quran is found too.
+2. **"From any place" opens first**, so someone in a hurry only presses Start and recites what they want. One verse is where the text opens: where the last prayer stopped, until the person chooses another. The voice finds any other place of the Quran too. Touches and a steady pace are the other choices.
+3. **"Two surahs" is the other half of the screen.** They are already there, each with "to learn" or "to review". "Other surahs" proposes two others, and a tap on a row opens the wheels for any verses.
+4. **Two surahs have no choice of movement.** They always follow the voice. In both halves, the microphone is asked for at Start. If it is refused, the person can still pray with touches.
+5. "What I know by heart" is a list to tick, from the last surah to the second. Al-Fatiha is not in it.
 
 ## During the prayer
+
+**The top names the surah and the page.** Similar verses exist in different surahs, so the name shows at a glance that the voice was found in the right one. From any place, it waits until the voice is found. The number of the verse is not there: it would move every few seconds under the eyes of someone who prays, and the band already shows the verse. That choice is our judgement. We found one app that also names the page and its surah in one place at the top, [Ilmify](https://apps.apple.com/app/id6764080227), and no study about it.
 
 **Al-Fatiha never takes the text away.** It comes back in every rak'a, it is the part that everybody knows, and moving to it would mean two jumps in each rak'a. So the surah that follows waits on the screen while Al-Fatiha is recited, and the eye finds it at once.
 
@@ -59,7 +60,7 @@ Other apps: [PrayPal](https://apps.apple.com/us/app/praypal-pray-with-khushu/id6
 | Hide the words, to test the memory | A person in prayer must never search for a word. The text is there, and they look or not |
 | Show Al-Fatiha in each rak'a | Two jumps in each rak'a, for the part that everybody knows |
 | Count the rak'at with the voice | Silent rak'at are not heard |
-| Look for the person in the whole Quran during an everyday prayer | The surahs are known, and other words of the prayer could move the text. "From any place" does it |
+| Name two surahs on home, under the prayer | Nothing has to be chosen before the prayer, and most people recite what they want |
 | Go on at a fixed pace | Al-Fatiha, bowing and silence have no fixed length |
 
 ## Still open

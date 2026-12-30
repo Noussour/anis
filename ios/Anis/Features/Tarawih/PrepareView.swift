@@ -6,7 +6,7 @@ struct PrepareView: View {
     /// A size of 87 is readable from one metre, see docs/design-system.md.
     private static let sizePerMetre = 87.0
 
-    /// Nil outside a khatma: the prayer of this time of the day, or a reading from any place (FR-058).
+    /// Nil outside a khatma: a prayer from any place, or with two surahs proposed for it (FR-058).
     let plan: KhatmaPlan?
     let start: (PrayerDraft) -> Void
 
@@ -19,8 +19,8 @@ struct PrepareView: View {
     @State private var settledSize: Double?
     @State private var isRefused = false
     @State private var explains = false
-    /// Outside a khatma: a reading from the verse that the person chooses, instead of a prayer.
-    @State private var isReading = false
+    /// Outside a khatma: two surahs to learn or to review, instead of any place.
+    @State private var isProposed = false
     /// The verses of the first two rak'at.
     @State private var rakaat: [Range<Int>] = []
 
@@ -33,9 +33,9 @@ struct PrepareView: View {
                 // Right under the text, because the text shows what it does.
                 distance(size: $preferences.tarawihSize)
                 if plan == nil {
-                    Picker("verses.pray", selection: $isReading) {
-                        Text("pray.mode.prayer").tag(false)
-                        Text("pray.mode.place").tag(true)
+                    Picker("verses.pray", selection: $isProposed) {
+                        Text("pray.mode.place").tag(false)
+                        Text("pray.mode.prayer").tag(true)
                     }
                     .pickerStyle(.segmented)
                     if isReading {
@@ -52,8 +52,8 @@ struct PrepareView: View {
                         choice(.scroll, "advance.scroll", .iconScroll)
                         choice(.voice, "advance.voice", .iconVoice)
                     }
-                    if preferences.advance == .scroll { speed }
-                    if isReading, preferences.advance == .voice {
+                    if advance == .scroll { speed }
+                    if isReading, advance == .voice {
                         IconLabel("pray.anyVerse", .iconInfo)
                             .anisText(.caption)
                             .foregroundStyle(Color(.anisTextMuted))
@@ -69,7 +69,7 @@ struct PrepareView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 RowOrColumn(spacing: Space.x6) {
-                    TouchZones(moves: !isEveryday && preferences.advance == .scroll)
+                    TouchZones(moves: !isEveryday && advance == .scroll)
                     VStack(alignment: .leading, spacing: Space.x5) {
                         if kind == .tarawih { IconLabel("tarawih.silence", .iconSilent) }
                         IconLabel("tarawih.finishHint", .iconClose)
@@ -81,7 +81,7 @@ struct PrepareView: View {
             .padding(.horizontal, Space.x5)
             .padding(.top, Space.x3)
             .padding(.bottom, Space.x5)
-            .motion(Motion.calm, value: [isReading, preferences.advance == .scroll])
+            .motion(Motion.calm, value: [isReading, advance == .scroll])
             .readable()
         } footer: {
             Button {
@@ -110,11 +110,11 @@ struct PrepareView: View {
             }
         }
         .task(id: firstShown) { await load() }
-        .alert(isEveryday ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
-            if isEveryday { Button("tarawih.start") { open() }.accessibilityIdentifier("tarawih.start") }
+        .alert(plan == nil ? "pray.microphoneRefused" : "microphone.refused", isPresented: $isRefused) {
+            if plan == nil { Button("tarawih.start") { open() }.accessibilityIdentifier("tarawih.start") }
             Button("action.close", role: .cancel) {}
         } message: {
-            if !isEveryday { Text("microphone.refusedBody") }
+            if plan != nil { Text("microphone.refusedBody") }
         }
         .alert(noticeTitle, isPresented: $explains) {
             Button("action.close", role: .cancel) {}
@@ -126,7 +126,17 @@ struct PrepareView: View {
     private var kind: KhatmaKind { plan?.khatma.draft.kind ?? .tarawih }
 
     /// An everyday prayer always follows the voice.
-    private var isEveryday: Bool { plan == nil && !isReading }
+    private var isEveryday: Bool { plan == nil && isProposed }
+
+    /// From the verse that the person chooses, until they stop.
+    private var isReading: Bool { plan == nil && !isProposed }
+
+    private var advance: Preferences.Advance {
+        get { plan == nil ? preferences.placeAdvance : preferences.advance }
+        nonmutating set {
+            if plan == nil { preferences.placeAdvance = newValue } else { preferences.advance = newValue }
+        }
+    }
 
     /// What will be recited. Nil when there is nothing to start.
     private var night: Night? {
@@ -199,12 +209,11 @@ struct PrepareView: View {
         }
     }
 
-    private func choice(_ advance: Preferences.Advance, _ title: LocalizedStringKey, _ icon: ImageResource) -> some View
-    {
+    private func choice(_ value: Preferences.Advance, _ title: LocalizedStringKey, _ icon: ImageResource) -> some View {
         Button {
-            Task { await choose(advance) }
+            Task { await choose(value) }
         } label: {
-            TileLabel(title, icon, isSelected: preferences.advance == advance)
+            TileLabel(title, icon, isSelected: advance == value)
         }
         .buttonStyle(.plain)
     }
@@ -224,25 +233,29 @@ struct PrepareView: View {
         .accessibilityIdentifier("tarawih.notice")
     }
 
-    private func choose(_ advance: Preferences.Advance) async {
-        if advance == .voice, !(await VoiceListener.ask()) {
-            preferences.advance = .tap
+    private func choose(_ choice: Preferences.Advance) async {
+        if plan != nil, choice == .voice, !(await VoiceListener.ask()) {
+            advance = .tap
             isRefused = true
         } else {
-            preferences.advance = advance
+            advance = choice
         }
     }
 
     private func load() async {
-        // The permission may have been taken back in the settings of the phone.
-        if preferences.advance == .voice, !VoiceListener.isAllowed { preferences.advance = .tap }
+        // The permission may have been taken back in the settings of the phone. Outside a khatma, the start asks for it.
+        if plan != nil, advance == .voice, !VoiceListener.isAllowed { advance = .tap }
         let verse = firstShown
         firstVerse = try? await app.read { try $0.quran.verses(from: verse - 1, to: verse).first }
     }
 
     /// The microphone is asked for when it is needed. Without it, a tap still turns the pages.
     private func begin() async {
-        if isEveryday, !(await VoiceListener.ask()) { isRefused = true } else { open() }
+        if plan == nil, isEveryday || advance == .voice, !(await VoiceListener.ask()) {
+            isRefused = true
+        } else {
+            open()
+        }
     }
 
     private func open() {

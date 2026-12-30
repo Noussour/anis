@@ -33,6 +33,8 @@ final class Preferences {
     var readingSize: Double { didSet { defaults.set(readingSize, forKey: "readingSize") } }
     var tarawihSize: Double { didSet { defaults.set(tarawihSize, forKey: "tarawihSize") } }
     var advance: Advance { didSet { defaults.set(advance.rawValue, forKey: "advance") } }
+    /// How the text moves in a prayer from any place, outside a khatma. The voice, until the person chooses.
+    var placeAdvance: Advance { didSet { defaults.set(placeAdvance.rawValue, forKey: "placeAdvance") } }
     var speed: Int { didSet { defaults.set(speed, forKey: "speed") } }
     /// Where a reading outside a khatma starts: where the last one stopped, until the person chooses another place.
     var startVerse: Int { didSet { defaults.set(startVerse, forKey: "startVerse") } }
@@ -55,6 +57,7 @@ final class Preferences {
         readingSize = defaults.double(forKey: "readingSize").clamped(to: Self.readingSizes)
         tarawihSize = defaults.double(forKey: "tarawihSize").clamped(to: Self.tarawihSizes)
         advance = defaults.string(forKey: "advance").flatMap(Advance.init) ?? .tap
+        placeAdvance = defaults.string(forKey: "placeAdvance").flatMap(Advance.init) ?? .voice
         speed = defaults.integer(forKey: "speed").clamped(to: Pace.speeds)
         startVerse = defaults.integer(forKey: "startVerse")
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
