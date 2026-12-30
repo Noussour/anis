@@ -20,13 +20,9 @@ struct ProfileView: View {
     private func list(_ isBeside: Bool) -> some View {
         List {
             if !isBeside {
-                Section {
-                    if let account = app.account { person(account) } else { guest }
-                }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                if let account = app.account { person(account).plainRowStyle() } else { guest.plainRowStyle() }
             }
-            Section {
+            Group {
                 if app.account != nil {
                     NavigationLink {
                         GroupsView()
@@ -45,10 +41,7 @@ struct ProfileView: View {
                     IconLabel("settings.title", .iconSettings)
                 }
                 .accessibilityIdentifier("profile.settings")
-            }
-            .rowStyle()
-            if app.account != nil {
-                Section {
+                if app.account != nil {
                     Button {
                         Task { try? await app.updateAccount { try $0.accounts.logOut() } }
                     } label: {
@@ -56,11 +49,13 @@ struct ProfileView: View {
                     }
                     .accessibilityIdentifier("profile.logOut")
                 }
-                .rowStyle()
             }
+            .plainRowStyle()
         }
+        .listStyle(.plain)
         .labelStyle(MenuLabelStyle())
         .anisBackground()
+        .fitsRows(isBeside)
     }
 
     private func person(_ account: Account) -> some View {
