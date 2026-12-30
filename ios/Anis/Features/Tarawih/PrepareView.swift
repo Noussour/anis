@@ -53,20 +53,16 @@ struct PrepareView: View {
                         choice(.voice, "advance.voice", .iconVoice)
                     }
                     if advance == .scroll { speed }
-                    if isReading, advance == .voice {
-                        IconLabel("pray.anyVerse", .iconInfo)
-                            .anisText(.caption)
-                            .foregroundStyle(Color(.anisTextMuted))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 }
                 // The notice is about prayer.
-                if kind == .tarawih { notice }
-                if isEveryday {
-                    IconLabel("pray.fatiha", .iconInfo)
-                        .anisText(.caption)
-                        .foregroundStyle(Color(.anisTextMuted))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                if kind == .tarawih {
+                    // Further from the choices than from each other. The notice is as high as a finger, which is
+                    // already the space around it.
+                    VStack(spacing: 0) {
+                        if isReading, advance == .voice { hint("pray.anyVerse").padding(.top, Space.x2) }
+                        notice
+                        if isEveryday { hint("pray.fatiha") }
+                    }
                 }
                 RowOrColumn(spacing: Space.x6) {
                     TouchZones(moves: !isEveryday && advance == .scroll)
@@ -218,6 +214,13 @@ struct PrepareView: View {
         .buttonStyle(.plain)
     }
 
+    private func hint(_ text: LocalizedStringKey) -> some View {
+        IconLabel(text, .iconInfo)
+            .anisText(.caption)
+            .foregroundStyle(Color(.anisTextMuted))
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     /// AC-050-1
     private var notice: some View {
         Button {
@@ -226,6 +229,8 @@ struct PrepareView: View {
             IconLabel(noticeTitle, .iconInfo)
                 .anisText(.caption)
                 .foregroundStyle(Color(.anisTextMuted))
+                // On two lines, the text is as high as a finger and would touch the hints around it.
+                .padding(.vertical, Space.x2)
                 .frame(maxWidth: .infinity, minHeight: Size.touch, alignment: .leading)
                 .contentShape(.rect)
         }
