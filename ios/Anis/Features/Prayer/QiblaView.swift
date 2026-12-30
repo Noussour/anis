@@ -215,9 +215,10 @@ private struct QiblaDial: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
         .animation(reducesMotion ? nil : .easeOut(duration: Motion.calm.seconds), value: error)
-        .onChange(of: heading) { old, new in
-            withAnimation(reducesMotion ? nil : .easeOut(duration: Motion.quick.seconds)) {
-                angle = turned - (new - old).remainder(dividingBy: 360)
+        .onChange(of: heading, initial: true) { _, new in
+            // The ring starts in its place, and only then glides.
+            withAnimation(reducesMotion || angle == nil ? nil : .easeOut(duration: Motion.quick.seconds)) {
+                angle = Qibla.ringAngle(heading: new, from: angle)
             }
         }
     }

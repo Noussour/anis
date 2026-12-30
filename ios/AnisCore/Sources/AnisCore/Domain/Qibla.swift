@@ -11,4 +11,11 @@ public enum Qibla {
         let bearing = atan2(sin(delta), x) * 180 / .pi
         return bearing < 0 ? bearing + 360 : bearing
     }
+
+    /// Where the ring of the compass goes so that `heading` is at the top, by the short way from where it is now. It is
+    /// always `-heading`, give or take whole turns: adding the movements instead would keep any error forever.
+    public static func ringAngle(heading: Double, from angle: Double?) -> Double {
+        guard let angle else { return -heading }
+        return angle + (-heading - angle).remainder(dividingBy: 360)
+    }
 }

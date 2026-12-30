@@ -30,6 +30,18 @@ struct SharedCaseTests {
         }
     }
 
+    /// The Kaaba is at the top exactly when the person faces it, whatever the compass said before.
+    @Test func theRingAlwaysAgreesWithTheCompass() {
+        var angle: Double?
+        for heading in [2.2, 202, 207, 262, 352, 12, 105, 285, 104.9, -3, 361] {
+            let next = Qibla.ringAngle(heading: heading, from: angle)
+            #expect(abs((next + heading).remainder(dividingBy: 360)) < 1e-9)
+            if let angle { #expect(abs(next - angle) <= 180 + 1e-9) }
+            angle = next
+        }
+        #expect(Qibla.ringAngle(heading: 90, from: 45) == -90)  // A wrong place does not last.
+    }
+
     struct PasswordFixture: Decodable {
         let password, saltHex, keyHex: String
         let iterations: Int
