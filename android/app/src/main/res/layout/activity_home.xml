@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:gravity="center"
-        android:paddingHorizontal="@dimen/space_6"
+        android:paddingHorizontal="@dimen/space_5"
         android:paddingTop="@dimen/space_6"
         android:paddingBottom="@dimen/space_4"
         tools:ignore="InefficientWeight">

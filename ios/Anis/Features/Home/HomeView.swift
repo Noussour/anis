@@ -130,7 +130,7 @@ private struct Sky: View {
     var body: some View {
         content
             .frame(maxWidth: Room.button)
-            .padding(.horizontal, Space.x6)
+            .padding(.horizontal, Space.x5)
             .padding(.top, pane.isShort ? Space.x2 : pane.isTight ? 0 : Space.x4)
             .frame(minHeight: pane.isBeside ? nil : (pane.height ?? 0) * share)
     }
