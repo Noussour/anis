@@ -186,13 +186,15 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/filter"
-                            style="@style/Widget.Anis.Button.Icon"
+                            style="@style/Widget.Anis.Button.Step"
                             android:layout_width="@dimen/size_touch"
                             android:layout_height="@dimen/size_touch"
                             android:layout_marginStart="@dimen/space_2"
                             android:checkable="true"
                             android:contentDescription="@string/khatmas_filter"
-                            app:icon="@drawable/ic_filter" />
+                            app:backgroundTint="@color/chip_background"
+                            app:icon="@drawable/ic_filter"
+                            app:iconTint="@color/chip_text" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/create"
