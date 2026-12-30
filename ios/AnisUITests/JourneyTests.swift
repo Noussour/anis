@@ -196,6 +196,16 @@ final class JourneyTests: XCTestCase {
 
     private func goBack(_ phone: Phone) { phone.app.navigationBars.buttons["BackButton"].firstMatch.tap() }
 
+    /// AC-060-1: on the usual phone, the note is above the bar of the sections before anybody scrolls.
+    func testThePrayerTimesSayTheyAreEstimatedWithoutScrolling() {
+        let phone = Phone()
+        phone.start()
+        phone.tap("tab.prayers")
+        let note = phone.see("prayers.unverified")
+        let bar = phone["tab.prayers"]
+        phone.wait(for: "the note to be above the bar") { note.frame.maxY <= bar.frame.minY }
+    }
+
     /// FR-080
     func testEverySectionOpensByATapAndByADrag() {
         let phone = Phone()

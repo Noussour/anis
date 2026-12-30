@@ -213,7 +213,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 ### Prayer times and qibla
 
 **FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen Algerian city.
-- AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan.
+- AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan. On an ordinary phone, at the ordinary text size, this is seen without scrolling.
 
 **FR-061 (Should, Android) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
 - AC-061-1: Each prayer has its own choice, from none to one hour before. One choice can set all of them. Sunrise is not in the list.

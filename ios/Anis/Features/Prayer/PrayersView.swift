@@ -85,6 +85,7 @@ struct PrayersView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("prayers.unverified")
             Line()
         }
     }
@@ -112,8 +113,9 @@ private struct NextPrayer: View {
                     next: next.prayer
                 )
                 .frame(maxWidth: Room.readable)
-                .frame(height: pane.isShort ? 130 : 170)
-                .padding(.top, pane.isShort ? Space.x2 : Space.x4)
+                // Short enough for the note under the times to be seen without scrolling (AC-060-1).
+                .frame(height: pane.isShort || pane.isTight ? 130 : 170)
+                .padding(.top, pane.isShort || pane.isTight ? Space.x2 : Space.x4)
             }
             .foregroundStyle(Color(.anisOnSky))
             .padding(.horizontal, Space.x5)

@@ -37,12 +37,12 @@ nonisolated struct Pane: Equatable {
     var town: CGFloat = 0
 
     var isShort: Bool { (height ?? .infinity) < Room.short }
-    /// An upright phone of the usual size, where home needs its whole height.
+    /// An upright phone of the usual size, where home and the prayer times need its whole height.
     var isTight: Bool { !isBeside && (height ?? .infinity) < Room.tight }
 
     /// The least height of a row of two lines, and of one line.
     var rowHeight: CGFloat { isShort ? 52 : 64 }
-    var lineHeight: CGFloat { isShort ? 46 : 56 }
+    var lineHeight: CGFloat { isShort ? 46 : isTight ? 52 : 56 }
 }
 
 extension EnvironmentValues {
