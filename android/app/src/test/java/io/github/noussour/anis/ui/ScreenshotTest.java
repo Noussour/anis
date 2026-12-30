@@ -53,6 +53,7 @@ import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
 import io.github.noussour.anis.ui.prayer.Reminder;
+import io.github.noussour.anis.ui.prayer.RemindersActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.settings.SettingsActivity;
@@ -434,6 +435,22 @@ public class ScreenshotTest extends ScreenDrawing {
         app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
         app.settings().setNextPrayerShown(true);
         draw("adhan", new Intent(app, AdhanActivity.class));
+    }
+
+    @Test
+    public void reminders() throws Exception {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.settings().setReminderLead(Call.FAJR, 30);
+        app.settings().setReminderLead(Call.MAGHRIB, 10);
+        draw("reminders", new Intent(app, RemindersActivity.class));
+    }
+
+    /** AC-040-2. */
+    @Test
+    public void readerChoices() throws Exception {
+        Intent reader = new Intent(app, ReaderActivity.class).putExtra("verse", 300);
+        draw("reader_surahs", reader, screen -> screen.findViewById(R.id.surah).performClick());
+        draw("reader_page", reader, screen -> screen.findViewById(R.id.page).performClick());
     }
 
     @Test

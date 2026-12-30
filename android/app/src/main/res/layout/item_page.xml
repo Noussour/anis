@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One page of the first screen: a picture, a title and one sentence. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<io.github.noussour.anis.ui.welcome.FittingPage xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,6 +9,7 @@
     android:orientation="vertical">
 
     <FrameLayout
+        android:id="@+id/picture"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="@dimen/page_picture">
@@ -78,4 +79,4 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_3"
         tools:text="@string/welcome_body" />
-</LinearLayout>
+</io.github.noussour.anis.ui.welcome.FittingPage>

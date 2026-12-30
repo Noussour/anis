@@ -19,9 +19,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         App app = App.of(context);
         switch (action) {
             case Reminder.ACTION -> {
-                if (app.settings().reminder()) {
-                    Reminder.show(app);
-                }
+                Reminder.show(app);
                 Reminder.schedule(app);
             }
             case Adhan.ACTION -> {

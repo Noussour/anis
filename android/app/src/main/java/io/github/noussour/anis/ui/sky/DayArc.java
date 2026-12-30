@@ -1,5 +1,6 @@
 package io.github.noussour.anis.ui.sky;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.DashPathEffect;
@@ -17,7 +18,7 @@ import java.time.LocalTime;
 
 /**
  * The day as the path of the sun, which crosses the horizon at sunrise and at Maghrib. In Arabic
- * the day goes from right to left.
+ * the day goes from right to left. A white light beats around the next prayer.
  */
 public final class DayArc extends View {
     /** Minutes shown before Fajr and after Isha. */
@@ -26,6 +27,8 @@ public final class DayArc extends View {
     private static final int STEP = 6;
     private static final float HORIZON = 0.68f;
     private static final int GLOW_ALPHA = 77;
+    private static final int HALO_ALPHA = 102;
+    private static final int BEAT_MILLIS = 1200;
 
     private final MoonPainter painter = new MoonPainter();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -38,6 +41,11 @@ public final class DayArc extends View {
     private Moon moon;
     private int now;
 
+    /** The light around the next prayer, from 0 to 1 and back. It rests at 0. */
+    private float swell;
+
+    private ValueAnimator beat;
+
     public DayArc(Context context, AttributeSet attributes) {
         super(context, attributes);
         line.setStyle(Paint.Style.STROKE);
@@ -45,6 +53,29 @@ public final class DayArc extends View {
         line.setColor(context.getColor(R.color.anis_sky_line));
         // The rows below say the same in words.
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** Only while somebody can see it, and never when the phone asks for less motion. */
+    @Override
+    public void onVisibilityAggregated(boolean isVisible) {
+        super.onVisibilityAggregated(isVisible);
+        if (beat != null) {
+            beat.cancel();
+            beat = null;
+            swell = 0;
+        }
+        if (isVisible && ValueAnimator.areAnimatorsEnabled()) {
+            beat = ValueAnimator.ofFloat(0, 1);
+            beat.setDuration(BEAT_MILLIS);
+            beat.setInterpolator(null);
+            beat.setRepeatCount(ValueAnimator.INFINITE);
+            beat.addUpdateListener(frame -> {
+                double turn = 2 * Math.PI * frame.getAnimatedFraction();
+                swell = (float) (1 - Math.cos(turn)) / 2;
+                invalidate();
+            });
+            beat.start();
+        }
     }
 
     public void show(PrayerTimes times, LocalTime now, Prayer next, Moon moon) {
@@ -77,11 +108,16 @@ public final class DayArc extends View {
 
         int gold = getContext().getColor(R.color.anis_sky_accent);
         int white = getContext().getColor(R.color.anis_on_sky);
+        int quiet = getContext().getColor(R.color.anis_on_sky_muted);
         for (Prayer prayer : Prayer.values()) {
             int minute = minutes(times.of(prayer));
-            fill.setColor(prayer == next ? gold : white);
+            if (prayer == next) {
+                fill.setColor(ColorUtils.setAlphaComponent(white, HALO_ALPHA));
+                canvas.drawCircle(x(minute), y(minute), (10 + 5 * swell) * dp, fill);
+            }
+            fill.setColor(prayer == next ? white : quiet);
             // Sunrise is the end of Fajr, not a prayer.
-            float radius = prayer == Prayer.SUNRISE ? 2.5f : 5;
+            float radius = prayer == Prayer.SUNRISE ? 2.5f : prayer == next ? 6 : 4;
             canvas.drawCircle(x(minute), y(minute), radius * dp, fill);
         }
 

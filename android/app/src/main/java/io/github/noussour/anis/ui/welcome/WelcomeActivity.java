@@ -137,7 +137,7 @@ public class WelcomeActivity extends Screen {
         view.arc.show(
                 clock.times(clock.today(app.instant())),
                 clock.hour(app.instant()),
-                start.prayer(),
+                clock.next(app.instant()).prayer(),
                 Moon.ofEvening(clock.today(app.instant())));
         countdown.into(view.left, true);
     }

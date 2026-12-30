@@ -168,13 +168,22 @@ public final class Settings {
         store.edit().putString("callSound", address).apply();
     }
 
-    /** The next prayer stays among the notifications. */
+    /** The next prayer stays among the notifications, unless the person removes it. */
     public boolean nextPrayerShown() {
-        return store.getBoolean("nextPrayerShown", false);
+        return store.getBoolean("nextPrayerShown", true);
     }
 
     public void setNextPrayerShown(boolean shown) {
         store.edit().putBoolean("nextPrayerShown", shown).apply();
+    }
+
+    /** Home asks once to show the next prayer among the notifications. */
+    public boolean notificationsAsked() {
+        return store.getBoolean("notificationsAsked", false);
+    }
+
+    public void setNotificationsAsked() {
+        store.edit().putBoolean("notificationsAsked", true).apply();
     }
 
     /**
@@ -207,20 +216,16 @@ public final class Settings {
         store.edit().putString("language", tag).apply();
     }
 
-    public boolean reminder() {
-        return store.getBoolean("reminder", false);
+    /**
+     * Minutes between the reminder of a prayer and its start, 0 for no reminder. The first versions
+     * had one for Isha only.
+     */
+    public int reminderLead(Call call) {
+        boolean had = call == Call.ISHA && store.getBoolean("reminder", false);
+        return store.getInt("reminder_" + call.name(), had ? store.getInt("reminderLead", 15) : 0);
     }
 
-    public void setReminder(boolean on) {
-        store.edit().putBoolean("reminder", on).apply();
-    }
-
-    /** Minutes between the reminder and Isha. */
-    public int reminderLead() {
-        return store.getInt("reminderLead", 15);
-    }
-
-    public void setReminderLead(int minutes) {
-        store.edit().putInt("reminderLead", minutes).apply();
+    public void setReminderLead(Call call, int minutes) {
+        store.edit().putInt("reminder_" + call.name(), minutes).apply();
     }
 }

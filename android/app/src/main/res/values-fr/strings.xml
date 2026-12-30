@@ -242,6 +242,8 @@
     <string name="quran_title">Coran</string>
     <string name="quran_search">Sourate, 2:255, page ou mot</string>
     <string name="reader_title">Lecture</string>
+    <string name="reader_page">Aller à une page</string>
+    <string name="reader_open">Ouvrir</string>
     <string name="reader_size">Taille du texte</string>
     <string name="reader_voice">Suivre ma voix</string>
     <string name="reader_voice_stop">Ne plus suivre ma voix</string>
@@ -266,7 +268,7 @@
     <string name="prayers_in">Dans %1$s</string>
     <string name="prayers_since">Commencée il y a %1$s</string>
     <string name="prayer_jumuah">Joumoua</string>
-    <string name="adhan_title">Adhan</string>
+    <string name="adhan_title">Notifications</string>
     <string name="adhan_all">Toutes les prières</string>
     <string name="adhan_mixed">Différents</string>
     <string name="adhan_sound">Son</string>
@@ -302,14 +304,15 @@
     <string name="prayers_unverified">Heures estimées, suivez l’adhan local</string>
     <string name="duration_hours">%1$d\u00A0h %2$d\u00A0min</string>
     <string name="duration_minutes">%1$d\u00A0min</string>
-    <string name="reminder_title">Rappel avant Icha</string>
-    <string name="reminder_lead">%1$s avant Icha</string>
+    <string name="reminders_title">Rappels</string>
+    <string name="reminders_none">Aucun rappel</string>
+    <string name="reminders_lead">%1$s avant</string>
+    <string name="reminders_before">%1$s avant %2$s</string>
+    <string name="next_prayer_ask">La prochaine prière et son compte à rebours restent visibles, sans aucun son. Vous pouvez l’enlever dans « Notifications ».</string>
+    <string name="next_prayer_allow">Autoriser</string>
     <string name="reminder_blocked_title">Les notifications sont désactivées</string>
     <string name="reminder_blocked_body">Autorisez les notifications d’Anis dans les réglages de l’appareil pour recevoir le rappel.</string>
     <string name="reminder_open_settings">Ouvrir les réglages</string>
-    <string name="reminder_channel">Rappel avant Icha</string>
-    <string name="reminder_notification_title">Icha est vers %1$s</string>
-    <string name="reminder_notification_body">Ouvrez Anis pour retrouver votre place.</string>
 
     <!-- Qibla -->
     <string name="qibla_title">Qibla</string>

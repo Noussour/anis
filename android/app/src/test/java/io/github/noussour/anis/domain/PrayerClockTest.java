@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
+import java.util.function.ToIntFunction;
 import org.junit.Test;
 
 public class PrayerClockTest {
@@ -27,36 +28,44 @@ public class PrayerClockTest {
     @Test
     public void theNextPrayerSkipsSunriseAndCrossesMidnight() {
         PrayerTimes today = clock.times(DAY);
-        PrayerClock.Countdown afterFajr = clock.countdown(at(DAY, 7, 0));
         assertTrue(today.fajr().isBefore(LocalTime.of(7, 0)));
-        assertEquals(Prayer.DHUHR, afterFajr.start().prayer());
+        assertEquals(Prayer.DHUHR, clock.next(at(DAY, 7, 0)).prayer());
 
-        PrayerClock.Countdown atNight = clock.countdown(at(DAY, 23, 0));
-        LocalTime fajr = atNight.start().time();
-        assertEquals(Prayer.FAJR, atNight.start().prayer());
-        assertEquals(clock.times(DAY.plusDays(1)).fajr(), fajr);
-        assertEquals(Duration.ofHours(1).plusSeconds(fajr.toSecondOfDay()), atNight.left());
+        PrayerClock.Start atNight = clock.next(at(DAY, 23, 0));
+        assertEquals(Prayer.FAJR, atNight.prayer());
+        assertEquals(clock.times(DAY.plusDays(1)).fajr(), atNight.time());
+        assertEquals(DAY.plusDays(1), atNight.day());
     }
 
-    /** AC-064-1, AC-064-2: ahead of the prayer, then since its start for half an hour. */
+    /** AC-064-1, AC-064-2: since the last prayer, then ahead of the next one from the middle. */
     @Test
-    public void theTimerTurnsWhenThePrayerStarts() {
+    public void theTimerTurnsInTheMiddleOfTwoPrayers() {
+        Instant asr = DAY.atTime(clock.times(DAY).asr()).toInstant(ZoneOffset.ofHours(1));
         Instant maghrib = DAY.atTime(clock.times(DAY).maghrib()).toInstant(ZoneOffset.ofHours(1));
         PrayerClock.Countdown before = clock.countdown(maghrib.minusSeconds(1));
         assertTrue(before.isAhead());
         assertEquals(Duration.ofSeconds(1), before.left());
-
         PrayerClock.Countdown started = clock.countdown(maghrib);
         assertFalse(started.isAhead());
         assertEquals(Prayer.MAGHRIB, started.start().prayer());
+        assertEquals(Prayer.ISHA, clock.next(maghrib).prayer());
 
-        PrayerClock.Countdown last = clock.countdown(maghrib.plusSeconds(30 * 60 - 1));
-        assertFalse(last.isAhead());
-        assertEquals(Duration.ofSeconds(-(30 * 60 - 1)), last.left());
-
-        PrayerClock.Countdown next = clock.countdown(maghrib.plusSeconds(30 * 60));
+        Duration half = Duration.between(asr, maghrib).dividedBy(2);
+        PrayerClock.Countdown last = clock.countdown(asr.plus(half).minusSeconds(1));
+        assertEquals(Prayer.ASR, last.start().prayer());
+        assertEquals(half.minusSeconds(1).negated(), last.left());
+        PrayerClock.Countdown next = clock.countdown(asr.plus(half));
+        assertEquals(Prayer.MAGHRIB, next.start().prayer());
         assertTrue(next.isAhead());
-        assertEquals(Prayer.ISHA, next.start().prayer());
+    }
+
+    /** AC-064-2: the night belongs to Isha of the day before, then to Fajr. */
+    @Test
+    public void theTimerCrossesMidnight() {
+        PrayerClock.Countdown afterMidnight = clock.countdown(at(DAY, 0, 5));
+        assertEquals(Prayer.ISHA, afterMidnight.start().prayer());
+        assertEquals(DAY.minusDays(1), afterMidnight.start().day());
+        assertEquals(Prayer.FAJR, clock.countdown(at(DAY, 4, 0)).start().prayer());
     }
 
     /** AC-062-3: the calls include sunrise, and Friday has its own. */
@@ -78,9 +87,11 @@ public class PrayerClockTest {
     public void theNotificationChangesWithThePrayerAndTheDay() {
         Instant isha = DAY.atTime(clock.times(DAY).isha()).toInstant(ZoneOffset.ofHours(1));
         assertEquals(isha, clock.nextChange(isha.minusSeconds(60)));
-        assertEquals(isha.plusSeconds(30 * 60), clock.nextChange(isha));
         Instant midnight = DAY.plusDays(1).atStartOfDay().toInstant(ZoneOffset.ofHours(1));
-        assertEquals(midnight, clock.nextChange(isha.plusSeconds(30 * 60)));
+        assertEquals(midnight, clock.nextChange(isha)); // Before the middle of the night.
+        Instant middle = clock.nextChange(midnight);
+        assertEquals(Prayer.ISHA, clock.countdown(middle.minusSeconds(1)).start().prayer());
+        assertEquals(Prayer.FAJR, clock.countdown(middle).start().prayer());
     }
 
     /** FR-058, with the hours of Algiers on 11 February 2027. */
@@ -117,15 +128,21 @@ public class PrayerClockTest {
         return SkyHour.of(clock.current(DAY.atTime(time).toInstant(ZoneOffset.ofHours(1))));
     }
 
-    /** FR-061. */
+    /** AC-061-1: the first of the reminders that were chosen, once each day. */
     @Test
-    public void theReminderComesOnceEachEvening() {
+    public void theRemindersFollowTheirPrayers() {
+        ToIntFunction<Call> lead = call -> call == Call.ISHA ? 15 : call == Call.MAGHRIB ? 30 : 0;
+        Instant maghrib = DAY.atTime(clock.times(DAY).maghrib()).toInstant(ZoneOffset.ofHours(1));
         Instant isha = DAY.atTime(clock.times(DAY).isha()).toInstant(ZoneOffset.ofHours(1));
-        Instant first = clock.nextReminder(at(DAY, 12, 0), 15);
-        assertEquals(isha.minus(Duration.ofMinutes(15)), first);
-        // When the alarm rings, the next one is tomorrow, not now.
-        Instant second = clock.nextReminder(first, 15);
-        assertEquals(DAY.plusDays(1), clock.today(second));
+        Instant first = clock.nextReminder(at(DAY, 12, 0), lead);
+        assertEquals(maghrib.minus(Duration.ofMinutes(30)), first);
+        assertEquals(Prayer.MAGHRIB, clock.toRemind(first, lead).prayer());
+        assertNull(clock.toRemind(first.minusSeconds(1), lead));
+        // When the alarm rings, the next one is another prayer, not now.
+        Instant second = clock.nextReminder(first, lead);
+        assertEquals(isha.minus(Duration.ofMinutes(15)), second);
+        assertEquals(DAY.plusDays(1), clock.today(clock.nextReminder(second, lead)));
+        assertNull(clock.nextReminder(first, call -> 0));
     }
 
     /** FR-070: the shortest way to turn, on both sides of north. */

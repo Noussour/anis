@@ -241,6 +241,8 @@
     <string name="quran_title">Quran</string>
     <string name="quran_search">Surah, 2:255, page or word</string>
     <string name="reader_title">Reading</string>
+    <string name="reader_page">Go to a page</string>
+    <string name="reader_open">Open</string>
     <string name="reader_size">Text size</string>
     <string name="reader_voice">Follow my voice</string>
     <string name="reader_voice_stop">Stop following my voice</string>
@@ -265,7 +267,7 @@
     <string name="prayers_in">In %1$s</string>
     <string name="prayers_since">Started %1$s ago</string>
     <string name="prayer_jumuah">Jumu’ah</string>
-    <string name="adhan_title">Adhan alerts</string>
+    <string name="adhan_title">Notification settings</string>
     <string name="adhan_all">All prayers</string>
     <string name="adhan_mixed">Different</string>
     <string name="adhan_sound">Sound</string>
@@ -301,14 +303,15 @@
     <string name="prayers_unverified">Estimated times, follow your local adhan</string>
     <string name="duration_hours">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
-    <string name="reminder_title">Reminder before Isha</string>
-    <string name="reminder_lead">%1$s before Isha</string>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_none">No reminder</string>
+    <string name="reminders_lead">%1$s before</string>
+    <string name="reminders_before">%1$s before %2$s</string>
+    <string name="next_prayer_ask">The next prayer and its timer stay in view, without a sound. You can turn this off in the notification settings.</string>
+    <string name="next_prayer_allow">Allow</string>
     <string name="reminder_blocked_title">Notifications are off</string>
     <string name="reminder_blocked_body">Allow notifications for Anis in the settings of the device to get the reminder.</string>
     <string name="reminder_open_settings">Open settings</string>
-    <string name="reminder_channel">Reminder before Isha</string>
-    <string name="reminder_notification_title">Isha is around %1$s</string>
-    <string name="reminder_notification_body">Open Anis to see where you stopped.</string>
 
     <!-- Qibla -->
     <string name="qibla_title">Qibla</string>

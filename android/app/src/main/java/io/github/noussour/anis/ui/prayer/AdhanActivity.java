@@ -54,11 +54,19 @@ public class AdhanActivity extends NotifyingScreen {
         Words words = new Words(this);
         all = addRow(R.drawable.ic_bell, getString(R.string.adhan_all), this::setAll);
         for (Call call : Call.values()) {
-            rows.put(call, addRow(icon(call), words.call(call), mode -> setCallMode(call, mode)));
+            rows.put(
+                    call,
+                    addRow(PrayerIcon.of(call), words.call(call), mode -> setCallMode(call, mode)));
         }
         views.blocked.setOnClickListener(view -> openNotificationSettings());
         fill(views.sound, R.drawable.ic_sound, R.string.adhan_sound_title, R.string.adhan_change);
         views.sound.row.setOnClickListener(view -> pickSound());
+        views.reminders.icon.setImageResource(R.drawable.ic_alarm);
+        views.reminders.title.setText(R.string.reminders_title);
+        views.reminders.caption.setVisibility(View.GONE);
+        views.reminders.action.setText(R.string.reader_open);
+        views.reminders.row.setOnClickListener(
+                view -> startActivity(new Intent(this, RemindersActivity.class)));
         fill(views.battery, R.drawable.ic_clock, R.string.battery_title, R.string.battery_action);
         views.battery.caption.setText(R.string.battery_why);
         views.battery.row.setOnClickListener(view -> explainBattery());
@@ -91,19 +99,6 @@ public class AdhanActivity extends NotifyingScreen {
             case SOUND -> row.sound;
             case VIBRATE -> row.vibrate;
             case OFF -> row.off;
-        };
-    }
-
-    @DrawableRes
-    private static int icon(Call call) {
-        return switch (call) {
-            case FAJR -> R.drawable.ic_fajr;
-            case SUNRISE -> R.drawable.ic_sunrise;
-            case DHUHR -> R.drawable.ic_sun;
-            case JUMUAH -> R.drawable.ic_arch;
-            case ASR -> R.drawable.ic_asr;
-            case MAGHRIB -> R.drawable.ic_sunset;
-            case ISHA -> R.drawable.ic_isha;
         };
     }
 

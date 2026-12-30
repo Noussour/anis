@@ -1,6 +1,7 @@
 package io.github.noussour.anis.ui.prayer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -11,6 +12,7 @@ import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Looper;
@@ -23,6 +25,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.PrayerClock;
+import io.github.noussour.anis.ui.home.HomeActivity;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -30,6 +33,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.shadows.ShadowAlarmManager;
+import org.robolectric.shadows.ShadowDialog;
 
 /** FR-062, and FR-056 for the silence during tarawih mode. */
 @RunWith(AndroidJUnit4.class)
@@ -46,6 +50,7 @@ public class AdhanTest {
         notifications = app.getSystemService(NotificationManager.class);
         ShadowAlarmManager.setCanScheduleExactAlarms(true);
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        app.settings().setNextPrayerShown(false);
     }
 
     private void setTime(Instant now) {
@@ -164,11 +169,30 @@ public class AdhanTest {
         View drawn = shown.contentView.apply(app, null);
         assertNotNull(drawn.findViewById(R.id.left));
         assertEquals(
-                start(Call.ASR).toEpochMilli(), alarms.peekNextScheduledAlarm().getTriggerAtMs());
+                Reminder.clock(app).nextChange(app.instant()).toEpochMilli(),
+                alarms.peekNextScheduledAlarm().getTriggerAtMs());
         app.settings().setNextPrayerShown(false);
         NextPrayer.refresh(app);
         assertEquals(0, shadowOf(notifications).size());
         assertNull(alarms.peekNextScheduledAlarm());
+    }
+
+    /** AC-063-4: it is there from the start, and home asks once for the permission. */
+    @Test
+    public void theNextPrayerIsShownByDefault() {
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().clear().commit();
+        shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        assertTrue(NextPrayer.hasToAsk(app));
+        try (ActivityScenario<HomeActivity> home = ActivityScenario.launch(HomeActivity.class)) {
+            assertEquals(0, shadowOf(notifications).size());
+            ShadowDialog.getLatestDialog().dismiss();
+            shadowOf(Looper.getMainLooper()).idle();
+        }
+        assertFalse(NextPrayer.hasToAsk(app));
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        try (ActivityScenario<HomeActivity> home = ActivityScenario.launch(HomeActivity.class)) {
+            assertEquals(1, shadowOf(notifications).size());
+        }
     }
 
     /** AC-063-3. */

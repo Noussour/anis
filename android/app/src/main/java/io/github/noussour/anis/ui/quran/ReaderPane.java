@@ -4,6 +4,9 @@ import android.graphics.Typeface;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AbsListView;
+import androidx.annotation.StringRes;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
@@ -12,11 +15,13 @@ import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
 import io.github.noussour.anis.databinding.ActivityReaderBinding;
+import io.github.noussour.anis.databinding.DialogPageBinding;
 import io.github.noussour.anis.databinding.DialogSizeBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
+import io.github.noussour.anis.ui.khatma.VersePicker;
 import java.util.List;
 
 /**
@@ -57,7 +62,20 @@ final class ReaderPane {
             }
             return true;
         });
+        views.surah.setOnClickListener(view -> chooseSurah());
+        views.page.setOnClickListener(view -> choosePage());
+        name(views.surah, R.string.night_surah);
+        name(views.page, R.string.reader_page);
         views.verses.setOnKeyListener((view, key, event) -> turn(event));
+    }
+
+    /** What a touch does, for a screen reader. */
+    private static void name(View view, @StringRes int action) {
+        ViewCompat.replaceAccessibilityAction(
+                view,
+                AccessibilityActionCompat.ACTION_CLICK,
+                view.getContext().getString(action),
+                null);
     }
 
     /** Called each time that the ribbon has another place. */
@@ -151,11 +169,13 @@ final class ReaderPane {
         int page = index.firstPageOf(verse);
         if (surah.number() != shownSurah) {
             shownSurah = surah.number();
-            views.toolbar.setTitle(new Words(screen).surah(surah));
+            views.surah.setText(new Words(screen).surah(surah));
+            views.toolbar.setTitle(null);
+            views.place.setVisibility(View.VISIBLE);
         }
         if (page != shownPage) {
             shownPage = page;
-            views.toolbar.setSubtitle(screen.getString(R.string.page, page));
+            views.page.setText(screen.getString(R.string.page, page));
         }
     }
 
@@ -186,6 +206,41 @@ final class ReaderPane {
             views.verses.scrollListBy(fifths * views.verses.getHeight() / 5);
         }
         return true;
+    }
+
+    /** The list opens at the surah that is on the screen. */
+    private void chooseSurah() {
+        new MaterialAlertDialogBuilder(screen)
+                .setTitle(R.string.night_surah)
+                .setSingleChoiceItems(
+                        new SurahChoice(screen, index.surahs(), shownSurah),
+                        shownSurah - 1,
+                        (dialog, position) -> {
+                            dialog.dismiss();
+                            open(index.surahs().get(position).firstVerse());
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void choosePage() {
+        DialogPageBinding form = DialogPageBinding.inflate(screen.getLayoutInflater());
+        VersePicker.setUp(form.number);
+        form.number.setMinValue(1);
+        form.number.setMaxValue(index.pages());
+        form.number.setValue(shownPage);
+        new MaterialAlertDialogBuilder(screen)
+                .setTitle(R.string.reader_page)
+                .setView(form.getRoot())
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(
+                        R.string.reader_open,
+                        (dialog, button) -> {
+                            form.number.clearFocus(); // A number still being typed counts.
+                            int page = form.number.getValue();
+                            screen.load(() -> app.quran().firstVerseOfPage(page), this::open);
+                        })
+                .show();
     }
 
     private void askForSize() {

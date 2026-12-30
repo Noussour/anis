@@ -46,6 +46,7 @@ abstract class NotifyingScreen extends Screen {
             showChoices();
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             whenAllowed = then;
+            app.settings().setNotificationsAsked();
             permission.launch(Manifest.permission.POST_NOTIFICATIONS);
         } else {
             explainBlocked();

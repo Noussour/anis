@@ -41,6 +41,7 @@ abstract class ScreenDrawing {
     @Before
     public void setUp() {
         app = ApplicationProvider.getApplicationContext();
+        app.settings().setNotificationsAsked(); // Its question would hide home.
         // The evening of the fifth night of the demo khatma.
         app.setClock(
                 Clock.fixed(Instant.parse("2027-02-11T17:55:00Z"), ZoneId.of("Africa/Algiers")));

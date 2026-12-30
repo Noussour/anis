@@ -19,7 +19,9 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AbsListView;
 import android.widget.ListView;
+import android.widget.NumberPicker;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -136,9 +138,8 @@ public class ReaderActivityTest {
         MushafIndex index = app.quran().index();
         try (ActivityScenario<Activity> screen = open(300)) {
             screen.onActivity(activity -> {
-                MaterialToolbar toolbar = activity.findViewById(R.id.toolbar);
-                List<String> titles = changes(toolbar, toolbar.getTitle());
-                List<String> pages = changes(toolbar, toolbar.getSubtitle());
+                List<String> titles = changes(activity.findViewById(R.id.surah));
+                List<String> pages = changes(activity.findViewById(R.id.page));
                 ListView list = activity.findViewById(R.id.verses);
                 for (int i = 0; i < 5; i++) {
                     list.scrollListBy(1);
@@ -152,6 +153,34 @@ public class ReaderActivityTest {
                             .setSelection(new RowOf(index).verse(next)));
             shadowOf(Looper.getMainLooper()).idle();
             screen.onActivity(activity -> assertPlace(activity, index, next));
+        }
+    }
+
+    /** AC-040-2: the names at the top lead to any surah and any page. */
+    @Test
+    public void theSurahAndThePageAreChosenAtTheTop() throws Exception {
+        MushafIndex index = app.quran().index();
+        try (ActivityScenario<Activity> screen = open(1)) {
+            screen.onActivity(activity -> {
+                activity.findViewById(R.id.surah).performClick();
+                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+                assertEquals(114, dialog.getListView().getCount());
+                shadowOf(dialog.getListView()).performItemClick(35);
+            });
+            settle();
+            screen.onActivity(
+                    activity -> assertPlace(activity, index, index.surahs().get(35).firstVerse()));
+            screen.onActivity(activity -> {
+                activity.findViewById(R.id.page).performClick();
+                AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+                NumberPicker wheel = dialog.findViewById(R.id.number);
+                assertEquals(index.pages(), wheel.getMaxValue());
+                wheel.setValue(300);
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            });
+            settle();
+            int verse = app.quran().firstVerseOfPage(300);
+            screen.onActivity(activity -> assertPlace(activity, index, verse));
         }
     }
 
@@ -366,12 +395,12 @@ public class ReaderActivityTest {
     }
 
     private void assertPlace(Activity activity, MushafIndex index, int verse) {
-        MaterialToolbar toolbar = activity.findViewById(R.id.toolbar);
+        TextView surahName = activity.findViewById(R.id.surah);
         Surah surah = index.surahOf(verse);
-        assertEquals(new Words(activity).surah(surah), toolbar.getTitle().toString());
+        assertEquals(new Words(activity).surah(surah), surahName.getText().toString());
         assertEquals(
                 activity.getString(R.string.page, index.firstPageOf(verse)),
-                toolbar.getSubtitle().toString());
+                activity.<TextView>findViewById(R.id.page).getText().toString());
         ListView list = activity.findViewById(R.id.verses);
         assertFalse(list.getChildCount() == 0);
         assertEquals(new RowOf(index).verse(verse), list.getFirstVisiblePosition());
@@ -380,7 +409,7 @@ public class ReaderActivityTest {
     private static void assertPage(Activity activity, int page) {
         assertEquals(
                 activity.getString(R.string.page, page),
-                activity.<MaterialToolbar>findViewById(R.id.toolbar).getSubtitle().toString());
+                activity.<TextView>findViewById(R.id.page).getText().toString());
     }
 
     private static View firstRow(Activity activity) {
@@ -395,29 +424,23 @@ public class ReaderActivityTest {
         }
     }
 
-    /** Collects what is written from now on in the part of the toolbar that holds this text. */
-    private static List<String> changes(MaterialToolbar toolbar, CharSequence text) {
+    /** Collects what is written from now on in this view. */
+    private static List<String> changes(TextView part) {
         List<String> written = new ArrayList<>();
-        for (int i = 0; i < toolbar.getChildCount(); i++) {
-            if (toolbar.getChildAt(i) instanceof TextView part
-                    && part.getText().toString().contentEquals(text)) {
-                part.addTextChangedListener(
-                        new TextWatcher() {
-                            @Override
-                            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+        part.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
 
-                            @Override
-                            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+                    @Override
+                    public void onTextChanged(CharSequence s, int a, int b, int c) {}
 
-                            @Override
-                            public void afterTextChanged(Editable s) {
-                                written.add(s.toString());
-                            }
-                        });
-                return written;
-            }
-        }
-        throw new AssertionError("nothing shows " + text);
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        written.add(s.toString());
+                    }
+                });
+        return written;
     }
 
     private ActivityScenario<Activity> open(int verse) throws Exception {

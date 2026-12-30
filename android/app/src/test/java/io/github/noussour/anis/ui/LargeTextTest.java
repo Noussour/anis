@@ -32,6 +32,7 @@ import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.PrayersActivity;
 import io.github.noussour.anis.ui.prayer.QiblaActivity;
+import io.github.noussour.anis.ui.prayer.RemindersActivity;
 import io.github.noussour.anis.ui.quran.QuranActivity;
 import io.github.noussour.anis.ui.quran.QuranTextView;
 import io.github.noussour.anis.ui.quran.ReaderActivity;
@@ -89,6 +90,7 @@ public class LargeTextTest extends ScreenDrawing {
     @Test
     public void adhanAndCity() throws Exception {
         draw("adhan", new Intent(app, AdhanActivity.class));
+        draw("reminders", new Intent(app, RemindersActivity.class));
         draw("city", new Intent(app, CityActivity.class));
     }
 

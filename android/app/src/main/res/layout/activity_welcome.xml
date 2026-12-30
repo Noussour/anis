@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:onlyWhenLow="true"
+    app:still="true"
     tools:context=".ui.welcome.WelcomeActivity">
 
     <!-- Its own height at least, then the room that is left. -->
