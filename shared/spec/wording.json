@@ -295,7 +295,7 @@
     },
     {
       "reason": "The reminder of each prayer is only on Android for now.",
-      "keys": ["reminders_title", "reminders_none", "reminders_lead", "reminders_before"]
+      "keys": ["reminders_title", "reminders_ahead", "reminders_none", "reminders_lead", "reminders_before"]
     },
     {
       "reason": "French is only on Android for now.",
@@ -310,9 +310,10 @@
       "keys": ["settings_hours", "hours_24", "hours_12"]
     },
     {
-      "reason": "The timer of the next prayer is only on Android for now.",
+      "reason": "The time since the last prayer is only on Android for now.",
       "keys": [
-        "prayers_since"
+        "prayers_since",
+        "prayers_now"
       ]
     },
     {
@@ -338,6 +339,7 @@
       "keys": [
         "prayer_jumuah",
         "adhan_title",
+        "prayers_notifications",
         "adhan_all",
         "adhan_mixed",
         "adhan_sound",

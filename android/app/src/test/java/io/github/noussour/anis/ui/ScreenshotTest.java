@@ -14,6 +14,7 @@ import android.graphics.Rect;
 import android.os.Binder;
 import android.text.Layout;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -412,7 +413,21 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("prayers", new Intent(app, PrayersActivity.class));
     }
 
-    /** AC-064-1, AC-064-2: green with a minus before Maghrib, then red with a plus. */
+    /** FR-066: the sheet of a prayer, and the one of sunrise without a reminder. */
+    @Test
+    public void callOfOnePrayer() throws Exception {
+        app.settings().setCallMode(Call.FAJR, CallMode.SOUND);
+        app.settings().setReminderLead(Call.FAJR, 30);
+        Intent prayers = new Intent(app, PrayersActivity.class);
+        draw("prayer_sheet", prayers, screen -> touchRow(screen, Prayer.FAJR));
+        draw("prayer_sheet_sunrise", prayers, screen -> touchRow(screen, Prayer.SUNRISE));
+    }
+
+    static void touchRow(Activity screen, Prayer prayer) {
+        screen.<ViewGroup>findViewById(R.id.times).getChildAt(prayer.ordinal()).performClick();
+    }
+
+    /** AC-064-1: a few minutes before Maghrib, then after it. */
     @Test
     public void beforeAndAfterAPrayer() throws Exception {
         PrayerClock clock = Reminder.clock(app);

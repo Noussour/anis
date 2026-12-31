@@ -18,7 +18,7 @@ import java.time.LocalTime;
 
 /**
  * The day as the path of the sun, which crosses the horizon at sunrise and at Maghrib. In Arabic
- * the day goes from right to left. A white light beats around the next prayer.
+ * the day goes from right to left. A gold light beats around the next prayer.
  */
 public final class DayArc extends View {
     /** Minutes shown before Fajr and after Isha. */
@@ -29,6 +29,11 @@ public final class DayArc extends View {
     private static final int GLOW_ALPHA = 77;
     private static final int HALO_ALPHA = 102;
     private static final int BEAT_MILLIS = 1200;
+
+    /** The radius of the moon, and how far it stands above the line. */
+    private static final int MOON = 9;
+
+    private static final int MOON_ABOVE = 24;
 
     private final MoonPainter painter = new MoonPainter();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -112,10 +117,10 @@ public final class DayArc extends View {
         for (Prayer prayer : Prayer.values()) {
             int minute = minutes(times.of(prayer));
             if (prayer == next) {
-                fill.setColor(ColorUtils.setAlphaComponent(white, HALO_ALPHA));
+                fill.setColor(ColorUtils.setAlphaComponent(gold, HALO_ALPHA));
                 canvas.drawCircle(x(minute), y(minute), (10 + 5 * swell) * dp, fill);
             }
-            fill.setColor(prayer == next ? white : quiet);
+            fill.setColor(prayer == next ? gold : quiet);
             // Sunrise is the end of Fajr, not a prayer.
             float radius = prayer == Prayer.SUNRISE ? 2.5f : prayer == next ? 6 : 4;
             canvas.drawCircle(x(minute), y(minute), radius * dp, fill);
@@ -131,8 +136,8 @@ public final class DayArc extends View {
             painter.draw(
                     canvas,
                     x(shown),
-                    y(shown),
-                    15 * dp,
+                    y(shown) - MOON_ABOVE * dp, // On the line, it would hide a prayer.
+                    MOON * dp,
                     moon.phase(),
                     getContext().getColor(R.color.anis_sky_line),
                     white);

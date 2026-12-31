@@ -374,6 +374,7 @@
     <style name="Widget.Anis.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_background</item>
         <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">32sp</item>
         <item name="chipCornerRadius">@dimen/radius_pill</item>
         <item name="checkedIconVisible">false</item>
         <item name="android:textAppearance">@style/TextAppearance.Anis.Caption</item>
@@ -395,6 +396,20 @@
         <item name="android:maxLines">2</item>
         <item name="android:saveEnabled">false</item>
         <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- One of three choices with a picture beside its word -->
+    <style name="Widget.Anis.Button.Choice" parent="Widget.Anis.Button.Segment">
+        <item name="android:checkable">true</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">@dimen/space_2</item>
+        <item name="android:paddingEnd">@dimen/space_2</item>
+        <item name="android:paddingTop">@dimen/space_2</item>
+        <item name="android:paddingBottom">@dimen/space_2</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">@dimen/space_2</item>
+        <item name="iconTint">@color/chip_text</item>
     </style>
 
     <!-- The same with a picture, for a choice that is also written beside it -->

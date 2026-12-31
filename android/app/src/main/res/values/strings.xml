@@ -270,7 +270,9 @@
     <string name="prayer_maghrib">المغرب</string>
     <string name="prayer_isha">العشاء</string>
     <string name="prayers_in">بعد %1$s</string>
-    <string name="prayers_since">بدأت منذ %1$s</string>
+    <string name="prayers_since">منذ %1$s</string>
+    <string name="prayers_now">الآن</string>
+    <string name="prayers_notifications">الإشعارات</string>
     <string name="prayer_jumuah">الجمعة</string>
     <string name="adhan_title">إعدادات الإشعارات</string>
     <string name="adhan_all">كلّ الصلوات</string>
@@ -309,6 +311,7 @@
     <string name="duration_hours">%1$d س %2$d د</string>
     <string name="duration_minutes">%1$d د</string>
     <string name="reminders_title">التذكيرات</string>
+    <string name="reminders_ahead">تذكير قبل الوقت</string>
     <string name="reminders_none">بلا تذكير</string>
     <string name="reminders_lead">قبلها بـ %1$s</string>
     <string name="reminders_before">قبل %2$s بـ %1$s</string>

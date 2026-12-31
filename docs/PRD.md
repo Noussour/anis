@@ -235,10 +235,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-063-3: During tarawih mode it does not appear or change.
 - AC-063-4: Where the phone needs a permission, home asks for it once and says why before.
 
-**FR-064 (Should, Android) Timer.** The prayer times and home shall count from the last prayer or to the next one, whichever is nearer, second by second.
-- AC-064-1: Before the prayer it is green, with a minus sign.
-- AC-064-2: From its start it is red, with a plus sign, until the middle of the time between two prayers. Then the next prayer comes.
-- AC-064-3: The next prayer stands out in the list of the day and on the arc, whatever the timer shows.
+**FR-064 (Should, Android) Time between two prayers.** The prayer times shall name the last prayer and the next one, with the minutes since the one and until the other.
+- AC-064-1: Both are in whole minutes, without a sign and without red. In the first minute of a prayer, the words are "Now".
+- AC-064-2: In the list of the day, "Now" stands beside the prayer whose time it is. Nothing has it between sunrise and Dhuhr, nor after midnight, when it is still the Isha of the day before.
+- AC-064-3: The next prayer stands out in the list of the day and on the arc.
+- AC-064-4: Home counts from the nearest prayer second by second: green with a minus before it, red with a plus after its start.
 
 **FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
 - AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.
@@ -249,6 +250,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.
 - AC-070-2: With poor accuracy or no compass, the app shows the angle in degrees and says how to recalibrate.
+
+**FR-066 (Should, Android) Choices of one prayer.** From the list of the day, one touch on a prayer shall open its sound (FR-062) and its reminder (FR-061) in one sheet.
+- AC-066-1: Each choice is saved at once, and the list shows it.
+- AC-066-2: Sunrise has a sound but no reminder.
+- AC-066-3: After a refusal of the permission, the sheet shows what is saved.
 
 ### Navigation
 

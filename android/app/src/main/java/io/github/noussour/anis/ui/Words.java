@@ -27,6 +27,7 @@ import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.domain.Problem;
 import java.text.NumberFormat;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -173,6 +174,20 @@ public final class Words {
                     case VIBRATE -> R.string.adhan_vibrate;
                     case OFF -> R.string.adhan_off;
                 });
+    }
+
+    /** Until a prayer starts. */
+    public String until(PrayerClock.Start start, Instant now) {
+        return context.getString(
+                R.string.prayers_in, duration(Duration.between(now, start.instant())));
+    }
+
+    /** Since a prayer started, in whole minutes. */
+    public String since(PrayerClock.Start start, Instant now) {
+        long minutes = Duration.between(start.instant(), now).toMinutes();
+        return minutes == 0
+                ? context.getString(R.string.prayers_now)
+                : context.getString(R.string.prayers_since, duration(Duration.ofMinutes(minutes)));
     }
 
     /** Minus before the prayer, plus after its start. */
