@@ -86,7 +86,7 @@ public final class PrayerClock {
     }
 
     /** The prayer that started last, maybe yesterday. */
-    private Start last(Instant now) {
+    public Start last(Instant now) {
         for (LocalDate date = today(now); ; date = date.minusDays(1)) {
             PrayerTimes times = times(date);
             for (int i = Prayer.values().length - 1; i >= 0; i--) {

@@ -37,7 +37,7 @@ public class PrayerClockTest {
         assertEquals(DAY.plusDays(1), atNight.day());
     }
 
-    /** AC-064-1, AC-064-2: since the last prayer, then ahead of the next one from the middle. */
+    /** AC-064-4: since the last prayer, then ahead of the next one from the middle. */
     @Test
     public void theTimerTurnsInTheMiddleOfTwoPrayers() {
         Instant asr = DAY.atTime(clock.times(DAY).asr()).toInstant(ZoneOffset.ofHours(1));
@@ -59,13 +59,28 @@ public class PrayerClockTest {
         assertTrue(next.isAhead());
     }
 
-    /** AC-064-2: the night belongs to Isha of the day before, then to Fajr. */
+    /** AC-064-4: the night belongs to Isha of the day before, then to Fajr. */
     @Test
     public void theTimerCrossesMidnight() {
         PrayerClock.Countdown afterMidnight = clock.countdown(at(DAY, 0, 5));
         assertEquals(Prayer.ISHA, afterMidnight.start().prayer());
         assertEquals(DAY.minusDays(1), afterMidnight.start().day());
         assertEquals(Prayer.FAJR, clock.countdown(at(DAY, 4, 0)).start().prayer());
+    }
+
+    /** AC-064-1: the last prayer is maybe the one of yesterday, and sunrise is not a prayer. */
+    @Test
+    public void theLastPrayerSkipsSunriseAndCrossesMidnight() {
+        PrayerTimes today = clock.times(DAY);
+        PrayerClock.Start morning = clock.last(at(DAY, 9, 0));
+        assertEquals(Prayer.FAJR, morning.prayer());
+        assertEquals(today.fajr(), morning.time());
+        PrayerClock.Start atNight = clock.last(at(DAY, 0, 5));
+        assertEquals(Prayer.ISHA, atNight.prayer());
+        assertEquals(DAY.minusDays(1), atNight.day());
+        Instant maghrib = DAY.atTime(today.maghrib()).toInstant(ZoneOffset.ofHours(1));
+        assertEquals(Prayer.MAGHRIB, clock.last(maghrib).prayer());
+        assertEquals(Prayer.ASR, clock.last(maghrib.minusSeconds(1)).prayer());
     }
 
     /** AC-062-3: the calls include sunrise, and Friday has its own. */

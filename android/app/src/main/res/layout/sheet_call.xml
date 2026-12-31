@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How one prayer is announced, and how long before it the phone reminds of it. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_5">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/icon"
+                android:layout_width="@dimen/size_icon"
+                android:layout_height="@dimen/size_icon"
+                android:layout_marginEnd="@dimen/space_4"
+                android:importantForAccessibility="no"
+                app:tint="@color/anis_text"
+                tools:src="@drawable/ic_fajr" />
+
+            <TextView
+                android:id="@+id/name"
+                style="@style/Widget.Anis.Text.Heading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                tools:text="@string/prayer_fajr" />
+
+            <TextView
+                android:id="@+id/time"
+                style="@style/Widget.Anis.Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_4"
+                tools:text="06:13" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/modes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sound"
+                style="@style/Widget.Anis.Button.Choice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                app:icon="@drawable/ic_sound"
+                tools:text="@string/adhan_sound" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/vibrate"
+                style="@style/Widget.Anis.Button.Choice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:layout_weight="1"
+                app:icon="@drawable/ic_vibrate"
+                tools:text="@string/adhan_vibrate" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/off"
+                style="@style/Widget.Anis.Button.Choice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:layout_weight="1"
+                app:icon="@drawable/ic_muted"
+                tools:text="@string/adhan_off" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/lead_title"
+            style="@style/Widget.Anis.Text.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_5"
+            android:text="@string/reminders_ahead" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/leads"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_1"
+            app:chipSpacingHorizontal="@dimen/space_2"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

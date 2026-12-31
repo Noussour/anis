@@ -16,9 +16,6 @@ import java.util.Map;
 
 /** How long before each prayer the phone reminds of it (FR-061). */
 public class RemindersActivity extends NotifyingScreen {
-    /** Minutes, 0 for no reminder. */
-    private static final int[] LEADS = {0, 5, 10, 15, 20, 30, 45, 60};
-
     /** Sunrise is not a prayer. */
     private static final List<Call> PRAYERS =
             List.of(Call.FAJR, Call.DHUHR, Call.JUMUAH, Call.ASR, Call.MAGHRIB, Call.ISHA);
@@ -83,11 +80,11 @@ public class RemindersActivity extends NotifyingScreen {
     }
 
     private void choose(String name, List<Call> calls) {
-        String[] choices = new String[LEADS.length];
+        String[] choices = new String[Reminder.LEADS.length];
         int chosen = -1;
-        for (int i = 0; i < LEADS.length; i++) {
-            choices[i] = words(LEADS[i]);
-            if (LEADS[i] == lead(calls)) {
+        for (int i = 0; i < Reminder.LEADS.length; i++) {
+            choices[i] = words(Reminder.LEADS[i]);
+            if (Reminder.LEADS[i] == lead(calls)) {
                 chosen = i;
             }
         }
@@ -98,25 +95,9 @@ public class RemindersActivity extends NotifyingScreen {
                         chosen,
                         (dialog, position) -> {
                             dialog.dismiss();
-                            remind(calls, LEADS[position]);
+                            remind(calls, Reminder.LEADS[position]);
                         })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
-    }
-
-    private void remind(List<Call> calls, int lead) {
-        Runnable change =
-                () -> {
-                    for (Call call : calls) {
-                        app.settings().setReminderLead(call, lead);
-                    }
-                    Reminder.schedule(app);
-                };
-        if (lead == 0) {
-            change.run();
-            showChoices();
-        } else {
-            ifAllowed(change);
-        }
     }
 }

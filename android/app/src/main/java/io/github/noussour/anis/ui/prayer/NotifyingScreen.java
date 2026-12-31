@@ -13,6 +13,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.ui.Screen;
+import java.util.List;
 
 /** A screen that turns notifications on. It asks for the permission then, never before. */
 abstract class NotifyingScreen extends Screen {
@@ -61,6 +62,23 @@ abstract class NotifyingScreen extends Screen {
                     Adhan.schedule(app);
                 };
         if (mode == CallMode.OFF) {
+            change.run();
+            showChoices();
+        } else {
+            ifAllowed(change);
+        }
+    }
+
+    /** 0 minutes for no reminder. */
+    protected final void remind(List<Call> calls, int lead) {
+        Runnable change =
+                () -> {
+                    for (Call call : calls) {
+                        app.settings().setReminderLead(call, lead);
+                    }
+                    Reminder.schedule(app);
+                };
+        if (lead == 0) {
             change.run();
             showChoices();
         } else {

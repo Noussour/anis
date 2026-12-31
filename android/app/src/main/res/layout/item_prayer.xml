@@ -20,12 +20,33 @@
         app:tint="@color/anis_text_muted"
         tools:src="@drawable/ic_isha" />
 
-    <TextView
-        android:id="@+id/name"
-        style="@style/Widget.Anis.Text"
+    <LinearLayout
+        android:id="@+id/title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        tools:text="@string/prayer_isha" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/name"
+            style="@style/Widget.Anis.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="@string/prayer_isha" />
+
+        <!-- The prayer whose time it is -->
+        <TextView
+            android:id="@+id/now"
+            style="@style/Widget.Anis.Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_3"
+            android:background="@drawable/bg_tag"
+            android:text="@string/prayers_now"
+            android:textColor="@color/anis_text"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/left"
@@ -45,15 +66,26 @@
         android:textAlignment="viewEnd"
         tools:text="19:36" />
 
-    <!-- How this prayer is announced -->
-    <com.google.android.material.button.MaterialButton
+    <!-- How this prayer is announced. Nothing when it is muted. -->
+    <ImageView
         android:id="@+id/call"
-        style="@style/Widget.Anis.Button.Icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_2"
+        android:layout_width="@dimen/size_icon"
+        android:layout_height="@dimen/size_icon"
+        android:layout_marginStart="@dimen/space_4"
+        android:importantForAccessibility="no"
         android:visibility="gone"
-        app:iconTint="@color/anis_text_muted"
-        tools:icon="@drawable/ic_sound"
+        app:tint="@color/anis_text_muted"
+        tools:src="@drawable/ic_sound"
+        tools:visibility="visible" />
+
+    <ImageView
+        android:id="@+id/open"
+        android:layout_width="@dimen/size_icon"
+        android:layout_height="@dimen/size_icon"
+        android:layout_marginStart="@dimen/space_2"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron"
+        android:visibility="gone"
+        app:tint="@color/anis_text_muted"
         tools:visibility="visible" />
 </TableRow>

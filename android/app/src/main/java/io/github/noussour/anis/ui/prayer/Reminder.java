@@ -28,6 +28,9 @@ public final class Reminder {
     private static final String CHANNEL = "reminder";
     private static final int ID = 1;
 
+    /** The minutes before a prayer that can be chosen, 0 for no reminder. */
+    static final int[] LEADS = {0, 5, 10, 15, 20, 30, 45, 60};
+
     private Reminder() {}
 
     /** Sets the next alarm, or removes it when no prayer has a reminder. */

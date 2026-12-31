@@ -35,7 +35,7 @@ The Android app is graded against "Projet : développement d'une application mob
 | Activity life cycle (ch. 3) | `ReaderActivity.onPause` saves the place, `TarawihActivity` saves the rak'a |
 | Location, asked at the moment of its use | `Locator`, `CityActivity`: the nearest city |
 | Service (ch. 3) | `VoiceService`, bound to the reader or the tarawih screen, with its own thread |
-| `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarms of the reminder, the adhan and the next prayer). A dynamic one in `PrayersActivity` (each minute) |
+| `BroadcastReceiver` (ch. 3) | `ReminderReceiver` in the manifest (restart, alarms of the reminder, the adhan and the next prayer). A dynamic one, `EveryMinute`, in `PrayersActivity` |
 | `ContentProvider` (ch. 3) | `FileProvider` for the exported plan |
 | Explicit intent with extras, `Bundle`, `ACTION_SEND` (ch. 4) | Open a khatma, `onSaveInstanceState` in the forms, `PlanFile` |
 | Stack of activities, intent flags | `Sections`: one instance of each section, brought to the front |
@@ -44,5 +44,5 @@ The Android app is graded against "Projet : développement d'une application mob
 | `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters. `KnownSurahsActivity`: a list with several choices |
 | `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package. `UserDatabase.onUpgrade` keeps every row, tried from version 1 to 3 |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
-| `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | Theme, last verse, reminder, khatma row, deletion, confirmations. `PopupMenu` for the prayer of the hour |
+| `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | Theme, last verse, reminder, khatma row, deletion, confirmations. `PopupMenu` for the prayer of the hour, `BottomSheetDialog` for the choices of one prayer |
 | Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column`. `PagesView`: pages that follow the finger |

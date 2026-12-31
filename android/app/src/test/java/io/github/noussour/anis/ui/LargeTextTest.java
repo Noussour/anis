@@ -3,6 +3,7 @@ package io.github.noussour.anis.ui;
 import static org.junit.Assert.assertEquals;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.text.Layout;
 import android.view.View;
@@ -17,6 +18,7 @@ import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerDraft;
 import io.github.noussour.anis.ui.account.ChangePasswordActivity;
 import io.github.noussour.anis.ui.account.ProfileActivity;
@@ -48,6 +50,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowDialog;
 
 /** QR-004: with text at 200%, no word is cut in two and none ends with dots. */
 @RunWith(AndroidJUnit4.class)
@@ -68,6 +71,10 @@ public class LargeTextTest extends ScreenDrawing {
         draw("khatmas", new Intent(app, KhatmasActivity.class));
         draw("quran", new Intent(app, QuranActivity.class));
         draw("prayers", new Intent(app, PrayersActivity.class));
+        draw(
+                "prayer_sheet",
+                new Intent(app, PrayersActivity.class),
+                screen -> ScreenshotTest.touchRow(screen, Prayer.FAJR));
         draw("profile", new Intent(app, ProfileActivity.class));
     }
 
@@ -178,6 +185,10 @@ public class LargeTextTest extends ScreenDrawing {
     private static void seesWholeWords(Activity activity) {
         List<String> cut = new ArrayList<>();
         findCutWords(activity.findViewById(android.R.id.content), cut);
+        Dialog dialog = ShadowDialog.getLatestDialog();
+        if (dialog != null && dialog.isShowing()) {
+            findCutWords(dialog.getWindow().getDecorView(), cut);
+        }
         assertEquals(List.of(), cut);
     }
 

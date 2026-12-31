@@ -265,7 +265,9 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="prayers_in">In %1$s</string>
-    <string name="prayers_since">Started %1$s ago</string>
+    <string name="prayers_since">%1$s ago</string>
+    <string name="prayers_now">Now</string>
+    <string name="prayers_notifications">Notifications</string>
     <string name="prayer_jumuah">Jumu’ah</string>
     <string name="adhan_title">Notification settings</string>
     <string name="adhan_all">All prayers</string>
@@ -304,6 +306,7 @@
     <string name="duration_hours">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="reminders_title">Reminders</string>
+    <string name="reminders_ahead">Reminder before it</string>
     <string name="reminders_none">No reminder</string>
     <string name="reminders_lead">%1$s before</string>
     <string name="reminders_before">%1$s before %2$s</string>

@@ -18,75 +18,86 @@
         app:stars="false"
         app:town="false">
 
-        <!-- The same places in every language, like the sections. -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="top"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/notifications"
-                style="@style/Widget.Anis.Button.Icon.Round"
-                android:layout_width="@dimen/size_touch"
-                android:layout_height="@dimen/size_touch"
-                android:contentDescription="@string/adhan_title"
-                android:tooltipText="@string/adhan_title"
-                app:icon="@drawable/ic_bell" />
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/city"
-                    style="@style/Widget.Anis.Button.Sky"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layoutDirection="locale"
-                    app:icon="@drawable/ic_place"
-                    tools:text="Alger" />
-            </FrameLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/qibla"
-                style="@style/Widget.Anis.Button.Icon.Round"
-                android:layout_width="@dimen/size_touch"
-                android:layout_height="@dimen/size_touch"
-                android:contentDescription="@string/qibla_title"
-                android:tooltipText="@string/qibla_title"
-                app:icon="@drawable/ic_kaaba" />
-        </LinearLayout>
-
         <TextView
-            android:id="@+id/next_name"
-            style="@style/Widget.Anis.Text.Sky.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_1"
-            android:accessibilityHeading="true"
-            tools:targetApi="28"
-            tools:text="@string/prayer_isha" />
-
-        <TextView
-            android:id="@+id/next_time"
-            style="@style/Widget.Anis.Text.Sky.Display"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            tools:text="19:36" />
-
-        <TextView
-            android:id="@+id/next_left"
-            style="@style/Widget.Anis.Text.Countdown"
+            android:id="@+id/city"
+            style="@style/Widget.Anis.Text.Sky"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/space_1"
-            android:background="@drawable/bg_countdown"
-            tools:text="−0:47:13" />
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:drawablePadding="@dimen/space_2"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/size_touch"
+            android:paddingHorizontal="@dimen/space_3"
+            app:drawableEndCompat="@drawable/ic_expand"
+            app:drawableStartCompat="@drawable/ic_place"
+            app:drawableTint="@color/anis_on_sky"
+            tools:text="Alger" />
+
+        <!-- The two ends of the time between two prayers, in the direction of the arc. -->
+        <LinearLayout
+            android:id="@+id/ends"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/last"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/last_name"
+                    style="@style/Widget.Anis.Text.Sky.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
+                    tools:text="@string/prayer_maghrib" />
+
+                <TextView
+                    android:id="@+id/last_since"
+                    style="@style/Widget.Anis.Text.Sky.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="viewStart"
+                    tools:text="@string/prayers_since" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/next"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_4"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/next_name"
+                    style="@style/Widget.Anis.Text.Sky.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="viewEnd"
+                    android:textColor="@color/anis_sky_accent"
+                    tools:text="@string/prayer_isha" />
+
+                <TextView
+                    android:id="@+id/next_left"
+                    style="@style/Widget.Anis.Text.Sky.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAlignment="viewEnd"
+                    android:textColor="@color/anis_sky_accent"
+                    tools:text="@string/prayers_in" />
+            </LinearLayout>
+        </LinearLayout>
 
         <io.github.noussour.anis.ui.sky.DayArc
             android:id="@+id/arc"
@@ -96,6 +107,7 @@
     </io.github.noussour.anis.ui.sky.NightScene>
 
     <io.github.noussour.anis.ui.Column
+        android:id="@+id/day"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
@@ -118,14 +130,30 @@
             android:layout_height="wrap_content"
             android:text="@string/prayers_unverified" />
 
-        <View style="@style/Widget.Anis.Line" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/reminders"
-            style="@style/Widget.Anis.Button.Row"
+        <io.github.noussour.anis.ui.EvenGrid
+            android:id="@+id/links"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/reminders_title"
-            app:icon="@drawable/ic_alarm" />
+            android:layout_marginTop="@dimen/space_2"
+            app:columnMinWidth="140sp"
+            app:gap="@dimen/space_3"
+            app:rowGap="@dimen/space_2">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/notifications"
+                style="@style/Widget.Anis.Button.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/prayers_notifications"
+                app:icon="@drawable/ic_bell" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/qibla"
+                style="@style/Widget.Anis.Button.Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/qibla_title"
+                app:icon="@drawable/ic_kaaba" />
+        </io.github.noussour.anis.ui.EvenGrid>
     </io.github.noussour.anis.ui.Column>
 </io.github.noussour.anis.ui.TwoPanes>
