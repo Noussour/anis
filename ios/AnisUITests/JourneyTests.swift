@@ -206,6 +206,31 @@ final class JourneyTests: XCTestCase {
         phone.wait(for: "the note to be above the bar") { note.frame.maxY <= bar.frame.minY }
     }
 
+    /// AC-066-1, AC-062-7: the system asks when a sound is turned on, and the list shows it at once.
+    func testAPrayerIsAnnouncedOnceItIsChosen() {
+        let phone = Phone(.english)
+        phone.start()
+        phone.tap("tab.prayers")
+        phone.tap("prayers.fajr")
+        phone.see("call.sound").buttons.element(boundBy: 0).tap()
+        phone.allowNotifications(until: "the sound to be chosen") {
+            phone["call.sound"].buttons.element(boundBy: 0).isSelected
+        }
+        phone.see("call.lead")
+        phone.tap("call.close")
+        phone.wait(for: "the row to say it") { phone["prayers.fajr"].label.contains("Sound") }
+        XCTAssertFalse(phone["prayers.isha"].label.contains("Sound"))
+        // Sunrise is not a prayer, so it has no reminder (AC-066-2).
+        phone.tap("prayers.sunrise")
+        phone.see("call.sound")
+        XCTAssertFalse(phone["call.lead"].exists)
+        phone.tap("call.close")
+        // It is still there after the app was closed.
+        phone.closeAndOpenAgain()
+        phone.tap("tab.prayers")
+        phone.wait(for: "the choice to be kept") { phone["prayers.fajr"].label.contains("Sound") }
+    }
+
     /// FR-080
     func testEverySectionOpensByATapAndByADrag() {
         let phone = Phone()

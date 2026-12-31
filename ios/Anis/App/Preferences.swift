@@ -26,7 +26,6 @@ final class Preferences {
     static let readingSizes = 20.0...48.0
     /// From half a metre to two metres.
     static let tarawihSizes = 44.0...174.0
-    static let reminderLeads = [5, 10, 15, 30, 45, 60]
 
     var welcomeSeen: Bool { didSet { defaults.set(welcomeSeen, forKey: "welcomeSeen") } }
     var theme: Theme { didSet { defaults.set(theme.rawValue, forKey: "theme") } }
@@ -40,9 +39,14 @@ final class Preferences {
     var startVerse: Int { didSet { defaults.set(startVerse, forKey: "startVerse") } }
     /// City of a guest. A person has one in the account.
     var guestCity: String { didSet { defaults.set(guestCity, forKey: "city") } }
-    var reminds: Bool { didSet { defaults.set(reminds, forKey: "reminder") } }
-    /// Minutes before Isha.
-    var reminderLead: Int { didSet { defaults.set(reminderLead, forKey: "reminderLead") } }
+    /// What the phone announces when it starts. Nothing, until the person chooses (AC-062-1).
+    var announced: Set<Call> { didSet { defaults.set(announced.map(\.rawValue).sorted(), forKey: "announced") } }
+    /// Minutes before each prayer that has a reminder.
+    var leads: [Call: Int] {
+        didSet {
+            defaults.set(Dictionary(uniqueKeysWithValues: leads.map { ($0.key.rawValue, $0.value) }), forKey: "leads")
+        }
+    }
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -61,8 +65,14 @@ final class Preferences {
         speed = defaults.integer(forKey: "speed").clamped(to: Pace.speeds)
         startVerse = defaults.integer(forKey: "startVerse")
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
-        reminds = defaults.bool(forKey: "reminder")
-        reminderLead = defaults.integer(forKey: "reminderLead")
+        announced = Set((defaults.stringArray(forKey: "announced") ?? []).compactMap(Call.init))
+        if let saved = defaults.dictionary(forKey: "leads") as? [String: Int] {
+            leads = Dictionary(
+                uniqueKeysWithValues: saved.compactMap { key, lead in Call(rawValue: key).map { ($0, lead) } })
+        } else {
+            // An older version had one reminder, before Isha (AC-061-3).
+            leads = defaults.bool(forKey: "reminder") ? [.isha: defaults.integer(forKey: "reminderLead")] : [:]
+        }
     }
 }
 

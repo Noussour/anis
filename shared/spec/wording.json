@@ -131,6 +131,16 @@
     ["prayers_in", "prayers.in"],
     ["prayers_since", "prayers.since"],
     ["prayers_now", "prayers.now"],
+    ["prayers_notifications", "prayers.notifications"],
+    ["prayer_jumuah", "prayer.jumuah"],
+    ["adhan_all", "adhan.all"],
+    ["adhan_mixed", "adhan.mixed"],
+    ["adhan_sound", "adhan.sound"],
+    ["adhan_off", "adhan.off"],
+    ["adhan_notification_title", "adhan.notification"],
+    ["reminders_ahead", "reminders.ahead"],
+    ["reminders_none", "reminders.none"],
+    ["reminders_before", "reminders.before"],
     ["prayers_unverified", "prayers.unverified"],
     ["reminder_blocked_title", "reminder.blocked"],
     ["reminder_open_settings", "reminder.openSettings"],
@@ -298,8 +308,8 @@
       "keys": ["next_prayer_ask", "next_prayer_allow"]
     },
     {
-      "reason": "The reminder of each prayer is only on Android for now.",
-      "keys": ["reminders_title", "reminders_ahead", "reminders_none", "reminders_lead", "reminders_before"]
+      "reason": "The names of the lists and of the kinds of notification on Android. The iPhone has one sheet instead.",
+      "keys": ["reminders_title", "reminders_lead"]
     },
     {
       "reason": "French is only on Android for now.",
@@ -332,22 +342,15 @@
       ]
     },
     {
-      "reason": "The adhan of each prayer is only on Android for now.",
+      "reason": "Android has a screen for all the notifications, a choice of the sound, a vibration without a sound, and help about the battery. On iPhone the system decides these.",
       "keys": [
-        "prayer_jumuah",
         "adhan_title",
-        "prayers_notifications",
-        "adhan_all",
-        "adhan_mixed",
-        "adhan_sound",
         "adhan_vibrate",
-        "adhan_off",
         "adhan_state",
         "adhan_sound_title",
         "adhan_change",
         "adhan_channel",
         "adhan_channel_vibrate",
-        "adhan_notification_title",
         "battery_title",
         "battery_why",
         "battery_action",
@@ -459,8 +462,10 @@
   ],
   "onlyiPhone": [
     {
-      "reason": "Android has a reminder for each prayer. The iPhone has the one before Isha.",
-      "keys": ["reminder.title", "reminder.notification", "reminder.notificationBody"]
+      "reason": "The iPhone keeps 64 notifications for one app. The last one asks the person to open Anis, which plans the next ones.",
+      "keys": [
+        "adhan.last"
+      ]
     },
     {
       "reason": "Android no longer asks for the school of law. The iPhone still does.",

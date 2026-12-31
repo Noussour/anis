@@ -138,8 +138,10 @@ public struct PrayerClock: Sendable {
     }
 
     public func start(of prayer: Prayer, on day: Day) -> Date {
-        instant(day, minutes: times(on: day)[prayer])
+        start(of: prayer, on: day, times(on: day))
     }
+
+    func start(of prayer: Prayer, on day: Day, _ times: PrayerTimes) -> Date { instant(day, minutes: times[prayer]) }
 
     /// Sunrise is skipped: it is not a prayer.
     public func next(after instant: Date) -> Start {
@@ -174,16 +176,6 @@ public struct PrayerClock: Sendable {
         let times = times(on: day)
         let begun = Prayer.allCases.last { self.instant(day, minutes: times[$0]) <= instant } ?? .isha
         return begun == .sunrise ? nil : begun
-    }
-
-    /// The next moments that are `lead` minutes before an Isha.
-    public func reminders(after instant: Date, lead: Int, count: Int) -> [Date] {
-        let today = today(at: instant)
-        return (0...count).lazy
-            .map { start(of: .isha, on: today + $0).addingTimeInterval(Double(-lead * 60)) }
-            .filter { $0 > instant }
-            .prefix(count)
-            .map(\.self)
     }
 
     /// Part of the day already gone, from 0 at midnight to 1.

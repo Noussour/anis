@@ -23,7 +23,7 @@ ios/
 │   ├── App/              start, AppModel shared by every screen, Preferences
 │   ├── Design/           Tokens.swift is generated. Components, NightSky, Words and Adaptive are ours
 │   ├── Features/<name>/  one file per screen
-│   ├── Services/         compass, microphone, reminder
+│   ├── Services/         compass, microphone, notifications
 │   └── Resources/        strings, assets, fonts
 ├── AnisUITests/          uses the app like a person, in a Simulator
 └── AnisCore/             Swift package: Domain, Data, tests. Runs on the Mac in seconds

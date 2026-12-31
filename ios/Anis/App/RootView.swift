@@ -26,10 +26,12 @@ private struct SectionsView: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
 
-    private struct Reminders: Equatable {
+    private struct Plan: Equatable {
         let isActive: Bool
-        let lead: Int?
+        let announced: Set<Call>
+        let leads: [Call: Int]
         let city: String
     }
 
@@ -60,12 +62,13 @@ private struct SectionsView: View {
         }
         .fullScreenCover(item: $app.tarawih) { TarawihFlow(entry: $0) }
         .task(
-            id: Reminders(
-                isActive: scenePhase == .active, lead: preferences.reminds ? preferences.reminderLead : nil,
+            id: Plan(
+                isActive: scenePhase == .active, announced: preferences.announced, leads: preferences.leads,
                 city: clock.city.code)
         ) {
+            Announcements.present { app.tarawih != nil }
             if scenePhase == .active {
-                await Reminder.plan(clock, lead: preferences.reminds ? preferences.reminderLead : nil)
+                await Announcements.plan(clock, of: preferences.announced, leads: preferences.leads, locale: locale)
             }
         }
     }

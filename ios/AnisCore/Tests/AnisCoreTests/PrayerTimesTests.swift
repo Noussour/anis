@@ -3,7 +3,7 @@ import Testing
 
 @testable import AnisCore
 
-/// FR-060, FR-061, FR-064.
+/// FR-060, FR-061, FR-062, FR-064.
 struct PrayerTimesTests {
     struct Case: Decodable, Sendable {
         let city, date: String
@@ -73,11 +73,45 @@ struct PrayerTimesTests {
         #expect(isha.minutes(until: isha.start - 61) == 2)
     }
 
-    @Test func remindsEveryEvening() throws {
-        let reminders = algiers.reminders(after: try utc("2027-02-08T18:30:00Z"), lead: 15, count: 3)
-        #expect(reminders.map { algiers.today(at: $0).isoText } == ["2027-02-09", "2027-02-10", "2027-02-11"])
-        let isha = algiers.start(of: .isha, on: try #require(Day(iso: "2027-02-09")))
-        #expect(reminders.first == isha.addingTimeInterval(-900))
+    /// AC-061-1, AC-062-1: each prayer has its own choices, and nothing comes for the others.
+    @Test func announcesWhatWasChosenInTheOrderOfTime() throws {
+        // Isha is at 19:43 and Fajr at 6:16, one hour ahead of UTC.
+        let next = algiers.announcements(
+            after: try utc("2027-02-08T18:30:00Z"), of: [.fajr], leads: [.isha: 15], count: 4)
+        #expect(next.map(\.call) == [.fajr, .isha, .fajr, .isha])
+        #expect(next.map(\.lead) == [0, 15, 0, 15])
+        #expect(
+            next.map { algiers.today(at: $0.moment).isoText } == [
+                "2027-02-09", "2027-02-09", "2027-02-10", "2027-02-10",
+            ])
+        #expect(next[1].moment == algiers.start(of: .isha, on: try #require(Day(iso: "2027-02-09"))) - 900)
+    }
+
+    @Test func announcesNothingUntilThePersonChooses() throws {
+        let now = try utc("2027-02-08T18:30:00Z")
+        #expect(algiers.announcements(after: now, of: [], leads: [:], count: 64).isEmpty)
+        // Sunrise has no reminder (AC-066-2).
+        #expect(algiers.announcements(after: now, of: [], leads: [.sunrise: 10, .asr: 0], count: 64).isEmpty)
+    }
+
+    /// AC-062-3: 2027-02-12 is a Friday.
+    @Test func jumuahTakesThePlaceOfDhuhr() throws {
+        let now = try utc("2027-02-10T20:00:00Z")
+        let dhuhr = algiers.announcements(after: now, of: [.dhuhr], leads: [:], count: 2)
+        #expect(dhuhr.map { algiers.today(at: $0.start).isoText } == ["2027-02-11", "2027-02-13"])
+        let jumuah = algiers.announcements(after: now, of: [.jumuah], leads: [.jumuah: 30], count: 3)
+        #expect(jumuah.map { algiers.today(at: $0.start).isoText } == ["2027-02-12", "2027-02-12", "2027-02-19"])
+    }
+
+    /// Everything turned on: the system keeps 64, which is more than five days.
+    @Test func plansAsManyAsTheSystemKeeps() throws {
+        let now = try utc("2027-02-08T18:30:00Z")
+        let all = algiers.announcements(
+            after: now, of: Set(Call.allCases), leads: Dictionary(uniqueKeysWithValues: Call.prayers.map { ($0, 10) }),
+            count: 64)
+        #expect(all.count == 64)
+        #expect(all.map(\.moment) == all.map(\.moment).sorted())
+        #expect(try #require(all.last).moment.timeIntervalSince(now) > 5 * 86_400)
     }
 
     private func utc(_ text: String) throws -> Date { try Date(text, strategy: .iso8601) }

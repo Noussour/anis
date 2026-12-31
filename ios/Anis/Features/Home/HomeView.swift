@@ -451,7 +451,7 @@ private struct HomePrayers: View {
 
     var body: some View {
         if Self.showsDay(in: pane) {
-            PrayerRows(showsMinutes: true)
+            PrayerRows()
         } else {
             NextPrayerRow()
             Line()
