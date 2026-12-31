@@ -8,6 +8,12 @@ struct PrayersView: View {
     @Environment(\.locale) private var locale
     @State private var choosesCity = false
     @State private var explains = false
+    @State private var choice: Choice?
+
+    private struct Choice: Identifiable {
+        let calls: [Call]
+        var id: [Call] { calls }
+    }
 
     var body: some View {
         let clock = app.clock(preferences)
@@ -15,16 +21,16 @@ struct PrayersView: View {
             BetweenPrayers().onSky(hasTown: false)
         } second: {
             VStack(spacing: 0) {
-                PrayerRows()
+                PrayerRows { choice = Choice(calls: [$0]) }
                 if !clock.method.isVerified { unverified }
                 Button {
-                    app.prayNow()
+                    choice = Choice(calls: Call.prayers)
                 } label: {
-                    row("verses.pray", .iconArch)
+                    row("prayers.notifications", .iconBell)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("prayers.notifications")
                 Line()
-                ReminderRow()
                 NavigationLink {
                     QiblaView()
                 } label: {
@@ -54,6 +60,7 @@ struct PrayersView: View {
         .sheet(isPresented: $choosesCity) {
             CityList(selected: clock.city.code) { code in Task { try? await app.setCity(code, preferences) } }
         }
+        .sheet(item: $choice) { CallSheet(calls: $0.calls) }
         .alert("prayers.unverified", isPresented: $explains) {
             Button("action.close", role: .cancel) {}
         } message: {
@@ -140,13 +147,15 @@ private struct BetweenPrayers: View {
 
 /// The times of today, in words.
 struct PrayerRows: View {
-    /// Home says the minutes here. The prayer times say them above the arc, and the list only says "Now".
-    var showsMinutes = false
+    /// Opens the choices of one prayer. Without it, as on home, a row says the minutes and cannot be touched. The prayer
+    /// times say them above the arc, so there the list only says "Now".
+    var choose: ((Call) -> Void)?
 
     @Environment(\.pane) private var pane
     @Environment(\.locale) private var locale
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let clock = app.clock(preferences)
@@ -161,13 +170,14 @@ struct PrayerRows: View {
                     let isNext = prayer == next.prayer && start == next.start
                     // After midnight, the last prayer is the Isha of yesterday, which is not in the list.
                     let isLast = prayer == last.prayer && start == last.start
+                    let call = Call(prayer, on: today)
                     HStack(spacing: Space.x4) {
                         Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
                         PrayerRow {
-                            Text(prayer.name).anisText(isNext ? .heading : .body)
-                            if !showsMinutes, prayer == clock.current(at: now), isLast { NowTag() }
+                            (choose == nil ? Text(prayer.name) : Text(call.name)).anisText(isNext ? .heading : .body)
+                            if choose != nil, prayer == clock.current(at: now), isLast { NowTag() }
                         } time: {
-                            if showsMinutes, isLast || isNext {
+                            if choose == nil, isLast || isNext {
                                 (isNext ? next.until(now, in: locale) : last.since(now, in: locale))
                                     .anisText(.caption)
                                     .foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
@@ -175,6 +185,7 @@ struct PrayerRows: View {
                             Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        if choose != nil { state(of: call) }
                     }
                     .foregroundStyle(
                         isNext ? Color(.anisAccentText) : prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText)
@@ -183,9 +194,35 @@ struct PrayerRows: View {
                     .padding(.vertical, Space.x2)
                     .frame(minHeight: pane.lineHeight)
                     .accessibilityElement(children: .combine)
+                    .opening(choose.map { choose in { choose(call) } })
+                    .accessibilityIdentifier("prayers.\(prayer.rawValue)")
                     Line()
                 }
             }
+        }
+    }
+
+    /// A picture only where something sounds. The others keep its place, so that the times stay in line. The largest
+    /// words need that place.
+    @ViewBuilder private func state(of call: Call) -> some View {
+        let sounds = preferences.announced.contains(call)
+        if sounds || !typeSize.isAccessibilitySize {
+            Image(.iconSound)
+                .foregroundStyle(Color(.anisTextMuted))
+                .opacity(sounds ? 1 : 0)
+                .accessibilityLabel("adhan.sound")
+                .accessibilityHidden(!sounds)
+        }
+    }
+}
+
+extension View {
+    /// A button when there is something to open.
+    @ViewBuilder fileprivate func opening(_ action: (() -> Void)?) -> some View {
+        if let action {
+            Button(action: action) { contentShape(.rect) }.buttonStyle(.plain)
+        } else {
+            self
         }
     }
 }
@@ -222,59 +259,6 @@ private struct NowTag: View {
             .foregroundStyle(Color(.anisText))
             .padding(.horizontal, Space.x2)
             .background(Color(.anisSurfaceTint), in: .capsule)
-    }
-}
-
-private struct ReminderRow: View {
-    @Environment(Preferences.self) private var preferences
-    @Environment(\.openURL) private var openURL
-    @State private var isBlocked = false
-
-    var body: some View {
-        @Bindable var preferences = preferences
-        VStack(spacing: 0) {
-            Toggle(
-                isOn: Binding {
-                    preferences.reminds
-                } set: {
-                    turn($0)
-                }
-            ) { IconLabel("reminder.title", .iconBell) }
-            .frame(minHeight: 60)
-            if preferences.reminds {
-                Picker("reminder.title", selection: $preferences.reminderLead) {
-                    ForEach(Preferences.reminderLeads, id: \.self) { lead in
-                        Text(Duration.seconds(lead * 60), format: .units(allowed: [.hours, .minutes], width: .narrow))
-                            .tag(lead)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.bottom, Space.x3)
-            }
-            Line()
-        }
-        .motion(Motion.calm, value: preferences.reminds)
-        .tint(Color(.anisPrimary))
-        .alert("reminder.blocked", isPresented: $isBlocked) {
-            Button("reminder.openSettings") {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
-            Button("action.close", role: .cancel) {}
-        } message: {
-            Text("reminder.blockedBody")
-        }
-    }
-
-    private func turn(_ isOn: Bool) {
-        guard isOn else {
-            preferences.reminds = false
-            return
-        }
-        Task {
-            let isAllowed = await Reminder.isAllowed()
-            preferences.reminds = isAllowed
-            isBlocked = !isAllowed
-        }
     }
 }
 

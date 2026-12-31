@@ -115,16 +115,33 @@ extension PrayerClock.Start {
     /// In the first minute of a prayer, the word is "Now".
     func since(_ now: Date, in locale: Locale) -> Text {
         let minutes = minutes(since: now)
-        return minutes == 0 ? Text("prayers.now") : Text("prayers.since \(duration(minutes, in: locale))")
+        return minutes == 0 ? Text("prayers.now") : Text("prayers.since \(PrayerClock.duration(minutes, in: locale))")
     }
 
     func until(_ now: Date, in locale: Locale) -> Text {
-        Text("prayers.in \(duration(minutes(until: now), in: locale))")
+        Text("prayers.in \(PrayerClock.duration(minutes(until: now), in: locale))")
     }
+}
 
-    private func duration(_ minutes: Int, in locale: Locale) -> String {
+extension PrayerClock {
+    /// "1 hr, 20 min"
+    static func duration(_ minutes: Int, in locale: Locale) -> String {
         Duration.seconds(minutes * 60)
             .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated).locale(locale))
+    }
+}
+
+extension Call {
+    var name: LocalizedStringResource {
+        switch self {
+        case .fajr: "prayer.fajr"
+        case .sunrise: "prayer.sunrise"
+        case .dhuhr: "prayer.dhuhr"
+        case .jumuah: "prayer.jumuah"
+        case .asr: "prayer.asr"
+        case .maghrib: "prayer.maghrib"
+        case .isha: "prayer.isha"
+        }
     }
 }
 

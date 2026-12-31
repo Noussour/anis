@@ -215,19 +215,20 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 **FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen Algerian city.
 - AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan. On an ordinary phone, at the ordinary text size, this is seen without scrolling.
 
-**FR-061 (Should, Android) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
+**FR-061 (Should, both) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
 - AC-061-1: Each prayer has its own choice, from none to one hour before. One choice can set all of them. Sunrise is not in the list.
 - AC-061-2: Nothing comes after the start of the prayer, nor during tarawih mode (FR-056).
 - AC-061-3: The reminder that an older version had before Isha stays.
 
-**FR-062 (Should, Android) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound, a vibration, or nothing.
+**FR-062 (Should, both) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound, a vibration, or nothing.
 - AC-062-1: Everything is muted until the person chooses. One tap can choose for all the prayers. Sunrise is not a prayer and keeps its own choice.
 - AC-062-2: The alarm is exact, for the first prayer that is not muted, and prepares the one after it.
 - AC-062-3: On Friday, Jumu'ah takes the place of Dhuhr and has its own choice.
-- AC-062-4: The sound is one of the phone, or a recording that the person added to it. Anis brings none.
+- AC-062-4: On Android, the sound is one of the phone, or a recording that the person added to it. Anis brings none.
 - AC-062-5: Nothing sounds during tarawih mode (FR-056), nor more than half an hour late.
 - AC-062-6: It comes back after the phone restarts.
 - AC-062-7: The permission is asked when something is turned on. After a refusal, nothing changes and the app says where to allow it.
+- AC-062-8: On iPhone the choice is a sound or nothing, and the silent mode of the phone decides if it is heard or felt. The system keeps 64 notifications for one app, more than five days when everything is on. They are planned again each time Anis opens, and the last one asks the person to open it.
 
 **FR-063 (Could, Android) Next prayer among the notifications.** Unless the person turned it off, a silent notification shall show the city, the Hijri date, the nearest prayer and its timer.
 - AC-063-1: It stays there and counts without any work of the app.
@@ -251,7 +252,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.
 - AC-070-2: With poor accuracy or no compass, the app shows the angle in degrees and says how to recalibrate.
 
-**FR-066 (Should, Android) Choices of one prayer.** From the list of the day, one touch on a prayer shall open its sound (FR-062) and its reminder (FR-061) in one sheet.
+**FR-066 (Should, both) Choices of one prayer.** From the list of the day, one touch on a prayer shall open its sound (FR-062) and its reminder (FR-061) in one sheet.
 - AC-066-1: Each choice is saved at once, and the list shows it.
 - AC-066-2: Sunrise has a sound but no reminder.
 - AC-066-3: After a refusal of the permission, the sheet shows what is saved.

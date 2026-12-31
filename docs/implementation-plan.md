@@ -79,6 +79,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I19 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Tried in the Simulator
 - [x] **I20 Large text and a test that taps.** QR-004: no word cut at the largest text size, and the whole app used like a person by `make test-ios-screens`. Tried in the Simulator, in both languages
 - [x] **I21 The same screens as Android.** FR-064, AC-081-8, AC-081-9, FR-082: both prayers in minutes, "Now", tools with their names, and the first start in one page with its picture. Tried in the Simulator
+- [x] **I22 Choices of each prayer.** FR-061, FR-062, FR-066: one sheet for the sound and the reminder of a prayer, and the same one for all of them. The reminder before Isha of an older version stays. Tried in the Simulator, not yet heard on a phone
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

@@ -104,6 +104,17 @@ final class Phone {
         write(delete + text, in: identifier, file: file, line: line)
     }
 
+    /// Says yes to the system, which asks only once for each installation, and not always at once.
+    func allowNotifications(
+        until what: String, file: StaticString = #filePath, line: UInt = #line, _ isTrue: () -> Bool
+    ) {
+        let question = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        wait(for: what, file: file, line: line) {
+            if question.exists { question.buttons.element(boundBy: 1).tap() }
+            return isTrue()
+        }
+    }
+
     // MARK: Going somewhere
 
     func start(file: StaticString = #filePath, line: UInt = #line) {
