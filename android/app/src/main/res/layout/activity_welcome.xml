@@ -18,11 +18,38 @@
         android:padding="@dimen/space_6"
         tools:ignore="InefficientWeight">
 
-        <io.github.noussour.anis.ui.welcome.PagesView
-            android:id="@+id/pages"
+        <io.github.noussour.anis.ui.welcome.FittingPage
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/art"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/page_picture"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/art_prayer_page" />
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/Widget.Anis.Text.Sky.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/page_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/welcome_title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/body"
+                style="@style/Widget.Anis.Text.Sky"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/welcome_body" />
+        </io.github.noussour.anis.ui.welcome.FittingPage>
     </io.github.noussour.anis.ui.sky.NightScene>
 
     <FrameLayout
@@ -37,12 +64,6 @@
             android:paddingHorizontal="@dimen/space_6"
             android:paddingTop="@dimen/space_5"
             android:paddingBottom="@dimen/space_3">
-
-            <io.github.noussour.anis.ui.welcome.PageDots
-                android:id="@+id/dots"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_4" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/start"

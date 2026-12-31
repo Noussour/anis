@@ -45,4 +45,4 @@ The Android app is graded against "Projet : développement d'une application mob
 | `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package. `UserDatabase.onUpgrade` keeps every row, tried from version 1 to 3 |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
 | `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | Theme, last verse, reminder, khatma row, deletion, confirmations. `PopupMenu` for the prayer of the hour, `BottomSheetDialog` for the choices of one prayer |
-| Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column`. `PagesView`: pages that follow the finger |
+| Own views: `onDraw`, `onMeasure`, `attrs.xml` | `ui/sky`: moon, day arc, qibla dial. `QuranTextView`: no word cut in two. `TwoPanes`, `Column`. `FittingPage`: a page that never scrolls |

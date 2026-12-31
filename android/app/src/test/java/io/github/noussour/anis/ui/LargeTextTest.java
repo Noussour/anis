@@ -80,18 +80,7 @@ public class LargeTextTest extends ScreenDrawing {
 
     @Test
     public void welcome() throws Exception {
-        Intent welcome = new Intent(app, WelcomeActivity.class);
-        for (int page = 1; page <= 5; page++) {
-            int taps = page - 1;
-            draw(
-                    "welcome_" + page,
-                    welcome,
-                    screen -> {
-                        for (int i = 0; i < taps; i++) {
-                            screen.findViewById(R.id.start).performClick();
-                        }
-                    });
-        }
+        draw("welcome", new Intent(app, WelcomeActivity.class));
     }
 
     @Test

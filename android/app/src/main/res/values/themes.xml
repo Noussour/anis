@@ -154,15 +154,6 @@
         <item name="android:textColor">@color/anis_text_muted</item>
     </style>
 
-    <!-- The timer of a prayer. The sign stays before the number in Arabic, and the width of a digit
-         does not change each second. The colour is set in code. -->
-    <style name="Widget.Anis.Text.Countdown" parent="Widget.Anis.Text.Label">
-        <item name="android:fontFeatureSettings">tnum</item>
-        <item name="android:textDirection">ltr</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textAlignment">gravity</item>
-    </style>
-
     <!-- Quran text: always right to left, whatever the language of the interface. The font is set in
          code, because it comes from the assets and never replaces another one. -->
     <style name="Widget.Anis.Quran" parent="Widget.AppCompat.TextView">

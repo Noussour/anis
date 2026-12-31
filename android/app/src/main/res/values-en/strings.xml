@@ -53,18 +53,7 @@
 
     <!-- Start -->
     <string name="welcome_title">The surah in front of you while you pray</string>
-    <string name="welcome_body">Your mushaf, your khatma and your prayer times in one place. No internet and no ads</string>
-    <string name="welcome_mushaf_title">The mushaf follows your voice</string>
-    <string name="welcome_mushaf_body">Read and search the Warsh reading. While you pray, the text grows so you can read it from a distance</string>
-    <string name="welcome_times_title">Every prayer on time</string>
-    <string name="welcome_times_body">Adhan by sound or vibration for each prayer, a timer to the next one, and the qibla</string>
-    <string name="welcome_khatma_title">A khatma at your pace</string>
-    <string name="welcome_khatma_body">Every day or in tarawih. If you miss a day, its pages are spread over the days left</string>
-    <string name="welcome_group_title">Finish it together</string>
-    <string name="welcome_group_body">A group for your family on this phone. Everything you log stays on it</string>
-    <string name="welcome_next">Next</string>
-    <string name="welcome_skip">Skip</string>
-    <string name="welcome_again">Tour of Anis</string>
+    <string name="welcome_body">Large text that follows your voice</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_login">I have an account</string>
 

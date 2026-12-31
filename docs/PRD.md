@@ -272,12 +272,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-8: On Android, the time when this prayer started stands under its name. A voluntary prayer has none.
 - AC-081-9: On Android, what is known by heart and the qibla are two rows. With a khatma or an account there are more tools, and all of them are pictures with their names.
 
-**FR-082 (Should, Android) First start.** At the first start, five pages shall show what the app does: the text, the mushaf, the times, the khatma and the groups.
-- AC-082-1: The sky goes from dawn to night with the pages. The last one leads to home or to an account.
-- AC-082-2: One tap skips everything. No page asks for a permission.
-- AC-082-3: Back goes one page back, and turning the phone keeps the page.
-- AC-082-4: The settings open the pages again.
-- AC-082-5: Each page fits in the window without scrolling, at every text size. The picture becomes smaller first, then the words.
+**FR-082 (Should, Android) First start.** At the first start, one page shall say what the app is for: the surah in front of the person who prays, in large text that follows the voice.
+- AC-082-1: One button leads to home, another one to an account.
+- AC-082-2: The page asks for no permission and no choice, and it never comes back.
+- AC-082-3, AC-082-4: Withdrawn with the five pages of the first version.
+- AC-082-5: The page fits in the window without scrolling, at every text size. The picture becomes smaller first, then the words.
 
 **FR-083 (Should, Android) Hours.** The person shall choose how the hours are written: 24 hours, 12 hours, or as the phone does.
 - AC-083-1: Every hour of the app follows at once, in the notifications too. Without a choice, it is the one of the phone.

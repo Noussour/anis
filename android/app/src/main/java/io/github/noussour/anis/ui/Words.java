@@ -190,25 +190,6 @@ public final class Words {
                 : context.getString(R.string.prayers_since, duration(Duration.ofMinutes(minutes)));
     }
 
-    /** Minus before the prayer, plus after its start. */
-    public String countdown(PrayerClock.Countdown countdown) {
-        long seconds = countdown.left().abs().getSeconds();
-        return String.format(
-                locale(),
-                "%s%d:%02d:%02d",
-                countdown.isAhead() ? "\u2212" : "+",
-                seconds / 3600,
-                seconds / 60 % 60,
-                seconds % 60);
-    }
-
-    /** The same for a screen reader, to the minute. */
-    public String spokenCountdown(PrayerClock.Countdown countdown) {
-        return context.getString(
-                countdown.isAhead() ? R.string.prayers_in : R.string.prayers_since,
-                duration(countdown.left().abs()));
-    }
-
     /** The day in the calendar of the phone, which can differ from the local moon by a day. */
     @SuppressLint("SimpleDateFormat") // It has a language, of a kind that Lint does not know.
     public String hijri(LocalDate day) {

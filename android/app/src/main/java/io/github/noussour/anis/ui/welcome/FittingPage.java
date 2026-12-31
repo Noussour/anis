@@ -4,7 +4,6 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import io.github.noussour.anis.R;
@@ -31,14 +30,11 @@ public final class FittingPage extends LinearLayout {
         {0, 0.4f}
     };
 
-    private record Picture(View view, int width, int height) {}
-
     private record Words(TextView view, float size) {}
 
-    private final List<Picture> pictures = new ArrayList<>();
     private final List<Words> words = new ArrayList<>();
-    private View frame;
-    private int frameHeight;
+    private View art;
+    private int artHeight;
     private int shown;
 
     public FittingPage(Context context, AttributeSet attributes) {
@@ -48,14 +44,9 @@ public final class FittingPage extends LinearLayout {
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-        frame = findViewById(R.id.picture);
-        frameHeight = frame.getMinimumHeight();
-        for (int id : new int[] {R.id.moon, R.id.art, R.id.arc}) {
-            View view = findViewById(id);
-            ViewGroup.LayoutParams size = view.getLayoutParams();
-            pictures.add(new Picture(view, size.width, size.height));
-        }
-        for (int id : new int[] {R.id.title, R.id.body, R.id.prayer, R.id.left}) {
+        art = findViewById(R.id.art);
+        artHeight = art.getLayoutParams().height;
+        for (int id : new int[] {R.id.title, R.id.body}) {
             TextView view = findViewById(id);
             words.add(new Words(view, view.getTextSize()));
         }
@@ -82,14 +73,8 @@ public final class FittingPage extends LinearLayout {
         }
         shown = step;
         float part = SIZES[step][0];
-        frame.setVisibility(part == 0 ? GONE : VISIBLE);
-        frame.setMinimumHeight(Math.round(frameHeight * part));
-        for (Picture picture : pictures) {
-            ViewGroup.LayoutParams size = picture.view().getLayoutParams();
-            size.width = picture.width() > 0 ? Math.round(picture.width() * part) : picture.width();
-            size.height = Math.round(picture.height() * part);
-            picture.view().setLayoutParams(size);
-        }
+        art.setVisibility(part == 0 ? GONE : VISIBLE);
+        art.getLayoutParams().height = Math.round(artHeight * part);
         for (Words text : words) {
             text.view().setTextSize(TypedValue.COMPLEX_UNIT_PX, text.size() * SIZES[step][1]);
         }
