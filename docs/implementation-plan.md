@@ -37,7 +37,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A22 Delete a logged night.** AC-015-2, AC-015-3: with a confirmation, and a message when a prayer cannot be saved any more. Drawn in Docker, not yet seen on a phone
 - [x] **A23 Large text.** QR-004: every main screen drawn with text at 200%, in both languages. `LargeTextTest` fails when a word is cut
 - [x] **A24 No school of law.** FR-003: removed from the forms and the code of Android
-- [x] **A25 Sections as pictures.** AC-080-1: no words, and the same places in both languages. Drawn on a computer, not yet seen on a phone
+- [x] **A25 Sections with their words.** AC-080-1: a word under each picture, and the order of the language. The pictures without words of the first version are gone. Drawn on a computer, not yet seen on a phone
 - [x] **A26 Timer.** FR-064: green before a prayer, red after its start. Drawn on a computer, not yet seen on a phone
 - [x] **A27 Nearest city.** FR-065: one tap, and a list with a search. Tested with invented places, not yet on a phone
 - [x] **A28 Adhan.** FR-062: sound, vibration or nothing for each prayer. The alarms are tested, not yet heard on a phone

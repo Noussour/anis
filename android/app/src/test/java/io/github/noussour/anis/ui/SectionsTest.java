@@ -1,6 +1,5 @@
 package io.github.noussour.anis.ui;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -115,35 +114,41 @@ public class SectionsTest {
         }
     }
 
-    /** FR-080: pictures without words, in the same places in both languages. */
+    /** AC-080-1: each section has its word, and home is where the reading starts. */
     @Test
-    public void theSectionsKeepTheirPlacesInEveryLanguage() throws Exception {
-        for (String window : new String[] {"-w411dp-h891dp", "-w1280dp-h800dp-land-mdpi"}) {
-            int[][] places = new int[2][];
-            for (int i = 0; i < 2; i++) {
-                RuntimeEnvironment.setQualifiers((i == 0 ? "ar-rDZ" : "en") + window);
-                int language = i;
-                try (ActivityScenario<HomeActivity> home = open(HomeActivity.class)) {
-                    home.onActivity(activity -> places[language] = placesOfSections(activity));
-                }
+    public void theSectionsHaveWordsAndStartWhereTheReadingStarts() throws Exception {
+        for (String language : new String[] {"ar-rDZ", "en", "fr"}) {
+            boolean arabic = language.startsWith("ar");
+            RuntimeEnvironment.setQualifiers(language + "-w411dp-h891dp");
+            try (ActivityScenario<HomeActivity> home = open(HomeActivity.class)) {
+                home.onActivity(activity -> {
+                    checkWords(activity);
+                    for (int i = 1; i < SECTIONS.length; i++) {
+                        int step = left(activity, SECTIONS[i]) - left(activity, SECTIONS[i - 1]);
+                        assertEquals(language, arabic, step < 0);
+                    }
+                });
             }
-            assertArrayEquals(places[0], places[1]);
+            RuntimeEnvironment.setQualifiers(language + "-w1280dp-h800dp-land-mdpi");
+            try (ActivityScenario<HomeActivity> home = open(HomeActivity.class)) {
+                home.onActivity(activity -> {
+                    checkWords(activity);
+                    int side = left(activity, R.id.sections);
+                    assertEquals(language, arabic, side > left(activity, R.id.section_content));
+                });
+            }
         }
     }
 
-    private static int[] placesOfSections(Activity activity) {
+    private static void checkWords(Activity activity) {
         NavigationBarView bar = activity.findViewById(R.id.sections);
-        assertEquals(NavigationBarView.LABEL_VISIBILITY_UNLABELED, bar.getLabelVisibilityMode());
-        int[] places = new int[2 * SECTIONS.length];
-        for (int i = 0; i < SECTIONS.length; i++) {
-            View item = bar.findViewById(SECTIONS[i]);
-            assertNotNull(item.getContentDescription()); // For a screen reader.
-            int[] corner = new int[2];
-            item.getLocationInWindow(corner);
-            places[2 * i] = corner[0];
-            places[2 * i + 1] = corner[1];
-        }
-        return places;
+        assertEquals(NavigationBarView.LABEL_VISIBILITY_LABELED, bar.getLabelVisibilityMode());
+    }
+
+    private static int left(Activity activity, int view) {
+        int[] corner = new int[2];
+        activity.findViewById(view).getLocationInWindow(corner);
+        return corner[0];
     }
 
     /** The shortcut of Home leads to the section itself, not to a second one. */

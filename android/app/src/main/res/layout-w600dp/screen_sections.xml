@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- In a wide window, the sections are beside the content and leave it the whole height.
-     They stay on the left in every language. -->
+<!-- In a wide window, the sections are beside the content and leave it the whole height. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:baselineAligned="false"
-    android:layoutDirection="ltr"
     android:orientation="horizontal">
 
     <com.google.android.material.navigationrail.NavigationRailView
