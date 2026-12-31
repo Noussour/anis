@@ -48,14 +48,16 @@
             tools:visibility="visible" />
     </LinearLayout>
 
+    <!-- Minutes since the last prayer and until the next one, in their own column -->
     <TextView
         android:id="@+id/left"
-        style="@style/Widget.Anis.Text.Countdown"
+        style="@style/Widget.Anis.Text.Caption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/space_4"
+        android:textAlignment="viewEnd"
         android:visibility="gone"
-        tools:text="−0:47:13"
+        tools:text="@string/prayers_in"
         tools:visibility="visible" />
 
     <TextView

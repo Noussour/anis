@@ -235,11 +235,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-063-3: During tarawih mode it does not appear or change.
 - AC-063-4: Where the phone needs a permission, home asks for it once and says why before.
 
-**FR-064 (Should, Android) Time between two prayers.** The prayer times shall name the last prayer and the next one, with the minutes since the one and until the other.
+**FR-064 (Should, Android) Time between two prayers.** The prayer times and home shall name the last prayer and the next one, with the minutes since the one and until the other.
 - AC-064-1: Both are in whole minutes, without a sign and without red. In the first minute of a prayer, the words are "Now".
 - AC-064-2: In the list of the day, "Now" stands beside the prayer whose time it is. Nothing has it between sunrise and Dhuhr, nor after midnight, when it is still the Isha of the day before.
 - AC-064-3: The next prayer stands out in the list of the day and on the arc.
-- AC-064-4: Home counts from the nearest prayer second by second: green with a minus before it, red with a plus after its start.
+- AC-064-4: Home has both too: the start of the prayer of this hour under its name, and the next prayer in the list or in its own row. A screen that stays open follows the minutes.
 
 **FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
 - AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.
@@ -269,6 +269,8 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-5: "Pray now" opens on "From any place" (AC-058-6). Home names no surah, because nothing has to be chosen before the prayer.
 - AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
 - AC-081-7: The sky follows the prayer of this hour: dawn from Fajr, day from sunrise, dusk from Maghrib, night from Isha. It is a picture: the name of the prayer and the times say the rest.
+- AC-081-8: On Android, the time when this prayer started stands under its name. A voluntary prayer has none.
+- AC-081-9: On Android, what is known by heart and the qibla are two rows. With a khatma or an account there are more tools, and all of them are pictures with their names.
 
 **FR-082 (Should, Android) First start.** At the first start, five pages shall show what the app does: the text, the mushaf, the times, the khatma and the groups.
 - AC-082-1: The sky goes from dawn to night with the pages. The last one leads to home or to an account.
