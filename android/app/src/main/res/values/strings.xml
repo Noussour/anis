@@ -54,18 +54,7 @@
 
     <!-- Start -->
     <string name="welcome_title">السورة أمامك وأنت تصلّي</string>
-    <string name="welcome_body">مصحفك وختمتك ومواقيت صلاتك في مكان واحد، دون إنترنت ودون إعلانات</string>
-    <string name="welcome_mushaf_title">المصحف يتبع صوتك</string>
-    <string name="welcome_mushaf_body">اقرأ برواية ورش وابحث فيها. وفي الصلاة يكبر النصّ لتقرأه من بعيد</string>
-    <string name="welcome_times_title">كلّ صلاة في وقتها</string>
-    <string name="welcome_times_body">أذان بصوت أو باهتزاز لكلّ صلاة، وعدّاد للصلاة القادمة، واتجاه القبلة</string>
-    <string name="welcome_khatma_title">ختمة على قدرك</string>
-    <string name="welcome_khatma_body">كلّ يوم أو في التراويح. وإن فاتك يوم توزّع ما فيه على الأيام الباقية</string>
-    <string name="welcome_group_title">اختموا معًا</string>
-    <string name="welcome_group_body">مجموعة لعائلتك على هذا الهاتف، وكلّ ما تسجّله يبقى فيه</string>
-    <string name="welcome_next">التالي</string>
-    <string name="welcome_skip">تخطّي</string>
-    <string name="welcome_again">جولة في أنيس</string>
+    <string name="welcome_body">النصّ كبير ويتبع صوتك</string>
     <string name="welcome_start">ابدأ</string>
     <string name="welcome_login">لديّ حساب</string>
 

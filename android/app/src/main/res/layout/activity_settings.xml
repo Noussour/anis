@@ -226,14 +226,6 @@
                 android:text="@string/prayers_about"
                 app:drawableStartCompat="@drawable/ic_clock" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tour"
-                style="@style/Widget.Anis.Button.Row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:text="@string/welcome_again"
-                app:icon="@drawable/ic_play" />
         </io.github.noussour.anis.ui.Column>
     </ScrollView>
 </LinearLayout>

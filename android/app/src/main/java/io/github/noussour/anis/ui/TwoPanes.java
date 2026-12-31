@@ -86,16 +86,6 @@ public final class TwoPanes extends LinearLayout {
         paintSky();
     }
 
-    /** Between two skies. The one behind both parts changes in the middle of the way. */
-    public void blendSky(SkyHour from, SkyHour to, float part) {
-        SkyHour nearest = part < 0.5f ? from : to;
-        ((NightScene) top).blend(from, to, part);
-        if (scene == null || nearest != hour) {
-            hour = nearest;
-            paintSky();
-        }
-    }
-
     private void paintSky() {
         if (scene != null) {
             scene.show(hour);

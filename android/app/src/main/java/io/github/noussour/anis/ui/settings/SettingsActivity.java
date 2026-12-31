@@ -18,7 +18,6 @@ import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.Words;
 import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.quran.QuranFont;
-import io.github.noussour.anis.ui.welcome.WelcomeActivity;
 import java.time.LocalTime;
 
 /** Choices of this phone, the same for every account. Each one applies at once. */
@@ -60,7 +59,6 @@ public class SettingsActivity extends Screen {
                     showReadingSize(size);
                 });
         showReadingSize(app.settings().readingSize());
-        views.tour.setOnClickListener(view -> WelcomeActivity.showAgain(this));
         load(() -> new Example(app.quran().verse(1), QuranFont.get(this)), this::show);
     }
 

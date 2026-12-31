@@ -53,18 +53,7 @@
 
     <!-- Start -->
     <string name="welcome_title">La sourate devant vous pendant la prière</string>
-    <string name="welcome_body">Votre mushaf, votre khatma et vos heures de prière au même endroit. Sans internet ni publicité</string>
-    <string name="welcome_mushaf_title">Le mushaf suit votre voix</string>
-    <string name="welcome_mushaf_body">Lisez la lecture de Warsh et cherchez-y. Pendant la prière, le texte grandit pour se lire de loin</string>
-    <string name="welcome_times_title">Chaque prière à son heure</string>
-    <string name="welcome_times_body">Adhan sonore ou par vibration pour chaque prière, temps restant avant la suivante, et qibla</string>
-    <string name="welcome_khatma_title">Une khatma à votre rythme</string>
-    <string name="welcome_khatma_body">Chaque jour ou en tarawih. Si vous manquez un jour, ses pages se répartissent sur les jours restants</string>
-    <string name="welcome_group_title">Terminez-la ensemble</string>
-    <string name="welcome_group_body">Un groupe pour votre famille sur ce téléphone. Tout ce que vous notez y reste</string>
-    <string name="welcome_next">Suivant</string>
-    <string name="welcome_skip">Passer</string>
-    <string name="welcome_again">Visite d’Anis</string>
+    <string name="welcome_body">Un grand texte qui suit votre voix</string>
     <string name="welcome_start">Commencer</string>
     <string name="welcome_login">J’ai un compte</string>
 
