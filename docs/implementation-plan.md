@@ -38,7 +38,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A23 Large text.** QR-004: every main screen drawn with text at 200%, in both languages. `LargeTextTest` fails when a word is cut
 - [x] **A24 No school of law.** FR-003: removed from the forms and the code of Android
 - [x] **A25 Sections with their words.** AC-080-1: a word under each picture, and the order of the language. The pictures without words of the first version are gone. Drawn on a computer, not yet seen on a phone
-- [x] **A26 Timer.** AC-064-4: green before a prayer, red after its start, on home and in the notification. Drawn on a computer, not yet seen on a phone
+- [x] **A26 Timer.** FR-063: green before a prayer, red after its start, in the notification. Drawn on a computer, not yet seen on a phone
 - [x] **A27 Nearest city.** FR-065: one tap, and a list with a search. Tested with invented places, not yet on a phone
 - [x] **A28 Adhan.** FR-062: sound, vibration or nothing for each prayer. The alarms are tested, not yet heard on a phone
 - [x] **A29 Next prayer among the notifications.** FR-063. Drawn on a computer, not yet seen on a phone
@@ -47,10 +47,11 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A32 Size of the app text.** FR-084: a slider with an example, above the one of the Quran. Drawn on a computer, not yet seen on a phone
 - [x] **A33 French.** FR-085. Drawn on a computer with text at 200%, not yet read by another person
 - [x] **A34 First start without scrolling.** AC-082-5. Measured on three sizes of window, not yet seen on a phone
-- [x] **A35 Timer from the nearest prayer.** AC-064-4, AC-064-3. The next prayer stands out. Drawn on a computer, not yet seen on a phone
+- [x] **A35 Timer from the nearest prayer.** AC-063-2, AC-064-3. The next prayer stands out. Drawn on a computer, not yet seen on a phone
 - [x] **A36 Reminders of each prayer.** FR-061, and the next prayer shown from the start (AC-063-4). The alarms are tested, not yet heard on a phone
 - [x] **A37 Surah and page of the reader.** AC-040-2. Drawn on a computer, not yet seen on a phone
 - [x] **A38 Prayer times that are calm.** FR-064, FR-066: both ends in minutes, "Now", and one sheet for each prayer. Drawn on a computer, not yet seen on a phone
+- [x] **A39 Home without a timer.** AC-064-4, AC-081-8, AC-081-9: the start of this prayer, the next one in minutes, and tools with their names. Drawn on a computer, not yet seen on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)

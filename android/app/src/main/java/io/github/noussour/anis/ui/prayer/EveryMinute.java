@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import androidx.core.content.ContextCompat;
 
 /**
  * Runs something each minute, between {@link #start} and {@link #stop}. The system sends the
@@ -25,11 +24,8 @@ public final class EveryMinute extends BroadcastReceiver {
     }
 
     public void start() {
-        ContextCompat.registerReceiver(
-                context,
-                this,
-                new IntentFilter(Intent.ACTION_TIME_TICK),
-                ContextCompat.RECEIVER_NOT_EXPORTED);
+        // Only the system can send this one, so it needs no flag about other apps.
+        context.registerReceiver(this, new IntentFilter(Intent.ACTION_TIME_TICK));
     }
 
     public void stop() {

@@ -37,7 +37,7 @@ public class PrayerClockTest {
         assertEquals(DAY.plusDays(1), atNight.day());
     }
 
-    /** AC-064-4: since the last prayer, then ahead of the next one from the middle. */
+    /** AC-063-2: since the last prayer, then ahead of the next one from the middle. */
     @Test
     public void theTimerTurnsInTheMiddleOfTwoPrayers() {
         Instant asr = DAY.atTime(clock.times(DAY).asr()).toInstant(ZoneOffset.ofHours(1));
@@ -59,7 +59,7 @@ public class PrayerClockTest {
         assertTrue(next.isAhead());
     }
 
-    /** AC-064-4: the night belongs to Isha of the day before, then to Fajr. */
+    /** AC-063-2: the night belongs to Isha of the day before, then to Fajr. */
     @Test
     public void theTimerCrossesMidnight() {
         PrayerClock.Countdown afterMidnight = clock.countdown(at(DAY, 0, 5));

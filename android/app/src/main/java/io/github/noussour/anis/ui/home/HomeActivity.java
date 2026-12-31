@@ -7,7 +7,6 @@ import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
@@ -35,8 +34,7 @@ import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmaState;
-import io.github.noussour.anis.ui.prayer.AdhanActivity;
-import io.github.noussour.anis.ui.prayer.Countdown;
+import io.github.noussour.anis.ui.prayer.EveryMinute;
 import io.github.noussour.anis.ui.prayer.Locator;
 import io.github.noussour.anis.ui.prayer.NextPrayer;
 import io.github.noussour.anis.ui.prayer.PrayerIcon;
@@ -47,6 +45,7 @@ import io.github.noussour.anis.ui.quran.ReaderActivity;
 import io.github.noussour.anis.ui.tarawih.KnownSurahsActivity;
 import io.github.noussour.anis.ui.tarawih.PrepareActivity;
 import io.github.noussour.anis.ui.tarawih.SummaryActivity;
+import java.time.Instant;
 
 /**
  * Main screen: what to recite in the prayer of this hour (FR-081). The khatma comes second, except
@@ -54,8 +53,11 @@ import io.github.noussour.anis.ui.tarawih.SummaryActivity;
  */
 public class HomeActivity extends Screen {
     private ActivityHomeBinding views;
-    private Countdown countdown;
+    private EveryMinute minutes;
     private ActivityResultLauncher<String> permission;
+
+    /** Null until it was read once. */
+    private State state;
 
     /**
      * What the screen shows. {@code account} is null for a guest. {@code khatma} is null for a
@@ -75,13 +77,22 @@ public class HomeActivity extends Screen {
         views = ActivityHomeBinding.inflate(getLayoutInflater());
         showSection(views.getRoot(), R.id.section_home);
         darkenStatusBar();
-        countdown = new Countdown(app, this::showHour);
-        LargeText.stack(views.nextPrayer);
+        minutes = new EveryMinute(this, this::showHour);
+        LargeText.stack(views.nextWords);
         LargeText.pair(views.tools);
         views.tonight.setVisibility(View.INVISIBLE);
         views.known.setOnClickListener(view -> KnownSurahsActivity.open(this));
         views.qibla.setOnClickListener(view -> open(QiblaActivity.class));
-        views.notifications.setOnClickListener(view -> open(AdhanActivity.class));
+        fill(
+                views.knownRow,
+                R.drawable.ic_heart,
+                getString(R.string.home_known),
+                view -> KnownSurahsActivity.open(this));
+        fill(
+                views.qiblaRow,
+                R.drawable.ic_kaaba,
+                getString(R.string.qibla_title),
+                view -> open(QiblaActivity.class));
         views.nextPrayer.setOnClickListener(view -> openSection(R.id.section_prayers));
         views.times.setOnClickListener(view -> openSection(R.id.section_prayers));
         showTimes();
@@ -120,7 +131,6 @@ public class HomeActivity extends Screen {
     protected void onFold(@Nullable Rect fold) {
         super.onFold(fold);
         showTimes();
-        showNextPrayer(); // The timer is in one of the two.
     }
 
     /** The whole day where there is room for it, or only the next prayer. */
@@ -137,30 +147,39 @@ public class HomeActivity extends Screen {
     @Override
     protected void onResume() {
         super.onResume();
-        countdown.start();
-        load(this::read, this::show);
+        showHour();
+        load(
+                this::read,
+                read -> {
+                    state = read;
+                    show();
+                });
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        countdown.stop();
+    protected void onStop() {
+        super.onStop();
+        minutes.stop();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        minutes.start();
         Locator.follow(app, this::showHour);
         NextPrayer.refresh(app);
     }
 
-    /** The sky and the next prayer. Again when another prayer starts. */
+    /** Everything that depends on the hour. Again each minute. */
     private void showHour() {
         views.moon.show(Moon.ofEvening(app.now().toLocalDate()));
         SkyHour hour = SkyHour.of(Reminder.clock(app).current(app.instant()));
         views.moon.show(hour);
         views.panes.showSky(hour);
         showNextPrayer();
+        if (state != null) {
+            show();
+        }
     }
 
     private State read() throws Exception {
@@ -181,28 +200,28 @@ public class HomeActivity extends Screen {
     private void showNextPrayer() {
         Words words = new Words(this);
         PrayerClock clock = Reminder.clock(app);
-        PrayerClock.Start start = clock.countdown(app.instant()).start();
-        TextView left =
-                PrayerRows.show(
-                        views.times,
-                        clock.times(clock.today(app.instant())),
-                        clock.next(app.instant()).prayer(),
-                        start.prayer());
-        left.setVisibility(View.VISIBLE);
-        views.nextIcon.setImageResource(PrayerIcon.of(start.prayer()));
-        views.nextName.setText(words.prayer(start.prayer()));
-        views.nextTime.setText(words.time(start.time()));
-        countdown.into(views.times.getVisibility() == View.VISIBLE ? left : views.nextLeft, false);
+        Instant now = app.instant();
+        PrayerRows.show(views.times, clock, now);
+        PrayerClock.Start next = clock.next(now);
+        views.nextIcon.setImageResource(PrayerIcon.of(next.prayer()));
+        views.nextName.setText(words.prayer(next.prayer()));
+        views.nextTime.setText(words.time(next.time()));
+        views.nextLeft.setText(words.until(next, now));
     }
 
-    private void show(State state) {
+    private void show() {
         KhatmaState khatma = state.khatma();
         boolean own = khatma != null && !khatma.isExample();
         views.groups.setVisibility(state.account() == null ? View.GONE : View.VISIBLE);
         views.month.setVisibility(own ? View.VISIBLE : View.GONE);
+        boolean few = state.account() == null && !own;
+        views.tools.setVisibility(few ? View.GONE : View.VISIBLE);
+        views.knownRow.getRoot().setVisibility(few ? View.VISIBLE : View.GONE);
+        views.qiblaRow.getRoot().setVisibility(few ? View.VISIBLE : View.GONE);
         views.month.setOnClickListener(view -> KhatmaActivity.open(this, khatma.khatma().id()));
         views.tonightLabel.setVisibility(View.GONE);
         views.facts.setVisibility(View.GONE);
+        views.started.setVisibility(View.GONE);
         views.second.getRoot().setVisibility(View.GONE);
         showReading(state.index(), state.ribbon());
         Prayer prayer = Reminder.clock(app).current(app.instant());
@@ -225,12 +244,28 @@ public class HomeActivity extends Screen {
                     view -> PrepareActivity.prayNow(this));
         } else {
             views.tonightRange.setText(prayerName(prayer));
+            showStart(prayer);
             offer(R.string.verses_pray, R.drawable.ic_arch, view -> PrepareActivity.prayNow(this));
             if (own) {
                 showKhatma(khatma);
             }
         }
         views.tonight.setVisibility(View.VISIBLE);
+    }
+
+    /** When this prayer started. A voluntary one has no start. */
+    private void showStart(@Nullable Prayer prayer) {
+        if (prayer == null) {
+            return;
+        }
+        Words words = new Words(this);
+        PrayerClock.Start start = Reminder.clock(app).last(app.instant());
+        views.started.setVisibility(View.VISIBLE);
+        views.started.setText(
+                getString(
+                        R.string.two_facts,
+                        words.time(start.time()),
+                        words.since(start, app.instant())));
     }
 
     private void showTarawih(KhatmaState khatma) {
@@ -320,6 +355,16 @@ public class HomeActivity extends Screen {
             View.OnClickListener run) {
         views.second.getRoot().setVisibility(View.VISIBLE);
         fill(views.second, icon, title, caption, action, run);
+    }
+
+    /** A row that only opens a screen. */
+    private static void fill(
+            ViewSecondBinding line, @DrawableRes int icon, String title, View.OnClickListener run) {
+        line.icon.setImageResource(icon);
+        line.title.setText(title);
+        line.caption.setVisibility(View.GONE);
+        line.action.setVisibility(View.GONE);
+        line.row.setOnClickListener(run);
     }
 
     private static void fill(

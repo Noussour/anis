@@ -9,7 +9,7 @@ import io.github.noussour.anis.ui.Words;
 /**
  * The timer of the nearest prayer, second by second while its screen is visible: red with a plus
  * since its start, then green with a minus before the next one, from the middle of the time between
- * the two (AC-064-4). The sign says the same as the colour.
+ * the two (AC-063-2). The sign says the same as the colour.
  */
 public final class Countdown {
     private static final long SECOND = 1000;
