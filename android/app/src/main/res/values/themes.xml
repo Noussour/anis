@@ -109,7 +109,7 @@
         <item name="android:background">@color/anis_surface</item>
         <item name="itemIconTint">@color/section_item</item>
         <item name="itemTextColor">@color/section_item</item>
-        <item name="labelVisibilityMode">unlabeled</item>
+        <item name="labelVisibilityMode">labeled</item>
         <item name="itemTextAppearanceActive">@style/TextAppearance.Anis.Caption</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.Anis.Caption</item>
         <item name="elevation">0dp</item>
@@ -120,7 +120,7 @@
         <item name="android:background">@color/anis_surface</item>
         <item name="itemIconTint">@color/section_item</item>
         <item name="itemTextColor">@color/section_item</item>
-        <item name="labelVisibilityMode">unlabeled</item>
+        <item name="labelVisibilityMode">labeled</item>
         <item name="itemTextAppearanceActive">@style/TextAppearance.Anis.Caption</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.Anis.Caption</item>
         <item name="elevation">0dp</item>

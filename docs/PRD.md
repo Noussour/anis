@@ -253,7 +253,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 ### Navigation
 
 **FR-080 (Must, both) Screens.** The app shall offer a start screen, home, login, sign up, lists, details, forms and profile, with Back returning to the previous screen.
-- AC-080-1: On Android, the five sections are pictures without words, in the same places in both languages. Their names are there for a screen reader and after a long press.
+- AC-080-1: On Android, each of the five sections has a picture and its word. Home is where the reading starts: on the right in Arabic, on the left in English and French. In a wide window the sections stand on that side.
 
 **FR-081 (Must, both) Home.** When the app opens, home shall name the prayer of this hour and offer "Pray now" as its only prominent action. The reasons are in [problem.md](problem.md).
 - AC-081-1: This needs no account, no khatma and no plan. Home never asks to create one.
