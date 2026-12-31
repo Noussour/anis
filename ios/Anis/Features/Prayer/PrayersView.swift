@@ -12,7 +12,7 @@ struct PrayersView: View {
     var body: some View {
         let clock = app.clock(preferences)
         TwoPanes(scene: .town) {
-            NextPrayer().onSky(hasTown: false)
+            BetweenPrayers().onSky(hasTown: false)
         } second: {
             VStack(spacing: 0) {
                 PrayerRows()
@@ -38,6 +38,7 @@ struct PrayersView: View {
             .padding(.bottom, Space.x6)
             .ground()
         }
+        .glanceText()
         .navigationTitle(clock.city.name(in: locale))
         .skyScreen()
         .toolbar {
@@ -91,71 +92,136 @@ struct PrayersView: View {
     }
 }
 
-/// The next prayer, how long until then, and the day as an arc.
-private struct NextPrayer: View {
+/// The last prayer and the next one, at the two ends of the day as an arc (FR-064).
+private struct BetweenPrayers: View {
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
     @Environment(\.pane) private var pane
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let clock = app.clock(preferences)
+        let isLarge = typeSize.isAccessibilitySize
+        TimelineView(.everyMinute) { context in
+            let now = context.date
+            let last = clock.last(before: now)
+            let next = clock.next(after: now)
+            VStack(spacing: pane.isShort || pane.isTight ? Space.x2 : Space.x4) {
+                RowOrColumn(alignment: .top) {
+                    end(last, last.since(now, in: locale), .leading)
+                    end(next, next.until(now, in: locale), isLarge ? .leading : .trailing)
+                        // The next prayer is the only one in gold.
+                        .foregroundStyle(Color(.anisSkyAccent))
+                }
+                DayArc(
+                    times: clock.times(on: clock.today(at: now)), now: clock.dayFraction(at: now) * 1440,
+                    next: next.prayer
+                )
+                // Short enough for the note under the times to be seen without scrolling (AC-060-1).
+                .frame(height: pane.isShort || pane.isTight ? 130 : 170)
+            }
+            .frame(maxWidth: Room.readable)
+            .foregroundStyle(Color(.anisOnSky))
+            .padding(.horizontal, Space.x5)
+            .padding(.top, pane.isShort ? Space.x1 : Space.x4)
+        }
+    }
+
+    private func end(_ prayer: PrayerClock.Start, _ minutes: Text, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 0) {
+            Text(prayer.prayer.name).anisText(.title)
+            minutes.anisText(.label)
+        }
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The times of today, in words.
+struct PrayerRows: View {
+    /// Home says the minutes here. The prayer times say them above the arc, and the list only says "Now".
+    var showsMinutes = false
+
+    @Environment(\.pane) private var pane
+    @Environment(\.locale) private var locale
+    @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
 
     var body: some View {
         let clock = app.clock(preferences)
         TimelineView(.everyMinute) { context in
             let now = context.date
             let next = clock.next(after: now)
-            VStack(spacing: Space.x1) {
-                Text(next.prayer.name).anisText(.title)
-                Text(next.start, format: clock.timeFormat).anisText(.display)
-                Countdown(seconds: next.start.timeIntervalSince(now))
-                    .anisText(.label)
-                    .foregroundStyle(Color(.anisOnSkyMuted))
-                DayArc(
-                    times: clock.times(on: clock.today(at: now)), now: clock.dayFraction(at: now) * 1440,
-                    next: next.prayer
-                )
-                .frame(maxWidth: Room.readable)
-                // Short enough for the note under the times to be seen without scrolling (AC-060-1).
-                .frame(height: pane.isShort || pane.isTight ? 130 : 170)
-                .padding(.top, pane.isShort || pane.isTight ? Space.x2 : Space.x4)
-            }
-            .foregroundStyle(Color(.anisOnSky))
-            .padding(.horizontal, Space.x5)
-            .padding(.top, pane.isShort ? Space.x1 : Space.x4)
-            .accessibilityElement(children: .combine)
-        }
-    }
-}
-
-/// The times of today, in words.
-struct PrayerRows: View {
-    @Environment(\.pane) private var pane
-    @Environment(AppModel.self) private var app
-    @Environment(Preferences.self) private var preferences
-
-    var body: some View {
-        let clock = app.clock(preferences)
-        TimelineView(.everyMinute) { context in
-            let next = clock.next(after: context.date)
-            let today = clock.today(at: context.date)
+            let last = clock.last(before: now)
+            let today = clock.today(at: now)
             VStack(spacing: 0) {
                 ForEach(Prayer.allCases, id: \.self) { prayer in
                     let start = clock.start(of: prayer, on: today)
                     let isNext = prayer == next.prayer && start == next.start
+                    // After midnight, the last prayer is the Isha of yesterday, which is not in the list.
+                    let isLast = prayer == last.prayer && start == last.start
                     HStack(spacing: Space.x4) {
                         Image(prayer.icon).foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
-                        RowOrColumn(spacing: 0) {
+                        PrayerRow {
                             Text(prayer.name).anisText(isNext ? .heading : .body)
-                            Spacer(minLength: 0)
+                            if !showsMinutes, prayer == clock.current(at: now), isLast { NowTag() }
+                        } time: {
+                            if showsMinutes, isLast || isNext {
+                                (isNext ? next.until(now, in: locale) : last.since(now, in: locale))
+                                    .anisText(.caption)
+                                    .foregroundStyle(isNext ? Color(.anisAccentText) : Color(.anisTextMuted))
+                            }
                             Text(start, format: clock.timeFormat).anisText(isNext ? .heading : .body)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .foregroundStyle(prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText))
+                    .foregroundStyle(
+                        isNext ? Color(.anisAccentText) : prayer == .sunrise ? Color(.anisTextMuted) : Color(.anisText)
+                    )
+                    // At the largest text sizes, a time stays with its own name.
+                    .padding(.vertical, Space.x2)
                     .frame(minHeight: pane.lineHeight)
                     .accessibilityElement(children: .combine)
                     Line()
                 }
             }
         }
+    }
+}
+
+/// A name and its time at the two ends of one line, at every text size, so that the times can be compared.
+private struct PrayerRow<Name: View, Time: View>: View {
+    @ViewBuilder let name: Name
+    @ViewBuilder let time: Time
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let names = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : row
+        let times = isLarge ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 0)) : row
+        HStack(spacing: Space.x4) {
+            names { name }
+                // A long name becomes a little smaller instead of breaking.
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            times { time }.fixedSize()
+        }
+    }
+
+    private var row: AnyLayout { AnyLayout(HStackLayout(spacing: Space.x3)) }
+}
+
+/// Beside the prayer whose time it is.
+private struct NowTag: View {
+    var body: some View {
+        Text("prayers.now")
+            .anisText(.caption)
+            .foregroundStyle(Color(.anisText))
+            .padding(.horizontal, Space.x2)
+            .background(Color(.anisSurfaceTint), in: .capsule)
     }
 }
 
@@ -250,7 +316,8 @@ private struct DayArc: View {
             Circle().fill(Color(.anisSkyAccent)).frame(width: 30)
                 .background { Circle().fill(Color(.anisSkyAccent).opacity(0.3)).padding(-8) }
         } else {
-            MoonView(phase: Moon(evening: .today).phase).frame(width: 30)
+            // On the line, it would hide the prayer that has just started.
+            MoonView(phase: Moon(evening: .today).phase).frame(width: 18).offset(y: -24)
         }
     }
 

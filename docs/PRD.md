@@ -235,7 +235,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-063-3: During tarawih mode it does not appear or change.
 - AC-063-4: Where the phone needs a permission, home asks for it once and says why before.
 
-**FR-064 (Should, Android) Time between two prayers.** The prayer times and home shall name the last prayer and the next one, with the minutes since the one and until the other.
+**FR-064 (Should, both) Time between two prayers.** The prayer times and home shall name the last prayer and the next one, with the minutes since the one and until the other.
 - AC-064-1: Both are in whole minutes, without a sign and without red. In the first minute of a prayer, the words are "Now".
 - AC-064-2: In the list of the day, "Now" stands beside the prayer whose time it is. Nothing has it between sunrise and Dhuhr, nor after midnight, when it is still the Isha of the day before.
 - AC-064-3: The next prayer stands out in the list of the day and on the arc.
@@ -269,10 +269,10 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-081-5: "Pray now" opens on "From any place" (AC-058-6). Home names no surah, because nothing has to be chosen before the prayer.
 - AC-081-6: One line names the verse of the ribbon and its page, and continues the reading there (FR-041). Before the first reading, it opens the first page.
 - AC-081-7: The sky follows the prayer of this hour: dawn from Fajr, day from sunrise, dusk from Maghrib, night from Isha. It is a picture: the name of the prayer and the times say the rest.
-- AC-081-8: On Android, the time when this prayer started stands under its name. A voluntary prayer has none.
-- AC-081-9: On Android, what is known by heart and the qibla are two rows. With a khatma or an account there are more tools, and all of them are pictures with their names.
+- AC-081-8: The time when this prayer started stands under its name. A voluntary prayer has none.
+- AC-081-9: What is known by heart and the qibla are two rows. With a khatma or an account there are more tools, and all of them are pictures with their names.
 
-**FR-082 (Should, Android) First start.** At the first start, one page shall say what the app is for: the surah in front of the person who prays, in large text that follows the voice.
+**FR-082 (Should, both) First start.** At the first start, one page shall say what the app is for: the surah in front of the person who prays, in large text that follows the voice.
 - AC-082-1: One button leads to home, another one to an account.
 - AC-082-2: The page asks for no permission and no choice, and it never comes back.
 - AC-082-3, AC-082-4: Withdrawn with the five pages of the first version.

@@ -3,7 +3,7 @@ import Testing
 
 @testable import AnisCore
 
-/// FR-060, FR-061.
+/// FR-060, FR-061, FR-064.
 struct PrayerTimesTests {
     struct Case: Decodable, Sendable {
         let city, date: String
@@ -47,6 +47,30 @@ struct PrayerTimesTests {
     ])
     func theSkyFollowsThePrayer(_ time: String, _ sky: SkyHour) throws {
         #expect(SkyHour(algiers.current(at: try utc(time))) == sky)
+    }
+
+    /// AC-064-1. The last prayer stays Fajr after sunrise, and Isha after midnight.
+    @Test(arguments: [
+        ("2027-02-08T03:00:00Z", Prayer.isha, "2027-02-07"), ("2027-02-08T05:16:00Z", .fajr, "2027-02-08"),
+        ("2027-02-08T08:00:00Z", .fajr, "2027-02-08"), ("2027-02-08T18:42:00Z", .maghrib, "2027-02-08"),
+        ("2027-02-08T23:30:00Z", .isha, "2027-02-08"),
+    ])
+    func findsTheLastPrayerAcrossMidnightAndSkipsSunrise(_ time: String, _ prayer: Prayer, _ day: String) throws {
+        let last = algiers.last(before: try utc(time))
+        #expect(last.prayer == prayer)
+        #expect(algiers.today(at: last.start).isoText == day)
+    }
+
+    /// AC-064-1
+    @Test func countsWholeMinutesOnBothSidesOfAStart() throws {
+        let isha = algiers.last(before: try utc("2027-02-08T18:43:59Z"))
+        #expect(isha.prayer == .isha)
+        #expect(isha.minutes(since: isha.start) == 0)
+        #expect(isha.minutes(since: isha.start + 59) == 0)
+        #expect(isha.minutes(since: isha.start + 60) == 1)
+        #expect(isha.minutes(until: isha.start - 1) == 1)
+        #expect(isha.minutes(until: isha.start - 60) == 1)
+        #expect(isha.minutes(until: isha.start - 61) == 2)
     }
 
     @Test func remindsEveryEvening() throws {

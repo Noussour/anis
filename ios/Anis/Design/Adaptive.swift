@@ -240,6 +240,10 @@ private struct FittedRows: ViewModifier {
 }
 
 extension View {
+    /// For a screen of a few words that is read at a glance. At the two largest sizes of the system, three rows fill the
+    /// window and nothing can be compared, so the words stop at 235%.
+    func glanceText() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility3) }
+
     func fitsRows(_ isOn: Bool) -> some View { modifier(FittedRows(isOn: isOn)) }
 }
 
