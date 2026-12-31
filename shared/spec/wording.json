@@ -26,6 +26,7 @@
     ["problem_email_taken", "problem.emailTaken"],
     ["problem_wrong_password", "problem.wrongPassword"],
     ["welcome_title", "welcome.title"],
+    ["welcome_body", "welcome.body"],
     ["welcome_start", "welcome.start"],
     ["welcome_login", "account.haveOne"],
     ["welcome_login", "welcome.logIn"],
@@ -127,6 +128,9 @@
     ["prayer_asr", "prayer.asr"],
     ["prayer_maghrib", "prayer.maghrib"],
     ["prayer_isha", "prayer.isha"],
+    ["prayers_in", "prayers.in"],
+    ["prayers_since", "prayers.since"],
+    ["prayers_now", "prayers.now"],
     ["prayers_unverified", "prayers.unverified"],
     ["reminder_blocked_title", "reminder.blocked"],
     ["reminder_open_settings", "reminder.openSettings"],
@@ -310,13 +314,6 @@
       "keys": ["settings_hours", "hours_24", "hours_12"]
     },
     {
-      "reason": "The time since the last prayer is only on Android for now.",
-      "keys": [
-        "prayers_since",
-        "prayers_now"
-      ]
-    },
-    {
       "reason": "The nearest city is only on Android for now.",
       "keys": [
         "city_search",
@@ -367,12 +364,6 @@
       ]
     },
     {
-      "reason": "The pages of the first start are only on Android for now.",
-      "keys": [
-        "welcome_body"
-      ]
-    },
-    {
       "reason": "Messages that pass at the bottom of the screen. The iPhone goes back to the changed screen, as iPhone apps do.",
       "keys": [
         "login_done",
@@ -413,12 +404,6 @@
         "duration_hours",
         "duration_minutes",
         "reader_surah"
-      ]
-    },
-    {
-      "reason": "The iPhone shows the time left alone. Its own Arabic words for a duration would need another case after this one.",
-      "keys": [
-        "prayers_in"
       ]
     },
     {

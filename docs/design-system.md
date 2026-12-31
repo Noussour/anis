@@ -65,6 +65,7 @@ A mihrab whose base is an open mushaf, with the sun setting in the fold of the p
 | "Use my location" is one button above the list of cities, with what happens to the place under it. The question of the system comes only after the tap | [Apple on privacy](https://developer.apple.com/design/human-interface-guidelines/privacy): ask when the person uses the feature, and say why |
 | Each prayer has three pictures, sound, vibration, muted, and the choice is written under its name. A first row changes all of them | The person sees and changes everything in one view, instead of opening a list for each prayer ([NN/g on recognition](https://www.nngroup.com/articles/recognition-and-recall/)). A widely used prayer app has one list for each (opinion) |
 | Help about the battery is one line of the notification settings, never a window that opens by itself | [Apple on notifications](https://developer.apple.com/design/human-interface-guidelines/managing-notifications): the settings of notifications belong inside the app. A window at the start interrupts everybody for the few phones that need it (opinion) |
+| On iPhone, home and the prayer times stop growing at 235%, the third of the five accessibility sizes. A prayer and its time always share a line | A choice of the owner of the app: at 310% three rows filled the window. [WCAG 1.4.4](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) asks for 200%, which is also the largest text of Android. The Quran, the forms and the settings still follow the phone to the end |
 | The first start is one page: a picture of the text and the voice, a title, one line and "Start" | Five pages with a tour in the settings were tried in December 2026. They described the mushaf, the times, the khatma and the groups, which the bar already names. [Apple on onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding): fast, fun and optional, and no setup that can wait |
 | No Quran text as decoration, ۞ only where the mushaf has it, no crescent with a star | Religious opinions differ on the first, and the last has no agreed basis |
 
@@ -161,7 +162,7 @@ New icon: draw it as SVG with strokes, no text, filter or mask, save it in `desi
 | Text | `TextAppearance.Anis.*` | `.anisText(.body)` |
 | Colour | `@color/anis_primary` | `Color(.anisPrimary)` |
 
-Each app keeps its platform's own habits: Material dialogs, toasts and Back on Android; sheets, navigation stack and system bars on iPhone. On iPhone, Liquid Glass stays on floating controls and never behind Quran text.
+Both apps show the same things in the same order, with the same words, icons and colours. A person who changes phones finds everything again. Each app keeps its platform's own habits: Material dialogs, toasts and Back on Android; sheets, navigation stack and system bars on iPhone. On iPhone, Liquid Glass stays on floating controls and never behind Quran text.
 
 ## Tarawih screen
 

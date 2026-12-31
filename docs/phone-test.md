@@ -35,9 +35,9 @@ Turn on airplane mode first, and leave it on.
 | 18 | Android: in the prayer times, touch one prayer and choose sound, touch the next one and choose vibrate. Lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062, FR-066 | |
 | 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
 | 20 | Android: allow the next prayer on home, then look at the notification at a prayer time and halfway to the next one | The timer turns red with a plus, then green with a minus for the next prayer | FR-063 | |
-| 21 | Android: install the app, look at the first page, then touch "Start" | Nothing is cut and nothing scrolls. Home opens, and the page does not come back | FR-082 | |
+| 21 | Install the app, look at the first page, then touch "Start" | Nothing is cut and nothing scrolls. Home opens, and the page does not come back | FR-082 | |
 | 22 | Android: in the reader, tap the name of the surah and choose another one, then tap the page and type a number | The text opens there | FR-040 | |
-| 23 | Android: open the prayer times a few minutes before a prayer, and leave them open until it starts | "In 1 min", then "Now" on the other side. The next prayer is gold with a light that beats | FR-064 | |
+| 23 | Open the prayer times a few minutes before a prayer, and leave them open until it starts | "In 1 min", then "Now" on the other side. The next prayer is gold with a light that beats | FR-064 | |
 
 ## Voice, 10 minutes
 

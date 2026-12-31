@@ -1,34 +1,27 @@
 import SwiftUI
 
+/// First screen, in one page: what Anis is for (FR-082). It asks for nothing.
 struct WelcomeView: View {
     let start: () -> Void
     @State private var logsIn = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         GeometryReader { geometry in
             // A low screen has the buttons beside the title.
             let isShort = geometry.size.height < Room.short
-            ScrollView {
-                Group {
-                    if isShort {
-                        HStack(spacing: Space.x6) {
-                            title(moon: 96).frame(maxWidth: .infinity)
-                            buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        title(moon: typeSize.isAccessibilitySize ? 96 : 150)
+            Group {
+                if isShort {
+                    HStack(spacing: Space.x6) {
+                        // Words on the houses are hard to read.
+                        page
+                            .padding(.bottom, WideScene.townHeight(in: geometry))
+                            .frame(maxWidth: .infinity)
+                        buttons(Color(.anisOnSky)).frame(maxWidth: .infinity)
                     }
-                }
-                .padding(Space.x6)
-                .frame(maxWidth: .infinity)
-                // Very large words are higher than the window, and scroll.
-                .modifier(Centred(part: typeSize.isAccessibilitySize ? nil : isShort ? 1 : 0.8))
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    if !isShort {
+                    .padding(Space.x6)
+                } else {
+                    VStack(spacing: 0) {
+                        page.padding(Space.x6).frame(maxHeight: .infinity)
                         NightTown().ignoresSafeArea(edges: .horizontal)
                         buttons(Color(.anisText))
                             .padding(.horizontal, Space.x6)
@@ -37,23 +30,34 @@ struct WelcomeView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { if isShort { WideScene() } else { Color(.anisSky).ignoresSafeArea() } }
         }
         .sheet(isPresented: $logsIn) { AccountEntryView(mode: .logIn, onDone: start) }
     }
 
-    private func title(moon: CGFloat) -> some View {
-        VStack(spacing: Space.x5) {
-            TonightMoon(phase: 45)
-                .frame(width: moon)
-                .starry(moon * 1.6)
+    /// Never scrolls. The words take their room first, so the picture is the first to become smaller (AC-082-5).
+    private var page: some View {
+        VStack(spacing: Space.x4) {
+            Image(.artPrayerPage)
+                .resizable()
+                .scaledToFit()
+                .frame(minHeight: 48, maxHeight: 180)
+                .starry(260)
+                .accessibilityHidden(true)
             Text("welcome.title")
                 .anisText(.display)
                 .foregroundStyle(Color(.anisOnSky))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.4)
                 .accessibilityAddTraits(.isHeader)
+                .layoutPriority(1)
+            Text("welcome.body")
+                .anisText(.body)
+                .foregroundStyle(Color(.anisOnSky))
+                .minimumScaleFactor(0.4)
+                .layoutPriority(1)
         }
+        .multilineTextAlignment(.center)
     }
 
     private func buttons(_ quiet: Color) -> some View {
@@ -68,14 +72,5 @@ struct WelcomeView: View {
             .foregroundStyle(quiet)
             .accessibilityIdentifier("welcome.logIn")
         }
-    }
-}
-
-/// In the middle of this part of the window.
-private struct Centred: ViewModifier {
-    let part: CGFloat?
-
-    func body(content: Content) -> some View {
-        if let part { content.containerRelativeFrame(.vertical) { height, _ in height * part } } else { content }
     }
 }

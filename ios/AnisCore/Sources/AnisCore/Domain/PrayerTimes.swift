@@ -112,9 +112,15 @@ private struct Sun {
 
 /// Answers "what comes next" for one city, at the hour of that city whatever the phone says.
 public struct PrayerClock: Sendable {
-    public struct Next: Equatable, Sendable {
+    /// The moment when a prayer starts.
+    public struct Start: Equatable, Sendable {
         public let prayer: Prayer
         public let start: Date
+
+        /// Whole minutes since the start. 0 in the first one, when it is "now".
+        public func minutes(since now: Date) -> Int { Int((now.timeIntervalSince(start) / 60).rounded(.down)) }
+        /// Whole minutes until the start. Never 0 before it, which would mean "now".
+        public func minutes(until now: Date) -> Int { Int((start.timeIntervalSince(now) / 60).rounded(.up)) }
     }
 
     public let city: City
@@ -136,15 +142,28 @@ public struct PrayerClock: Sendable {
     }
 
     /// Sunrise is skipped: it is not a prayer.
-    public func next(after instant: Date) -> Next {
+    public func next(after instant: Date) -> Start {
         var day = today(at: instant)
         while true {
             let times = times(on: day)
             for prayer in Prayer.allCases where prayer != .sunrise {
                 let start = self.instant(day, minutes: times[prayer])
-                if start > instant { return Next(prayer: prayer, start: start) }
+                if start > instant { return Start(prayer: prayer, start: start) }
             }
             day = day + 1
+        }
+    }
+
+    /// The prayer that started last, maybe yesterday. Sunrise is skipped here too.
+    public func last(before instant: Date) -> Start {
+        var day = today(at: instant)
+        while true {
+            let times = times(on: day)
+            for prayer in Prayer.allCases.reversed() where prayer != .sunrise {
+                let start = self.instant(day, minutes: times[prayer])
+                if start <= instant { return Start(prayer: prayer, start: start) }
+            }
+            day = day + -1
         }
     }
 

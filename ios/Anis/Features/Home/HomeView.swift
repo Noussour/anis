@@ -37,12 +37,17 @@ struct HomeView: View {
                         HomePrayers()
                     }
                     .padding(.horizontal, Space.x5)
-                    Tools { tiles }
+                    if isFew {
+                        fewTools.padding(.horizontal, Space.x5)
+                    } else {
+                        Tools { tiles }
+                    }
                 }
                 .ground()
                 // The screens that open from here have their own sky.
                 .environment(\.skyHour, .night)
             }
+            .glanceText()
             .skyScreen()
             .environment(\.skyHour, SkyHour(prayer))
         }
@@ -73,6 +78,32 @@ struct HomeView: View {
         }
     }
 
+    /// Without a khatma and an account there are two tools. Two pictures alone would float in an empty screen (AC-081-9).
+    private var isFew: Bool {
+        guard case .ready(let today) = state else { return false }
+        return app.account == nil && today.plan?.khatma.isExample != false
+    }
+
+    @ViewBuilder private var fewTools: some View {
+        if case .ready(let today) = state {
+            NavigationLink {
+                KnownSurahs(memory: today.memory) { _ in }
+            } label: {
+                ToolRow(title: "home.known", icon: .iconHeart)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.known")
+            Line()
+        }
+        NavigationLink {
+            QiblaView()
+        } label: {
+            ToolRow(title: "qibla.title", icon: .iconKaaba)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.qibla")
+    }
+
     private var tiles: some View {
         Group {
             if case .ready(let today) = state {
@@ -93,7 +124,7 @@ struct HomeView: View {
                 NavigationLink {
                     KhatmaView(id: plan.khatma.id)
                 } label: {
-                    TileLabel("home.month", .iconMoon)
+                    TileLabel("home.month", .iconCalendar)
                 }
                 .accessibilityIdentifier("home.month")
             }
@@ -181,10 +212,16 @@ private struct PrayerCard: View {
     let prayer: Prayer?
 
     @Environment(AppModel.self) private var app
+    @Environment(Preferences.self) private var preferences
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: Space.x3) {
-            Text(prayer?.name ?? "pray.voluntary").skyTitle()
+            VStack(spacing: 0) {
+                Text(prayer?.name ?? "pray.voluntary").skyTitle()
+                // A voluntary prayer has no start (AC-081-8).
+                if prayer != nil { started }
+            }
             Button {
                 app.prayNow()
             } label: {
@@ -192,7 +229,21 @@ private struct PrayerCard: View {
             }
             .buttonStyle(.accent)
             .accessibilityIdentifier("home.pray")
-            .padding(.top, Space.x2)
+        }
+    }
+}
+
+extension PrayerCard {
+    /// "6:27 PM · 28 min ago"
+    private var started: some View {
+        TimelineView(.everyMinute) { context in
+            let clock = app.clock(preferences)
+            let last = clock.last(before: context.date)
+            (Text(last.start, format: clock.timeFormat) + Text(verbatim: " · ")
+                + last.since(context.date, in: locale))
+                .anisText(.label)
+                .foregroundStyle(Color(.anisOnSky))
+                .multilineTextAlignment(.center)
         }
     }
 }
@@ -221,6 +272,24 @@ private struct TarawihCard: View {
             .accessibilityIdentifier("home.tonight")
             .padding(.top, Space.x2)
         }
+    }
+}
+
+/// A tool as one quiet line, which opens a screen.
+private struct ToolRow: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+    @Environment(\.pane) private var pane
+
+    var body: some View {
+        HStack(spacing: Space.x4) {
+            Image(icon).foregroundStyle(Color(.anisAccentText))
+            Text(title).anisText(.heading).frame(maxWidth: .infinity, alignment: .leading)
+            Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
+        }
+        .foregroundStyle(Color(.anisText))
+        .frame(minHeight: pane.rowHeight)
+        .contentShape(.rect)
     }
 }
 
@@ -382,7 +451,7 @@ private struct HomePrayers: View {
 
     var body: some View {
         if Self.showsDay(in: pane) {
-            PrayerRows()
+            PrayerRows(showsMinutes: true)
         } else {
             NextPrayerRow()
             Line()
@@ -394,6 +463,7 @@ private struct NextPrayerRow: View {
     @Environment(\.pane) private var pane
     @Environment(AppModel.self) private var app
     @Environment(Preferences.self) private var preferences
+    @Environment(\.locale) private var locale
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -402,9 +472,9 @@ private struct NextPrayerRow: View {
             let icon = Image(next.prayer.icon).foregroundStyle(Color(.anisAccentText))
             let name = Text(next.prayer.name).anisText(.heading)
             let time = Text(next.start, format: clock.timeFormat).anisText(.body)
-            let countdown = Countdown(seconds: next.start.timeIntervalSince(context.date))
+            let countdown = next.until(context.date, in: locale)
                 .anisText(.label)
-                .foregroundStyle(Color(.anisTextMuted))
+                .foregroundStyle(Color(.anisAccentText))
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Space.x4) {
                     icon

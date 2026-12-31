@@ -110,6 +110,24 @@ extension Problem {
     }
 }
 
+/// "28 min ago" or "In 51 min" (FR-064).
+extension PrayerClock.Start {
+    /// In the first minute of a prayer, the word is "Now".
+    func since(_ now: Date, in locale: Locale) -> Text {
+        let minutes = minutes(since: now)
+        return minutes == 0 ? Text("prayers.now") : Text("prayers.since \(duration(minutes, in: locale))")
+    }
+
+    func until(_ now: Date, in locale: Locale) -> Text {
+        Text("prayers.in \(duration(minutes(until: now), in: locale))")
+    }
+
+    private func duration(_ minutes: Int, in locale: Locale) -> String {
+        Duration.seconds(minutes * 60)
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated).locale(locale))
+    }
+}
+
 /// Seconds as "1 h 20 min".
 struct Countdown: View {
     let seconds: Double
