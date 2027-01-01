@@ -9,6 +9,7 @@ import android.graphics.Path;
 import android.graphics.PathEffect;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import androidx.core.graphics.ColorUtils;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.domain.Moon;
@@ -18,8 +19,8 @@ import java.time.LocalTime;
 
 /**
  * The day as the path of the sun, which crosses the horizon at sunrise and at Maghrib. In Arabic
- * the day goes from right to left, so three things say where it goes: the part that is over is
- * bright, an arrow shows the way, and a light beats around the sun, the only thing that moves.
+ * the day goes from right to left, so the line itself says where it goes: the part that is over is
+ * bright and grows wider towards the sun, and the sun travels to its place when the screen opens.
  */
 public final class DayArc extends View {
     /** Minutes shown before Fajr and after Isha. */
@@ -35,11 +36,14 @@ public final class DayArc extends View {
 
     private static final int MOON_ABOVE = 24;
 
-    private static final int SUN = 13;
-    private static final int RAYS = 8;
+    private static final int SUN = 12;
 
-    /** From the middle of the moon to its arrow. Inside, the arrow would hide the phase. */
-    private static final int ARROW_AHEAD = 20;
+    /** How wide the line is where the day starts, and where it is now. */
+    private static final float TRAIL_START = 1;
+
+    private static final float TRAIL_END = 5;
+
+    private static final int OPENING_MILLIS = 900;
 
     private final MoonPainter painter = new MoonPainter();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -56,6 +60,11 @@ public final class DayArc extends View {
     private float swell;
 
     private ValueAnimator beat;
+
+    /** How far the sun has come on its way to this minute, from 0 to 1. It travels once. */
+    private float way = 1;
+
+    private ValueAnimator opening;
 
     public DayArc(Context context, AttributeSet attributes) {
         super(context, attributes);
@@ -75,7 +84,20 @@ public final class DayArc extends View {
             beat = null;
             swell = 0;
         }
+        if (!isVisible && opening != null) {
+            opening.end();
+        }
         if (isVisible && ValueAnimator.areAnimatorsEnabled()) {
+            if (opening == null) {
+                opening = ValueAnimator.ofFloat(0, 1);
+                opening.setDuration(OPENING_MILLIS);
+                opening.setInterpolator(new DecelerateInterpolator());
+                opening.addUpdateListener(frame -> {
+                    way = (float) frame.getAnimatedValue();
+                    invalidate();
+                });
+                opening.start();
+            }
             beat = ValueAnimator.ofFloat(0, 1);
             beat.setDuration(BEAT_MILLIS);
             beat.setInterpolator(null);
@@ -83,7 +105,7 @@ public final class DayArc extends View {
             beat.addUpdateListener(frame -> {
                 double turn = 2 * Math.PI * frame.getAnimatedFraction();
                 swell = (float) (1 - Math.cos(turn)) / 2;
-                if (times != null && isSunUp()) {
+                if (times != null && isSunUp(shown())) {
                     invalidate();
                 }
             });
@@ -104,110 +126,86 @@ public final class DayArc extends View {
         if (times == null) {
             return;
         }
-        int gold = getContext().getColor(R.color.anis_sky_accent);
         int white = getContext().getColor(R.color.anis_on_sky);
         int rest = getContext().getColor(R.color.anis_sky_line);
-        int shown = Math.max(first(), Math.min(now, last()));
+        int shown = shown();
 
         line.setColor(rest);
         line.setStrokeWidth(dp);
         line.setPathEffect(dashes);
         canvas.drawLine(0, horizon(), getWidth(), horizon(), line);
         line.setPathEffect(null);
-        line.setStrokeWidth(3 * dp);
-        drawDay(canvas, last());
+        line.setStrokeWidth(2 * dp);
+        drawRest(canvas, shown);
         line.setColor(white);
-        drawDay(canvas, shown);
+        drawTrail(canvas, shown);
 
         line.setStrokeWidth(2 * dp);
         for (Prayer prayer : Prayer.values()) {
+            if (prayer == next) {
+                continue;
+            }
             int minute = minutes(times.of(prayer));
-            boolean isNext = prayer == next;
             // Sunrise is the end of Fajr, not a prayer.
-            float radius = prayer == Prayer.SUNRISE ? 2.5f : isNext ? 7 : 4.5f;
-            boolean isOver = minute <= now;
-            fill.setColor(isNext ? gold : isOver ? white : getContext().getColor(R.color.anis_sky));
+            float radius = prayer == Prayer.SUNRISE ? 2.5f : 4.5f;
+            boolean isOver = minute <= shown;
+            fill.setColor(isOver ? white : getContext().getColor(R.color.anis_sky));
             canvas.drawCircle(x(minute), y(minute), radius * dp, fill);
-            if (!isNext && !isOver) {
+            if (!isOver) {
                 line.setColor(getContext().getColor(R.color.anis_on_sky_muted));
                 canvas.drawCircle(x(minute), y(minute), radius * dp, line);
             }
         }
 
-        if (isSunUp()) {
-            drawSun(canvas, x(shown), y(shown));
-            line.setColor(getContext().getColor(R.color.anis_on_sky_accent));
-            drawArrow(canvas, shown, x(shown), y(shown), 0);
+        if (isSunUp(shown)) {
+            // The sun of home, in its own colour: gold is for the next prayer.
+            int sun = getContext().getColor(R.color.anis_sky_day_sun);
+            fill.setColor(ColorUtils.setAlphaComponent(sun, GLOW_ALPHA));
+            canvas.drawCircle(x(shown), y(shown), (SUN + 5 + 4 * swell) * dp, fill);
+            fill.setColor(sun);
+            canvas.drawCircle(x(shown), y(shown), SUN * dp, fill);
         } else {
             float above = y(shown) - MOON_ABOVE * dp; // On the line, it would hide a prayer.
             painter.draw(canvas, x(shown), above, MOON * dp, moon.phase(), rest, white);
-            if (shown > first() && shown < last()) {
-                line.setColor(white);
-                drawArrow(canvas, shown, x(shown), above, ARROW_AHEAD * dp);
-            }
+        }
+
+        // In front, or the sun would hide it in the last minutes.
+        if (next != null) {
+            int minute = minutes(times.of(next));
+            fill.setColor(getContext().getColor(R.color.anis_sky_accent));
+            canvas.drawCircle(x(minute), y(minute), 7 * dp, fill);
         }
     }
 
-    /** The line of the day, from its start to this minute. */
-    private void drawDay(Canvas canvas, int end) {
-        if (end == first()) {
-            return;
-        }
+    /** The part of the day still to come. */
+    private void drawRest(Canvas canvas, int start) {
         path.rewind();
-        path.moveTo(x(first()), y(first()));
-        for (int minute = first() + STEP; minute < end; minute += STEP) {
+        path.moveTo(x(start), y(start));
+        for (int minute = start + STEP; minute < last(); minute += STEP) {
             path.lineTo(x(minute), y(minute));
         }
-        path.lineTo(x(end), y(end));
+        path.lineTo(x(last()), y(last()));
         canvas.drawPath(path, line);
     }
 
-    /** The sun of home, in its own colour: gold is for the next prayer. */
-    private void drawSun(Canvas canvas, float x, float y) {
-        int sun = getContext().getColor(R.color.anis_sky_day_sun);
-        fill.setColor(ColorUtils.setAlphaComponent(sun, GLOW_ALPHA));
-        canvas.drawCircle(x, y, (SUN + 3 + 4 * swell) * dp, fill);
-        fill.setColor(sun);
-        canvas.drawCircle(x, y, SUN * dp, fill);
-        line.setColor(sun);
-        line.setStrokeWidth(3 * dp);
-        for (int ray = 0; ray < RAYS; ray++) {
-            double angle = 2 * Math.PI * ray / RAYS;
-            float across = (float) Math.cos(angle) * dp;
-            float down = (float) Math.sin(angle) * dp;
-            canvas.drawLine(
-                    x + (SUN + 4) * across,
-                    y + (SUN + 4) * down,
-                    x + (SUN + 8) * across,
-                    y + (SUN + 8) * down,
-                    line);
+    /** The part that is over, like the tail of a comet: its wide end is now. */
+    private void drawTrail(Canvas canvas, int end) {
+        for (int minute = first(); minute < end; minute += STEP) {
+            int to = Math.min(minute + STEP, end);
+            float part = (float) (to - first()) / (end - first());
+            line.setStrokeWidth((TRAIL_START + part * (TRAIL_END - TRAIL_START)) * dp);
+            canvas.drawLine(x(minute), y(minute), x(to), y(to), line);
         }
     }
 
-    /**
-     * An arrow that points where the line goes after this minute. Without its tail, it looks like a
-     * clock.
-     */
-    private void drawArrow(Canvas canvas, int minute, float x, float y, float ahead) {
-        float across = x(minute + 1) - x(minute - 1);
-        float down = y(minute + 1) - y(minute - 1);
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.rotate((float) Math.toDegrees(Math.atan2(down, across)));
-        canvas.translate(ahead, 0);
-        path.rewind();
-        path.moveTo(-6 * dp, 0);
-        path.lineTo(6 * dp, 0);
-        path.moveTo(1.5f * dp, -4.5f * dp);
-        path.lineTo(6 * dp, 0);
-        path.lineTo(1.5f * dp, 4.5f * dp);
-        line.setStrokeWidth(2.5f * dp);
-        canvas.drawPath(path, line);
-        canvas.restore();
+    /** The minute that is drawn: now, or a moment before it while the sun travels. */
+    private int shown() {
+        int end = Math.max(first(), Math.min(now, last()));
+        return first() + Math.round(way * (end - first()));
     }
 
-    private boolean isSunUp() {
-        return now >= minutes(times.sunrise()) && now <= minutes(times.maghrib());
+    private boolean isSunUp(int minute) {
+        return minute >= minutes(times.sunrise()) && minute <= minutes(times.maghrib());
     }
 
     private static int minutes(LocalTime time) {

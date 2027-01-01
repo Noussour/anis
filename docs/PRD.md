@@ -241,7 +241,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-064-2: In the list of the day, "Now" stands beside the prayer whose time it is. Nothing has it between sunrise and Dhuhr, nor after midnight, when it is still the Isha of the day before.
 - AC-064-3: The next prayer stands out in the list of the day and on the arc.
 - AC-064-4: Home has both too: the start of the prayer of this hour under its name, and the next prayer in the list or in its own row. A screen that stays open follows the minutes.
-- AC-064-5: The arc shows which way the day goes, in both directions of writing: the part that is over is bright, and an arrow goes with the sun or the moon. The sun and the next prayer do not look the same.
+- AC-064-5: The arc shows which way the day goes, in both directions of writing: the part that is over is bright and grows wider until now, and the sun travels to its place once when the screen opens, unless the phone asks for less motion. The sun and the next prayer do not look the same.
 
 **FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
 - AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.

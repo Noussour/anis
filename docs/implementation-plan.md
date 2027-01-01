@@ -52,8 +52,8 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A37 Surah and page of the reader.** AC-040-2. Drawn on a computer, not yet seen on a phone
 - [x] **A38 Prayer times that are calm.** FR-064, FR-066: both ends in minutes, "Now", and one sheet for each prayer. Drawn on a computer, not yet seen on a phone
 - [x] **A39 Home without a timer.** AC-064-4, AC-081-8, AC-081-9: the start of this prayer, the next one in minutes, and tools with their names. Drawn on a computer, not yet seen on a phone
-- [x] **A40 The way of the sun.** AC-064-5: the part that is over, an arrow, and a sun that does not look like a prayer. After a try on a Pixel 8 Pro in Arabic
 - [x] **A40 One page at the first start.** AC-082-1, AC-082-2, AC-082-5. Drawn on a computer, not yet seen on a phone
+- [x] **A41 The way of the sun.** AC-064-5: a line that grows wider until now, and a sun that travels to its place and does not look like a prayer. After a try on a Pixel 8 Pro in Arabic
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)
