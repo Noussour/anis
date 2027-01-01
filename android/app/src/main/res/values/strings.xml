@@ -271,6 +271,14 @@
     <string name="adhan_off">صامت</string>
     <string name="adhan_state">%1$s: %2$s</string>
     <string name="adhan_sound_title">صوت الأذان</string>
+    <string name="adhan_voice_phone">صوت من الهاتف</string>
+    <string name="adhan_voice_fajr">للفجر أذان خاصّ به: %1$s</string>
+    <string name="adhan_voice_credits">مصدر التسجيلات، وقد قُصّت وضُبط مستوى صوتها:</string>
+    <string name="adhan_own_add">أضف أذانًا من هاتفي</string>
+    <string name="adhan_own_refused">لا يوجد في هذا الملف صوت يستطيع الهاتف تشغيله. اختر ملفًا صوتيًا.</string>
+    <string name="adhan_fajr_add">أضف أذان الفجر</string>
+    <string name="adhan_fajr_why">للفجر أذان خاصّ به. إلى أن تضيفه، يُسمع صوت من الهاتف. ملفاتك تبقى على هذا الهاتف.</string>
+    <string name="adhan_fajr_remove">إزالة أذان الفجر</string>
     <string name="adhan_change">تغيير</string>
     <string name="adhan_channel">الأذان</string>
     <string name="adhan_channel_vibrate">الأذان بالاهتزاز فقط</string>

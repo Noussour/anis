@@ -32,7 +32,15 @@ private struct SectionsView: View {
         let isActive: Bool
         let announced: Set<Call>
         let leads: [Call: Int]
+        let sounds: [Call: String]
         let city: String
+    }
+
+    private var sounds: [Call: String] {
+        Dictionary(
+            uniqueKeysWithValues: Call.allCases.compactMap { call in
+                preferences.adhan(for: call).map { (call, $0.file) }
+            })
     }
 
     var body: some View {
@@ -61,14 +69,17 @@ private struct SectionsView: View {
             .accessibilityIdentifier("tab.profile")
         }
         .fullScreenCover(item: $app.tarawih) { TarawihFlow(entry: $0) }
+        .onChange(of: app.tarawih != nil) { _, prays in if prays { Announcements.hush() } }
         .task(
             id: Plan(
                 isActive: scenePhase == .active, announced: preferences.announced, leads: preferences.leads,
-                city: clock.city.code)
+                sounds: sounds, city: clock.city.code)
         ) {
             Announcements.present { app.tarawih != nil }
             if scenePhase == .active {
-                await Announcements.plan(clock, of: preferences.announced, leads: preferences.leads, locale: locale)
+                await Announcements.plan(
+                    clock, of: preferences.announced, leads: preferences.leads, sounds: sounds, locale: locale
+                )
             }
         }
     }

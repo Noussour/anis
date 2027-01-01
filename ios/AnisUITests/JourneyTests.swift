@@ -217,6 +217,15 @@ final class JourneyTests: XCTestCase {
             phone["call.sound"].buttons.element(boundBy: 0).isSelected
         }
         phone.see("call.lead")
+        // AC-067-1: a touch chooses a voice, and it stays chosen.
+        phone.tap("call.voice")
+        phone.tap("voice.ismail")
+        phone.wait(for: "the voice to be chosen") { phone["voice.ismail"].isSelected }
+        XCTAssertFalse(phone["voice.minshawi"].isSelected)
+        // AC-067-7
+        phone.see("voice.add")
+        phone.see("voice.addFajr")
+        phone.app.navigationBars.buttons.firstMatch.tap()
         phone.tap("call.close")
         phone.wait(for: "the row to say it") { phone["prayers.fajr"].label.contains("Sound") }
         XCTAssertFalse(phone["prayers.isha"].label.contains("Sound"))

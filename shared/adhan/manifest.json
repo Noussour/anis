@@ -1,0 +1,25 @@
+{
+  "about": "The recordings of the adhan that both apps bring. `make adhan` downloads, checks and prepares them. Never commit a recording. `start`, `end` and `short` are seconds in the original: the whole adhan, and where the opening for the iPhone stops, between two phrases. `year` is when it was recorded, which decides if Anis may bring it, see docs/religious-content.md. None is an adhan of Fajr.",
+  "voices": [
+    {
+      "id": "minshawi",
+      "ar": "محمد صديق المنشاوي",
+      "en": "Muhammad Siddiq al-Minshawi",
+      "year": "≤ 1969",
+      "page": "https://archive.org/details/20241128_20241128_2109",
+      "url": "https://archive.org/download/20241128_20241128_2109/%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A%20%D8%A7%D9%84%D8%A3%D8%B0%D8%A7%D9%86.mp3",
+      "sha256": "c4370b0787cecd8d8944a4272455c8ff9b9f56b99be07121322b8945dd8df2d3",
+      "start": 0, "end": 153.3, "short": 23.4
+    },
+    {
+      "id": "ismail",
+      "ar": "مصطفى إسماعيل",
+      "en": "Mustafa Ismail",
+      "year": "1957",
+      "page": "https://archive.org/details/Mustafa_Azan",
+      "url": "https://archive.org/download/Mustafa_Azan/02-Azan_Syria_1957%20%28Hojorat.Qaf%29.mp3",
+      "sha256": "ddc8ef3b101165d71890042661a7af32d14102a958b9d924a0ba54a22cc18b40",
+      "start": 1.2, "end": 213.6, "short": 27.1
+    }
+  ]
+}

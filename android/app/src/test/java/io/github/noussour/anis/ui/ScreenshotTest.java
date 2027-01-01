@@ -30,6 +30,7 @@ import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.KhatmaDraft;
 import io.github.noussour.anis.domain.KhatmaKind;
 import io.github.noussour.anis.domain.Night;
+import io.github.noussour.anis.domain.OwnAdhan;
 import io.github.noussour.anis.domain.Passage;
 import io.github.noussour.anis.domain.Prayer;
 import io.github.noussour.anis.domain.PrayerClock;
@@ -48,6 +49,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.prayer.AdhanActivity;
+import io.github.noussour.anis.ui.prayer.AdhanSoundActivity;
 import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.NextPrayer;
@@ -452,6 +454,11 @@ public class ScreenshotTest extends ScreenDrawing {
         app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
         app.settings().setNextPrayerShown(true);
         draw("adhan", new Intent(app, AdhanActivity.class));
+        draw("adhan_voices", new Intent(app, AdhanSoundActivity.class));
+        app.settings().setOwnAdhan(false, new OwnAdhan("Masjid an-Nabawi", "content://media/1"));
+        app.settings().setOwnAdhan(true, new OwnAdhan("Makkah, Fajr", "content://media/2"));
+        app.settings().setCallVoice(Settings.OWN);
+        draw("adhan_own", new Intent(app, AdhanSoundActivity.class));
     }
 
     @Test

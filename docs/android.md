@@ -13,7 +13,7 @@ Read this before editing `android/`. The app is graded, so it uses what the cour
 | Database | `SQLiteOpenHelper`. No Room |
 | Dependencies | Five AndroidX libraries. Ask before adding one |
 
-Nobody needs Android Studio: everything runs in Docker. Teammates who prefer it need Rabbit 2 (2026.2.2) or later, and must run `make quran` once.
+Nobody needs Android Studio: everything runs in Docker. Teammates who prefer it need Rabbit 2 (2026.2.2) or later, and must run `make quran voice adhan` once.
 
 ## Where things go
 
@@ -109,7 +109,9 @@ The light APK is the release build: about 50 MB instead of 120, for 64-bit phone
 - Robolectric has no stack of activities. `SectionsTest` checks the intents. The order of the screens needs a phone.
 - With more nights than verses, a night can be empty: check `Night.isEmpty()`.
 - The reminders, the adhan and the next prayer use exact alarms (`Alarms.setExact`), with `USE_EXACT_ALARM` from Android 13. Google Play accepts that permission only for alarm and calendar apps, so a publication there needs a declaration, or `SCHEDULE_EXACT_ALARM` alone.
-- The sound of a notification channel never changes after its creation. `Adhan` makes a new channel for each sound and deletes the old one.
+- The sound of a notification channel never changes after its creation. `Adhan` makes a new channel for each sound and deletes those that no prayer uses.
+- The recordings are found by name, as `android.resource://`, because the number of a resource changes with each version. `res/raw/keep.xml` keeps them in the release build.
+- The system plays a notification, not the app, so it cannot read a file that only Anis sees. `SoundFiles` copies the adhan that the person adds among the notification sounds of the phone. They stay there when Anis is removed.
 - Some makers stop the alarms of apps that they consider unused. The adhan screen then leads to the battery settings.
 - Lint treats warnings as errors. Fix the cause. Add a `disable` only with a reason beside it.
 - A `ListView` reports its first row before it draws anything. `TarawihActivity` waits for a child, or it would save the start of the text as the place.

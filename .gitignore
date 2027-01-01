@@ -2,6 +2,9 @@
 /shared/quran/sources/
 /shared/build/
 
+# The adhan: downloaded and prepared by `make adhan`
+/shared/adhan/build/
+
 # Android
 /android/.gradle/
 /android/build/

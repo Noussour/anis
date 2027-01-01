@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the voices: the adhans that the person adds, and where the recordings of Anis come from. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_3"
+    android:paddingVertical="@dimen/space_3">
+
+    <LinearLayout
+        android:id="@+id/own_part"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/add_own"
+            style="@style/Widget.Anis.Button.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/adhan_own_add"
+            app:icon="@drawable/ic_plus" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/fajr"
+            style="@style/Widget.Anis.Button.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:icon="@drawable/ic_play"
+            tools:text="@string/adhan_voice_fajr" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/remove_fajr"
+            style="@style/Widget.Anis.Button.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/adhan_fajr_remove"
+            android:visibility="gone"
+            app:icon="@drawable/ic_trash" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/add_fajr"
+            style="@style/Widget.Anis.Button.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/adhan_fajr_add"
+            app:icon="@drawable/ic_plus" />
+
+        <TextView
+            android:id="@+id/fajr_why"
+            style="@style/Widget.Anis.Text.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            android:text="@string/adhan_fajr_why" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/credits"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        tools:text="@string/adhan_voice_credits" />
+</LinearLayout>

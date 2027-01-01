@@ -26,6 +26,20 @@ struct CallSheet: View {
                         sound.pickerStyle(.segmented).accessibilityIdentifier("call.sound")
                     }
                 }
+                if !prayers.isEmpty, isAnnounced.wrappedValue != false {
+                    Section {
+                        NavigationLink {
+                            AdhanVoiceView()
+                        } label: {
+                            LabeledContent {
+                                if let name = voiceName { Text(verbatim: name) } else { Text("adhan.phoneSound") }
+                            } label: {
+                                IconLabel("adhan.soundTitle", .iconSound)
+                            }
+                        }
+                        .accessibilityIdentifier("call.voice")
+                    }
+                }
                 if !prayers.isEmpty {
                     Section {
                         Picker(selection: lead) {
@@ -70,6 +84,12 @@ struct CallSheet: View {
             Text("adhan.sound").tag(Bool?.some(true))
             Text("adhan.off").tag(Bool?.some(false))
         }
+    }
+
+    /// Nil for the sound of the phone. Several prayers show the voice of all but Fajr.
+    private var voiceName: String? {
+        let call = calls.count == 1 ? calls[0] : .asr
+        return preferences.adhan(for: call)?.name(in: locale)
     }
 
     private var prayers: [Call] { calls.filter { $0 != .sunrise } }

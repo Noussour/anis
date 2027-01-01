@@ -1,6 +1,5 @@
 package io.github.noussour.anis.ui.prayer;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
@@ -9,11 +8,8 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
-import androidx.core.content.IntentCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
@@ -36,21 +32,12 @@ public class AdhanActivity extends NotifyingScreen {
     private final Map<Call, ItemCallBinding> rows = new EnumMap<>(Call.class);
     private ActivityAdhanBinding views;
     private ItemCallBinding all;
-    private ActivityResultLauncher<Intent> picker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         views = ActivityAdhanBinding.inflate(getLayoutInflater());
         show(views.getRoot(), views.toolbar);
-        picker =
-                registerForActivityResult(
-                        new ActivityResultContracts.StartActivityForResult(),
-                        result -> {
-                            if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                                onSound(result.getData());
-                            }
-                        });
         Words words = new Words(this);
         all = addRow(R.drawable.ic_bell, getString(R.string.adhan_all), this::setAll);
         for (Call call : Call.values()) {
@@ -60,7 +47,8 @@ public class AdhanActivity extends NotifyingScreen {
         }
         views.blocked.setOnClickListener(view -> openNotificationSettings());
         fill(views.sound, R.drawable.ic_sound, R.string.adhan_sound_title, R.string.adhan_change);
-        views.sound.row.setOnClickListener(view -> pickSound());
+        views.sound.row.setOnClickListener(
+                view -> startActivity(new Intent(this, AdhanSoundActivity.class)));
         views.reminders.icon.setImageResource(R.drawable.ic_alarm);
         views.reminders.title.setText(R.string.reminders_title);
         views.reminders.caption.setVisibility(View.GONE);
@@ -171,49 +159,20 @@ public class AdhanActivity extends NotifyingScreen {
     }
 
     private void showSound() {
+        if (app.settings().callVoice() != null) {
+            views.sound.caption.setText(Adhan.voiceName(app, new Words(this)));
+            views.sound.caption.setVisibility(View.VISIBLE);
+            return;
+        }
         load(
                 () -> {
-                    Ringtone sound = RingtoneManager.getRingtone(app, Adhan.sound(app));
+                    Ringtone sound = RingtoneManager.getRingtone(app, Adhan.sound(app, Call.ASR));
                     return sound == null ? "" : sound.getTitle(this);
                 },
                 name -> {
                     views.sound.caption.setText(name);
                     views.sound.caption.setVisibility(name.isEmpty() ? View.GONE : View.VISIBLE);
                 });
-    }
-
-    /** The list of the phone, where the person can also add a recording of their own. */
-    private void pickSound() {
-        int kinds =
-                RingtoneManager.TYPE_NOTIFICATION
-                        | RingtoneManager.TYPE_ALARM
-                        | RingtoneManager.TYPE_RINGTONE;
-        Intent pick =
-                new Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, kinds)
-                        .putExtra(
-                                RingtoneManager.EXTRA_RINGTONE_TITLE,
-                                getString(R.string.adhan_sound_title))
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        .putExtra(
-                                RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI,
-                                Settings.System.DEFAULT_NOTIFICATION_URI)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Adhan.sound(app));
-        try {
-            picker.launch(pick);
-        } catch (ActivityNotFoundException e) {
-            onFailure(e); // A few phones have no such list.
-        }
-    }
-
-    private void onSound(Intent data) {
-        Uri chosen =
-                IntentCompat.getParcelableExtra(
-                        data, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri.class);
-        boolean usual = chosen == null || chosen.equals(Settings.System.DEFAULT_NOTIFICATION_URI);
-        app.settings().setCallSound(usual ? "" : chosen.toString());
-        showSound();
     }
 
     private void turnNext(boolean on) {

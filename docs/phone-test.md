@@ -39,6 +39,9 @@ Turn on airplane mode first, and leave it on.
 | 22 | Android: in the reader, tap the name of the surah and choose another one, then tap the page and type a number | The text opens there | FR-040 | |
 | 23 | Open the prayer times a few minutes before a prayer, and leave them open until it starts | "In 1 min", then "Now" on the other side. The next prayer is gold. When the screen opens, the sun travels along the arc towards it, and stops where the wide end of the line is | FR-064 | |
 | 24 | iPhone: in the prayer times, touch the next prayer, choose "Sound" and a reminder of 5 minutes. Lock the phone and wait for both. Do it again in silent mode, and again during a prayer with Anis | Each comes at its minute. In silent mode the phone only vibrates. Nothing comes during the prayer | FR-061, FR-062, FR-056 | |
+| 25 | In the adhan sound, listen to each voice from start to end, with the volume at the middle | Clear, not too low or distorted, all equally loud. The words are complete | FR-067 | |
+| 26 | Add an adhan from a file of the phone, and another for Fajr. Choose "Sound" for a prayer and for Fajr, lock the phone and wait for both. Do it again with a voice of Anis | The one you chose, and the one of Fajr. Whole on Android, the first phrases on iPhone | FR-067 | |
+| 27 | Android: do 26 again, and open "Pray now" and start while the adhan is heard | It stops at once | FR-067, FR-056 | |
 
 ## Voice, 10 minutes
 
