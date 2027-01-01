@@ -5,6 +5,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
@@ -39,21 +41,22 @@ public final class PrayerClock {
     }
 
     public LocalDate today(Instant now) {
-        return LocalDateTime.ofInstant(now, method.zone()).toLocalDate();
+        return LocalDateTime.ofInstant(now, city.zone()).toLocalDate();
     }
 
     public LocalTime hour(Instant now) {
-        return LocalDateTime.ofInstant(now, method.zone()).toLocalTime();
+        return LocalDateTime.ofInstant(now, city.zone()).toLocalTime();
     }
 
     public PrayerTimes times(LocalDate date) {
-        return PrayerTimes.of(date, city.latitude(), city.longitude(), method);
+        return PrayerTimes.of(date, city, method);
     }
 
     /** The first start after {@code now} that is wanted, or null when none is in eight days. */
     public Start after(Instant now, Predicate<Start> wanted) {
         LocalDate today = today(now);
-        for (int day = 0; day <= 8; day++) { // One Friday at least.
+        // From yesterday, whose Isha may be after midnight, and one Friday at least.
+        for (int day = -1; day <= 8; day++) {
             LocalDate date = today.plusDays(day);
             PrayerTimes times = times(date);
             for (Prayer prayer : Prayer.values()) {
@@ -68,16 +71,8 @@ public final class PrayerClock {
 
     /** The line of the day that started less than {@link #JUST_STARTED} ago, or null. */
     public Start justStarted(Instant now) {
-        LocalDate today = today(now);
-        PrayerTimes times = times(today);
-        Start last = null;
-        for (Prayer prayer : Prayer.values()) {
-            Start start = start(prayer, today, times);
-            if (!start.instant().isAfter(now) && start.instant().plus(JUST_STARTED).isAfter(now)) {
-                last = start;
-            }
-        }
-        return last;
+        Start last = last(now, prayer -> true);
+        return last.instant().plus(JUST_STARTED).isAfter(now) ? last : null;
     }
 
     /** The first prayer after {@code now}. Sunrise is not a prayer. */
@@ -87,12 +82,16 @@ public final class PrayerClock {
 
     /** The prayer that started last, maybe yesterday. */
     public Start last(Instant now) {
+        return last(now, prayer -> prayer != Prayer.SUNRISE);
+    }
+
+    private Start last(Instant now, Predicate<Prayer> wanted) {
         for (LocalDate date = today(now); ; date = date.minusDays(1)) {
             PrayerTimes times = times(date);
             for (int i = Prayer.values().length - 1; i >= 0; i--) {
                 Prayer prayer = Prayer.values()[i];
                 Start start = start(prayer, date, times);
-                if (prayer != Prayer.SUNRISE && !start.instant().isAfter(now)) {
+                if (wanted.test(prayer) && !start.instant().isAfter(now)) {
                     return start;
                 }
             }
@@ -115,7 +114,7 @@ public final class PrayerClock {
     }
 
     private Start start(Prayer prayer, LocalDate date, PrayerTimes times) {
-        return new Start(prayer, date, times.of(prayer), instant(date, times.of(prayer)));
+        return new Start(prayer, date, times.of(prayer), instant(date, times.minutes(prayer)));
     }
 
     /** When the words of the countdown change: another prayer, its start, or another day. */
@@ -123,7 +122,7 @@ public final class PrayerClock {
         Countdown shown = countdown(now);
         Instant start = shown.start().instant();
         Instant change = shown.isAhead() ? start : middle(shown.start(), next(now));
-        Instant midnight = instant(today(now).plusDays(1), LocalTime.MIDNIGHT);
+        Instant midnight = today(now).plusDays(1).atStartOfDay(city.zone()).toInstant();
         return midnight.isBefore(change) ? midnight : change;
     }
 
@@ -132,14 +131,7 @@ public final class PrayerClock {
      * left. The night until Fajr belongs to Isha.
      */
     public Prayer current(Instant now) {
-        LocalDate today = today(now);
-        PrayerTimes times = times(today);
-        Prayer begun = Prayer.ISHA;
-        for (Prayer prayer : Prayer.values()) {
-            if (!instant(today, times.of(prayer)).isAfter(now)) {
-                begun = prayer;
-            }
-        }
+        Prayer begun = last(now, prayer -> true).prayer();
         return begun == Prayer.SUNRISE ? null : begun;
     }
 
@@ -149,7 +141,7 @@ public final class PrayerClock {
      */
     public Instant nextReminder(Instant now, ToIntFunction<Call> lead) {
         LocalDate today = today(now);
-        for (int day = 0; day <= 8; day++) { // One Friday at least.
+        for (int day = -1; day <= 8; day++) { // As above.
             LocalDate date = today.plusDays(day);
             PrayerTimes times = times(date);
             Instant first = null;
@@ -180,7 +172,12 @@ public final class PrayerClock {
         return next.instant().minus(minutes).isAfter(now) ? null : next;
     }
 
-    private Instant instant(LocalDate date, LocalTime time) {
-        return date.atTime(time).toInstant(method.zone());
+    private Instant instant(LocalDate date, int minutes) {
+        return date.atStartOfDay().plusMinutes(minutes).toInstant(offset(date, city.zone()));
+    }
+
+    /** At noon: the clocks change at night, before Fajr. */
+    static ZoneOffset offset(LocalDate date, ZoneId zone) {
+        return zone.getRules().getOffset(date.atTime(LocalTime.NOON));
     }
 }

@@ -12,14 +12,64 @@ struct PrayerTimesTests {
 
     @Test(arguments: try Shared.fixture("prayer", as: [Case].self))
     func matchesTheReference(_ expected: Case) throws {
-        let clock = PrayerClock(city: PrayerSpec.city(expected.city), method: PrayerSpec.method)
+        let clock = PrayerSpec.clock(expected.city)
         let times = clock.times(on: try #require(Day(iso: expected.date)))
         for prayer in Prayer.allCases {
             #expect(times[prayer] == expected.minutes[prayer.rawValue], "\(prayer)")
         }
     }
 
-    private let algiers = PrayerClock(city: PrayerSpec.city("16"), method: PrayerSpec.method)
+    struct Moment: Decodable, Sendable {
+        struct Start: Decodable, Sendable { let prayer, day, start: String }
+        let city, now: String
+        let last, next: Start
+    }
+
+    /// AC-060-4: Isha after midnight still belongs to the day before.
+    @Test(arguments: try Shared.fixture("prayer-clock", as: [Moment].self))
+    func knowsTheLastAndTheNextPrayerAroundMidnight(_ expected: Moment) throws {
+        let clock = PrayerSpec.clock(expected.city)
+        let now = try utc(expected.now)
+        for (found, wanted) in [(clock.last(before: now), expected.last), (clock.next(after: now), expected.next)] {
+            #expect(found.prayer.rawValue == wanted.prayer)
+            #expect(found.start == (try utc(wanted.start)))
+        }
+    }
+
+    /// AC-060-4: it is announced, and it is its time until Fajr.
+    @Test func anIshaAfterMidnightIsNotForgotten() throws {
+        let reykjavik = PrayerSpec.clock("3413829")
+        let (isha, before) = (try utc("2027-06-22T00:52:00Z"), try utc("2027-06-22T00:30:00Z"))
+        let first = reykjavik.announcements(after: before, of: [.isha], leads: [.isha: 15], count: 2)
+        #expect(first.map(\.moment) == [isha - 900, isha])
+        #expect(reykjavik.current(at: before) == .maghrib)
+        #expect(reykjavik.current(at: isha) == .isha)
+    }
+
+    /// AC-065-5
+    @Test func findsTheCitiesOfTheWorld() {
+        let search = CitySearch(PrayerSpec.cities, home: "DZ") { $0.country == "TN" ? "تونس" : $0.country }
+        func first(_ query: String) -> String? { search.search(query).first?.code }
+        #expect(first("") == "01")
+        #expect(search.search("").count == PrayerSpec.cities.count)
+        #expect(first("bejaia") == "06")
+        #expect(first("ادرار") == "01")
+        #expect(first("31") == "31")
+        #expect(first("paris") == "2988507")
+        #expect(first("القاهرة") == "360630")
+        #expect(first("le caire") == "360630")
+        // The city, then the others of the country.
+        #expect(first("تونس") == "2464470")
+        #expect(search.search("تونس").count >= 20)
+        #expect(search.search("zzz").isEmpty)
+    }
+
+    /// AC-060-3
+    @Test func everyCityHasATimeZoneOfTheSystem() {
+        #expect(PrayerSpec.cities.allSatisfy { $0.timeZone.identifier.contains("/") })
+    }
+
+    private let algiers = PrayerSpec.clock("16")
 
     @Test func findsTheNextPrayerAcrossMidnightAndSkipsSunrise() throws {
         // On 2027-02-08 in Algiers: Fajr 6:16, sunrise 7:44, Dhuhr 13:02, Isha 19:43, one hour ahead of UTC.

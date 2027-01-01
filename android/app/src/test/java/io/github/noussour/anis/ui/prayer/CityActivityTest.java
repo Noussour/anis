@@ -16,6 +16,8 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import java.time.Instant;
+import java.time.LocalTime;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -44,6 +46,38 @@ public class CityActivityTest {
         places.simulateLocation(place);
     }
 
+    /** The names are prepared in the background. */
+    private static void waitForTheList(ActivityScenario<CityActivity> screen) {
+        int[] rows = new int[1];
+        for (int i = 0; i < 200 && rows[0] < 58; i++) {
+            try {
+                Thread.sleep(25);
+            } catch (InterruptedException e) {
+                throw new AssertionError(e);
+            }
+            shadowOf(Looper.getMainLooper()).idle();
+            screen.onActivity(
+                    activity -> rows[0] = activity.<ListView>findViewById(R.id.cities).getCount());
+        }
+        assertTrue("the list is ready", rows[0] >= 58);
+    }
+
+    /** AC-060-3, AC-065-5: another country, with its own hours and its own method. */
+    @Test
+    public void aCityOfAnotherCountryChangesTheClock() {
+        try (ActivityScenario<CityActivity> screen = ActivityScenario.launch(CityActivity.class)) {
+            waitForTheList(screen);
+            screen.onActivity(activity -> {
+                activity.<TextView>findViewById(R.id.search).setText("tokyo");
+                ListView list = activity.findViewById(R.id.cities);
+                list.performItemClick(null, 1, 0);
+            });
+        }
+        assertEquals("JP", app.prayers().city(app.settings().city()).country());
+        Instant noon = Instant.parse("2027-02-15T03:00:00Z");
+        assertEquals(LocalTime.NOON, Reminder.clock(app).hour(noon));
+    }
+
     private static void locate(ActivityScenario<CityActivity> screen) {
         screen.onActivity(activity -> activity.findViewById(R.id.locate).performClick());
         shadowOf(Looper.getMainLooper()).idle();
@@ -68,7 +102,7 @@ public class CityActivityTest {
     /** AC-065-3: far from every city, nothing changes and the screen says so. */
     @Test
     public void farFromEveryCityNothingChanges() {
-        stand(48.86, 2.35);
+        stand(0, -30); // The Atlantic
         try (ActivityScenario<CityActivity> screen = ActivityScenario.launch(CityActivity.class)) {
             locate(screen);
             screen.onActivity(activity ->
@@ -86,6 +120,7 @@ public class CityActivityTest {
         shadowOf(app).denyPermissions(Manifest.permission.ACCESS_COARSE_LOCATION);
         app.settings().setCityFollows(true);
         try (ActivityScenario<CityActivity> screen = ActivityScenario.launch(CityActivity.class)) {
+            waitForTheList(screen);
             screen.onActivity(activity -> {
                 activity.<TextView>findViewById(R.id.search).setText("bejaia");
                 ListView list = activity.findViewById(R.id.cities);

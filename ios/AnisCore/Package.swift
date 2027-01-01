@@ -26,7 +26,7 @@ let package = Package(
             // Links to shared/db/user, shared/spec and shared/adhan
             resources: [
                 .copy("Resources/user"), .copy("Resources/cities.json"), .copy("Resources/prayer.json"),
-                .copy("Resources/adhan.json"),
+                .copy("Resources/adhan.json"), .copy("Resources/world.tsv"),
             ],
             swiftSettings: settings
         ),

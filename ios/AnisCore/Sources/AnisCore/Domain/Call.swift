@@ -40,7 +40,8 @@ extension PrayerClock {
         let leads = leads.filter { $0.key != .sunrise && $0.value > 0 }
         guard !calls.isEmpty || !leads.isEmpty else { return [] }
         var found: [Announcement] = []
-        var day = today(at: instant)
+        // From yesterday, whose Isha may be after midnight.
+        var day = today(at: instant) + -1
         while found.count < count {
             let times = times(on: day)
             for prayer in Prayer.allCases {

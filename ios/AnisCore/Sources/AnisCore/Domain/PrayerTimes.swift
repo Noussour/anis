@@ -5,14 +5,19 @@ public enum Prayer: String, CaseIterable, Sendable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
 }
 
-/// Capital of a wilaya. The code is the number of the wilaya, two digits.
-public struct City: Decodable, Equatable, Hashable, Identifiable, Sendable {
+/// A city of the prayer times. In Algeria it is the capital of a wilaya, and the code is the number of the wilaya, two
+/// digits. Elsewhere the code is the number of GeoNames.
+public struct City: Equatable, Hashable, Identifiable, Sendable {
     /// Algiers, until the person chooses.
     public static let defaultCode = "16"
 
     public let code: String
     public let arabic: String
     public let english: String
+    public let french: String
+    /// Two letters, ISO 3166.
+    public let country: String
+    public let timeZone: TimeZone
     public let latitude: Double
     public let longitude: Double
     /// Degrees from magnetic to true north, positive to the east. World Magnetic Model 2025, for February 2027.
@@ -20,53 +25,72 @@ public struct City: Decodable, Equatable, Hashable, Identifiable, Sendable {
 
     public var id: String { code }
 
-    private enum CodingKeys: String, CodingKey {
-        case code, latitude, longitude, declination
-        case arabic = "ar"
-        case english = "en"
+    /// Seconds from UTC at noon of this day: the clocks change at night, before Fajr.
+    func secondsFromUTC(on day: Day) -> Int {
+        let noon = day.startInUTC.addingTimeInterval(43_200)
+        let near = timeZone.secondsFromGMT(for: noon)
+        return timeZone.secondsFromGMT(for: noon.addingTimeInterval(Double(-near)))
     }
 }
 
-/// Values of shared/spec/prayer.json.
+/// How one country computes the times, from shared/spec/prayer.json.
 public struct PrayerMethod: Decodable, Equatable, Sendable {
-    public let utcOffsetHours: Double
-    public let fajrAngle: Double
-    public let ishaAngle: Double
-    public let asrShadow: Double
-    public let maghribOffsetMinutes: Double
-    private let status: String
-
-    public var isVerified: Bool { status == "verified" }
-    /// Algeria keeps the same offset all year.
-    public var secondsFromUTC: Int { Int((utcOffsetHours * 3600).rounded()) }
+    let fajrAngle: Double
+    /// Nil when Maghrib is at sunset.
+    let maghribAngle: Double?
+    let maghribOffsetMinutes: Double
+    /// Nil when Isha is some minutes after Maghrib.
+    let ishaAngle: Double?
+    let ishaMinutes: Double?
+    let ishaMinutesInRamadan: Double?
+    let asrShadow: Double
 }
 
-/// Prayer times of one day, in minutes after midnight. Same formulas as shared/reference/prayer.py, from
-/// https://praytimes.org/calculation. shared/fixtures/prayer.json proves them.
+/// Prayer times of one day, in minutes after the midnight that starts it. Far from the equator, Isha can be after the
+/// next midnight. Same formulas as shared/reference/prayer.py, from https://praytimes.org/calculation.
+/// shared/fixtures/prayer.json proves them.
 public struct PrayerTimes: Equatable, Sendable {
     /// Refraction and half of the sun's disc, in degrees.
     private static let horizon = 0.833
+    /// The sun rises and sets every day of the year up to this latitude.
+    private static let farthest = 65.0
     private static let day2000 = 10_957
 
     private let minutes: [Prayer: Int]
 
     public subscript(prayer: Prayer) -> Int { minutes[prayer] ?? 0 }
 
-    public init(day: Day, latitude: Double, longitude: Double, method: PrayerMethod) {
-        let sun = Sun(
-            midnight: Double(day.number - Self.day2000) - 0.5, latitude: latitude, longitude: longitude,
-            utcOffset: method.utcOffsetHours)
-        func nearest(_ hours: Double) -> Int { Self.clock((hours * 60 + 0.5).rounded(.down)) }
-        let sunset = sun.hour(near: 18, side: 1) { _ in -Self.horizon }
+    public init(day: Day, city: City, method: PrayerMethod) {
+        var sun = Sun(
+            midnight: Double(day.number - Self.day2000) - 0.5, latitude: city.latitude, longitude: city.longitude,
+            utcOffset: Double(city.secondsFromUTC(on: day)) / 3600)
+        func edge(_ side: Double) -> Double { sun.hour(near: side < 0 ? 6 : 18, side: side) { _ in -Self.horizon } }
+        if (edge(-1) + edge(1)).isNaN {
+            // The sun does not rise or set on this day, so the day of the nearest place where it does is used.
+            sun.latitude = city.latitude < 0 ? -Self.farthest : Self.farthest
+        }
+        let (sunrise, sunset, latitude) = (edge(-1), edge(1), sun.latitude)
+        let night = 24 - (sunset - sunrise)
+        /// Far from the equator the sky may stay bright all night. Then the twilight is a part of the night.
+        func twilight(_ side: Double, _ angle: Double) -> Double {
+            let hour = sun.hour(near: side < 0 ? 5 : 19, side: side) { _ in -angle }
+            let (edge, longest) = (side < 0 ? sunrise : sunset, angle / 60 * night)
+            return abs(hour - edge) <= longest ? hour : edge + side * longest  // A comparison with NaN is false.
+        }
+        let dusk = method.maghribAngle.map { angle in sun.hour(near: 18, side: 1) { _ in -angle } } ?? sunset
+        let maghrib = (dusk.isNaN ? sunset : dusk) + method.maghribOffsetMinutes / 60
+        let after = day.isInRamadan ? method.ishaMinutesInRamadan : method.ishaMinutes
+        let isha = after.map { maghrib + $0 / 60 } ?? twilight(1, method.ishaAngle ?? 0)
+        func nearest(_ hours: Double) -> Int { Int((hours * 60 + 0.5).rounded(.down)) }
         minutes = [
-            .fajr: nearest(sun.hour(near: 5, side: -1) { _ in -method.fajrAngle }),
-            .sunrise: nearest(sun.hour(near: 6, side: -1) { _ in -Self.horizon }),
+            .fajr: nearest(twilight(-1, method.fajrAngle)),
+            .sunrise: nearest(sunrise),
             .dhuhr: nearest(sun.hour(near: 12, side: 0) { _ in 0 }),
             .asr: nearest(
                 sun.hour(near: 15, side: 1) { Self.asrAltitude(latitude - $0, shadow: method.asrShadow) }),
             // Never early: people break their fast at Maghrib.
-            .maghrib: Self.clock((sunset * 60 + method.maghribOffsetMinutes).rounded(.up)),
-            .isha: nearest(sun.hour(near: 19, side: 1) { _ in -method.ishaAngle }),
+            .maghrib: Int((maghrib * 60).rounded(.up)),
+            .isha: nearest(isha),
         ]
     }
 
@@ -74,18 +98,15 @@ public struct PrayerTimes: Equatable, Sendable {
     private static func asrAltitude(_ noonDistance: Double, shadow: Double) -> Double {
         atan(1 / (shadow + tan(abs(noonDistance).radians))).degrees
     }
-
-    private static func clock(_ minutes: Double) -> Int {
-        let whole = Int(minutes) % 1440
-        return whole < 0 ? whole + 1440 : whole
-    }
 }
 
 /// The sun over one place on one day. `midnight` counts days from 2000-01-01 12:00 UTC.
 private struct Sun {
-    let midnight, latitude, longitude, utcOffset: Double
+    let midnight: Double
+    var latitude: Double
+    let longitude, utcOffset: Double
 
-    /// `side` is -1 before noon, 1 after noon and 0 for noon itself.
+    /// `side` is -1 before noon, 1 after noon and 0 for noon itself. NaN for never.
     func hour(near guess: Double, side: Double, altitude: (_ declination: Double) -> Double) -> Double {
         var hour = guess
         // The sun moves during the day, so its place is computed again at the time found.
@@ -131,10 +152,12 @@ public struct PrayerClock: Sendable {
         self.method = method
     }
 
-    public func today(at instant: Date) -> Day { Day(instant, secondsFromUTC: method.secondsFromUTC) }
+    public func today(at instant: Date) -> Day {
+        Day(instant, secondsFromUTC: city.timeZone.secondsFromGMT(for: instant))
+    }
 
     public func times(on day: Day) -> PrayerTimes {
-        PrayerTimes(day: day, latitude: city.latitude, longitude: city.longitude, method: method)
+        PrayerTimes(day: day, city: city, method: method)
     }
 
     public func start(of prayer: Prayer, on day: Day) -> Date {
@@ -145,7 +168,8 @@ public struct PrayerClock: Sendable {
 
     /// Sunrise is skipped: it is not a prayer.
     public func next(after instant: Date) -> Start {
-        var day = today(at: instant)
+        // From yesterday, whose Isha may be after midnight.
+        var day = today(at: instant) + -1
         while true {
             let times = times(on: day)
             for prayer in Prayer.allCases where prayer != .sunrise {
@@ -157,11 +181,13 @@ public struct PrayerClock: Sendable {
     }
 
     /// The prayer that started last, maybe yesterday. Sunrise is skipped here too.
-    public func last(before instant: Date) -> Start {
+    public func last(before instant: Date) -> Start { last(before: instant) { $0 != .sunrise } }
+
+    private func last(before instant: Date, where isWanted: (Prayer) -> Bool) -> Start {
         var day = today(at: instant)
         while true {
             let times = times(on: day)
-            for prayer in Prayer.allCases.reversed() where prayer != .sunrise {
+            for prayer in Prayer.allCases.reversed() where isWanted(prayer) {
                 let start = self.instant(day, minutes: times[prayer])
                 if start <= instant { return Start(prayer: prayer, start: start) }
             }
@@ -172,20 +198,17 @@ public struct PrayerClock: Sendable {
     /// The prayer whose time it is. Nil between sunrise and Dhuhr, when only voluntary prayers are left. The night until
     /// Fajr belongs to Isha.
     public func current(at instant: Date) -> Prayer? {
-        let day = today(at: instant)
-        let times = times(on: day)
-        let begun = Prayer.allCases.last { self.instant(day, minutes: times[$0]) <= instant } ?? .isha
+        let begun = last(before: instant) { _ in true }.prayer
         return begun == .sunrise ? nil : begun
     }
 
     /// Part of the day already gone, from 0 at midnight to 1.
     public func dayFraction(at instant: Date) -> Double {
-        instant.timeIntervalSince(today(at: instant).startInUTC.addingTimeInterval(Double(-method.secondsFromUTC)))
-            / 86_400
+        instant.timeIntervalSince(self.instant(today(at: instant), minutes: 0)) / 86_400
     }
 
     private func instant(_ day: Day, minutes: Int) -> Date {
-        day.startInUTC.addingTimeInterval(Double(minutes * 60 - method.secondsFromUTC))
+        day.startInUTC.addingTimeInterval(Double(minutes * 60 - city.secondsFromUTC(on: day)))
     }
 }
 

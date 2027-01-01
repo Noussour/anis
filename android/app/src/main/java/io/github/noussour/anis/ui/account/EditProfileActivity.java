@@ -14,13 +14,11 @@ import io.github.noussour.anis.databinding.DialogPasswordBinding;
 import io.github.noussour.anis.domain.Account;
 import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
-import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.MemberScreen;
 import io.github.noussour.anis.ui.group.GroupsActivity;
 import io.github.noussour.anis.ui.prayer.Alarms;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /** Changes the details of the person who is logged in, or deletes the account. */
@@ -29,7 +27,7 @@ public class EditProfileActivity extends MemberScreen {
 
     private final Map<Field, TextInputLayout> fields = new EnumMap<>(Field.class);
     private ActivityEditProfileBinding views;
-    private List<City> cities;
+    private CityField city;
     private Account account;
     private boolean filled;
 
@@ -40,8 +38,7 @@ public class EditProfileActivity extends MemberScreen {
         show(views.getRoot(), views.toolbar);
         fields.put(Field.NAME, views.nameLayout);
         fields.put(Field.EMAIL, views.emailLayout);
-        cities = app.prayers().cities();
-        Fields.fillCities(views.city, cities, app.settings().city());
+        city = new CityField(this, views.city, savedInstanceState);
         filled = savedInstanceState != null && savedInstanceState.getBoolean(FILLED);
         views.submit.setEnabled(false);
         views.submit.setOnClickListener(view -> submit());
@@ -52,6 +49,7 @@ public class EditProfileActivity extends MemberScreen {
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putBoolean(FILLED, filled);
+        city.save(state);
     }
 
     @Override
@@ -64,7 +62,7 @@ public class EditProfileActivity extends MemberScreen {
         filled = true;
         views.name.setText(account.name());
         views.email.setText(account.email());
-        Fields.fillCities(views.city, cities, account.city());
+        city.set(account.city());
     }
 
     private void submit() {
@@ -73,8 +71,7 @@ public class EditProfileActivity extends MemberScreen {
         if (!Fields.report(fields, AccountForm.profile(name, email))) {
             return;
         }
-        String city = cities.get(views.city.getSelectedItemPosition()).code();
-        Account changed = new Account(account.id(), name, email, city);
+        Account changed = new Account(account.id(), name, email, city.code());
         load(
                 () -> {
                     app.accounts().update(changed);

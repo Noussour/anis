@@ -34,8 +34,15 @@ public enum KhatmaKind {
 
     /** The kind that a new khatma proposes: tarawih only when Ramadan is near, or here. */
     public static KhatmaKind usualOn(LocalDate date) {
-        int month = HijrahDate.from(date).get(ChronoField.MONTH_OF_YEAR);
-        return month == SHABAN || month == RAMADAN ? TARAWIH : DAILY;
+        return month(date) == SHABAN || isRamadan(date) ? TARAWIH : DAILY;
+    }
+
+    static boolean isRamadan(LocalDate date) {
+        return month(date) == RAMADAN;
+    }
+
+    private static int month(LocalDate date) {
+        return HijrahDate.from(date).get(ChronoField.MONTH_OF_YEAR);
     }
 
     /** The longest plan a person may choose. */

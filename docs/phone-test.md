@@ -31,7 +31,7 @@ Turn on airplane mode first, and leave it on.
 | 14 | Change to English, to the light theme, then to the largest text of the system | Same | QR-004 | |
 | 15 | Turn on TalkBack or VoiceOver, go from home to Start | Every button has a name, in a logical order | QR-005 | |
 | 16 | Android: turn on the reminder of two prayers, restart the phone, wait for both | Each comes at its minute, before its prayer | FR-061 | |
-| 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your wilaya | FR-065 | |
+| 17 | Android: turn the location on, tap "Use my location" | One question of the system, then your city | FR-065 | |
 | 18 | Android: in the prayer times, touch one prayer and choose sound, touch the next one and choose vibrate. Lock the phone and wait for both | Each comes at its minute, in the way you chose | FR-062, FR-066 | |
 | 19 | Android: do 18 again after a restart, and after a night without touching the phone | Same. If it is late, follow the line about the battery and try again | FR-062 | |
 | 20 | Android: allow the next prayer on home, then look at the notification at a prayer time and halfway to the next one | The timer turns red with a plus, then green with a minus for the next prayer | FR-063 | |
@@ -42,6 +42,7 @@ Turn on airplane mode first, and leave it on.
 | 25 | In the adhan sound, listen to each voice from start to end, with the volume at the middle | Clear, not too low or distorted, all equally loud. The words are complete | FR-067 | |
 | 26 | Choose a voice and "Sound" for a prayer and for Fajr. Lock the phone and wait for both | The voice you chose, and the one of Fajr. Whole on Android, the first phrases on iPhone | FR-067 | |
 | 27 | Android: do 26 again, and open "Pray now" and start while the adhan is heard | It stops at once | FR-067, FR-056 | |
+| 28 | In the cities, search your city or another country, and choose it. Compare with the table of a mosque there | The right hour and minutes, a few minutes apart at most. Write the difference | FR-060, AC-065-5 | |
 
 ## Voice, 10 minutes
 

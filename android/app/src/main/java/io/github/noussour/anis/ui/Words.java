@@ -267,6 +267,10 @@ public final class Words {
         };
     }
 
+    public String country(City city) {
+        return new Locale("", city.country()).getDisplayCountry(locale());
+    }
+
     public String voice(AdhanVoice voice) {
         return arabic() ? voice.arabic() : voice.english();
     }

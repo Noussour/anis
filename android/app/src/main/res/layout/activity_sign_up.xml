@@ -131,12 +131,14 @@
                     android:labelFor="@id/city"
                     android:text="@string/field_city" />
 
-                <Spinner
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/city"
-                    style="@style/Widget.Anis.Spinner"
+                    style="@style/Widget.Anis.Button.Quiet"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_2" />
+                    android:layout_marginTop="@dimen/space_2"
+                    app:icon="@drawable/ic_place"
+                    tools:text="Alger" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/submit"

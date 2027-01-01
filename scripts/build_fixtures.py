@@ -6,6 +6,7 @@ import json
 import math
 import random
 import sys
+import zoneinfo
 from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent.parent / "shared"
@@ -21,6 +22,12 @@ from stories import stories  # noqa: E402
 
 LAST = 6214
 KAABA = (21.4225241, 39.8261818)
+# Each one has something the others do not: summer time, a night without darkness, a day without sunset, half hours.
+WORLD = {"Paris": "2988507", "Stockholm": "2673730", "Reykjavik": "3413829", "Murmansk": "524305", "Mecca": "104515",
+         "New York": "5128581", "Kathmandu": "1283240", "Auckland": "2193733", "Jakarta": "1642911", "Tehran": "112931",
+         "Lisbon": "2267057"}
+# Of the year 1448, in the Umm al-Qura calendar.
+RAMADAN = {datetime.date(2027, 2, 8) + datetime.timedelta(days=day) for day in range(29)}
 
 
 def mushaf():
@@ -284,15 +291,58 @@ def schedules():
     return {"cases": cases, "nightNumbers": numbers, "travels": travels, "usualKinds": usual}
 
 
-def prayer():
+def places():
+    """The cities of both lists, with their time zone and their method."""
     spec = json.loads((SHARED / "spec" / "prayer.json").read_text())
-    cities = {city["code"]: city for city in json.loads((SHARED / "spec" / "cities.json").read_text())}
-    cases = []
-    for code in ("16", "31", "25", "11", "37", "54"):
-        for day in ("2027-02-08", "2027-03-09", "2027-06-21", "2027-12-21", "2028-02-29"):
-            city = cities[code]
-            cases.append({"city": code, "date": day, "minutes": times(datetime.date.fromisoformat(day), city["latitude"],
-                                                                      city["longitude"], spec["utcOffsetHours"], spec)})
+    result = {city["code"]: (city["latitude"], city["longitude"], "Africa/Algiers", spec["methods"]["algeria"])
+              for city in json.loads((SHARED / "spec" / "cities.json").read_text())}
+    for line in (SHARED / "spec" / "world.tsv").read_text(encoding="utf-8").splitlines():
+        code, _, _, _, country, zone, latitude, longitude, _ = line.split("\t")
+        method = spec["countries"].get(country, spec["otherCountries"])
+        result[code] = (float(latitude), float(longitude), zone, spec["methods"][method])
+    return result
+
+
+def prayer_times(place, day):
+    latitude, longitude, zone, method = place
+    noon = datetime.datetime.combine(day, datetime.time(12), zoneinfo.ZoneInfo(zone))
+    return times(day, latitude, longitude, noon.utcoffset().total_seconds() / 3600, method, day in RAMADAN), noon
+
+
+def prayer():
+    cities, cases = places(), []
+    days = [(code, ("2027-02-08", "2027-03-09", "2027-06-21", "2027-12-21", "2028-02-29"))
+            for code in ("16", "31", "25", "11", "37", "54")]
+    # In Ramadan, after it, in the longest and the shortest day, and where the clocks change.
+    days += [(code, ("2027-02-15", "2027-03-14", "2027-03-28", "2027-06-21", "2027-12-21")) for code in WORLD.values()]
+    for code, dates in days:
+        for day in dates:
+            minutes, _ = prayer_times(cities[code], datetime.date.fromisoformat(day))
+            cases.append({"city": code, "date": day, "minutes": minutes})
+    return cases
+
+
+def prayer_clock():
+    """The last prayer and the next one around midnight, when Isha may belong to the day before."""
+    cities, cases = places(), []
+    for code, hours in ((WORLD["Reykjavik"], ("2027-06-21T23:55", "2027-06-22T00:10", "2027-06-22T01:00", "2027-06-22T02:30")),
+                        (WORLD["New York"], ("2027-03-13T23:30", "2027-03-14T03:30", "2027-03-14T12:00")),
+                        (WORLD["Kathmandu"], ("2027-06-21T00:10", "2027-06-21T12:10")),
+                        ("16", ("2027-02-08T00:10", "2027-02-08T09:00"))):
+        for hour in hours:
+            now = datetime.datetime.fromisoformat(hour).replace(tzinfo=zoneinfo.ZoneInfo(cities[code][2]))
+            starts = []
+            for shift in (-2, -1, 0, 1, 2):
+                day = now.date() + datetime.timedelta(days=shift)
+                minutes, noon = prayer_times(cities[code], day)
+                midnight = noon.astimezone(datetime.timezone.utc) - datetime.timedelta(hours=12)
+                starts += [(midnight + datetime.timedelta(minutes=minute), name, day.isoformat())
+                           for name, minute in minutes.items() if name != "sunrise"]
+            last = max(start for start in starts if start[0] <= now)
+            following = min(start for start in starts if start[0] > now)
+            cases.append({"city": code, "now": now.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          **{name: {"prayer": start[1], "day": start[2], "start": start[0].strftime("%Y-%m-%dT%H:%M:%SZ")}
+                             for name, start in (("last", last), ("next", following))}})
     return cases
 
 
@@ -343,7 +393,7 @@ def by_step(told):
 
 def main():
     stale = []
-    for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(),
+    for name, value in {"planner": planner(), "schedule": schedules(), "stories": stories(mushaf()), "prayer": prayer(), "prayer-clock": prayer_clock(),
                         "moon": moon(), "search": search(), "qibla": qibla(), "password": password(),
                         "follower": follower(), "recall": recalls()}.items():
         path = SHARED / "fixtures" / f"{name}.json"

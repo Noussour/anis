@@ -94,7 +94,7 @@ val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
     from(shared.resolve("build")) { include(needed) }
     from(shared.resolve("quran/manifest.json"))
     from(shared.resolve("adhan/manifest.json")) { rename { "adhan.json" } }
-    from(shared.resolve("spec")) { include("prayer.json", "cities.json") }
+    from(shared.resolve("spec")) { include("prayer.json", "cities.json", "world.tsv") }
     from(shared.resolve("db/user")) { into("user") }
 }
 

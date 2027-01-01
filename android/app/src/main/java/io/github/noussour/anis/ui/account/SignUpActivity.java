@@ -8,19 +8,17 @@ import io.github.noussour.anis.data.AccountRepository.EmailTakenException;
 import io.github.noussour.anis.databinding.ActivitySignUpBinding;
 import io.github.noussour.anis.domain.AccountForm;
 import io.github.noussour.anis.domain.AccountForm.Field;
-import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.ui.Fields;
 import io.github.noussour.anis.ui.Screen;
 import io.github.noussour.anis.ui.prayer.Alarms;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /** Creates an account and logs in. */
 public class SignUpActivity extends Screen {
     private final Map<Field, TextInputLayout> fields = new EnumMap<>(Field.class);
     private ActivitySignUpBinding views;
-    private List<City> cities;
+    private CityField city;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,12 +29,17 @@ public class SignUpActivity extends Screen {
         fields.put(Field.EMAIL, views.emailLayout);
         fields.put(Field.PASSWORD, views.passwordLayout);
         fields.put(Field.CONFIRMATION, views.confirmationLayout);
-        cities = app.prayers().cities();
-        Fields.fillCities(views.city, cities, app.settings().city());
+        city = new CityField(this, views.city, savedInstanceState);
         if (savedInstanceState != null) {
             leaveIfLoggedIn();
         }
         views.submit.setOnClickListener(view -> submit());
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        city.save(state);
     }
 
     /**
@@ -62,13 +65,13 @@ public class SignUpActivity extends Screen {
         if (!Fields.report(fields, AccountForm.signUp(name, email, password, confirmation))) {
             return;
         }
-        String city = cities.get(views.city.getSelectedItemPosition()).code();
+        String chosen = city.code();
         views.submit.setEnabled(false);
         load(
                 () -> {
-                    long id = app.accounts().signUp(name, email, password, city);
+                    long id = app.accounts().signUp(name, email, password, chosen);
                     app.settings().setCityFollows(false);
-                    Alarms.useCity(app, city);
+                    Alarms.useCity(app, chosen);
                     return id;
                 },
                 id -> {

@@ -289,7 +289,8 @@
     <string name="city_search">ابحث عن مدينة</string>
     <string name="city_none">لا توجد مدينة بهذا الاسم</string>
     <string name="city_locate">استخدم موقعي</string>
-    <string name="city_locate_why">لمعرفة أقرب ولاية. لا يُحفظ موقعك ولا يُرسل</string>
+    <string name="city_locate_why">لمعرفة أقرب مدينة. لا يُحفظ موقعك ولا يُرسل</string>
+    <string name="city_in">%1$s، %2$s</string>
     <string name="city_locating">جارٍ البحث عن أقرب مدينة…</string>
     <string name="city_follows">المدينة تتبع موقعك. اختر واحدة من القائمة لإيقاف ذلك</string>
     <string name="city_found">أقرب مدينة: %1$s</string>
@@ -418,6 +419,7 @@
     <string name="search_nothing">لا نتائج</string>
     <string name="about_offline">يعمل بلا إنترنت، ولا يرسل شيئًا.</string>
     <string name="about_text">نصّ المصحف برواية ورش عن نافع، من مجمع الملك فهد.</string>
+    <string name="about_cities">أسماء المدن من GeoNames، برخصة CC BY 4.0.</string>
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">صلِّ الآن</string>

@@ -26,7 +26,8 @@ public class PrayerSpecTest {
     @Test
     public void knowsEveryCity() throws Exception {
         JSONArray expected = new JSONArray(SharedFiles.text("spec/cities.json"));
-        assertEquals(expected.length(), prayers.cities().size());
+        int world = SharedFiles.text("spec/world.tsv").split("\n").length;
+        assertEquals(expected.length() + world, prayers.cities().size());
         for (int i = 0; i < expected.length(); i++) {
             String code = expected.getJSONObject(i).getString("code");
             assertEquals(code, prayers.city(code).code());
@@ -36,6 +37,14 @@ public class PrayerSpecTest {
     @Test
     public void givesTheDefaultCityForAnUnknownCode() {
         assertEquals(PrayerSpec.DEFAULT_CITY, prayers.city("no city").code());
+    }
+
+    /** AC-060-2: the method of the country, else the one of the Muslim World League. */
+    @Test
+    public void everyCountryHasItsMethod() {
+        assertEquals(3, prayers.method(prayers.city("16")).maghribOffsetMinutes(), 0);
+        assertEquals(120, prayers.method(prayers.city("104515")).ishaMinutesInRamadan(), 0);
+        assertEquals(17, prayers.method(prayers.city("2643743")).ishaAngle(), 0); // London
     }
 
     /** Several screens and the reminder ask at the same time, and share one answer. */
@@ -53,7 +62,8 @@ public class PrayerSpecTest {
         } finally {
             threads.shutdown();
         }
-        assertSame(prayers.method(), prayers.method());
+        City city = prayers.city(PrayerSpec.DEFAULT_CITY);
+        assertSame(prayers.method(city), prayers.method(city));
         // Shared, so no screen may change it.
         assertThrows(UnsupportedOperationException.class, () -> prayers.cities().clear());
     }

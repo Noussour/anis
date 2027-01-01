@@ -18,10 +18,8 @@ public enum KhatmaKind: String, CaseIterable, Sendable {
 
     /// The kind that a new khatma proposes: tarawih only when Ramadan is near, or here.
     public static func usual(on day: Day) -> KhatmaKind {
-        var calendar = Calendar(identifier: .islamicUmmAlQura)
-        calendar.timeZone = .gmt
-        let shabanAndRamadan = 8...9
-        return shabanAndRamadan.contains(calendar.component(.month, from: day.startInUTC)) ? .tarawih : .daily
+        let shaban = 8
+        return day.hijriMonth == shaban || day.isInRamadan ? .tarawih : .daily
     }
 
     /// The date that this instant belongs to.

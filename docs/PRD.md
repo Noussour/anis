@@ -212,8 +212,11 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 ### Prayer times and qibla
 
-**FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen Algerian city.
+**FR-060 (Must, both) Prayer times.** The app shall compute today's times on the phone for a chosen city, in Algeria or in any other country.
 - AC-060-1: While `shared/spec/prayer.json` says `unverified`, the screen says so and asks the person to follow the local adhan. On an ordinary phone, at the ordinary text size, this is seen without scrolling.
+- AC-060-2: A country whose authority publishes a method has it. All the others have the method of the Muslim World League.
+- AC-060-3: The times are at the hour of the city, with its summer time, whatever the phone says.
+- AC-060-4: Every day has its six times in every city, also where the night is never dark or the sun does not set. An Isha after midnight belongs to the day before.
 
 **FR-061 (Should, both) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
 - AC-061-1: Each prayer has its own choice, from none to one hour before. One choice can set all of them. Sunrise is not in the list.
@@ -251,11 +254,12 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-064-4: Home has both too: the start of the prayer of this hour under its name, and the next prayer in the list or in its own row. A screen that stays open follows the minutes.
 - AC-064-5: The arc shows which way the day goes, in both directions of writing: the part that is over is bright and grows wider until now, and the sun travels to its place once when the screen opens, unless the phone asks for less motion. The sun and the next prayer do not look the same.
 
-**FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the capital nearest to the phone. The list works without any permission.
+**FR-065 (Should, Android) Nearest city.** When the person asks for it, the app shall choose the city nearest to the phone. The list works without any permission.
 - AC-065-1: The approximate place is enough. It is never kept, written in a log or sent.
 - AC-065-2: The city then follows the person each time the app opens, until they choose one in the list.
 - AC-065-3: More than 400 km from every city, or without an answer, nothing changes and the screen says so.
 - AC-065-4: The search forgives accents, capitals and hamzas.
+- AC-065-5 (both): The list has the capitals of the wilayas and about 7,000 cities of the other countries. The cities of the person's country come first. The search finds a city in Arabic, English or French, and by its country.
 
 **FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.

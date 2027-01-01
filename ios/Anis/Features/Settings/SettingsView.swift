@@ -95,6 +95,7 @@ private struct AboutView: View {
                     .frame(maxWidth: .infinity)
                 row("about.offline", .iconLock)
                 row("about.text", .iconQuran)
+                row("about.cities", .iconPlace)
                 row("about.rulings", .iconInfo)
                 row("about.prayers", .iconClock)
             }

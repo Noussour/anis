@@ -285,7 +285,8 @@
     <string name="city_search">Chercher une ville</string>
     <string name="city_none">Aucune ville n’a ce nom</string>
     <string name="city_locate">Utiliser ma position</string>
-    <string name="city_locate_why">Trouve la wilaya la plus proche. Votre position n’est jamais conservée ni envoyée</string>
+    <string name="city_locate_why">Trouve la ville la plus proche. Votre position n’est jamais conservée ni envoyée</string>
+    <string name="city_in">%1$s, %2$s</string>
     <string name="city_locating">Recherche de la ville la plus proche…</string>
     <string name="city_follows">La ville suit votre position. Choisissez-en une dans la liste pour arrêter</string>
     <string name="city_found">Ville la plus proche\u00A0: %1$s</string>
@@ -405,6 +406,7 @@
     <string name="search_nothing">Aucun résultat</string>
     <string name="about_offline">Fonctionne sans internet et n’envoie rien.</string>
     <string name="about_text">Texte du Coran dans la riwaya de Warsh d’après Nafi’, du Complexe du Roi Fahd.</string>
+    <string name="about_cities">Villes de GeoNames, sous licence CC BY 4.0.</string>
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">Prier maintenant</string>
