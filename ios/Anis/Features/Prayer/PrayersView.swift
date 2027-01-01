@@ -116,8 +116,8 @@ private struct BetweenPrayers: View {
             let next = clock.next(after: now)
             VStack(spacing: pane.isShort || pane.isTight ? Space.x2 : Space.x4) {
                 RowOrColumn(alignment: .top) {
-                    end(last, last.since(now, in: locale), .leading)
-                    end(next, next.until(now, in: locale), isLarge ? .leading : .trailing)
+                    end(last, clock, last.since(now, in: locale), .leading)
+                    end(next, clock, next.until(now, in: locale), isLarge ? .leading : .trailing)
                         // The next prayer is the only one in gold.
                         .foregroundStyle(Color(.anisSkyAccent))
                 }
@@ -135,9 +135,12 @@ private struct BetweenPrayers: View {
         }
     }
 
-    private func end(_ prayer: PrayerClock.Start, _ minutes: Text, _ side: HorizontalAlignment) -> some View {
+    private func end(_ prayer: PrayerClock.Start, _ clock: PrayerClock, _ minutes: Text, _ side: HorizontalAlignment)
+        -> some View
+    {
         VStack(alignment: side, spacing: 0) {
-            Text(prayer.prayer.name).anisText(.title)
+            // On Friday, Jumu'ah as in the list below.
+            Text(Call(prayer.prayer, on: clock.today(at: prayer.start)).name).anisText(.title)
             minutes.anisText(.label)
         }
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
@@ -262,47 +265,107 @@ private struct NowTag: View {
     }
 }
 
-/// The sun crosses the horizon at sunrise and at Maghrib. In Arabic the day goes from right to left.
+/// The day as the path of the sun, which crosses the horizon at sunrise and at Maghrib.
+/// The sun travels to its place once, when the screen opens.
 private struct DayArc: View {
     let times: PrayerTimes
     /// Minutes after midnight.
     let now: Double
     let next: Prayer
 
+    @State private var way = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
+
+    var body: some View {
+        DayLine(times: times, now: now, next: next, way: reducesMotion ? 1 : way)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.9)) { way = 1 }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct DayLine: View, @MainActor Animatable {
+    let times: PrayerTimes
+    let now: Double
+    let next: Prayer
+    /// How far the sun has come on its way to this minute, from 0 to 1.
+    var way: Double
+
     @Environment(\.layoutDirection) private var direction
+
+    var animatableData: Double {
+        get { way }
+        set { way = newValue }
+    }
 
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
             Path { path in
-                path.addLines(stride(from: first, through: last, by: 6).map { point($0, size) })
-            }
-            .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-            Path { path in
                 path.move(to: CGPoint(x: 0, y: horizon(size)))
                 path.addLine(to: CGPoint(x: size.width, y: horizon(size)))
             }
             .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 1, dash: [2, 5]))
-            ForEach(Prayer.allCases, id: \.self) { prayer in
-                Circle()
-                    .fill(prayer == next ? Color(.anisSkyAccent) : Color(.anisOnSky))
-                    .frame(width: prayer == .sunrise ? 5 : 10)
-                    .position(point(Double(times[prayer]), size))
+            Path { $0.addLines(minutes(from: shown, to: last).map { point($0, size) }) }
+                .stroke(Color(.anisSkyLine), style: Self.line(2))
+            trail(size)
+            ForEach(Prayer.allCases.filter { $0 != next }, id: \.self) { prayer in
+                dot(prayer).position(point(Double(times[prayer]), size))
             }
-            marker.position(point(now.clamped(to: first...last), size))
+            marker.position(point(shown, size))
+            // In front, or the sun would hide it in the last minutes.
+            Circle().fill(Color(.anisSkyAccent)).frame(width: 14).position(point(Double(times[next]), size))
         }
         .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
     }
 
+    /// The part that is over, like the tail of a comet: its wide end is now.
+    /// In Arabic the day goes from right to left, and the line says so without a sign.
+    private func trail(_ size: CGSize) -> some View {
+        Canvas { context, _ in
+            let minutes = minutes(from: first, to: shown)
+            for (start, end) in zip(minutes, minutes.dropFirst()) {
+                let width = 1 + 4 * (end - first) / (shown - first)
+                let part = Path { $0.addLines([point(start, size), point(end, size)]) }
+                context.stroke(part, with: .color(Color(.anisOnSky)), style: Self.line(width))
+            }
+        }
+    }
+
+    private static func line(_ width: Double) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
+
+    /// Full is over, and a ring is still to come.
+    @ViewBuilder private func dot(_ prayer: Prayer) -> some View {
+        // Sunrise is the end of Fajr, not a prayer.
+        let width: Double = prayer == .sunrise ? 5 : 9
+        if Double(times[prayer]) <= shown {
+            Circle().fill(Color(.anisOnSky)).frame(width: width)
+        } else {
+            Circle().fill(Color(.anisSky)).stroke(Color(.anisOnSkyMuted), lineWidth: 2).frame(width: width)
+        }
+    }
+
+    /// The sun of home, in its own colour: gold is for the next prayer.
     @ViewBuilder private var marker: some View {
-        if (Double(times[.sunrise])...Double(times[.maghrib])).contains(now) {
-            Circle().fill(Color(.anisSkyAccent)).frame(width: 30)
-                .background { Circle().fill(Color(.anisSkyAccent).opacity(0.3)).padding(-8) }
+        if (Double(times[.sunrise])...Double(times[.maghrib])).contains(shown) {
+            ZStack {
+                Circle().fill(Color(.anisSkyDaySun).opacity(0.25)).frame(width: 34)
+                Circle().fill(Color(.anisSkyDaySun)).frame(width: 24)
+            }
         } else {
             // On the line, it would hide the prayer that has just started.
             MoonView(phase: Moon(evening: .today).phase).frame(width: 18).offset(y: -24)
         }
+    }
+
+    /// The minute that is drawn: now, or a moment before it while the sun travels.
+    private var shown: Double { first + way * (now.clamped(to: first...last) - first) }
+
+    private func minutes(from start: Double, to end: Double) -> [Double] {
+        start < end ? Array(stride(from: start, to: end, by: 6)) + [end] : []
     }
 
     private var first: Double { Double(times[.fajr]) - 40 }

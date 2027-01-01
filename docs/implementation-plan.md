@@ -53,6 +53,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A38 Prayer times that are calm.** FR-064, FR-066: both ends in minutes, "Now", and one sheet for each prayer. Drawn on a computer, not yet seen on a phone
 - [x] **A39 Home without a timer.** AC-064-4, AC-081-8, AC-081-9: the start of this prayer, the next one in minutes, and tools with their names. Drawn on a computer, not yet seen on a phone
 - [x] **A40 One page at the first start.** AC-082-1, AC-082-2, AC-082-5. Drawn on a computer, not yet seen on a phone
+- [x] **A41 The way of the sun.** AC-064-5: a line that grows wider until now, and a sun that travels to its place and does not look like a prayer. After a try on a Pixel 8 Pro in Arabic
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)
@@ -80,6 +81,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I20 Large text and a test that taps.** QR-004: no word cut at the largest text size, and the whole app used like a person by `make test-ios-screens`. Tried in the Simulator, in both languages
 - [x] **I21 The same screens as Android.** FR-064, AC-081-8, AC-081-9, FR-082: both prayers in minutes, "Now", tools with their names, and the first start in one page with its picture. Tried in the Simulator
 - [x] **I22 Choices of each prayer.** FR-061, FR-062, FR-066: one sheet for the sound and the reminder of a prayer, and the same one for all of them. The reminder before Isha of an older version stays. Tried in the Simulator, not yet heard on a phone
+- [x] **I23 The way of the sun.** AC-064-5, as on Android. Tried in the Simulator
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

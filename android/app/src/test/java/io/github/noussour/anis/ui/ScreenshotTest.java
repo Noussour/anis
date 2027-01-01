@@ -424,9 +424,23 @@ public class ScreenshotTest extends ScreenDrawing {
         app.setClock(Clock.fixed(maghrib.minusSeconds(2833), ZoneId.of("Africa/Algiers")));
         draw("prayers_ahead", new Intent(app, PrayersActivity.class));
         draw("home_ahead", new Intent(app, HomeActivity.class));
+        // AC-064-3: the sun does not hide the next prayer.
+        app.setClock(Clock.fixed(maghrib.minusSeconds(900), ZoneId.of("Africa/Algiers")));
+        draw("prayers_close", new Intent(app, PrayersActivity.class));
         app.setClock(Clock.fixed(maghrib.plusSeconds(312), ZoneId.of("Africa/Algiers")));
         draw("prayers_started", new Intent(app, PrayersActivity.class));
         draw("home_started", new Intent(app, HomeActivity.class));
+    }
+
+    /**
+     * AC-064-5: in the morning, the line is wide at the sun and thin at Fajr. On Friday, the next
+     * prayer is Jumu'ah.
+     */
+    @Test
+    public void theSunGoesUp() throws Exception {
+        Instant morning = Instant.parse("2027-02-12T09:10:00Z");
+        app.setClock(Clock.fixed(morning, ZoneId.of("Africa/Algiers")));
+        draw("prayers_morning", new Intent(app, PrayersActivity.class));
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.noussour.anis.ui;
 
 import static org.robolectric.Shadows.shadowOf;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Looper;
@@ -28,6 +29,8 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import org.junit.Before;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** What the drawing tests share: an evening, a person with a khatma, and the camera. */
 abstract class ScreenDrawing {
@@ -154,6 +157,9 @@ abstract class ScreenDrawing {
             throws Exception {
         RuntimeEnvironment.setQualifiers(qualifiers);
         RuntimeEnvironment.setFontScale(textSize);
+        // A picture shows the screen at rest, not the first moment of a motion.
+        ReflectionHelpers.callStaticMethod(
+                ValueAnimator.class, "setDurationScale", ClassParameter.from(float.class, 0f));
         app.settings().setTheme(theme);
         app.applyTheme();
         try (ActivityScenario<Activity> scenario = ActivityScenario.launch(screen)) {
