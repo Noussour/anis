@@ -229,6 +229,22 @@ final class JourneyTests: XCTestCase {
         XCTAssertEqual(phone["city.281184"].label, "Jerusalem, Palestine")
     }
 
+    /// AC-060-5: only Asr moves, and the choice is kept.
+    func testAsrOfTheHanafiSchoolIsLater() {
+        let phone = Phone(.english)
+        phone.start()
+        phone.tap("tab.prayers")
+        let (asr, maghrib) = (phone.see("prayers.asr").label, phone.see("prayers.maghrib").label)
+        phone.reach(phone["prayers.asrTime"])
+        phone.tap("prayers.asrTime")
+        phone.app.buttons["Hanafi: later"].firstMatch.tap()
+        phone.wait(for: "Asr to move") { phone["prayers.asr"].label != asr }
+        XCTAssertEqual(phone["prayers.maghrib"].label, maghrib)
+        phone.closeAndOpenAgain()
+        phone.tap("tab.prayers")
+        phone.wait(for: "the choice to be kept") { phone["prayers.asrTime"].label.contains("Hanafi") }
+    }
+
     /// AC-066-1, AC-062-7: the system asks when a sound is turned on, and the list shows it at once.
     func testAPrayerIsAnnouncedOnceItIsChosen() {
         let phone = Phone(.english)

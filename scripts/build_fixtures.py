@@ -26,6 +26,7 @@ KAABA = (21.4225241, 39.8261818)
 WORLD = {"Paris": "2988507", "Stockholm": "2673730", "Reykjavik": "3413829", "Murmansk": "524305", "Mecca": "104515",
          "New York": "5128581", "Kathmandu": "1283240", "Auckland": "2193733", "Jakarta": "1642911", "Tehran": "112931",
          "Lisbon": "2267057"}
+KARACHI = "1174872"
 # Of the year 1448, in the Umm al-Qura calendar.
 RAMADAN = {datetime.date(2027, 2, 8) + datetime.timedelta(days=day) for day in range(29)}
 
@@ -319,6 +320,12 @@ def prayer():
         for day in dates:
             minutes, _ = prayer_times(cities[code], datetime.date.fromisoformat(day))
             cases.append({"city": code, "date": day, "minutes": minutes})
+    shadow = json.loads((SHARED / "spec" / "prayer.json").read_text())["hanafiAsrShadow"]
+    for code in ("16", KARACHI, *(WORLD[name] for name in ("Paris", "Reykjavik", "Murmansk", "Auckland"))):
+        *place, method = cities[code]
+        for day in ("2027-02-15", "2027-06-21", "2027-12-21"):
+            minutes, _ = prayer_times((*place, {**method, "asrShadow": shadow}), datetime.date.fromisoformat(day))
+            cases.append({"city": code, "date": day, "hanafi": True, "minutes": minutes})
     return cases
 
 

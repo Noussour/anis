@@ -29,13 +29,20 @@ public class PrayerTimesTest {
         return new PrayerClock(city, spec.method(city));
     }
 
-    /** FR-060, AC-060-2, AC-060-3, AC-060-4. */
+    private PrayerClock hanafiClock(String code) {
+        City city = spec.city(code);
+        return new PrayerClock(city, spec.hanafiMethod(city));
+    }
+
+    /** FR-060, AC-060-2, AC-060-3, AC-060-4, AC-060-5. */
     @Test
     public void matchesTheReferenceTimes() throws Exception {
         JSONArray cases = new JSONArray(SharedFiles.text("fixtures/prayer.json"));
         for (int i = 0; i < cases.length(); i++) {
             JSONObject expected = cases.getJSONObject(i);
             JSONObject minutes = expected.getJSONObject("minutes");
+            String city = expected.getString("city");
+            PrayerClock clock = expected.optBoolean("hanafi") ? hanafiClock(city) : clock(city);
             assertEquals(
                     expected.toString(),
                     new PrayerTimes(
@@ -45,8 +52,7 @@ public class PrayerTimesTest {
                             minutes.getInt("asr"),
                             minutes.getInt("maghrib"),
                             minutes.getInt("isha")),
-                    clock(expected.getString("city"))
-                            .times(LocalDate.parse(expected.getString("date"))));
+                    clock.times(LocalDate.parse(expected.getString("date"))));
         }
     }
 

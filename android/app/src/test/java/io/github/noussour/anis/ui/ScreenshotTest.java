@@ -403,6 +403,16 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("prayers", new Intent(app, PrayersActivity.class));
     }
 
+    /** AC-060-5. */
+    @Test
+    public void asrOfTheSchools() throws Exception {
+        app.settings().setHanafiAsr(true);
+        draw(
+                "prayers_asr",
+                new Intent(app, PrayersActivity.class),
+                screen -> screen.findViewById(R.id.asr).performClick());
+    }
+
     /** FR-066: the sheet of a prayer, and the one of sunrise without a reminder. */
     @Test
     public void callOfOnePrayer() throws Exception {

@@ -167,6 +167,15 @@ public final class Settings {
         store.edit().putBoolean("cityFollows", follows).apply();
     }
 
+    /** Asr at the time of the Hanafi school. Not before the person asks for it. */
+    public boolean hanafiAsr() {
+        return store.getBoolean("hanafiAsr", false);
+    }
+
+    public void setHanafiAsr(boolean hanafi) {
+        store.edit().putBoolean("hanafiAsr", hanafi).apply();
+    }
+
     /** How a prayer is announced. Nothing, until the person asks for it. */
     public CallMode callMode(Call call) {
         return CallMode.valueOf(store.getString("call_" + call.name(), CallMode.OFF.name()));

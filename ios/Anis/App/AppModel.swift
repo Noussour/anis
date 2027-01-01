@@ -129,7 +129,7 @@ final class AppModel {
 
     /// The city of the account, else the one chosen on this phone.
     func clock(_ preferences: Preferences) -> PrayerClock {
-        PrayerSpec.clock(account?.city ?? preferences.guestCity)
+        PrayerSpec.clock(account?.city ?? preferences.guestCity, hanafi: preferences.hanafiAsr)
     }
 
     func setCity(_ code: String, _ preferences: Preferences) async throws {

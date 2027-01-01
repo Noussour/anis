@@ -47,7 +47,11 @@ public final class Reminder {
     public static PrayerClock clock(App app) {
         Settings settings = app.settings();
         City city = app.prayers().city(settings.city());
-        return new PrayerClock(city, app.prayers().method(city));
+        return new PrayerClock(
+                city,
+                settings.hanafiAsr()
+                        ? app.prayers().hanafiMethod(city)
+                        : app.prayers().method(city));
     }
 
     /** Before Android 13 the person allows notifications by installing the app. */

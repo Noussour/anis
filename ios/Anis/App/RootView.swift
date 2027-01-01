@@ -34,6 +34,7 @@ private struct SectionsView: View {
         let leads: [Call: Int]
         let sounds: [Call: String]
         let city: String
+        let method: PrayerMethod
     }
 
     private var sounds: [Call: String] {
@@ -73,7 +74,7 @@ private struct SectionsView: View {
         .task(
             id: Plan(
                 isActive: scenePhase == .active, announced: preferences.announced, leads: preferences.leads,
-                sounds: sounds, city: clock.city.code)
+                sounds: sounds, city: clock.city.code, method: clock.method)
         ) {
             Announcements.present { app.tarawih != nil }
             if scenePhase == .active {

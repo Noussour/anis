@@ -307,6 +307,11 @@
     <string name="city_off_title">الموقع مغلق</string>
     <string name="city_off_body">شغّل الموقع في إعدادات الهاتف، أو اختر مدينتك من القائمة</string>
     <string name="prayers_unverified">مواقيت تقريبية، اتّبع أذان مسجدك</string>
+    <string name="asr_title">وقت العصر</string>
+    <string name="asr_standard">الجمهور</string>
+    <string name="asr_hanafi">الحنفي</string>
+    <string name="asr_standard_who">الجمهور: مالكي، شافعي، حنبلي</string>
+    <string name="asr_hanafi_who">الحنفي: أكثر تأخّرًا</string>
     <string name="duration_hours">%1$d س %2$d د</string>
     <string name="duration_minutes">%1$d د</string>
     <string name="reminders_title">التذكيرات</string>

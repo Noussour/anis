@@ -303,6 +303,11 @@
     <string name="city_off_title">La position est désactivée</string>
     <string name="city_off_body">Activez la position dans les réglages du téléphone, ou choisissez votre ville dans la liste</string>
     <string name="prayers_unverified">Heures estimées, suivez l’adhan local</string>
+    <string name="asr_title">Heure de l’Asr</string>
+    <string name="asr_standard">standard</string>
+    <string name="asr_hanafi">hanafite</string>
+    <string name="asr_standard_who">Standard\u00A0: malikite, chafiite, hanbalite</string>
+    <string name="asr_hanafi_who">Hanafite\u00A0: plus tard</string>
     <string name="duration_hours">%1$d\u00A0h %2$d\u00A0min</string>
     <string name="duration_minutes">%1$d\u00A0min</string>
     <string name="reminders_title">Rappels</string>

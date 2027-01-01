@@ -24,13 +24,17 @@ public enum PrayerSpec {
         return method
     }
 
-    public static func clock(_ code: String) -> PrayerClock {
+    /// `hanafi` is for the Asr of the Hanafi school, which is later.
+    public static func clock(_ code: String, hanafi: Bool = false) -> PrayerClock {
         let city = city(code)
-        return PrayerClock(city: city, method: method(of: city))
+        var method = method(of: city)
+        if hanafi { method.asrShadow = parameters.hanafiAsrShadow }
+        return PrayerClock(city: city, method: method)
     }
 
     private struct Parameters: Decodable {
         let status, otherCountries: String
+        let hanafiAsrShadow: Double
         let countries: [String: String]
         let methods: [String: PrayerMethod]
     }

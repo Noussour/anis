@@ -155,5 +155,14 @@
                 android:text="@string/qibla_title"
                 app:icon="@drawable/ic_kaaba" />
         </io.github.noussour.anis.ui.EvenGrid>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/asr"
+            style="@style/Widget.Anis.Button.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_2"
+            app:icon="@drawable/ic_asr"
+            tools:text="@string/asr_title" />
     </io.github.noussour.anis.ui.Column>
 </io.github.noussour.anis.ui.TwoPanes>

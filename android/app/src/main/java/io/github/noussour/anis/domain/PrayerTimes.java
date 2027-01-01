@@ -32,7 +32,19 @@ public record PrayerTimes(int fajr, int sunrise, int dhuhr, int asr, int maghrib
             double ishaAngle,
             double ishaMinutes,
             double ishaMinutesInRamadan,
-            double asrShadow) {}
+            double asrShadow) {
+        /** The same method with another length of the shadow at Asr. */
+        public Method withAsrShadow(double length) {
+            return new Method(
+                    fajrAngle,
+                    maghribAngle,
+                    maghribOffsetMinutes,
+                    ishaAngle,
+                    ishaMinutes,
+                    ishaMinutesInRamadan,
+                    length);
+        }
+    }
 
     public int minutes(Prayer prayer) {
         return switch (prayer) {

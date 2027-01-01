@@ -43,7 +43,7 @@ public struct PrayerMethod: Decodable, Equatable, Sendable {
     let ishaAngle: Double?
     let ishaMinutes: Double?
     let ishaMinutesInRamadan: Double?
-    let asrShadow: Double
+    var asrShadow: Double
 }
 
 /// Prayer times of one day, in minutes after the midnight that starts it. Far from the equator, Isha can be after the
