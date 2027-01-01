@@ -37,7 +37,7 @@ Turn on airplane mode first, and leave it on.
 | 20 | Android: allow the next prayer on home, then look at the notification at a prayer time and halfway to the next one | The timer turns red with a plus, then green with a minus for the next prayer | FR-063 | |
 | 21 | Install the app, look at the first page, then touch "Start" | Nothing is cut and nothing scrolls. Home opens, and the page does not come back | FR-082 | |
 | 22 | Android: in the reader, tap the name of the surah and choose another one, then tap the page and type a number | The text opens there | FR-040 | |
-| 23 | Open the prayer times a few minutes before a prayer, and leave them open until it starts | "In 1 min", then "Now" on the other side. The next prayer is gold with a light that beats | FR-064 | |
+| 23 | Open the prayer times a few minutes before a prayer, and leave them open until it starts | "In 1 min", then "Now" on the other side. The next prayer is gold. The arrow on the arc goes towards it | FR-064 | |
 | 24 | iPhone: in the prayer times, touch the next prayer, choose "Sound" and a reminder of 5 minutes. Lock the phone and wait for both. Do it again in silent mode, and again during a prayer with Anis | Each comes at its minute. In silent mode the phone only vibrates. Nothing comes during the prayer | FR-061, FR-062, FR-056 | |
 
 ## Voice, 10 minutes

@@ -429,6 +429,14 @@ public class ScreenshotTest extends ScreenDrawing {
         draw("home_started", new Intent(app, HomeActivity.class));
     }
 
+    /** AC-064-5: in the morning, the arrow goes up. On Friday, the next prayer is Jumu'ah. */
+    @Test
+    public void theSunGoesUp() throws Exception {
+        Instant morning = Instant.parse("2027-02-12T09:10:00Z");
+        app.setClock(Clock.fixed(morning, ZoneId.of("Africa/Algiers")));
+        draw("prayers_morning", new Intent(app, PrayersActivity.class));
+    }
+
     @Test
     public void adhan() throws Exception {
         draw("adhan_off", new Intent(app, AdhanActivity.class));

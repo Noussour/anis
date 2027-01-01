@@ -116,8 +116,8 @@ private struct BetweenPrayers: View {
             let next = clock.next(after: now)
             VStack(spacing: pane.isShort || pane.isTight ? Space.x2 : Space.x4) {
                 RowOrColumn(alignment: .top) {
-                    end(last, last.since(now, in: locale), .leading)
-                    end(next, next.until(now, in: locale), isLarge ? .leading : .trailing)
+                    end(last, clock, last.since(now, in: locale), .leading)
+                    end(next, clock, next.until(now, in: locale), isLarge ? .leading : .trailing)
                         // The next prayer is the only one in gold.
                         .foregroundStyle(Color(.anisSkyAccent))
                 }
@@ -135,9 +135,12 @@ private struct BetweenPrayers: View {
         }
     }
 
-    private func end(_ prayer: PrayerClock.Start, _ minutes: Text, _ side: HorizontalAlignment) -> some View {
+    private func end(_ prayer: PrayerClock.Start, _ clock: PrayerClock, _ minutes: Text, _ side: HorizontalAlignment)
+        -> some View
+    {
         VStack(alignment: side, spacing: 0) {
-            Text(prayer.prayer.name).anisText(.title)
+            // On Friday, Jumu'ah as in the list below.
+            Text(Call(prayer.prayer, on: clock.today(at: prayer.start)).name).anisText(.title)
             minutes.anisText(.label)
         }
         .frame(maxWidth: .infinity, alignment: Alignment(horizontal: side, vertical: .top))
@@ -275,33 +278,80 @@ private struct DayArc: View {
         GeometryReader { geometry in
             let size = geometry.size
             Path { path in
-                path.addLines(stride(from: first, through: last, by: 6).map { point($0, size) })
-            }
-            .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-            Path { path in
                 path.move(to: CGPoint(x: 0, y: horizon(size)))
                 path.addLine(to: CGPoint(x: size.width, y: horizon(size)))
             }
             .stroke(Color(.anisSkyLine), style: StrokeStyle(lineWidth: 1, dash: [2, 5]))
+            day(to: last, size).stroke(Color(.anisSkyLine), style: Self.line)
+            // In Arabic the day goes from right to left. The part that is over is bright, to say so.
+            day(to: shown, size).stroke(Color(.anisOnSky), style: Self.line)
             ForEach(Prayer.allCases, id: \.self) { prayer in
-                Circle()
-                    .fill(prayer == next ? Color(.anisSkyAccent) : Color(.anisOnSky))
-                    .frame(width: prayer == .sunrise ? 5 : 10)
-                    .position(point(Double(times[prayer]), size))
+                dot(prayer).position(point(Double(times[prayer]), size))
             }
-            marker.position(point(now.clamped(to: first...last), size))
+            marker(size).position(point(shown, size))
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private var marker: some View {
-        if (Double(times[.sunrise])...Double(times[.maghrib])).contains(now) {
-            Circle().fill(Color(.anisSkyAccent)).frame(width: 30)
-                .background { Circle().fill(Color(.anisSkyAccent).opacity(0.3)).padding(-8) }
+    private static let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+
+    /// Gold is the next prayer, full is over, and a ring is still to come.
+    @ViewBuilder private func dot(_ prayer: Prayer) -> some View {
+        // Sunrise is the end of Fajr, not a prayer.
+        let width: Double = prayer == .sunrise ? 5 : prayer == next ? 14 : 9
+        if prayer == next {
+            Circle().fill(Color(.anisSkyAccent)).frame(width: width)
+        } else if Double(times[prayer]) <= now {
+            Circle().fill(Color(.anisOnSky)).frame(width: width)
         } else {
+            Circle().fill(Color(.anisSky)).stroke(Color(.anisOnSkyMuted), lineWidth: 2).frame(width: width)
+        }
+    }
+
+    /// The only thing that moves, with an arrow that shows where it goes.
+    @ViewBuilder private func marker(_ size: CGSize) -> some View {
+        if (Double(times[.sunrise])...Double(times[.maghrib])).contains(now) {
+            ZStack {
+                Circle().fill(Color(.anisSkyDaySun).opacity(0.25)).frame(width: 32)
+                ForEach(0..<8) { ray in
+                    Capsule().fill(Color(.anisSkyDaySun)).frame(width: 7, height: 3)
+                        .offset(x: 19)
+                        .rotationEffect(.degrees(Double(ray) * 45))
+                }
+                Circle().fill(Color(.anisSkyDaySun)).frame(width: 26)
+                Arrow().stroke(Color(.anisOnSkyAccent), style: Self.arrow).frame(width: 12, height: 9)
+                    .rotationEffect(heading(size))
+            }
+        } else {
+            ZStack {
+                MoonView(phase: Moon(evening: .today).phase).frame(width: 18)
+                if shown > first, shown < last {
+                    // Inside the moon, it would hide the phase.
+                    Arrow().stroke(Color(.anisOnSky), style: Self.arrow).frame(width: 12, height: 9)
+                        .offset(x: 20)
+                        .rotationEffect(heading(size))
+                }
+            }
             // On the line, it would hide the prayer that has just started.
-            MoonView(phase: Moon(evening: .today).phase).frame(width: 18).offset(y: -24)
+            .offset(y: -24)
+        }
+    }
+
+    private static let arrow = StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+
+    private var shown: Double { now.clamped(to: first...last) }
+
+    /// The way of the line at this minute.
+    private func heading(_ size: CGSize) -> Angle {
+        let (before, after) = (point(shown - 1, size), point(shown + 1, size))
+        return .radians(atan2(after.y - before.y, after.x - before.x))
+    }
+
+    private func day(to end: Double, _ size: CGSize) -> Path {
+        Path { path in
+            guard end > first else { return }
+            path.addLines((Array(stride(from: first, to: end, by: 6)) + [end]).map { point($0, size) })
         }
     }
 
@@ -315,6 +365,18 @@ private struct DayArc: View {
         let part = (minute - first) / (last - first)
         let x = 18 + (direction == .rightToLeft ? 1 - part : part) * (size.width - 36)
         return CGPoint(x: x, y: horizon(size) - height * (horizon(size) - 20))
+    }
+}
+
+/// It points to the right. Without its tail, it looks like a clock in the sun.
+private nonisolated struct Arrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        let tip = CGPoint(x: rect.maxX, y: rect.midY)
+        let back = rect.maxX - rect.height / 2
+        return Path { path in
+            path.addLines([CGPoint(x: rect.minX, y: rect.midY), tip])
+            path.addLines([CGPoint(x: back, y: rect.minY), tip, CGPoint(x: back, y: rect.maxY)])
+        }
     }
 }
 

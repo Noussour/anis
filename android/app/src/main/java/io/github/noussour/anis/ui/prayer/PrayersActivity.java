@@ -108,9 +108,9 @@ public class PrayersActivity extends NotifyingScreen {
         PrayerClock.Start last = clock.last(now);
         PrayerClock.Start next = clock.next(now);
         views.city.setText(words.city(app.prayers().city(app.settings().city())));
-        views.lastName.setText(words.prayer(last.prayer()));
+        views.lastName.setText(words.call(last.call()));
         views.lastSince.setText(words.since(last, now));
-        views.nextName.setText(words.prayer(next.prayer()));
+        views.nextName.setText(words.call(next.call()));
         views.nextLeft.setText(words.until(next, now));
         views.arc.show(times, clock.hour(now), next.prayer(), Moon.ofEvening(today));
         // After midnight it is still the Isha of yesterday, which is not in the table.
