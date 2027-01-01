@@ -32,8 +32,15 @@ private struct SectionsView: View {
         let isActive: Bool
         let announced: Set<Call>
         let leads: [Call: Int]
-        let voice: String
+        let sounds: [Call: String]
         let city: String
+    }
+
+    private var sounds: [Call: String] {
+        Dictionary(
+            uniqueKeysWithValues: Call.allCases.compactMap { call in
+                preferences.adhan(for: call).map { (call, $0.file) }
+            })
     }
 
     var body: some View {
@@ -66,12 +73,12 @@ private struct SectionsView: View {
         .task(
             id: Plan(
                 isActive: scenePhase == .active, announced: preferences.announced, leads: preferences.leads,
-                voice: preferences.voice, city: clock.city.code)
+                sounds: sounds, city: clock.city.code)
         ) {
             Announcements.present { app.tarawih != nil }
             if scenePhase == .active {
                 await Announcements.plan(
-                    clock, of: preferences.announced, leads: preferences.leads, voice: preferences.voice, locale: locale
+                    clock, of: preferences.announced, leads: preferences.leads, sounds: sounds, locale: locale
                 )
             }
         }

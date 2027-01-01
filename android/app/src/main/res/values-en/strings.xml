@@ -268,7 +268,12 @@
     <string name="adhan_sound_title">Adhan sound</string>
     <string name="adhan_voice_phone">A sound of the phone</string>
     <string name="adhan_voice_fajr">Fajr has its own adhan: %1$s</string>
-    <string name="adhan_voice_credits">Recordings under open licences, cut and set to the same loudness:</string>
+    <string name="adhan_voice_credits">Where the recordings come from. They were cut and set to the same loudness:</string>
+    <string name="adhan_own_add">Add an adhan from my phone</string>
+    <string name="adhan_own_refused">This file has no sound that the phone can play. Choose an audio file.</string>
+    <string name="adhan_fajr_add">Add the adhan of Fajr</string>
+    <string name="adhan_fajr_why">Fajr has its own adhan. Until you add one, you hear a sound of the phone. Your files stay on this phone.</string>
+    <string name="adhan_fajr_remove">Remove the adhan of Fajr</string>
     <string name="adhan_change">Change</string>
     <string name="adhan_channel">Adhan</string>
     <string name="adhan_channel_vibrate">Adhan, vibration only</string>

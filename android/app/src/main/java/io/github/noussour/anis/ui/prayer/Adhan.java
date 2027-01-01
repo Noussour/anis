@@ -1,5 +1,7 @@
 package io.github.noussour.anis.ui.prayer;
 
+import static android.provider.Settings.System.DEFAULT_NOTIFICATION_URI;
+
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -9,14 +11,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.net.Uri;
-import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
-import io.github.noussour.anis.data.AdhanVoices;
+import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.SoundFiles;
 import io.github.noussour.anis.domain.AdhanVoice;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
+import io.github.noussour.anis.domain.OwnAdhan;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Words;
@@ -102,15 +105,34 @@ final class Adhan {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Fajr has its own adhan. Sunrise is not a prayer, so it never has one. */
+    /**
+     * The adhan of Fajr has two more phrases, so only the recording that the person added for it
+     * can announce it. Sunrise is not a prayer, so it never has an adhan.
+     */
     static Uri sound(App app, Call call) {
-        String voice = app.settings().callVoice();
-        if (voice != null && call != Call.SUNRISE) {
-            AdhanVoices voices = app.voices();
-            return recording(app, call == Call.FAJR ? voices.fajr() : voices.voice(voice));
+        Settings settings = app.settings();
+        String voice = settings.callVoice();
+        boolean fajr = call == Call.FAJR;
+        if (fajr || (Settings.OWN.equals(voice) && call != Call.SUNRISE)) {
+            OwnAdhan own = settings.ownAdhan(fajr);
+            if (own != null && SoundFiles.exists(app, own)) {
+                return Uri.parse(own.address());
+            }
         }
-        String chosen = app.settings().callSound();
-        return chosen.isEmpty() ? Settings.System.DEFAULT_NOTIFICATION_URI : Uri.parse(chosen);
+        if (voice != null && !fajr && call != Call.SUNRISE) {
+            return recording(app, app.voices().voice(voice));
+        }
+        String chosen = settings.callSound();
+        return chosen.isEmpty() ? DEFAULT_NOTIFICATION_URI : Uri.parse(chosen);
+    }
+
+    /** The voice of every prayer but Fajr, when the person did not choose a sound of the phone. */
+    static String voiceName(App app, Words words) {
+        String voice = app.settings().callVoice();
+        OwnAdhan own = app.settings().ownAdhan(false);
+        return own != null && Settings.OWN.equals(voice)
+                ? own.name()
+                : words.voice(app.voices().voice(voice));
     }
 
     /** By its name, because its number changes from one version of the app to the next. */

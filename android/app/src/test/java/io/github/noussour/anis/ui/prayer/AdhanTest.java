@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -12,30 +13,45 @@ import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import android.os.Looper;
+import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.view.View;
+import android.widget.ListView;
+import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.data.SoundFiles;
 import io.github.noussour.anis.domain.AdhanVoice;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
+import io.github.noussour.anis.domain.OwnAdhan;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.home.HomeActivity;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.shadows.ShadowAlarmManager;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowMediaMetadataRetriever;
+import org.robolectric.shadows.util.DataSource;
 
 /** FR-062, and FR-056 for the silence during tarawih mode. */
 @RunWith(AndroidJUnit4.class)
@@ -132,16 +148,93 @@ public class AdhanTest {
                 .getLastPathSegment();
     }
 
-    /** AC-067-1 and AC-067-2: a prayer has the chosen voice, Fajr its own, and sunrise none. */
+    /** AC-067-1 and AC-067-2: no voice of the app has the words of Fajr, and sunrise has none. */
     @Test
     public void everyPrayerHasTheAdhanMadeForIt() {
-        assertEquals("adhan_andrewler", heard(Call.MAGHRIB));
-        assertEquals("adhan_azemi", heard(Call.FAJR));
+        assertEquals("adhan_minshawi", heard(Call.MAGHRIB));
+        assertEquals("notification_sound", heard(Call.FAJR));
         assertEquals("notification_sound", heard(Call.SUNRISE));
-        assertEquals(3, notifications.getNotificationChannels().size());
-        app.settings().setCallVoice("asim");
-        assertEquals("adhan_asim", heard(Call.ASR));
-        assertEquals("adhan_azemi", heard(Call.FAJR));
+        assertEquals(2, notifications.getNotificationChannels().size());
+        app.settings().setCallVoice("ismail");
+        assertEquals("adhan_ismail", heard(Call.ASR));
+        assertEquals("notification_sound", heard(Call.FAJR));
+    }
+
+    private FakeMedia media() {
+        return Robolectric.setupContentProvider(FakeMedia.class, MediaStore.AUTHORITY);
+    }
+
+    /** A file that the person could choose. */
+    private Uri file(FakeMedia media, String name, String content) throws IOException {
+        ContentValues values = new ContentValues();
+        values.put(OpenableColumns.DISPLAY_NAME, name);
+        Uri file = media.insert(Uri.parse("content://media/downloads"), values);
+        Files.write(media.file(file).toPath(), content.getBytes(StandardCharsets.UTF_8));
+        return file;
+    }
+
+    private Uri sound(FakeMedia media, String name) throws IOException {
+        Uri file = file(media, name, name);
+        ShadowMediaMetadataRetriever.addMetadata(
+                DataSource.toDataSource(app, file),
+                MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO,
+                "yes");
+        return file;
+    }
+
+    /** AC-067-7: one for the prayers and one for Fajr, copied where the system can play them. */
+    @Test
+    public void playsTheAdhansThatThePersonAdded() throws Exception {
+        FakeMedia media = media();
+        OwnAdhan own = SoundFiles.add(app, sound(media, "Makkah 1.2.mp3"));
+        OwnAdhan fajr = SoundFiles.add(app, sound(media, "Dawn.mp3"));
+        assertEquals("Makkah 1.2", own.name());
+        assertEquals(
+                "Makkah 1.2.mp3",
+                new String(Files.readAllBytes(media.file(Uri.parse(own.address())).toPath())));
+        app.settings().setOwnAdhan(false, own);
+        app.settings().setOwnAdhan(true, fajr);
+        assertEquals("adhan_minshawi", heard(Call.ASR)); // Added is not yet chosen.
+        app.settings().setCallVoice(Settings.OWN);
+        assertEquals(own.address(), Adhan.sound(app, Call.ASR).toString());
+        assertEquals(fajr.address(), Adhan.sound(app, Call.FAJR).toString());
+        assertEquals("notification_sound", heard(Call.SUNRISE));
+        // Deleted with another app: the prayers are still announced.
+        SoundFiles.remove(app, own);
+        SoundFiles.remove(app, fajr);
+        assertEquals("adhan_minshawi", heard(Call.ASR));
+        assertEquals("notification_sound", heard(Call.FAJR));
+    }
+
+    /** AC-067-7: a refused file leaves nothing behind. */
+    @Test
+    public void refusesAFileWithoutSound() throws Exception {
+        FakeMedia media = media();
+        Uri text = file(media, "notes.mp3", "no sound");
+        assertThrows(IOException.class, () -> SoundFiles.add(app, text));
+        assertEquals(1, media.sounds.size());
+    }
+
+    /** AC-067-7: what was added is in the list, chosen, and the one of Fajr can be taken out. */
+    @Test
+    public void showsTheAdhansThatThePersonAdded() throws Exception {
+        FakeMedia media = media();
+        app.settings().setOwnAdhan(false, SoundFiles.add(app, sound(media, "Makkah.mp3")));
+        app.settings().setOwnAdhan(true, SoundFiles.add(app, sound(media, "Dawn.mp3")));
+        app.settings().setCallVoice(Settings.OWN);
+        try (ActivityScenario<AdhanSoundActivity> screen =
+                ActivityScenario.launch(AdhanSoundActivity.class)) {
+            screen.onActivity(activity -> {
+                ListView voices = activity.findViewById(R.id.voices);
+                int chosen = voices.getCheckedItemPosition();
+                TextView row = (TextView) voices.getAdapter().getView(chosen, null, voices);
+                assertEquals("Makkah", row.getText().toString());
+                activity.findViewById(R.id.remove_fajr).performClick();
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.add_fajr).getVisibility());
+            });
+        }
+        assertNull(app.settings().ownAdhan(true));
+        assertNotNull(app.settings().ownAdhan(false));
     }
 
     /** AC-067-1: every voice of the list is really in the app. */
@@ -161,8 +254,8 @@ public class AdhanTest {
         app.settings().setCallSound("");
         assertNull(app.settings().callVoice());
         assertEquals("notification_sound", heard(Call.FAJR));
-        app.settings().setCallVoice("aaqib");
-        assertEquals("adhan_aaqib", heard(Call.ISHA));
+        app.settings().setCallVoice("ismail");
+        assertEquals("adhan_ismail", heard(Call.ISHA));
     }
 
     /** AC-067-5: an adhan lasts minutes, and tarawih mode must be silent from its start. */

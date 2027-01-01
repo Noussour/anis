@@ -43,6 +43,9 @@ final class Preferences {
     var announced: Set<Call> { didSet { defaults.set(announced.map(\.rawValue).sorted(), forKey: "announced") } }
     /// The recording of the adhan, or empty for the usual sound of the phone.
     var voice: String { didSet { defaults.set(voice, forKey: "voice") } }
+    /// The recordings that the person added, for Fajr and for the other prayers.
+    var ownAdhan: AdhanVoice? { didSet { save(ownAdhan, forKey: "ownAdhan") } }
+    var ownFajr: AdhanVoice? { didSet { save(ownFajr, forKey: "ownFajr") } }
     /// Minutes before each prayer that has a reminder.
     var leads: [Call: Int] {
         didSet {
@@ -57,7 +60,7 @@ final class Preferences {
         defaults.register(defaults: [
             "readingSize": Double(Size.mushafReading), "tarawihSize": Double(Size.mushafTarawih), "speed": 4,
             "city": City.defaultCode, "reminderLead": 15, "startVerse": 1,
-            "voice": AdhanVoice.choices.first?.id ?? "",
+            "voice": AdhanVoice.all.first?.id ?? "",
         ])
         welcomeSeen = defaults.bool(forKey: "welcomeSeen")
         theme = defaults.string(forKey: "theme").flatMap(Theme.init) ?? .dark
@@ -70,6 +73,8 @@ final class Preferences {
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
         announced = Set((defaults.stringArray(forKey: "announced") ?? []).compactMap(Call.init))
         voice = defaults.string(forKey: "voice") ?? ""
+        ownAdhan = Self.voice(defaults, forKey: "ownAdhan")
+        ownFajr = Self.voice(defaults, forKey: "ownFajr")
         if let saved = defaults.dictionary(forKey: "leads") as? [String: Int] {
             leads = Dictionary(
                 uniqueKeysWithValues: saved.compactMap { key, lead in Call(rawValue: key).map { ($0, lead) } })
@@ -77,6 +82,20 @@ final class Preferences {
             // An older version had one reminder, before Isha (AC-061-3).
             leads = defaults.bool(forKey: "reminder") ? [.isha: defaults.integer(forKey: "reminderLead")] : [:]
         }
+    }
+
+    /// The recording that announces `call`, or nil for the usual sound of the phone.
+    func adhan(for call: Call) -> AdhanVoice? { AdhanVoice.of(call, choice: voice, own: ownAdhan, fajr: ownFajr) }
+
+    private func save(_ voice: AdhanVoice?, forKey key: String) {
+        defaults.set(voice.map { ["name": $0.english, "file": $0.file] }, forKey: key)
+    }
+
+    private static func voice(_ defaults: UserDefaults, forKey key: String) -> AdhanVoice? {
+        guard let saved = defaults.dictionary(forKey: key) as? [String: String], let name = saved["name"],
+            let file = saved["file"]
+        else { return nil }
+        return AdhanVoice(name: name, file: file)
     }
 }
 

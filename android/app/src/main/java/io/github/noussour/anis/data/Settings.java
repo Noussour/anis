@@ -2,11 +2,16 @@ package io.github.noussour.anis.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import androidx.annotation.Nullable;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
+import io.github.noussour.anis.domain.OwnAdhan;
 
 /** Choices of this phone, kept in SharedPreferences. They exist without an account. */
 public final class Settings {
+    /** Among the voices of the adhan, the recording that the person added. */
+    public static final String OWN = "own";
+
     /** Stands for nobody where an account is expected. */
     public static final long GUEST = 0;
 
@@ -172,8 +177,8 @@ public final class Settings {
     }
 
     /**
-     * The recording of the adhan that announces the prayers, or null when the person chose a sound
-     * of the phone. Empty until they choose, for the first one.
+     * The recording of the adhan that announces the prayers, {@link #OWN} for the one that the
+     * person added, or null for a sound of the phone. Empty until they choose, for the first one.
      */
     public String callVoice() {
         return store.getString("callVoice", store.contains("callSound") ? null : "");
@@ -181,6 +186,26 @@ public final class Settings {
 
     public void setCallVoice(String id) {
         store.edit().putString("callVoice", id).remove("callSound").apply();
+    }
+
+    /** The recording that the person added, for Fajr or for the other prayers. Null without one. */
+    @Nullable
+    public OwnAdhan ownAdhan(boolean fajr) {
+        String address = store.getString(ownKey(fajr) + "Address", null);
+        return address == null
+                ? null
+                : new OwnAdhan(store.getString(ownKey(fajr) + "Name", ""), address);
+    }
+
+    public void setOwnAdhan(boolean fajr, @Nullable OwnAdhan own) {
+        store.edit()
+                .putString(ownKey(fajr) + "Name", own == null ? null : own.name())
+                .putString(ownKey(fajr) + "Address", own == null ? null : own.address())
+                .apply();
+    }
+
+    private static String ownKey(boolean fajr) {
+        return fajr ? "ownFajr" : "ownAdhan";
     }
 
     /** Address of a sound of the phone, empty for its usual notification sound. */

@@ -443,6 +443,40 @@
         }
       }
     },
+    "adhan.addFajr": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف أذان الفجر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the adhan of Fajr"
+          }
+        }
+      }
+    },
+    "adhan.addOwn": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف أذانًا من هاتفي"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an adhan from my phone"
+          }
+        }
+      }
+    },
     "adhan.all": {
       "extractionState": "manual",
       "localizations": {
@@ -466,13 +500,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تسجيلات برخص مفتوحة، قُصّت وضُبط مستوى صوتها:"
+            "value": "مصدر التسجيلات، وقد قُصّت وضُبط مستوى صوتها:"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recordings under open licences, cut and set to the same loudness:"
+            "value": "Where the recordings come from. They were cut and set to the same loudness:"
           }
         }
       }
@@ -579,6 +613,40 @@
         }
       }
     },
+    "adhan.refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد في هذا الملف صوت يستطيع الهاتف تشغيله. اختر ملفًا صوتيًا."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file has no sound that the phone can play. Choose an audio file."
+          }
+        }
+      }
+    },
+    "adhan.removeFajr": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة أذان الفجر"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the adhan of Fajr"
+          }
+        }
+      }
+    },
     "adhan.short": {
       "extractionState": "manual",
       "localizations": {
@@ -626,6 +694,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adhan sound"
+          }
+        }
+      }
+    },
+    "adhan.whyFajr": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للفجر أذان خاصّ به. إلى أن تضيفه، يُسمع صوت من الهاتف. ملفاتك تبقى على هذا الهاتف."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajr has its own adhan. Until you add one, you hear a sound of the phone. Your files stay on this phone."
           }
         }
       }

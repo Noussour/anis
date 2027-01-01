@@ -159,9 +159,8 @@ public class AdhanActivity extends NotifyingScreen {
     }
 
     private void showSound() {
-        String voice = app.settings().callVoice();
-        if (voice != null) {
-            views.sound.caption.setText(new Words(this).voice(app.voices().voice(voice)));
+        if (app.settings().callVoice() != null) {
+            views.sound.caption.setText(Adhan.voiceName(app, new Words(this)));
             views.sound.caption.setVisibility(View.VISIBLE);
             return;
         }

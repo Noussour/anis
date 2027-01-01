@@ -108,11 +108,14 @@ The adhan of Anis (FR-062) says "around" with its hour, because of the same doub
 
 ## Recordings of the adhan
 
-Anis brings four recordings (FR-067), listed with their source and licence in [`shared/adhan/manifest.json`](../shared/adhan/manifest.json). `make adhan` downloads, checks and prepares them, and they are never in git.
+Anis brings two recordings (FR-067), listed with their source in [`shared/adhan/manifest.json`](../shared/adhan/manifest.json). `make adhan` downloads, checks and prepares them, and they are never in git.
 
-- **Only an open licence, read at the source.** The adhans of Makkah and Madinah and those of known muezzins are not free, even when a site offers them for download. A copy that somebody else marked "public domain" is not enough.
-- **Only the whole adhan.** Each one was cut before the first phrase and after the last one. What was whispered after it is out. The count was made from the pauses, 12 phrases and 14 for Fajr, by a program and not by ear.
-- **The adhan of Fajr is only for Fajr.** It has two more phrases.
+- **Only what may be shared.** The recordings of al-Minshawi, who died in 1969, and of Mustafa Ismail in Syria in 1957 are old. Algeria protects a performance for 50 years after its recording, and a record for 50 years after it is published ([ordinance 03-05, articles 122 and 123](https://www.wipo.int/wipolex/fr/text/490177)). Egypt protects a record for 50 years ([law 82 of 2002, article 167](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Egypt)).
+- **What is still to check.** The names and the year 1957 are those that the site gives. The date of the first publication is not known. Some countries, the United States among them, protect old recordings longer: check before a publication outside Algeria.
+- **Being online is not a permission.** The adhans of Makkah and Madinah and those of living muezzins belong to them, even when a site offers them for download or an unknown person marked them "public domain". Anis does not bring them without a written permission. One recording was taken out because the account that published it as its own work [is blocked](https://commons.wikimedia.org/wiki/User:Andrewler).
+- **The person can add their own.** They choose a file that they have, one for the prayers and one for Fajr. Anis copies it on the phone and never sends it. Nobody can check its words but them.
+- **Only the whole adhan.** Each one was cut before the first phrase and after the last one. The count was made from the pauses, 12 phrases, by a program and not by ear.
+- **No recording of Anis is an adhan of Fajr,** which has two more phrases. Until the person adds one, Fajr has a sound of the phone.
 - **The iPhone hears the opening only,** because the system refuses more than 30 seconds. Whether a part of an adhan may be used this way is a question for the scholar.
 
 **Nobody has approved them yet.** A person who knows the adhan must listen to each one from start to end, for its words and its pronunciation, before any public build.
@@ -130,7 +133,7 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 | Everyday prayer: "from any place" or two surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
-| The four recordings of the adhan, and the opening alone on iPhone | Scholar, or a muezzin they trust | To do |
+| The two recordings of the adhan, and the opening alone on iPhone | Scholar, or a muezzin they trust | To do |
 
 Draft of the notice, **not approved**:
 

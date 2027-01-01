@@ -269,7 +269,12 @@
     <string name="adhan_sound_title">Son de l’adhan</string>
     <string name="adhan_voice_phone">Un son du téléphone</string>
     <string name="adhan_voice_fajr">Le Fajr a son propre adhan\u00A0: %1$s</string>
-    <string name="adhan_voice_credits">Enregistrements sous licence libre, coupés et mis au même volume\u00A0:</string>
+    <string name="adhan_voice_credits">Origine des enregistrements, coupés et mis au même volume\u00A0:</string>
+    <string name="adhan_own_add">Ajouter un adhan de mon téléphone</string>
+    <string name="adhan_own_refused">Ce fichier n’a pas de son que le téléphone peut lire. Choisissez un fichier audio.</string>
+    <string name="adhan_fajr_add">Ajouter l’adhan du Fajr</string>
+    <string name="adhan_fajr_why">Le Fajr a son propre adhan. Tant que vous n’en ajoutez pas, vous entendez un son du téléphone. Vos fichiers restent sur ce téléphone.</string>
+    <string name="adhan_fajr_remove">Retirer l’adhan du Fajr</string>
     <string name="adhan_change">Changer</string>
     <string name="adhan_channel">Adhan</string>
     <string name="adhan_channel_vibrate">Adhan, vibration seule</string>
