@@ -22,7 +22,7 @@ struct PrayersView: View {
         } second: {
             VStack(spacing: 0) {
                 PrayerRows { choice = Choice(calls: [$0]) }
-                if !clock.method.isVerified { unverified }
+                if !PrayerSpec.isVerified { unverified }
                 Button {
                     choice = Choice(calls: Call.prayers)
                 } label: {
@@ -409,13 +409,18 @@ extension PrayerClock {
     /// The hour of the city, whatever the phone says.
     var timeFormat: Date.FormatStyle {
         var format = Date.FormatStyle(date: .omitted, time: .shortened)
-        format.timeZone = TimeZone(secondsFromGMT: method.secondsFromUTC) ?? .gmt
+        format.timeZone = city.timeZone
         return format
     }
 }
 
 extension City {
     func name(in locale: Locale) -> String { locale.language.languageCode == .arabic ? arabic : english }
+    /// The system calls Palestine "Palestinian Territories".
+    nonisolated func countryName(in locale: Locale) -> String {
+        if country == "PS" { return String(localized: "country.palestine") }
+        return locale.localizedString(forRegionCode: country) ?? country
+    }
 }
 
 /// A row that shows the city and opens the list.
@@ -444,6 +449,9 @@ private struct CityList: View {
     let choose: (String) -> Void
 
     @State private var text = ""
+    /// Nil for a moment, while the names are prepared.
+    @State private var search: CitySearch?
+    @State private var cities: [City] = []
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
 
@@ -455,7 +463,7 @@ private struct CityList: View {
                     dismiss()
                 } label: {
                     HStack {
-                        Text(verbatim: city.name(in: locale)).anisText(.body)
+                        Text(verbatim: name(of: city)).anisText(.body)
                         Spacer(minLength: 0)
                         if city.code == selected { Image(.iconCheck) }
                     }
@@ -463,10 +471,23 @@ private struct CityList: View {
                     .contentShape(.rect)
                 }
                 .accessibilityAddTraits(city.code == selected ? .isSelected : [])
+                .accessibilityIdentifier("city.\(city.code)")
                 .rowStyle()
             }
             .anisBackground()
+            .overlay {
+                if search != nil, cities.isEmpty { Text("prayers.noCity").anisText(.body) }
+            }
             .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always))
+            .task {
+                let (home, locale) = (home, locale)
+                let ready = await Task.detached {
+                    CitySearch(PrayerSpec.cities, home: home) { $0.countryName(in: locale) }
+                }.value
+                cities = ready.search(text)
+                search = ready
+            }
+            .onChange(of: text) { cities = search?.search(text) ?? [] }
             .navigationTitle("prayers.city")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -481,11 +502,12 @@ private struct CityList: View {
         }
     }
 
-    private var cities: [City] {
-        text.isEmpty
-            ? PrayerSpec.cities
-            : PrayerSpec.cities.filter {
-                $0.arabic.localizedStandardContains(text) || $0.english.localizedStandardContains(text)
-            }
+    private var home: String { PrayerSpec.city(selected).country }
+
+    /// With its country, except in the country of the person.
+    private func name(of city: City) -> String {
+        let name = city.name(in: locale)
+        if city.country == home { return name }
+        return String(localized: "city.in \(name) \(city.countryName(in: locale))")
     }
 }

@@ -145,7 +145,7 @@ public final class DayArc extends View {
             if (prayer == next) {
                 continue;
             }
-            int minute = minutes(times.of(prayer));
+            int minute = times.minutes(prayer);
             // Sunrise is the end of Fajr, not a prayer.
             float radius = prayer == Prayer.SUNRISE ? 2.5f : 4.5f;
             boolean isOver = minute <= shown;
@@ -171,7 +171,7 @@ public final class DayArc extends View {
 
         // In front, or the sun would hide it in the last minutes.
         if (next != null) {
-            int minute = minutes(times.of(next));
+            int minute = times.minutes(next);
             fill.setColor(getContext().getColor(R.color.anis_sky_accent));
             canvas.drawCircle(x(minute), y(minute), 7 * dp, fill);
         }
@@ -205,7 +205,7 @@ public final class DayArc extends View {
     }
 
     private boolean isSunUp(int minute) {
-        return minute >= minutes(times.sunrise()) && minute <= minutes(times.maghrib());
+        return minute >= times.sunrise() && minute <= times.maghrib();
     }
 
     private static int minutes(LocalTime time) {
@@ -213,11 +213,11 @@ public final class DayArc extends View {
     }
 
     private int first() {
-        return minutes(times.fajr()) - MARGIN;
+        return times.fajr() - MARGIN;
     }
 
     private int last() {
-        return minutes(times.isha()) + MARGIN;
+        return times.isha() + MARGIN;
     }
 
     private float horizon() {
@@ -232,8 +232,8 @@ public final class DayArc extends View {
     }
 
     private float y(int minute) {
-        double rise = minutes(times.sunrise());
-        double set = minutes(times.maghrib());
+        double rise = times.sunrise();
+        double set = times.maghrib();
         double height = Math.cos((minute - (rise + set) / 2) / (set - rise) * Math.PI);
         return (float) (horizon() - height * (horizon() - 24 * dp));
     }

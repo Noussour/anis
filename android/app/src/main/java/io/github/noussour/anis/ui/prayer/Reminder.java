@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.data.Settings;
+import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Words;
@@ -45,7 +46,8 @@ public final class Reminder {
 
     public static PrayerClock clock(App app) {
         Settings settings = app.settings();
-        return new PrayerClock(app.prayers().city(settings.city()), app.prayers().method());
+        City city = app.prayers().city(settings.city());
+        return new PrayerClock(city, app.prayers().method(city));
     }
 
     /** Before Android 13 the person allows notifications by installing the app. */

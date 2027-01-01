@@ -7,9 +7,7 @@ import android.widget.Spinner;
 import com.google.android.material.slider.Slider;
 import com.google.android.material.textfield.TextInputLayout;
 import io.github.noussour.anis.R;
-import io.github.noussour.anis.domain.City;
 import io.github.noussour.anis.domain.Problem;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntConsumer;
@@ -72,18 +70,5 @@ public final class Fields {
         slider.setStepSize(1);
         slider.setValue(value);
         slider.addOnChangeListener((view, chosen, byPerson) -> onChange.accept((int) chosen));
-    }
-
-    public static void fillCities(Spinner spinner, List<City> cities, String selected) {
-        Words words = new Words(spinner.getContext());
-        List<String> names = new ArrayList<>();
-        int position = 0;
-        for (City city : cities) {
-            if (city.code().equals(selected)) {
-                position = names.size();
-            }
-            names.add(city.code() + "  " + words.city(city));
-        }
-        fill(spinner, names, position);
     }
 }

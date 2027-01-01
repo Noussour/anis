@@ -39,8 +39,7 @@ public class PrayersActivity extends NotifyingScreen {
         showSection(views.getRoot(), R.id.section_prayers);
         darkenStatusBar();
         minutes = new EveryMinute(this, this::showTimes);
-        views.unverified.setVisibility(
-                app.prayers().method().verified() ? View.GONE : View.VISIBLE);
+        views.unverified.setVisibility(app.prayers().isVerified() ? View.GONE : View.VISIBLE);
         views.unverified.setOnClickListener(
                 view -> Ask.tell(this, R.string.prayers_unverified, R.string.prayers_about));
         views.city.setOnClickListener(view -> startActivity(new Intent(this, CityActivity.class)));

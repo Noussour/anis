@@ -25,6 +25,15 @@ public struct Day: Hashable, Comparable, Sendable {
     /// Midnight UTC of this date. Format it with the UTC time zone.
     public var startInUTC: Date { Date(timeIntervalSince1970: Double(number) * 86_400) }
 
+    /// In the Umm al-Qura calendar.
+    var hijriMonth: Int {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = .gmt
+        return calendar.component(.month, from: startInUTC)
+    }
+
+    var isInRamadan: Bool { hijriMonth == 9 }
+
     public static func < (one: Day, two: Day) -> Bool { one.number < two.number }
     public static func + (day: Day, days: Int) -> Day { Day(number: day.number + days) }
     public static func - (one: Day, two: Day) -> Int { one.number - two.number }

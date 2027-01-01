@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.function.ToIntFunction;
 import org.junit.Test;
@@ -18,8 +19,17 @@ public class PrayerClockTest {
 
     private final PrayerClock clock =
             new PrayerClock(
-                    new City("16", "", "Algiers", "Alger", 36.7538, 3.0588, 2.2),
-                    new PrayerTimes.Method(1, 18, 17, 1, 3, false));
+                    new City(
+                            "16",
+                            "",
+                            "Algiers",
+                            "Alger",
+                            "DZ",
+                            ZoneId.of("Africa/Algiers"),
+                            36.7538,
+                            3.0588,
+                            2.2),
+                    new PrayerTimes.Method(18, 0, 3, 17, 0, 0, 1));
 
     private static Instant at(LocalDate day, int hour, int minute) {
         return day.atTime(hour, minute).toInstant(ZoneOffset.ofHours(1));
@@ -28,20 +38,21 @@ public class PrayerClockTest {
     @Test
     public void theNextPrayerSkipsSunriseAndCrossesMidnight() {
         PrayerTimes today = clock.times(DAY);
-        assertTrue(today.fajr().isBefore(LocalTime.of(7, 0)));
+        assertTrue(today.of(Prayer.FAJR).isBefore(LocalTime.of(7, 0)));
         assertEquals(Prayer.DHUHR, clock.next(at(DAY, 7, 0)).prayer());
 
         PrayerClock.Start atNight = clock.next(at(DAY, 23, 0));
         assertEquals(Prayer.FAJR, atNight.prayer());
-        assertEquals(clock.times(DAY.plusDays(1)).fajr(), atNight.time());
+        assertEquals(clock.times(DAY.plusDays(1)).of(Prayer.FAJR), atNight.time());
         assertEquals(DAY.plusDays(1), atNight.day());
     }
 
     /** AC-063-2: since the last prayer, then ahead of the next one from the middle. */
     @Test
     public void theTimerTurnsInTheMiddleOfTwoPrayers() {
-        Instant asr = DAY.atTime(clock.times(DAY).asr()).toInstant(ZoneOffset.ofHours(1));
-        Instant maghrib = DAY.atTime(clock.times(DAY).maghrib()).toInstant(ZoneOffset.ofHours(1));
+        Instant asr = DAY.atTime(clock.times(DAY).of(Prayer.ASR)).toInstant(ZoneOffset.ofHours(1));
+        Instant maghrib =
+                DAY.atTime(clock.times(DAY).of(Prayer.MAGHRIB)).toInstant(ZoneOffset.ofHours(1));
         PrayerClock.Countdown before = clock.countdown(maghrib.minusSeconds(1));
         assertTrue(before.isAhead());
         assertEquals(Duration.ofSeconds(1), before.left());
@@ -74,11 +85,11 @@ public class PrayerClockTest {
         PrayerTimes today = clock.times(DAY);
         PrayerClock.Start morning = clock.last(at(DAY, 9, 0));
         assertEquals(Prayer.FAJR, morning.prayer());
-        assertEquals(today.fajr(), morning.time());
+        assertEquals(today.of(Prayer.FAJR), morning.time());
         PrayerClock.Start atNight = clock.last(at(DAY, 0, 5));
         assertEquals(Prayer.ISHA, atNight.prayer());
         assertEquals(DAY.minusDays(1), atNight.day());
-        Instant maghrib = DAY.atTime(today.maghrib()).toInstant(ZoneOffset.ofHours(1));
+        Instant maghrib = DAY.atTime(today.of(Prayer.MAGHRIB)).toInstant(ZoneOffset.ofHours(1));
         assertEquals(Prayer.MAGHRIB, clock.last(maghrib).prayer());
         assertEquals(Prayer.ASR, clock.last(maghrib.minusSeconds(1)).prayer());
     }
@@ -100,7 +111,8 @@ public class PrayerClockTest {
     /** AC-063-2. */
     @Test
     public void theNotificationChangesWithThePrayerAndTheDay() {
-        Instant isha = DAY.atTime(clock.times(DAY).isha()).toInstant(ZoneOffset.ofHours(1));
+        Instant isha =
+                DAY.atTime(clock.times(DAY).of(Prayer.ISHA)).toInstant(ZoneOffset.ofHours(1));
         assertEquals(isha, clock.nextChange(isha.minusSeconds(60)));
         Instant midnight = DAY.plusDays(1).atStartOfDay().toInstant(ZoneOffset.ofHours(1));
         assertEquals(midnight, clock.nextChange(isha)); // Before the middle of the night.
@@ -113,8 +125,8 @@ public class PrayerClockTest {
     @Test
     public void knowsWhichPrayerItIs() {
         PrayerTimes times = clock.times(DAY);
-        Instant sunrise = DAY.atTime(times.sunrise()).toInstant(ZoneOffset.ofHours(1));
-        Instant dhuhr = DAY.atTime(times.dhuhr()).toInstant(ZoneOffset.ofHours(1));
+        Instant sunrise = DAY.atTime(times.of(Prayer.SUNRISE)).toInstant(ZoneOffset.ofHours(1));
+        Instant dhuhr = DAY.atTime(times.of(Prayer.DHUHR)).toInstant(ZoneOffset.ofHours(1));
         assertEquals(Prayer.ISHA, clock.current(at(DAY, 0, 30)));
         assertEquals(Prayer.FAJR, clock.current(sunrise.minusSeconds(1)));
         assertNull(clock.current(sunrise));
@@ -128,15 +140,15 @@ public class PrayerClockTest {
     public void theSkyFollowsThePrayer() {
         PrayerTimes times = clock.times(DAY);
         assertEquals(SkyHour.NIGHT, skyAt(LocalTime.of(0, 30)));
-        assertEquals(SkyHour.NIGHT, skyAt(times.fajr().minusSeconds(1)));
-        assertEquals(SkyHour.DAWN, skyAt(times.fajr()));
-        assertEquals(SkyHour.DAWN, skyAt(times.sunrise().minusSeconds(1)));
-        assertEquals(SkyHour.DAY, skyAt(times.sunrise()));
-        assertEquals(SkyHour.DAY, skyAt(times.dhuhr()));
-        assertEquals(SkyHour.DAY, skyAt(times.maghrib().minusSeconds(1)));
-        assertEquals(SkyHour.DUSK, skyAt(times.maghrib()));
-        assertEquals(SkyHour.DUSK, skyAt(times.isha().minusSeconds(1)));
-        assertEquals(SkyHour.NIGHT, skyAt(times.isha()));
+        assertEquals(SkyHour.NIGHT, skyAt(times.of(Prayer.FAJR).minusSeconds(1)));
+        assertEquals(SkyHour.DAWN, skyAt(times.of(Prayer.FAJR)));
+        assertEquals(SkyHour.DAWN, skyAt(times.of(Prayer.SUNRISE).minusSeconds(1)));
+        assertEquals(SkyHour.DAY, skyAt(times.of(Prayer.SUNRISE)));
+        assertEquals(SkyHour.DAY, skyAt(times.of(Prayer.DHUHR)));
+        assertEquals(SkyHour.DAY, skyAt(times.of(Prayer.MAGHRIB).minusSeconds(1)));
+        assertEquals(SkyHour.DUSK, skyAt(times.of(Prayer.MAGHRIB)));
+        assertEquals(SkyHour.DUSK, skyAt(times.of(Prayer.ISHA).minusSeconds(1)));
+        assertEquals(SkyHour.NIGHT, skyAt(times.of(Prayer.ISHA)));
     }
 
     private SkyHour skyAt(LocalTime time) {
@@ -147,8 +159,10 @@ public class PrayerClockTest {
     @Test
     public void theRemindersFollowTheirPrayers() {
         ToIntFunction<Call> lead = call -> call == Call.ISHA ? 15 : call == Call.MAGHRIB ? 30 : 0;
-        Instant maghrib = DAY.atTime(clock.times(DAY).maghrib()).toInstant(ZoneOffset.ofHours(1));
-        Instant isha = DAY.atTime(clock.times(DAY).isha()).toInstant(ZoneOffset.ofHours(1));
+        Instant maghrib =
+                DAY.atTime(clock.times(DAY).of(Prayer.MAGHRIB)).toInstant(ZoneOffset.ofHours(1));
+        Instant isha =
+                DAY.atTime(clock.times(DAY).of(Prayer.ISHA)).toInstant(ZoneOffset.ofHours(1));
         Instant first = clock.nextReminder(at(DAY, 12, 0), lead);
         assertEquals(maghrib.minus(Duration.ofMinutes(30)), first);
         assertEquals(Prayer.MAGHRIB, clock.toRemind(first, lead).prayer());

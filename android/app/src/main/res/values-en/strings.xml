@@ -289,7 +289,9 @@
     <string name="city_search">Search for a city</string>
     <string name="city_none">No city has this name</string>
     <string name="city_locate">Use my location</string>
-    <string name="city_locate_why">Finds the nearest wilaya. Your location is never stored or sent</string>
+    <string name="city_locate_why">Finds the nearest city. Your location is never stored or sent</string>
+    <string name="city_in">%1$s, %2$s</string>
+    <string name="country_palestine">Palestine</string>
     <string name="city_locating">Looking for the nearest city…</string>
     <string name="city_follows">The city follows your location. Choose one from the list to stop this</string>
     <string name="city_found">Nearest city: %1$s</string>
@@ -406,6 +408,7 @@
     <string name="search_nothing">No results</string>
     <string name="about_offline">Works without internet and sends nothing.</string>
     <string name="about_text">Quran text in the riwaya of Warsh from Nafi’, from the King Fahd Complex.</string>
+    <string name="about_cities">Cities from GeoNames, under the licence CC BY 4.0.</string>
 
     <!-- A prayer with chosen verses -->
     <string name="verses_pray">Pray now</string>

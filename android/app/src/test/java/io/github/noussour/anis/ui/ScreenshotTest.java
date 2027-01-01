@@ -484,6 +484,10 @@ public class ScreenshotTest extends ScreenDrawing {
                 "city_none",
                 new Intent(app, CityActivity.class),
                 screen -> screen.<TextView>findViewById(R.id.search).setText("zzz"));
+        draw(
+                "city_world",
+                new Intent(app, CityActivity.class),
+                screen -> screen.<TextView>findViewById(R.id.search).setText("مك"));
     }
 
     /** FR-063, as Android puts it among the notifications. */

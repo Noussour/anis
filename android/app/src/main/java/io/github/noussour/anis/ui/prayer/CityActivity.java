@@ -1,6 +1,7 @@
 package io.github.noussour.anis.ui.prayer;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.location.Location;
 import android.net.Uri;
@@ -13,7 +14,9 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContract;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
@@ -28,14 +31,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The city of the prayer times: the nearest one to the phone with one tap, or one from the list.
- * The list works without any permission (FR-065).
+ * The city of the prayer times, anywhere in the world: the nearest one to the phone with one tap,
+ * or one from the list. The list works without any permission (FR-065).
  */
 public class CityActivity extends Screen {
+    private static final String PICK = "pick";
+
     private ActivityCityBinding views;
     private ViewLocateBinding locate;
     private ActivityResultLauncher<String> permission;
     private CancellationSignal search;
+    private Cities cities;
     private List<City> shown = List.of();
 
     @Override
@@ -71,10 +77,40 @@ public class CityActivity extends Screen {
                         showCities();
                     }
                 });
-        showCities();
-        if (app.settings().cityFollows() && Locator.isAllowed(this)) {
+        load(
+                () -> {
+                    String home = app.prayers().city(current()).country();
+                    return new Cities(app.prayers().cities(), home, new Words(this)::country);
+                },
+                ready -> {
+                    cities = ready;
+                    showCities();
+                });
+        if (!isPicking() && app.settings().cityFollows() && Locator.isAllowed(this)) {
             say(R.string.city_follows);
         }
+    }
+
+    /** For a form: takes the city that is chosen, and gives the new one or null. */
+    public static final class Pick extends ActivityResultContract<String, String> {
+        @NonNull
+        @Override
+        public Intent createIntent(@NonNull Context context, String city) {
+            return new Intent(context, CityActivity.class).putExtra(PICK, city);
+        }
+
+        @Override
+        public String parseResult(int result, Intent data) {
+            return result == RESULT_OK && data != null ? data.getStringExtra(PICK) : null;
+        }
+    }
+
+    private boolean isPicking() {
+        return getIntent().hasExtra(PICK);
+    }
+
+    private String current() {
+        return isPicking() ? getIntent().getStringExtra(PICK) : app.settings().city();
     }
 
     @Override
@@ -87,15 +123,22 @@ public class CityActivity extends Screen {
     }
 
     private void showCities() {
+        if (cities == null) {
+            return; // Shown when the list is ready.
+        }
         Words words = new Words(this);
-        shown = Cities.search(app.prayers().cities(), Fields.text(views.search));
+        shown = cities.search(Fields.text(views.search));
+        String home = app.prayers().city(current()).country();
         List<String> names = new ArrayList<>();
         int current = -1;
         for (City city : shown) {
-            if (city.code().equals(app.settings().city())) {
+            if (city.code().equals(current())) {
                 current = names.size();
             }
-            names.add(words.city(city));
+            names.add(
+                    city.country().equals(home)
+                            ? words.city(city)
+                            : getString(R.string.city_in, words.city(city), words.country(city)));
         }
         views.cities.setAdapter(new ArrayAdapter<>(this, R.layout.item_city, names));
         if (current >= 0) {
@@ -105,8 +148,16 @@ public class CityActivity extends Screen {
     }
 
     private void choose(City city) {
-        app.settings().setCityFollows(false);
-        Alarms.useCity(app, city.code());
+        use(city, false);
+    }
+
+    private void use(City city, boolean follows) {
+        if (isPicking()) {
+            setResult(RESULT_OK, new Intent().putExtra(PICK, city.code()));
+        } else {
+            app.settings().setCityFollows(follows);
+            Alarms.useCity(app, city.code());
+        }
         finish();
     }
 
@@ -145,11 +196,9 @@ public class CityActivity extends Screen {
             say(place == null ? R.string.city_unknown : R.string.city_far);
             return;
         }
-        app.settings().setCityFollows(true);
-        Alarms.useCity(app, city.code());
         String found = getString(R.string.city_found, new Words(this).city(city));
         Toast.makeText(this, found, Toast.LENGTH_LONG).show();
-        finish();
+        use(city, true);
     }
 
     private void onSearchEnd() {

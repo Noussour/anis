@@ -218,6 +218,11 @@
 
             <TextView
                 style="@style/Widget.Anis.Text.About"
+                android:text="@string/about_cities"
+                app:drawableStartCompat="@drawable/ic_place" />
+
+            <TextView
+                style="@style/Widget.Anis.Text.About"
                 android:text="@string/settings_about_rulings"
                 app:drawableStartCompat="@drawable/ic_info" />
 

@@ -206,6 +206,29 @@ final class JourneyTests: XCTestCase {
         phone.wait(for: "the note to be above the bar") { note.frame.maxY <= bar.frame.minY }
     }
 
+    /// AC-065-5: a city of another country, found by its name, with the others of its country under it afterwards.
+    func testACityOfAnotherCountryIsChosen() {
+        let phone = Phone(.english)
+        phone.start()
+        phone.tap("tab.prayers")
+        phone.tap("prayers.city")
+        phone.wait(for: "the capital to be chosen") { phone["city.16"].exists || phone["city.01"].exists }
+        let field = phone.app.searchFields.firstMatch
+        field.tap()
+        field.typeText("paris")
+        phone.tap("city.2988507")
+        phone.doNotSee("city.2988507")
+        phone.closeAndOpenAgain()
+        phone.tap("tab.prayers")
+        phone.tap("prayers.city")
+        phone.wait(for: "it to be kept, before every other city") { phone["city.2988507"].isSelected }
+        // AC-065-6
+        field.tap()
+        field.typeText("jerusalem")
+        phone.see("city.281184")
+        XCTAssertEqual(phone["city.281184"].label, "Jerusalem, Palestine")
+    }
+
     /// AC-066-1, AC-062-7: the system asks when a sound is turned on, and the list shows it at once.
     func testAPrayerIsAnnouncedOnceItIsChosen() {
         let phone = Phone(.english)

@@ -95,9 +95,22 @@ Consequences for the app:
 
 ## Prayer times
 
-The parameters are in [`shared/spec/prayer.json`](../shared/spec/prayer.json): Fajr 18°, Isha 17°, Asr with a shadow of one length ([AlAdhan, Algeria](https://api.aladhan.com/v1/methods)).
+The parameters are in [`shared/spec/prayer.json`](../shared/spec/prayer.json). For Algeria: Fajr 18°, Isha 17°, Asr with a shadow of one length ([AlAdhan, Algeria](https://api.aladhan.com/v1/methods)).
 
 The other times agree within one minute with AlAdhan, checked in `shared/tests/test_prayer.py`. The cities are the capitals of the 58 wilayas in `shared/spec/cities.json`.
+
+**Other countries** (FR-060). The cities are in `shared/spec/world.tsv`, from GeoNames. Its country is changed for one city: Al-Quds is in Palestine.
+
+- **Method.** The one that the authority of the country publishes, with the numbers of [AlAdhan](https://api.aladhan.com/v1/methods), and the one of the Muslim World League for all the others. AlAdhan can choose a method by itself, but it takes the nearest office on the map: Uzbekistan then gets the method of Tehran. We do not follow that.
+- **Makkah.** Isha is 90 minutes after Maghrib, and 120 in Ramadan ([PrayTimes](https://praytimes.org/calculation)).
+- **Bright nights.** Far from the equator the sky is not dark in summer. Fajr and Isha are then a part of the night, the angle divided by 60 ([PrayTimes, angle based](https://praytimes.org/calculation)). This is also how AlAdhan computes them, and both agree within a minute, except for Asr, 2 minutes where the sun stays low.
+- **Days without sunrise or sunset,** as in Murmansk in June: the times of latitude 65°, the nearest where the sun rises and sets all year.
+
+Questions for the scholar, and nothing in the app says that they are settled:
+
+- Asr has a shadow of one length everywhere. In the Hanafi school it is two, so **where the local adhan follows that school, Anis announces Asr too early.**
+- Which rule to follow in bright nights, and in days without sunset. There are several.
+- France has more than one method in use. Anis has the 12° of the Union of Islamic Organisations.
 
 **Maghrib is not settled.** For Algiers on 8 February 2027, three sources give 18:20, 18:22 and 18:24. A [reconstruction of the ministry's table](https://github.com/MihrabHQ/Mihrab/blob/main/src/providers/algeriaMethod.ts) suggests three minutes after sunset. Until the official table is compared:
 
@@ -133,6 +146,7 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 | Everyday prayer: "from any place" or two surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
+| Method of each other country, bright nights, and Asr of the Hanafi school | Official tables, and a scholar | To do |
 | The two recordings of the adhan, and the opening alone on iPhone | Scholar, or a muezzin they trust | To do |
 
 Draft of the notice, **not approved**:
