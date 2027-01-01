@@ -89,7 +89,7 @@ struct CallSheet: View {
     /// Nil for the sound of the phone. Several prayers show the voice of all but Fajr.
     private var voiceName: String? {
         let call = calls.count == 1 ? calls[0] : .asr
-        return AdhanVoice.of(call, choice: preferences.voice)?.name(in: locale)
+        return preferences.adhan(for: call)?.name(in: locale)
     }
 
     private var prayers: [Call] { calls.filter { $0 != .sunrise } }

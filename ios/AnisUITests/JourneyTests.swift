@@ -237,11 +237,12 @@ final class JourneyTests: XCTestCase {
         phone.see("call.lead")
         // AC-067-1: a touch chooses a voice, and it stays chosen.
         phone.tap("call.voice")
-        phone.tap("voice.asim")
-        phone.wait(for: "the voice to be chosen") { phone["voice.asim"].isSelected }
-        XCTAssertFalse(phone["voice.andrewler"].isSelected)
-        phone.tap("voice.azemi")
-        phone.wait(for: "the choice not to be changed by Fajr") { phone["voice.asim"].isSelected }
+        phone.tap("voice.ismail")
+        phone.wait(for: "the voice to be chosen") { phone["voice.ismail"].isSelected }
+        XCTAssertFalse(phone["voice.minshawi"].isSelected)
+        // AC-067-7
+        phone.see("voice.add")
+        phone.see("voice.addFajr")
         phone.app.navigationBars.buttons.firstMatch.tap()
         phone.tap("call.close")
         phone.wait(for: "the row to say it") { phone["prayers.fajr"].label.contains("Sound") }

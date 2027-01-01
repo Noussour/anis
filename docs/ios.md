@@ -90,7 +90,7 @@ With a free Apple ID the app stops opening after **7 days**: run `make iphone` a
 - A custom font needs its line in `Config/Info.plist`.
 - iOS keeps an old copy of the launch screen and of its named colours and images. `LaunchScreen.storyboard` is generated with its colour written inside, so it is always dark. After a change of the logo, restart the phone and install again to see it.
 - `make quran voice adhan` must run before the first build, or the resources are missing.
-- A notification sound is at most 30 seconds, in the app itself and not in a package. A longer one is replaced by the usual sound, without a word.
+- A notification sound is at most 30 seconds, in the app itself and not in a package. A longer one is replaced by the usual sound, without a word. One that the person adds goes to `Library/Sounds`, already cut by `NotificationSound`.
 - Test the voice with files, not with the microphone of the Simulator. See [voice-following.md](voice-following.md).
 - sherpa-onnx comes as ready-made files in `AnisCore/Package.swift`. Its own package makes every build copy its whole history, which takes many minutes.
 - CoreText counts upwards and UIKit downwards. Turn the whole context, not only `textMatrix`: otherwise some lines of the Quran font are drawn over the next one.

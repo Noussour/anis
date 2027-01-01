@@ -28,32 +28,14 @@ public final class AdhanVoices {
         return voices;
     }
 
-    /** What the person chooses from: every voice except the one of Fajr. */
-    public List<AdhanVoice> choices() {
-        List<AdhanVoice> choices = new ArrayList<>(all());
-        choices.removeIf(AdhanVoice::fajr);
-        return choices;
-    }
-
-    /** The adhan of Fajr has two more phrases, so no other recording can replace it. */
-    public AdhanVoice fajr() {
-        for (AdhanVoice voice : all()) {
-            if (voice.fajr()) {
-                return voice;
-            }
-        }
-        throw new IllegalStateException("adhan.json has a voice for Fajr");
-    }
-
     /** The first one when a later version no longer has this voice. */
     public AdhanVoice voice(String id) {
-        List<AdhanVoice> choices = choices();
-        for (AdhanVoice voice : choices) {
+        for (AdhanVoice voice : all()) {
             if (voice.id().equals(id)) {
                 return voice;
             }
         }
-        return choices.get(0);
+        return all().get(0);
     }
 
     private List<AdhanVoice> read() {
@@ -68,8 +50,7 @@ public final class AdhanVoices {
                                 voice.getString("id"),
                                 voice.getString("ar"),
                                 voice.getString("en"),
-                                voice.getBoolean("fajr"),
-                                voice.getString("licence"),
+                                voice.getString("year"),
                                 Uri.parse(voice.getString("page")).getHost()));
             }
             return Collections.unmodifiableList(voices);

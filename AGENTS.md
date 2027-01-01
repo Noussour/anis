@@ -44,7 +44,7 @@ Android builds only in Docker. Do not install Android Studio, an Android SDK or 
 
 - **Never write, complete, correct or quote Quran text or a hadith**, in any file, test, image or message. Read the text from `quran.db`.
 - Never state a religious ruling, and never make tarawih mode sound, vibrate, correct or interrupt.
-- Never add the `INTERNET` permission, a network call, analytics or stored audio of a person who recites. The recordings of the adhan come only from `shared/adhan/manifest.json`.
+- Never add the `INTERNET` permission, a network call, analytics or stored audio of a person who recites. The recordings of the adhan come only from `shared/adhan/manifest.json`, or from a file that the person picks, which stays on the phone.
 - Never add Kotlin, Compose, Room, Hilt or a second Gradle module to `android/`.
 - Never edit a generated file: `tokens.xml`, `art_*.xml`, `ic_*.xml`, `Tokens.swift`, `Assets.xcassets`, `shared/fixtures/planner.json`. Change its source and run the command above.
 - Never edit a file in `shared/db/user/` that is already on `main`. Add the next number.

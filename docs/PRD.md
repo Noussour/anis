@@ -235,11 +235,12 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 
 **FR-067 (Should, both) Voices of the adhan.** The app shall bring recordings of the adhan, and the person shall choose the one that announces the prayers.
 - AC-067-1: A touch on a voice chooses it and plays it. Another touch stops it. Everything works without a network.
-- AC-067-2: Fajr has its own recording, because its adhan has two more phrases. Sunrise is not a prayer and never has an adhan.
-- AC-067-3: Every recording has an open licence, written in `shared/adhan/manifest.json`. The app shows its author, licence and site.
+- AC-067-2: The adhan of Fajr has two more phrases, and no recording of the app has them. Fajr has the one that the person added for it (AC-067-7), or a sound of the phone. Sunrise is not a prayer and never has an adhan.
+- AC-067-3: Every recording that the app brings is free to share, for the reason written in [religious-content.md](religious-content.md). The app shows its muezzin, its year and its site.
 - AC-067-4: The usual sound of the phone stays a choice.
 - AC-067-5: Android plays the whole adhan, and the iPhone its first phrases, because the system refuses more than 30 seconds. Opening tarawih mode stops it (FR-056).
-- AC-067-6: All the recordings have the same loudness.
+- AC-067-6: The recordings that the app brings have the same loudness.
+- AC-067-7: The person can add an audio file of the phone for the prayers, and another for Fajr. It is copied, never sent, and another file replaces it. A file without sound is refused with a reason. On Android it needs version 10, and older phones have the list of sounds of the system (AC-062-4).
 
 **FR-063 (Could, Android) Next prayer among the notifications.** Unless the person turned it off, a silent notification shall show the city, the Hijri date, the nearest prayer and its timer.
 - AC-063-1: It stays there and counts without any work of the app.

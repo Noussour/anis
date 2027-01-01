@@ -1,49 +1,25 @@
 {
-  "about": "The recordings of the adhan that both apps bring. `make adhan` downloads, checks and prepares them. Never commit a recording. `start`, `end` and `short` are seconds in the original: the whole adhan, and where the opening for the iPhone stops, between two phrases.",
+  "about": "The recordings of the adhan that both apps bring. `make adhan` downloads, checks and prepares them. Never commit a recording. `start`, `end` and `short` are seconds in the original: the whole adhan, and where the opening for the iPhone stops, between two phrases. `year` is when it was recorded, which decides if Anis may bring it, see docs/religious-content.md. None is an adhan of Fajr.",
   "voices": [
     {
-      "id": "andrewler",
-      "ar": "أندرولر",
-      "en": "Andrewler",
-      "fajr": false,
-      "licence": "CC BY-SA 4.0",
-      "page": "https://commons.wikimedia.org/wiki/File:Azan.ogg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg",
-      "sha256": "2163ceafb8a05064a5ea5e1e0a7fac5fff958a21fcf830844d557d496b9b23c3",
-      "start": 0, "end": 159.6, "short": 29.5
+      "id": "minshawi",
+      "ar": "محمد صديق المنشاوي",
+      "en": "Muhammad Siddiq al-Minshawi",
+      "year": "≤ 1969",
+      "page": "https://archive.org/details/20241128_20241128_2109",
+      "url": "https://archive.org/download/20241128_20241128_2109/%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A%20%D8%A7%D9%84%D8%A3%D8%B0%D8%A7%D9%86.mp3",
+      "sha256": "c4370b0787cecd8d8944a4272455c8ff9b9f56b99be07121322b8945dd8df2d3",
+      "start": 0, "end": 153.3, "short": 23.4
     },
     {
-      "id": "asim",
-      "ar": "عاصم جاويد",
-      "en": "Asim Javed",
-      "fajr": false,
-      "licence": "CC0 1.0",
-      "page": "https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed",
-      "url": "https://archive.org/download/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed/ICR_Friday_Prayer_1st_Adhan_17th_May_2024_9th_Dhul_Qadah_1445_by_Asim_Javed.flac",
-      "sha256": "6a9fa7ac1d27d3938b7193fdb76086ecb337bfc73affa9877128672299fb2213",
-      "start": 0, "end": 195.2, "short": 25.4
-    },
-    {
-      "id": "aaqib",
-      "ar": "عاقب عزيز",
-      "en": "Aaqib Azeez",
-      "fajr": false,
-      "licence": "CC0 1.0",
-      "page": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
-      "sha256": "0faa59e2028bbb2f60a670b53ec89ffcf628f3c195b43fb41d9bdbc99000c1b3",
-      "start": 0, "end": 86.5, "short": 28.2
-    },
-    {
-      "id": "azemi",
-      "ar": "بسيم أزيمي",
-      "en": "Besim Azemi",
-      "fajr": true,
-      "licence": "CC BY 3.0",
-      "page": "https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
-      "sha256": "899a3325aafb03e09381b3e40149e88d06b00b40ce2b1eeb09d63e594c9c1742",
-      "start": 4.5, "end": 238.2, "short": 29.5
+      "id": "ismail",
+      "ar": "مصطفى إسماعيل",
+      "en": "Mustafa Ismail",
+      "year": "1957",
+      "page": "https://archive.org/details/Mustafa_Azan",
+      "url": "https://archive.org/download/Mustafa_Azan/02-Azan_Syria_1957%20%28Hojorat.Qaf%29.mp3",
+      "sha256": "ddc8ef3b101165d71890042661a7af32d14102a958b9d924a0ba54a22cc18b40",
+      "start": 1.2, "end": 213.6, "short": 27.1
     }
   ]
 }

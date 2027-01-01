@@ -15,10 +15,8 @@
 		A91500000000000000000036 /* AnisVoice in Frameworks */ = {isa = PBXBuildFile; productRef = A91500000000000000000043 /* AnisVoice */; };
 		A91500000000000000000037 /* voice.onnx in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000017 /* voice.onnx */; };
 		A91500000000000000000038 /* voice-tokens.txt in Resources */ = {isa = PBXBuildFile; fileRef = A91500000000000000000018 /* voice-tokens.txt */; };
-		A915000000000000000001B0 /* adhan_andrewler.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A0 /* adhan_andrewler.caf */; };
-		A915000000000000000001B1 /* adhan_asim.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A1 /* adhan_asim.caf */; };
-		A915000000000000000001B2 /* adhan_aaqib.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A2 /* adhan_aaqib.caf */; };
-		A915000000000000000001B3 /* adhan_azemi.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A3 /* adhan_azemi.caf */; };
+		A915000000000000000001B0 /* adhan_minshawi.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A0 /* adhan_minshawi.caf */; };
+		A915000000000000000001B1 /* adhan_ismail.caf in Resources */ = {isa = PBXBuildFile; fileRef = A915000000000000000001A1 /* adhan_ismail.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,10 +39,8 @@
 		A91500000000000000000016 /* Anis.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Anis.xcconfig; path = Config/Anis.xcconfig; sourceTree = "<group>"; };
 		A91500000000000000000017 /* voice.onnx */ = {isa = PBXFileReference; lastKnownFileType = file; name = voice.onnx; path = ../shared/build/voice.onnx; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000018 /* voice-tokens.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "voice-tokens.txt"; path = "../shared/build/voice-tokens.txt"; sourceTree = SOURCE_ROOT; };
-		A915000000000000000001A0 /* adhan_andrewler.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_andrewler.caf; path = ../shared/adhan/build/iphone/adhan_andrewler.caf; sourceTree = SOURCE_ROOT; };
-		A915000000000000000001A1 /* adhan_asim.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_asim.caf; path = ../shared/adhan/build/iphone/adhan_asim.caf; sourceTree = SOURCE_ROOT; };
-		A915000000000000000001A2 /* adhan_aaqib.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_aaqib.caf; path = ../shared/adhan/build/iphone/adhan_aaqib.caf; sourceTree = SOURCE_ROOT; };
-		A915000000000000000001A3 /* adhan_azemi.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_azemi.caf; path = ../shared/adhan/build/iphone/adhan_azemi.caf; sourceTree = SOURCE_ROOT; };
+		A915000000000000000001A0 /* adhan_minshawi.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_minshawi.caf; path = ../shared/adhan/build/iphone/adhan_minshawi.caf; sourceTree = SOURCE_ROOT; };
+		A915000000000000000001A1 /* adhan_ismail.caf */ = {isa = PBXFileReference; lastKnownFileType = file; name = adhan_ismail.caf; path = ../shared/adhan/build/iphone/adhan_ismail.caf; sourceTree = SOURCE_ROOT; };
 		A91500000000000000000019 /* AnisUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnisUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -102,10 +98,8 @@
 				A91500000000000000000015 /* manifest.json */,
 				A91500000000000000000017 /* voice.onnx */,
 				A91500000000000000000018 /* voice-tokens.txt */,
-				A915000000000000000001A0 /* adhan_andrewler.caf */,
-				A915000000000000000001A1 /* adhan_asim.caf */,
-				A915000000000000000001A2 /* adhan_aaqib.caf */,
-				A915000000000000000001A3 /* adhan_azemi.caf */,
+				A915000000000000000001A0 /* adhan_minshawi.caf */,
+				A915000000000000000001A1 /* adhan_ismail.caf */,
 			);
 			name = Shared;
 			sourceTree = "<group>";
@@ -217,10 +211,8 @@
 				A91500000000000000000035 /* manifest.json in Resources */,
 				A91500000000000000000037 /* voice.onnx in Resources */,
 				A91500000000000000000038 /* voice-tokens.txt in Resources */,
-				A915000000000000000001B0 /* adhan_andrewler.caf in Resources */,
-				A915000000000000000001B1 /* adhan_asim.caf in Resources */,
-				A915000000000000000001B2 /* adhan_aaqib.caf in Resources */,
-				A915000000000000000001B3 /* adhan_azemi.caf in Resources */,
+				A915000000000000000001B0 /* adhan_minshawi.caf in Resources */,
+				A915000000000000000001B1 /* adhan_ismail.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
