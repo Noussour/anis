@@ -64,6 +64,12 @@ struct PrayerTimesTests {
         #expect(search.search("zzz").isEmpty)
     }
 
+    /// AC-065-6
+    @Test func alQudsIsInPalestineAndLaayouneInWesternSahara() {
+        #expect(PrayerSpec.city("281184").country == "PS")
+        #expect(PrayerSpec.city("2462881").country == "EH")
+    }
+
     /// AC-060-3
     @Test func everyCityHasATimeZoneOfTheSystem() {
         #expect(PrayerSpec.cities.allSatisfy { $0.timeZone.identifier.contains("/") })

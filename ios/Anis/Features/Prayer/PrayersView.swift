@@ -416,8 +416,10 @@ extension PrayerClock {
 
 extension City {
     func name(in locale: Locale) -> String { locale.language.languageCode == .arabic ? arabic : english }
+    /// The system calls Palestine "Palestinian Territories".
     nonisolated func countryName(in locale: Locale) -> String {
-        locale.localizedString(forRegionCode: country) ?? country
+        if country == "PS" { return String(localized: "country.palestine") }
+        return locale.localizedString(forRegionCode: country) ?? country
     }
 }
 

@@ -292,6 +292,7 @@
     <string name="city_locate">Utiliser ma position</string>
     <string name="city_locate_why">Trouve la ville la plus proche. Votre position n’est jamais conservée ni envoyée</string>
     <string name="city_in">%1$s, %2$s</string>
+    <string name="country_palestine">Palestine</string>
     <string name="city_locating">Recherche de la ville la plus proche…</string>
     <string name="city_follows">La ville suit votre position. Choisissez-en une dans la liste pour arrêter</string>
     <string name="city_found">Ville la plus proche\u00A0: %1$s</string>

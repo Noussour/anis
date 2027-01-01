@@ -267,7 +267,11 @@ public final class Words {
         };
     }
 
+    /** The phone calls Palestine "Palestinian Territories". */
     public String country(City city) {
+        if (city.country().equals("PS")) {
+            return context.getString(R.string.country_palestine);
+        }
         return new Locale("", city.country()).getDisplayCountry(locale());
     }
 

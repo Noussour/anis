@@ -47,6 +47,7 @@
     ["field_city", "prayers.city"],
     ["city_none", "prayers.noCity"],
     ["city_in", "city.in"],
+    ["country_palestine", "country.palestine"],
     ["profile_edit", "profile.edit"],
     ["profile_password", "password.title"],
     ["profile_logout", "account.logOut"],

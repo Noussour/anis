@@ -261,6 +261,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-065-3: More than 400 km from every city, or without an answer, nothing changes and the screen says so.
 - AC-065-4: The search forgives accents, capitals and hamzas.
 - AC-065-5 (both): The list has the capitals of the wilayas and about 7,000 cities of the other countries. The cities of the person's country come first. The search finds a city in Arabic, English or French, and by its country.
+- AC-065-6 (both): Al-Quds is shown in Palestine, and Laayoune in Western Sahara.
 
 **FR-070 (Must, both) Qibla.** The app shall show the direction of the Kaaba relative to true north, with the compass accuracy.
 - AC-070-1: Test data: `shared/fixtures/qibla.json`.

@@ -817,6 +817,23 @@
         }
       }
     },
+    "country.palestine": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فلسطين"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palestine"
+          }
+        }
+      }
+    },
     "day.number %lld": {
       "extractionState": "manual",
       "localizations": {

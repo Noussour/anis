@@ -291,6 +291,7 @@
     <string name="city_locate">Use my location</string>
     <string name="city_locate_why">Finds the nearest city. Your location is never stored or sent</string>
     <string name="city_in">%1$s, %2$s</string>
+    <string name="country_palestine">Palestine</string>
     <string name="city_locating">Looking for the nearest city…</string>
     <string name="city_follows">The city follows your location. Choose one from the list to stop this</string>
     <string name="city_found">Nearest city: %1$s</string>

@@ -147,4 +147,6 @@ class PrayerTest(unittest.TestCase):
             self.assertLess(abs(float(declination)), 90, code)
         self.assertLessEqual(set(SPEC["countries"]) - {"DZ"}, countries)
         self.assertNotIn("DZ", countries)
+        where = {row[0]: row[4] for row in rows}
+        self.assertEqual(("PS", "EH"), (where["281184"], where["2462881"]), "Al-Quds and Laayoune")
         self.assertLessEqual({*SPEC["countries"].values(), SPEC["otherCountries"]}, set(SPEC["methods"]))

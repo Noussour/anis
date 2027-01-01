@@ -296,6 +296,7 @@
     <string name="city_locate">استخدم موقعي</string>
     <string name="city_locate_why">لمعرفة أقرب مدينة. لا يُحفظ موقعك ولا يُرسل</string>
     <string name="city_in">%1$s، %2$s</string>
+    <string name="country_palestine">فلسطين</string>
     <string name="city_locating">جارٍ البحث عن أقرب مدينة…</string>
     <string name="city_follows">المدينة تتبع موقعك. اختر واحدة من القائمة لإيقاف ذلك</string>
     <string name="city_found">أقرب مدينة: %1$s</string>

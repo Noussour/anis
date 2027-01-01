@@ -222,6 +222,11 @@ final class JourneyTests: XCTestCase {
         phone.tap("tab.prayers")
         phone.tap("prayers.city")
         phone.wait(for: "it to be kept, before every other city") { phone["city.2988507"].isSelected }
+        // AC-065-6
+        field.tap()
+        field.typeText("jerusalem")
+        phone.see("city.281184")
+        XCTAssertEqual(phone["city.281184"].label, "Jerusalem, Palestine")
     }
 
     /// AC-066-1, AC-062-7: the system asks when a sound is turned on, and the list shows it at once.

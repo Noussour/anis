@@ -99,7 +99,7 @@ The parameters are in [`shared/spec/prayer.json`](../shared/spec/prayer.json). F
 
 The other times agree within one minute with AlAdhan, checked in `shared/tests/test_prayer.py`. The cities are the capitals of the 58 wilayas in `shared/spec/cities.json`.
 
-**Other countries** (FR-060). The cities are in `shared/spec/world.tsv`, from GeoNames.
+**Other countries** (FR-060). The cities are in `shared/spec/world.tsv`, from GeoNames. Its country is changed for one city: Al-Quds is in Palestine.
 
 - **Method.** The one that the authority of the country publishes, with the numbers of [AlAdhan](https://api.aladhan.com/v1/methods), and the one of the Muslim World League for all the others. AlAdhan can choose a method by itself, but it takes the nearest office on the map: Uzbekistan then gets the method of Tehran. We do not follow that.
 - **Makkah.** Isha is 90 minutes after Maghrib, and 120 in Ramadan ([PrayTimes](https://praytimes.org/calculation)).

@@ -24,6 +24,8 @@ DATE = 2027.1
 # A phone of 2017 does not know the newest names. These older ones have the same hours, in its list and in today's.
 OLDER_ZONES = {"Europe/Kyiv": "Europe/Kiev", "America/Nuuk": "America/Godthab", "Asia/Qostanay": "Asia/Almaty",
                "America/Ciudad_Juarez": "America/Denver", "America/Coyhaique": "America/Punta_Arenas"}
+# A decision of the owner of the app, 2 January 2027: Al-Quds is in Palestine. Its clock stays the one of GeoNames.
+COUNTRIES = {"281184": "PS"}
 # Parts of a city, and places that are gone.
 NOT_CITIES = {"PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH"}
 
@@ -83,7 +85,7 @@ def main(folder):
         known, (latitude, longitude) = names[city[0]], (float(city[4]), float(city[5]))
         english = next((name[3] for name in known["en"] if name[4] == "1"), city[1])
         table.append([city[0], english, best(known["ar"], "[\u0620-\u06ff \u200c-]+"), best(known["fr"], "[^\u0250-\u1dff]+"),
-                      city[8], OLDER_ZONES.get(city[17], city[17]), f"{latitude:.3f}", f"{longitude:.3f}",
+                      COUNTRIES.get(city[0], city[8]), OLDER_ZONES.get(city[17], city[17]), f"{latitude:.3f}", f"{longitude:.3f}",
                       f"{field.calculate(glat=latitude, glon=longitude, alt=0, time=DATE).d:.1f}", city[10]])
     # Two cities of one country with the same name also get the name of their region.
     for column in (1, 2, 3):

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.RuntimeEnvironment;
 
 /** FR-065, with the cities of the app. */
 @RunWith(AndroidJUnit4.class)
@@ -62,6 +63,20 @@ public class CitiesTest {
     public void theCitiesOfTheSameCountryComeFirst() {
         assertEquals("01", codes("").get(0));
         assertEquals("FR", new Cities(cities, "FR", City::country).search("").get(0).country());
+    }
+
+    /** AC-065-6. */
+    @Test
+    public void alQudsIsInPalestineAndLaayouneInWesternSahara() {
+        RuntimeEnvironment.setQualifiers("ar");
+        Words words = new Words(ApplicationProvider.getApplicationContext());
+        assertEquals("فلسطين", words.country(city("281184")));
+        assertEquals("الصحراء الغربية", words.country(city("2462881")));
+        assertTrue(codes("فلسطين").contains("281184"));
+    }
+
+    private City city(String code) {
+        return cities.stream().filter(city -> city.code().equals(code)).findFirst().orElseThrow();
     }
 
     /** AC-065-4. */
