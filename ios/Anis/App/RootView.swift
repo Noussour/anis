@@ -32,6 +32,7 @@ private struct SectionsView: View {
         let isActive: Bool
         let announced: Set<Call>
         let leads: [Call: Int]
+        let voice: String
         let city: String
     }
 
@@ -61,14 +62,17 @@ private struct SectionsView: View {
             .accessibilityIdentifier("tab.profile")
         }
         .fullScreenCover(item: $app.tarawih) { TarawihFlow(entry: $0) }
+        .onChange(of: app.tarawih != nil) { _, prays in if prays { Announcements.hush() } }
         .task(
             id: Plan(
                 isActive: scenePhase == .active, announced: preferences.announced, leads: preferences.leads,
-                city: clock.city.code)
+                voice: preferences.voice, city: clock.city.code)
         ) {
             Announcements.present { app.tarawih != nil }
             if scenePhase == .active {
-                await Announcements.plan(clock, of: preferences.announced, leads: preferences.leads, locale: locale)
+                await Announcements.plan(
+                    clock, of: preferences.announced, leads: preferences.leads, voice: preferences.voice, locale: locale
+                )
             }
         }
     }

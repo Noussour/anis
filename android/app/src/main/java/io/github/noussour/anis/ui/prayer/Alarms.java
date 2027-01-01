@@ -27,6 +27,11 @@ public final class Alarms {
         NextPrayer.refresh(app);
     }
 
+    /** Stops an adhan that is still heard. */
+    public static void hush(App app) {
+        Adhan.stop(app);
+    }
+
     static PendingIntent intent(App app, String action) {
         return PendingIntent.getBroadcast(
                 app,

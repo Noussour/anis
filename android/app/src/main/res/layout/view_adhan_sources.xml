@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the voices: the one of Fajr, and who made the recordings, which their licences ask for. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_3"
+    android:paddingVertical="@dimen/space_3">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/fajr"
+        style="@style/Widget.Anis.Button.Quiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:icon="@drawable/ic_play"
+        tools:text="@string/adhan_voice_fajr" />
+
+    <TextView
+        android:id="@+id/credits"
+        style="@style/Widget.Anis.Text.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
+        tools:text="@string/adhan_voice_credits" />
+</LinearLayout>

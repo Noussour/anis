@@ -17,6 +17,7 @@ need() { # name, how to get it, command that must succeed
 echo "Shared"
 need "Python 3.10 or later" "install it from python.org" python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))'
 need "curl" "install curl" curl --version
+need "ffmpeg" "run: brew install ffmpeg, or apt-get install ffmpeg" ffmpeg -version
 
 echo "Android"
 need "Docker with Compose" "install Docker Desktop or OrbStack, then start it" docker compose version

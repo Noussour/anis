@@ -104,7 +104,18 @@ The other times agree within one minute with AlAdhan, checked in `shared/tests/t
 - show the later time (three minutes after sunset, rounded up), because breaking the fast early is the worse mistake;
 - show "unverified, follow your local adhan" on the same screen.
 
-The adhan of Anis (FR-062) says "around" with its hour, because of the same doubt. No recording of an adhan is in the app: one would need its licence, and a person who reads religious content to approve it. The Hijri date comes from the calendar of the phone, Umm al-Qura, and the screen says that it can differ from the moon by a day.
+The adhan of Anis (FR-062) says "around" with its hour, because of the same doubt. The Hijri date comes from the calendar of the phone, Umm al-Qura, and the screen says that it can differ from the moon by a day.
+
+## Recordings of the adhan
+
+Anis brings four recordings (FR-067), listed with their source and licence in [`shared/adhan/manifest.json`](../shared/adhan/manifest.json). `make adhan` downloads, checks and prepares them, and they are never in git.
+
+- **Only an open licence, read at the source.** The adhans of Makkah and Madinah and those of known muezzins are not free, even when a site offers them for download. A copy that somebody else marked "public domain" is not enough.
+- **Only the whole adhan.** Each one was cut before the first phrase and after the last one. What was whispered after it is out. The count was made from the pauses, 12 phrases and 14 for Fajr, by a program and not by ear.
+- **The adhan of Fajr is only for Fajr.** It has two more phrases.
+- **The iPhone hears the opening only,** because the system refuses more than 30 seconds. Whether a part of an adhan may be used this way is a question for the scholar.
+
+**Nobody has approved them yet.** A person who knows the adhan must listen to each one from start to end, for its words and its pronunciation, before any public build.
 
 ## Algerian law
 
@@ -119,6 +130,7 @@ Executive decree 17-08 of 2017 requires an authorisation to publish the Quran "o
 | Everyday prayer: "from any place" or two surahs proposed, the line about Al-Fatiha, the line about Dhuhr and Asr ([everyday-prayer.md](everyday-prayer.md)) | Scholar, Maliki fiqh first | To do |
 | Voice following in prayer | Scholar | To do |
 | Prayer times | Official table | To do |
+| The four recordings of the adhan, and the opening alone on iPhone | Scholar, or a muezzin they trust | To do |
 
 Draft of the notice, **not approved**:
 

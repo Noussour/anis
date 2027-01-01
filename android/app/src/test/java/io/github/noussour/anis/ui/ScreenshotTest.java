@@ -48,6 +48,7 @@ import io.github.noussour.anis.ui.khatma.KhatmaFormActivity;
 import io.github.noussour.anis.ui.khatma.KhatmasActivity;
 import io.github.noussour.anis.ui.khatma.NightActivity;
 import io.github.noussour.anis.ui.prayer.AdhanActivity;
+import io.github.noussour.anis.ui.prayer.AdhanSoundActivity;
 import io.github.noussour.anis.ui.prayer.CityActivity;
 import io.github.noussour.anis.ui.prayer.FakeCompass;
 import io.github.noussour.anis.ui.prayer.NextPrayer;
@@ -452,6 +453,7 @@ public class ScreenshotTest extends ScreenDrawing {
         app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
         app.settings().setNextPrayerShown(true);
         draw("adhan", new Intent(app, AdhanActivity.class));
+        draw("adhan_voices", new Intent(app, AdhanSoundActivity.class));
     }
 
     @Test

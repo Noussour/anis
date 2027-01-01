@@ -41,7 +41,7 @@ The Android app is graded against "Projet : développement d'une application mob
 | Stack of activities, intent flags | `Sections`: one instance of each section, brought to the front |
 | One app for phones and tablets: `layout-w600dp`, `values-h480dp`, size in dp | `screen_sections.xml`, `Room`, `TwoPanes`, `Fold` |
 | Linear, Grid, Table, Frame, Relative, Constraint layouts (ch. 5, 7) | Forms, filters of the khatmas, prayer times, tarawih screen, khatma row, qibla |
-| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters. `KnownSurahsActivity`: a list with several choices |
+| `ListView` with a custom `BaseAdapter`, `ArrayAdapter`, `Spinner` (ch. 6) | `KhatmaAdapter`, `QuranAdapter`, `ReaderAdapter`, cities and filters. `KnownSurahsActivity`: a list with several choices. `AdhanSoundActivity`: rows with a sign that plays, and a footer |
 | `SQLiteOpenHelper`, `ContentValues`, `Cursor`, one model class per table (ch. 8) | `data` package. `UserDatabase.onUpgrade` keeps every row, tried from version 1 to 3 |
 | `SharedPreferences`, files (ch. 8) | `Settings`, `PrayerDraftStore`, exported plan |
 | `RadioGroup`, `NumberPicker`, switch, progress ring, `AlertDialog`, `Toast` (TP) | Theme, last verse, reminder, khatma row, deletion, confirmations. `PopupMenu` for the prayer of the hour, `BottomSheetDialog` for the choices of one prayer |

@@ -460,6 +460,40 @@
         }
       }
     },
+    "adhan.credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيلات برخص مفتوحة، قُصّت وضُبط مستوى صوتها:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings under open licences, cut and set to the same loudness:"
+          }
+        }
+      }
+    },
+    "adhan.fajrVoice %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للفجر أذان خاصّ به: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajr has its own adhan: %@"
+          }
+        }
+      }
+    },
     "adhan.last": {
       "extractionState": "manual",
       "localizations": {
@@ -528,6 +562,40 @@
         }
       }
     },
+    "adhan.phoneSound": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت من الهاتف"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sound of the phone"
+          }
+        }
+      }
+    },
+    "adhan.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسمح الآيفون بثلاثين ثانية، فتسمع بداية الأذان"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone allows 30 seconds, so you hear the start of the adhan"
+          }
+        }
+      }
+    },
     "adhan.sound": {
       "extractionState": "manual",
       "localizations": {
@@ -541,6 +609,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sound"
+          }
+        }
+      }
+    },
+    "adhan.soundTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صوت الأذان"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adhan sound"
           }
         }
       }

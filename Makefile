@@ -6,13 +6,13 @@ GRADLE := docker compose run --rm android ./gradlew
 SWIFT_FILES := ios/Anis ios/AnisUITests ios/AnisCore/Sources ios/AnisCore/Tests ios/AnisCore/Package.swift
 
 .PHONY: help setup doctor dev ios iphone xcode android android-light android-screens android-shell \
-        test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset hooks voice-measure
+        test test-shared test-ios test-ios-screens test-android check format lint lint-android lint-ios quran voice voice-check design fixtures drawing png clean reset hooks voice-measure adhan
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z-]+:.*## / {printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 ##@ Start
-setup: doctor quran voice hooks ## Prepare this computer: check tools, fetch the Quran source and the speech model
+setup: doctor quran voice adhan hooks ## Prepare this computer: check tools, fetch the Quran source, the speech model and the adhan
 	@docker compose pull --quiet android
 	@echo "Ready. Next: make dev"
 
@@ -22,29 +22,29 @@ doctor: ## Check the installed tools
 hooks: ## Stop a commit that holds a recording
 	@scripts/install_hook.sh
 
-dev: quran voice design fixtures ## Build both apps and open the iPhone app in the Simulator
+dev: quran voice adhan design fixtures ## Build both apps and open the iPhone app in the Simulator
 	@$(MAKE) -j2 ios android
 
 ##@ iPhone
-ios: quran voice ## Build and open the app in the iOS Simulator
+ios: quran voice adhan ## Build and open the app in the iOS Simulator
 	@scripts/ios.sh simulator
 
-iphone: quran voice ## Build and install the app on a connected iPhone
+iphone: quran voice adhan ## Build and install the app on a connected iPhone
 	@scripts/ios.sh device
 
-xcode: quran voice ## Open the project in Xcode
+xcode: quran voice adhan ## Open the project in Xcode
 	@open ios/Anis.xcodeproj
 
 ##@ Android, in Docker
-android: quran voice ## Build the debug APK
+android: quran voice adhan ## Build the debug APK
 	@$(GRADLE) :app:assembleDebug
 	@echo "APK: android/app/build/outputs/apk/debug/app-debug.apk"
 
-android-light: quran voice ## Build a small APK to send to a phone (64-bit phones only)
+android-light: quran voice adhan ## Build a small APK to send to a phone (64-bit phones only)
 	@$(GRADLE) :app:assembleLight
 	@echo "APK: android/app/build/outputs/apk/light/app-light.apk"
 
-android-screens: quran voice ## Draw every screen to android/app/src/test/screenshots
+android-screens: quran voice adhan ## Draw every screen to android/app/src/test/screenshots
 	@$(GRADLE) :app:recordRoborazziDebug --tests '*ScreenshotTest' --tests '*FoldTest' --tests '*LargeTextTest'
 
 android-shell: ## Open a shell in the Android container
@@ -60,10 +60,10 @@ test-shared: ## SQL and planner reference tests
 test-ios: quran ## Swift tests, on the Mac
 	@swift test --quiet --package-path ios/AnisCore
 
-test-ios-screens: quran voice ## Use the iPhone app like a person, in a Simulator. Takes minutes
+test-ios-screens: quran voice adhan ## Use the iPhone app like a person, in a Simulator. Takes minutes
 	@scripts/ios.sh test
 
-test-android: quran voice ## Java tests, in Docker
+test-android: quran voice adhan ## Java tests, in Docker
 	@$(GRADLE) :app:testDebugUnitTest
 
 check: ## Fail when a generated file is stale, the two apps use different words or a recording is in git
@@ -90,6 +90,9 @@ quran: ## Download, verify and build the Quran database
 
 voice: ## Download and verify the speech model and library
 	@python3 scripts/fetch_voice.py
+
+adhan: ## Download, check and prepare the recordings of the adhan
+	@python3 scripts/build_adhan.py
 
 voice-check: quran voice ## Follow a recording: make voice-check SOUND=file FIRST=3701 LAST=3783
 	@ffmpeg -v error -i "$(SOUND)" -ac 1 -ar 16000 -f f32le - | \

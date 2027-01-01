@@ -266,6 +266,9 @@
     <string name="adhan_off">Muted</string>
     <string name="adhan_state">%1$s: %2$s</string>
     <string name="adhan_sound_title">Adhan sound</string>
+    <string name="adhan_voice_phone">A sound of the phone</string>
+    <string name="adhan_voice_fajr">Fajr has its own adhan: %1$s</string>
+    <string name="adhan_voice_credits">Recordings under open licences, cut and set to the same loudness:</string>
     <string name="adhan_change">Change</string>
     <string name="adhan_channel">Adhan</string>
     <string name="adhan_channel_vibrate">Adhan, vibration only</string>

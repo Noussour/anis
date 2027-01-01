@@ -22,10 +22,12 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.domain.AdhanVoice;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.home.HomeActivity;
+import java.io.InputStream;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -118,6 +120,60 @@ public class AdhanTest {
             assertEquals(Uri.parse(sound), channel.getSound());
             assertEquals(1, notifications.getNotificationChannels().size());
         }
+    }
+
+    private String heard(Call call) {
+        app.settings().setCallMode(call, CallMode.SOUND);
+        setTime(start(call));
+        ring();
+        return notifications
+                .getNotificationChannel(shown().getChannelId())
+                .getSound()
+                .getLastPathSegment();
+    }
+
+    /** AC-067-1 and AC-067-2: a prayer has the chosen voice, Fajr its own, and sunrise none. */
+    @Test
+    public void everyPrayerHasTheAdhanMadeForIt() {
+        assertEquals("adhan_andrewler", heard(Call.MAGHRIB));
+        assertEquals("adhan_azemi", heard(Call.FAJR));
+        assertEquals("notification_sound", heard(Call.SUNRISE));
+        assertEquals(3, notifications.getNotificationChannels().size());
+        app.settings().setCallVoice("asim");
+        assertEquals("adhan_asim", heard(Call.ASR));
+        assertEquals("adhan_azemi", heard(Call.FAJR));
+    }
+
+    /** AC-067-1: every voice of the list is really in the app. */
+    @Test
+    public void bringsARecordingForEachVoice() throws Exception {
+        for (AdhanVoice voice : app.voices().all()) {
+            try (InputStream in =
+                    app.getContentResolver().openInputStream(Adhan.recording(app, voice))) {
+                assertTrue(voice.id(), in.read() >= 0);
+            }
+        }
+    }
+
+    /** AC-067-4: a sound of the phone that was chosen before the voices existed stays. */
+    @Test
+    public void keepsASoundOfThePhone() {
+        app.settings().setCallSound("");
+        assertNull(app.settings().callVoice());
+        assertEquals("notification_sound", heard(Call.FAJR));
+        app.settings().setCallVoice("aaqib");
+        assertEquals("adhan_aaqib", heard(Call.ISHA));
+    }
+
+    /** AC-067-5: an adhan lasts minutes, and tarawih mode must be silent from its start. */
+    @Test
+    public void tarawihStopsAnAdhanThatHasStarted() {
+        app.settings().setCallMode(Call.ISHA, CallMode.SOUND);
+        setTime(start(Call.ISHA));
+        ring();
+        assertEquals(1, shadowOf(notifications).size());
+        app.setPraying(true);
+        assertEquals(0, shadowOf(notifications).size());
     }
 
     /** AC-062-3. */

@@ -171,13 +171,25 @@ public final class Settings {
         store.edit().putString("call_" + call.name(), mode.name()).apply();
     }
 
+    /**
+     * The recording of the adhan that announces the prayers, or null when the person chose a sound
+     * of the phone. Empty until they choose, for the first one.
+     */
+    public String callVoice() {
+        return store.getString("callVoice", store.contains("callSound") ? null : "");
+    }
+
+    public void setCallVoice(String id) {
+        store.edit().putString("callVoice", id).remove("callSound").apply();
+    }
+
     /** Address of a sound of the phone, empty for its usual notification sound. */
     public String callSound() {
         return store.getString("callSound", "");
     }
 
     public void setCallSound(String address) {
-        store.edit().putString("callSound", address).apply();
+        store.edit().putString("callSound", address).remove("callVoice").apply();
     }
 
     /** The next prayer stays among the notifications, unless the person removes it. */

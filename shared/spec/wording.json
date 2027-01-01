@@ -136,6 +136,10 @@
     ["adhan_all", "adhan.all"],
     ["adhan_mixed", "adhan.mixed"],
     ["adhan_sound", "adhan.sound"],
+    ["adhan_sound_title", "adhan.soundTitle"],
+    ["adhan_voice_phone", "adhan.phoneSound"],
+    ["adhan_voice_fajr", "adhan.fajrVoice"],
+    ["adhan_voice_credits", "adhan.credits"],
     ["adhan_off", "adhan.off"],
     ["adhan_notification_title", "adhan.notification"],
     ["reminders_ahead", "reminders.ahead"],
@@ -342,12 +346,11 @@
       ]
     },
     {
-      "reason": "Android has a screen for all the notifications, a choice of the sound, a vibration without a sound, and help about the battery. On iPhone the system decides these.",
+      "reason": "Android has a screen for all the notifications, a vibration without a sound, and help about the battery. On iPhone the system decides these.",
       "keys": [
         "adhan_title",
         "adhan_vibrate",
         "adhan_state",
-        "adhan_sound_title",
         "adhan_change",
         "adhan_channel",
         "adhan_channel_vibrate",
@@ -465,6 +468,12 @@
       "reason": "The iPhone keeps 64 notifications for one app. The last one asks the person to open Anis, which plans the next ones.",
       "keys": [
         "adhan.last"
+      ]
+    },
+    {
+      "reason": "The iPhone refuses a notification sound longer than 30 seconds. Android plays the whole adhan.",
+      "keys": [
+        "adhan.short"
       ]
     },
     {

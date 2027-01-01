@@ -9,7 +9,7 @@ public enum PrayerSpec {
         cities.first { $0.code == code } ?? cities.first { $0.code == City.defaultCode } ?? cities[0]
     }
 
-    private static func load<Value: Decodable>(_ name: String) -> Value {
+    static func load<Value: Decodable>(_ name: String) -> Value {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json"),
             let value = try? JSONDecoder().decode(Value.self, from: Data(contentsOf: url))
         else { preconditionFailure("\(name).json is part of the app") }

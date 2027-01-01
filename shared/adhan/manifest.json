@@ -1,0 +1,49 @@
+{
+  "about": "The recordings of the adhan that both apps bring. `make adhan` downloads, checks and prepares them. Never commit a recording. `start`, `end` and `short` are seconds in the original: the whole adhan, and where the opening for the iPhone stops, between two phrases.",
+  "voices": [
+    {
+      "id": "andrewler",
+      "ar": "أندرولر",
+      "en": "Andrewler",
+      "fajr": false,
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Azan.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg",
+      "sha256": "2163ceafb8a05064a5ea5e1e0a7fac5fff958a21fcf830844d557d496b9b23c3",
+      "start": 0, "end": 159.6, "short": 29.5
+    },
+    {
+      "id": "asim",
+      "ar": "عاصم جاويد",
+      "en": "Asim Javed",
+      "fajr": false,
+      "licence": "CC0 1.0",
+      "page": "https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed",
+      "url": "https://archive.org/download/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed/ICR_Friday_Prayer_1st_Adhan_17th_May_2024_9th_Dhul_Qadah_1445_by_Asim_Javed.flac",
+      "sha256": "6a9fa7ac1d27d3938b7193fdb76086ecb337bfc73affa9877128672299fb2213",
+      "start": 0, "end": 195.2, "short": 25.4
+    },
+    {
+      "id": "aaqib",
+      "ar": "عاقب عزيز",
+      "en": "Aaqib Azeez",
+      "fajr": false,
+      "licence": "CC0 1.0",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
+      "sha256": "0faa59e2028bbb2f60a670b53ec89ffcf628f3c195b43fb41d9bdbc99000c1b3",
+      "start": 0, "end": 86.5, "short": 28.2
+    },
+    {
+      "id": "azemi",
+      "ar": "بسيم أزيمي",
+      "en": "Besim Azemi",
+      "fajr": true,
+      "licence": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
+      "sha256": "899a3325aafb03e09381b3e40149e88d06b00b40ce2b1eeb09d63e594c9c1742",
+      "start": 4.5, "end": 238.2, "short": 29.5
+    }
+  ]
+}

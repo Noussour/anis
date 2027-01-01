@@ -220,15 +220,23 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-061-2: Nothing comes after the start of the prayer, nor during tarawih mode (FR-056).
 - AC-061-3: The reminder that an older version had before Isha stays.
 
-**FR-062 (Should, both) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound, a vibration, or nothing.
+**FR-062 (Should, both) Adhan.** The app shall announce each prayer when it starts, in the way the person chose for it: a sound (FR-067), a vibration, or nothing.
 - AC-062-1: Everything is muted until the person chooses. One tap can choose for all the prayers. Sunrise is not a prayer and keeps its own choice.
 - AC-062-2: The alarm is exact, for the first prayer that is not muted, and prepares the one after it.
 - AC-062-3: On Friday, Jumu'ah takes the place of Dhuhr and has its own choice.
-- AC-062-4: On Android, the sound is one of the phone, or a recording that the person added to it. Anis brings none.
+- AC-062-4: On Android, the sound can also be one of the phone, or a recording that the person added to it.
 - AC-062-5: Nothing sounds during tarawih mode (FR-056), nor more than half an hour late.
 - AC-062-6: It comes back after the phone restarts.
 - AC-062-7: The permission is asked when something is turned on. After a refusal, nothing changes and the app says where to allow it.
 - AC-062-8: On iPhone the choice is a sound or nothing, and the silent mode of the phone decides if it is heard or felt. The system keeps 64 notifications for one app, more than five days when everything is on. They are planned again each time Anis opens, and the last one asks the person to open it.
+
+**FR-067 (Should, both) Voices of the adhan.** The app shall bring recordings of the adhan, and the person shall choose the one that announces the prayers.
+- AC-067-1: A touch on a voice chooses it and plays it. Another touch stops it. Everything works without a network.
+- AC-067-2: Fajr has its own recording, because its adhan has two more phrases. Sunrise is not a prayer and never has an adhan.
+- AC-067-3: Every recording has an open licence, written in `shared/adhan/manifest.json`. The app shows its author, licence and site.
+- AC-067-4: The usual sound of the phone stays a choice.
+- AC-067-5: Android plays the whole adhan, and the iPhone its first phrases, because the system refuses more than 30 seconds. Opening tarawih mode stops it (FR-056).
+- AC-067-6: All the recordings have the same loudness.
 
 **FR-063 (Could, Android) Next prayer among the notifications.** Unless the person turned it off, a silent notification shall show the city, the Hijri date, the nearest prayer and its timer.
 - AC-063-1: It stays there and counts without any work of the app.

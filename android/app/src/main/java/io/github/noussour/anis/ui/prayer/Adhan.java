@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
@@ -12,15 +13,20 @@ import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import io.github.noussour.anis.App;
 import io.github.noussour.anis.R;
+import io.github.noussour.anis.data.AdhanVoices;
+import io.github.noussour.anis.domain.AdhanVoice;
+import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.PrayerClock;
 import io.github.noussour.anis.ui.Language;
 import io.github.noussour.anis.ui.Words;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
- * The announcement of each prayer when it starts (FR-062): with a sound of the phone, by vibrating,
- * or not at all. Off until the person chooses.
+ * The announcement of each prayer when it starts (FR-062): with the adhan or a sound of the phone,
+ * by vibrating, or not at all. Off until the person chooses.
  */
 final class Adhan {
     static final String ACTION = "io.github.noussour.anis.ADHAN";
@@ -65,7 +71,7 @@ final class Adhan {
         NotificationManager manager = app.getSystemService(NotificationManager.class);
         manager.notify(
                 ID,
-                new NotificationCompat.Builder(app, channel(app, context, mode))
+                new NotificationCompat.Builder(app, channel(app, context, mode, start.call()))
                         .setSmallIcon(PrayerIcon.of(start.prayer()))
                         .setColor(app.getColor(R.color.anis_primary))
                         .setContentTitle(
@@ -82,6 +88,11 @@ final class Adhan {
                         .build());
     }
 
+    /** An adhan stops with its notification. */
+    static void stop(App app) {
+        app.getSystemService(NotificationManager.class).cancel(ID);
+    }
+
     static PendingIntent open(App app) {
         return PendingIntent.getActivity(
                 app,
@@ -91,27 +102,59 @@ final class Adhan {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static Uri sound(App app) {
+    /** Fajr has its own adhan. Sunrise is not a prayer, so it never has one. */
+    static Uri sound(App app, Call call) {
+        String voice = app.settings().callVoice();
+        if (voice != null && call != Call.SUNRISE) {
+            AdhanVoices voices = app.voices();
+            return recording(app, call == Call.FAJR ? voices.fajr() : voices.voice(voice));
+        }
         String chosen = app.settings().callSound();
         return chosen.isEmpty() ? Settings.System.DEFAULT_NOTIFICATION_URI : Uri.parse(chosen);
     }
 
+    /** By its name, because its number changes from one version of the app to the next. */
+    static Uri recording(App app, AdhanVoice voice) {
+        return new Uri.Builder()
+                .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+                .authority(app.getPackageName())
+                .appendPath("raw")
+                .appendPath("adhan_" + voice.id())
+                .build();
+    }
+
+    private static String channelId(Uri sound) {
+        return SOUND + Integer.toHexString(sound.hashCode());
+    }
+
+    /** Fajr and sunrise are named in the settings of the phone when they sound different. */
+    private static String name(App app, Context context, Call call) {
+        String name = context.getString(R.string.adhan_channel);
+        return sound(app, call).equals(sound(app, Call.ASR))
+                ? name
+                : context.getString(R.string.adhan_state, name, new Words(context).call(call));
+    }
+
     /** Creates the channel again, because its name follows the language. */
-    private static String channel(App app, Context context, CallMode mode) {
+    private static String channel(App app, Context context, CallMode mode, Call call) {
         NotificationManager manager = app.getSystemService(NotificationManager.class);
         boolean loud = mode == CallMode.SOUND;
-        Uri sound = sound(app);
-        String current = SOUND + Integer.toHexString(sound.hashCode());
+        Uri sound = sound(app, call);
+        Set<String> used = new HashSet<>();
+        for (Call other : Call.values()) {
+            used.add(channelId(sound(app, other)));
+        }
         for (NotificationChannel old : manager.getNotificationChannels()) {
-            if (old.getId().startsWith(SOUND) && !old.getId().equals(current)) {
+            if (old.getId().startsWith(SOUND) && !used.contains(old.getId())) {
                 manager.deleteNotificationChannel(old.getId());
             }
         }
         NotificationChannel channel =
                 new NotificationChannel(
-                        loud ? current : VIBRATE,
-                        context.getString(
-                                loud ? R.string.adhan_channel : R.string.adhan_channel_vibrate),
+                        loud ? channelId(sound) : VIBRATE,
+                        loud
+                                ? name(app, context, call)
+                                : context.getString(R.string.adhan_channel_vibrate),
                         NotificationManager.IMPORTANCE_HIGH);
         // As a notification, it follows the silent mode of the phone.
         channel.setSound(

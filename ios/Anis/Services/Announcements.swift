@@ -20,7 +20,11 @@ enum Announcements {
         UNUserNotificationCenter.current().delegate = presenter
     }
 
-    static func plan(_ clock: PrayerClock, of calls: Set<Call>, leads: [Call: Int], locale: Locale) async {
+    /// Stops an adhan that is still heard, before a prayer.
+    static func hush() { UNUserNotificationCenter.current().removeAllDeliveredNotifications() }
+
+    static func plan(_ clock: PrayerClock, of calls: Set<Call>, leads: [Call: Int], voice: String, locale: Locale) async
+    {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         let next = clock.announcements(after: .now, of: calls, leads: leads, count: limit)
@@ -30,7 +34,9 @@ enum Announcements {
             let content = UNMutableNotificationContent()
             content.title = String(
                 localized: "adhan.notification \(name) \(announcement.start.formatted(clock.timeFormat))")
-            content.sound = .default
+            // A reminder is not an adhan.
+            let recording = announcement.lead > 0 ? nil : AdhanVoice.of(announcement.call, choice: voice)
+            content.sound = recording.map { UNNotificationSound(named: .init($0.file)) } ?? .default
             if number == next.count - 1 {
                 // Nothing comes after this one until the app opens.
                 content.body = String(localized: "adhan.last")

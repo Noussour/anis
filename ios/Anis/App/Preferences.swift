@@ -41,6 +41,8 @@ final class Preferences {
     var guestCity: String { didSet { defaults.set(guestCity, forKey: "city") } }
     /// What the phone announces when it starts. Nothing, until the person chooses (AC-062-1).
     var announced: Set<Call> { didSet { defaults.set(announced.map(\.rawValue).sorted(), forKey: "announced") } }
+    /// The recording of the adhan, or empty for the usual sound of the phone.
+    var voice: String { didSet { defaults.set(voice, forKey: "voice") } }
     /// Minutes before each prayer that has a reminder.
     var leads: [Call: Int] {
         didSet {
@@ -55,6 +57,7 @@ final class Preferences {
         defaults.register(defaults: [
             "readingSize": Double(Size.mushafReading), "tarawihSize": Double(Size.mushafTarawih), "speed": 4,
             "city": City.defaultCode, "reminderLead": 15, "startVerse": 1,
+            "voice": AdhanVoice.choices.first?.id ?? "",
         ])
         welcomeSeen = defaults.bool(forKey: "welcomeSeen")
         theme = defaults.string(forKey: "theme").flatMap(Theme.init) ?? .dark
@@ -66,6 +69,7 @@ final class Preferences {
         startVerse = defaults.integer(forKey: "startVerse")
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
         announced = Set((defaults.stringArray(forKey: "announced") ?? []).compactMap(Call.init))
+        voice = defaults.string(forKey: "voice") ?? ""
         if let saved = defaults.dictionary(forKey: "leads") as? [String: Int] {
             leads = Dictionary(
                 uniqueKeysWithValues: saved.compactMap { key, lead in Call(rawValue: key).map { ($0, lead) } })

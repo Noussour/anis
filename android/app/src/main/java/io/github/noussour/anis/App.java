@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AppCompatDelegate;
 import io.github.noussour.anis.data.AccountRepository;
+import io.github.noussour.anis.data.AdhanVoices;
 import io.github.noussour.anis.data.GroupRepository;
 import io.github.noussour.anis.data.KhatmaRepository;
 import io.github.noussour.anis.data.PrayerDraftStore;
@@ -17,6 +18,7 @@ import io.github.noussour.anis.data.QuranDatabase;
 import io.github.noussour.anis.data.RecallRepository;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.UserDatabase;
+import io.github.noussour.anis.ui.prayer.Alarms;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -36,6 +38,7 @@ public class App extends Application {
     private Settings settings;
     private QuranDatabase quran;
     private PrayerSpec prayers;
+    private AdhanVoices voices;
     private AccountRepository accounts;
     private GroupRepository groups;
     private KhatmaRepository khatmas;
@@ -54,6 +57,7 @@ public class App extends Application {
         quran = new QuranDatabase(this);
         prayers = new PrayerSpec(this);
         background.execute(prayers::prepare);
+        voices = new AdhanVoices(this);
         accounts = new AccountRepository(users);
         groups = new GroupRepository(users);
         khatmas = new KhatmaRepository(users);
@@ -72,6 +76,10 @@ public class App extends Application {
 
     public PrayerSpec prayers() {
         return prayers;
+    }
+
+    public AdhanVoices voices() {
+        return voices;
     }
 
     public AccountRepository accounts() {
@@ -120,6 +128,9 @@ public class App extends Application {
 
     public void setPraying(boolean praying) {
         this.praying = praying;
+        if (praying) {
+            Alarms.hush(this); // An adhan lasts minutes, and may have started just before.
+        }
     }
 
     /** Where the last screen was folded, so the next one starts in the right places. */

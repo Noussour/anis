@@ -93,11 +93,22 @@ val sharedAssets = tasks.register<SharedAssets>("sharedAssets") {
     into(output)
     from(shared.resolve("build")) { include(needed) }
     from(shared.resolve("quran/manifest.json"))
+    from(shared.resolve("adhan/manifest.json")) { rename { "adhan.json" } }
     from(shared.resolve("spec")) { include("prayer.json", "cities.json") }
     from(shared.resolve("db/user")) { into("user") }
 }
 
+/** The recordings of the adhan. They are resources, because the system plays them, not the app. */
+val adhanSounds = tasks.register<SharedAssets>("adhanSounds") {
+    val made = shared.resolve("adhan/build/android")
+    doFirst { check(made.resolve("raw").exists()) { "$made is missing. Run `make adhan` in the repository root." } }
+    output = layout.buildDirectory.dir("adhanSounds")
+    into(output)
+    from(made)
+}
+
 androidComponents.onVariants { variant ->
+    variant.sources.res?.addGeneratedSourceDirectory(adhanSounds, SharedAssets::output)
     variant.sources.assets?.addGeneratedSourceDirectory(sharedAssets, SharedAssets::output)
     if (variant.buildType == "light") { // 64-bit phones only, and the speech library is compressed.
         variant.packaging.jniLibs.excludes.addAll("lib/armeabi-v7a/**", "lib/x86_64/**")

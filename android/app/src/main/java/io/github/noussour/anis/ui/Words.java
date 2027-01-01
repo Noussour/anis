@@ -17,6 +17,7 @@ import io.github.noussour.anis.data.MushafIndex;
 import io.github.noussour.anis.data.Settings;
 import io.github.noussour.anis.data.Surah;
 import io.github.noussour.anis.data.Verse;
+import io.github.noussour.anis.domain.AdhanVoice;
 import io.github.noussour.anis.domain.Call;
 import io.github.noussour.anis.domain.CallMode;
 import io.github.noussour.anis.domain.City;
@@ -264,6 +265,10 @@ public final class Words {
             case Language.FRENCH -> city.french();
             default -> city.arabic();
         };
+    }
+
+    public String voice(AdhanVoice voice) {
+        return arabic() ? voice.arabic() : voice.english();
     }
 
     public String problem(Problem problem, KhatmaKind kind) {

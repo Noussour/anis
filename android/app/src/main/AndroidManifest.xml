@@ -148,6 +148,11 @@
             android:label="@string/reminders_title" />
 
         <activity
+            android:name=".ui.prayer.AdhanSoundActivity"
+            android:exported="false"
+            android:label="@string/adhan_sound_title" />
+
+        <activity
             android:name=".ui.prayer.CityActivity"
             android:exported="false"
             android:label="@string/field_city" />

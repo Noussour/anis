@@ -48,7 +48,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: make quran voice
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - run: make quran voice adhan
       # The runner has an Android SDK, so Gradle runs without the Docker image here.
       - run: ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug spotlessCheck
         working-directory: android
@@ -61,7 +62,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - run: make quran voice lint-ios test-ios
+      - run: command -v ffmpeg || brew install ffmpeg
+      - run: make quran voice adhan lint-ios test-ios
       - run: >
           xcodebuild build -quiet -project ios/Anis.xcodeproj -scheme Anis
           -destination 'generic/platform=iOS Simulator' -derivedDataPath ios/build

@@ -271,6 +271,9 @@
     <string name="adhan_off">صامت</string>
     <string name="adhan_state">%1$s: %2$s</string>
     <string name="adhan_sound_title">صوت الأذان</string>
+    <string name="adhan_voice_phone">صوت من الهاتف</string>
+    <string name="adhan_voice_fajr">للفجر أذان خاصّ به: %1$s</string>
+    <string name="adhan_voice_credits">تسجيلات برخص مفتوحة، قُصّت وضُبط مستوى صوتها:</string>
     <string name="adhan_change">تغيير</string>
     <string name="adhan_channel">الأذان</string>
     <string name="adhan_channel_vibrate">الأذان بالاهتزاز فقط</string>
