@@ -2,6 +2,7 @@
   "status": "unverified",
   "reason": "Three sources disagree on Maghrib in Algiers on 2027-02-08: 18:20, 18:22 and 18:24. Three minutes after sunset gives the latest one, because breaking the fast early is the worse mistake. Compare with the official ministry table before removing this status. The methods of the other countries were compared with no official table.",
   "otherCountries": "league",
+  "hanafiAsrShadow": 2,
   "countries": {
     "AE": "emirates",
     "AF": "karachi",

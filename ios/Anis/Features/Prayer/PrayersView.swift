@@ -16,6 +16,7 @@ struct PrayersView: View {
     }
 
     var body: some View {
+        @Bindable var preferences = preferences
         let clock = app.clock(preferences)
         TwoPanes(scene: .town) {
             BetweenPrayers().onSky(hasTown: false)
@@ -37,6 +38,18 @@ struct PrayersView: View {
                     row("qibla.title", .iconKaaba)
                 }
                 .buttonStyle(.plain)
+                Line()
+                // The schools do not start Asr at the same time, and the person knows theirs (AC-060-5).
+                Menu {
+                    Picker("asr.title", selection: $preferences.hanafiAsr) {
+                        Text("asr.standardWho").tag(false)
+                        Text("asr.hanafiWho").tag(true)
+                    }
+                } label: {
+                    row("asr.title", .iconAsr, value: preferences.hanafiAsr ? "asr.hanafi" : "asr.standard")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("prayers.asrTime")
             }
             .anisText(.body)
             .foregroundStyle(Color(.anisText))
@@ -68,10 +81,12 @@ struct PrayersView: View {
         }
     }
 
-    private func row(_ title: LocalizedStringKey, _ icon: ImageResource) -> some View {
+    private func row(_ title: LocalizedStringKey, _ icon: ImageResource, value: LocalizedStringKey? = nil) -> some View
+    {
         HStack {
             IconLabel(title, icon)
             Spacer()
+            if let value { Text(value).foregroundStyle(Color(.anisTextMuted)) }
             Image(.iconChevron).foregroundStyle(Color(.anisTextMuted))
         }
         .frame(minHeight: 60)

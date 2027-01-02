@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.core.view.ViewCompat;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import io.github.noussour.anis.R;
 import io.github.noussour.anis.databinding.ActivityPrayersBinding;
 import io.github.noussour.anis.databinding.ItemPrayerBinding;
@@ -47,6 +48,7 @@ public class PrayersActivity extends NotifyingScreen {
                 view -> startActivity(new Intent(this, AdhanActivity.class)));
         views.qibla.setOnClickListener(
                 view -> startActivity(new Intent(this, QiblaActivity.class)));
+        views.asr.setOnClickListener(view -> chooseAsr());
         if (LargeText.isOn(this)) {
             putFirstThingsFirst();
         }
@@ -64,6 +66,26 @@ public class PrayersActivity extends NotifyingScreen {
         views.nextLeft.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         moveToTop(views.day, views.unverified);
         views.links.setMaxColumns(1);
+    }
+
+    /** AC-060-5: the schools do not start Asr at the same time, and the person knows theirs. */
+    private void chooseAsr() {
+        CharSequence[] names = {
+            getString(R.string.asr_standard_who), getString(R.string.asr_hanafi_who)
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.asr_title)
+                .setSingleChoiceItems(
+                        names,
+                        app.settings().hanafiAsr() ? 1 : 0,
+                        (dialog, which) -> {
+                            app.settings().setHanafiAsr(which == 1);
+                            Alarms.schedule(app);
+                            showTimes();
+                            dialog.dismiss();
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private static void moveToTop(ViewGroup parent, View child) {
@@ -107,6 +129,9 @@ public class PrayersActivity extends NotifyingScreen {
         PrayerClock.Start last = clock.last(now);
         PrayerClock.Start next = clock.next(now);
         views.city.setText(words.city(app.prayers().city(app.settings().city())));
+        int school = app.settings().hanafiAsr() ? R.string.asr_hanafi : R.string.asr_standard;
+        views.asr.setText(
+                getString(R.string.adhan_state, getString(R.string.asr_title), getString(school)));
         views.lastName.setText(words.call(last.call()));
         views.lastSince.setText(words.since(last, now));
         views.nextName.setText(words.call(next.call()));

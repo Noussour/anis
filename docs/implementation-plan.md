@@ -56,6 +56,7 @@ Read [android.md](android.md) first. Course topics for each step are in [course-
 - [x] **A41 The way of the sun.** AC-064-5: a line that grows wider until now, and a sun that travels to its place and does not look like a prayer. After a try on a Pixel 8 Pro in Arabic
 - [x] **A42 Voices of the adhan.** FR-067: two old recordings, whole, and those that the person adds, one of them for Fajr. Tested on a computer, not yet heard on a phone nor approved, see [religious-content.md](religious-content.md)
 - [x] **A43 Cities of the world.** FR-060, FR-065: 7,000 cities, their summer time and the method of their country. Tested on a computer, not yet on a phone. No method is compared with an official table
+- [x] **A44 Asr of the Hanafi school.** AC-060-5: one choice under the prayer times, for the adhan and the reminder too. Tested on a computer, not yet on a phone
 - [ ] **A9 Delivery.** A teammate runs the app on an API 26 phone and a recent one: compass, microphone, reminder after a restart, one full evening of tarawih mode. Then tick the last column of [course-map.md](course-map.md), and prepare the data of [demo.md](demo.md) on the demo phone. The lists to follow are in [phone-test.md](phone-test.md)
 
 ## iPhone (R2)
@@ -86,6 +87,7 @@ Read [ios.md](ios.md) first. Every rule runs the same cases as Android. All the 
 - [x] **I23 The way of the sun.** AC-064-5, as on Android. Tried in the Simulator
 - [x] **I24 Voices of the adhan.** FR-067: the same ones, 30 seconds at most. Tried in the Simulator, not yet heard on a phone nor approved
 - [x] **I25 Cities of the world.** FR-060, AC-065-5, as on Android, without the nearest city. Tried in the Simulator
+- [x] **I26 Asr of the Hanafi school.** AC-060-5, as on Android. Tried in the Simulator
 - [ ] **I6 Real iPhone.** Compass, microphone, reminder, reading at 1 and 2 metres, one full evening of tarawih mode
 
 ## Voice (R3)

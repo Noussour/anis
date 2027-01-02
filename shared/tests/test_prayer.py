@@ -89,10 +89,25 @@ WORLD = [
 ]
 
 
+# Asr of the Hanafi school. Read on 2027-01-02 from the same program, with school=1: February, June, December.
+HANAFI = [
+    ("algeria", 36.7538, 3.0588, "Africa/Algiers", "16:47 17:56 15:56"),
+    ("karachi", 24.8608, 67.0104, "Asia/Karachi", "16:49 17:16 16:12"),
+    ("karachi", 34.5289, 69.1725, "Asia/Kabul", "15:56 16:57 15:08"),
+    ("karachi", 23.7104, 90.4074, "Asia/Dhaka", "16:17 16:40 15:40"),
+    ("league", 41.2647, 69.2163, "Asia/Tashkent", "16:13 17:40 15:16"),
+    ("league", 51.5085, -0.1257, "Europe/London", "15:24 18:40 14:07"),
+]
+
+
 def minutes_apart(found, text):
     """In the shortest way, because the other program forgets the day of an Isha after midnight."""
     hours, minutes = map(int, text.split(":"))
     return abs((found - hours * 60 - minutes + 720) % 1440 - 720)
+
+
+def hanafi(name):
+    return {**SPEC["methods"][name], "asrShadow": SPEC["hanafiAsrShadow"]}
 
 
 class PrayerTest(unittest.TestCase):
@@ -113,6 +128,16 @@ class PrayerTest(unittest.TestCase):
                 allowed = 2 if prayer == "asr" and latitude > 55 else 1
                 self.assertLessEqual(minutes_apart(found[prayer], text), allowed, f"{zone} {day} {prayer}")
 
+    def test_asr_of_the_hanafi_school_agrees_with_it_and_moves_nothing_else(self):
+        for name, latitude, longitude, zone, expected in HANAFI:
+            for day, text in zip(("2027-02-15", "2027-06-21", "2027-12-21"), expected.split()):
+                noon = datetime.datetime.fromisoformat(day + "T12:00").replace(tzinfo=zoneinfo.ZoneInfo(zone))
+                usual, later = (times(noon.date(), latitude, longitude, noon.utcoffset().total_seconds() / 3600, method)
+                                for method in (SPEC["methods"][name], hanafi(name)))
+                self.assertLessEqual(minutes_apart(later["asr"], text), 1, f"{zone} {day}")
+                self.assertLess(usual["asr"], later["asr"])
+                self.assertEqual(usual, {**later, "asr": usual["asr"]})
+
     def test_every_day_has_its_six_times_in_order_everywhere(self):
         latitudes = {}
         for line in (SHARED / "spec" / "world.tsv").read_text(encoding="utf-8").splitlines():
@@ -121,10 +146,11 @@ class PrayerTest(unittest.TestCase):
         for name, places in latitudes.items():
             for latitude in {min(places), sum(places) / len(places), max(places), *(45, 50, 60, 65) * (name == "league")}:
                 for day in range(0, 365, 3):
-                    found = times(datetime.date(2027, 1, 1) + datetime.timedelta(days=day), latitude, 0, 0,
-                                  SPEC["methods"][name], is_ramadan=True)
-                    self.assertEqual(sorted(found.values()), list(found.values()), f"{name} {latitude} {day}")
-                    self.assertLess(found["isha"], found["fajr"] + 1440, f"{name} {latitude} {day}")
+                    for method in (SPEC["methods"][name], hanafi(name)):
+                        found = times(datetime.date(2027, 1, 1) + datetime.timedelta(days=day), latitude, 0, 0, method,
+                                      is_ramadan=True)
+                        self.assertEqual(sorted(found.values()), list(found.values()), f"{name} {latitude} {day}")
+                        self.assertLess(found["isha"], found["fajr"] + 1440, f"{name} {latitude} {day}")
 
     def test_maghrib_in_algiers_is_the_latest_of_the_three_sources(self):
         found = times(datetime.date(2027, 2, 8), 36.7538, 3.0588, 1, ALGERIA)

@@ -7,12 +7,13 @@ import Testing
 struct PrayerTimesTests {
     struct Case: Decodable, Sendable {
         let city, date: String
+        let hanafi: Bool?
         let minutes: [String: Int]
     }
 
     @Test(arguments: try Shared.fixture("prayer", as: [Case].self))
     func matchesTheReference(_ expected: Case) throws {
-        let clock = PrayerSpec.clock(expected.city)
+        let clock = PrayerSpec.clock(expected.city, hanafi: expected.hanafi ?? false)  // AC-060-5
         let times = clock.times(on: try #require(Day(iso: expected.date)))
         for prayer in Prayer.allCases {
             #expect(times[prayer] == expected.minutes[prayer.rawValue], "\(prayer)")

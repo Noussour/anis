@@ -43,6 +43,7 @@ Turn on airplane mode first, and leave it on.
 | 26 | Add an adhan from a file of the phone, and another for Fajr. Choose "Sound" for a prayer and for Fajr, lock the phone and wait for both. Do it again with a voice of Anis | The one you chose, and the one of Fajr. Whole on Android, the first phrases on iPhone | FR-067 | |
 | 27 | Android: do 26 again, and open "Pray now" and start while the adhan is heard | It stops at once | FR-067, FR-056 | |
 | 28 | In the cities, search your city or another country, and choose it. Compare with the table of a mosque there | The right hour and minutes, a few minutes apart at most. Write the difference | FR-060, AC-065-5 | |
+| 29 | Under the prayer times, set the Asr time to Hanafi, then back | Only Asr moves, later, then returns | AC-060-5 | |
 
 ## Voice, 10 minutes
 

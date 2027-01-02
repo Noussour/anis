@@ -6,11 +6,14 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
+import android.app.AlarmManager;
 import android.app.Dialog;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ListView;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -110,6 +113,33 @@ public class PrayersTest {
         assertEquals(30, app.settings().reminderLead(Call.FAJR));
         assertEquals(CallMode.OFF, app.settings().callMode(Call.ISHA));
         assertEquals(0, app.settings().reminderLead(Call.ISHA));
+    }
+
+    /** AC-060-5: only Asr moves, and its alarm with it. */
+    @Test
+    public void asrOfTheHanafiSchoolIsLater() {
+        setTime(Instant.parse("2027-02-10T13:30:00Z"));
+        app.settings().setCallMode(Call.ASR, CallMode.SOUND);
+        app.settings().setCallMode(Call.MAGHRIB, CallMode.SOUND);
+        Instant usual = start(Prayer.ASR);
+        Instant maghrib = start(Prayer.MAGHRIB);
+        check(activity -> {
+            assertEquals("Asr time: standard", text(activity, R.id.asr));
+            activity.findViewById(R.id.asr).performClick();
+            ListView schools = ((AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+            schools.performItemClick(null, 1, 1);
+            assertEquals("Asr time: Hanafi", text(activity, R.id.asr));
+        });
+        Instant later = start(Prayer.ASR);
+        assertTrue(later.isAfter(usual.plusSeconds(30 * 60)));
+        assertEquals(maghrib, start(Prayer.MAGHRIB));
+        AlarmManager alarms = app.getSystemService(AlarmManager.class);
+        assertTrue(
+                shadowOf(alarms).getScheduledAlarms().stream()
+                        .anyMatch(alarm -> alarm.getTriggerAtMs() == later.toEpochMilli()));
+        assertTrue(
+                shadowOf(alarms).getScheduledAlarms().stream()
+                        .noneMatch(alarm -> alarm.getTriggerAtMs() == usual.toEpochMilli()));
     }
 
     /** AC-066-2, AC-061-1: sunrise is not a prayer. */

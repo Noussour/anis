@@ -157,6 +157,11 @@ public final class PrayerSpec {
         return methods.computeIfAbsent(city.country(), this::readMethod);
     }
 
+    /** The same one with the Asr of the Hanafi school, which is later. */
+    public synchronized PrayerTimes.Method hanafiMethod(City city) {
+        return method(city).withAsrShadow(spec().optDouble("hanafiAsrShadow"));
+    }
+
     private PrayerTimes.Method readMethod(String country) {
         try {
             String name =

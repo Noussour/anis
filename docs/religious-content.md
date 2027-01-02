@@ -105,10 +105,11 @@ The other times agree within one minute with AlAdhan, checked in `shared/tests/t
 - **Makkah.** Isha is 90 minutes after Maghrib, and 120 in Ramadan ([PrayTimes](https://praytimes.org/calculation)).
 - **Bright nights.** Far from the equator the sky is not dark in summer. Fajr and Isha are then a part of the night, the angle divided by 60 ([PrayTimes, angle based](https://praytimes.org/calculation)). This is also how AlAdhan computes them, and both agree within a minute, except for Asr, 2 minutes where the sun stays low.
 - **Days without sunrise or sunset,** as in Murmansk in June: the times of latitude 65°, the nearest where the sun rises and sets all year.
+- **Asr.** The shadow has one length, or two in the Hanafi school ([PrayTimes](https://praytimes.org/calculation)). The person chooses (AC-060-5), and the app never says which one is right. The choice is not made from the country, because one country can have both. Both agree with AlAdhan within a minute, for six cities.
 
 Questions for the scholar, and nothing in the app says that they are settled:
 
-- Asr has a shadow of one length everywhere. In the Hanafi school it is two, so **where the local adhan follows that school, Anis announces Asr too early.**
+- The words of the choice of Asr, "standard" and "Hanafi".
 - Which rule to follow in bright nights, and in days without sunset. There are several.
 - France has more than one method in use. Anis has the 12° of the Union of Islamic Organisations.
 

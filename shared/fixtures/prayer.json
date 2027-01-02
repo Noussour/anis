@@ -1018,5 +1018,239 @@
       "maghrib": 1042,
       "isha": 1118
     }
+  },
+  {
+    "city": "16",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 370,
+      "sunrise": 456,
+      "dhuhr": 782,
+      "asr": 1008,
+      "maghrib": 1111,
+      "isha": 1190
+    }
+  },
+  {
+    "city": "16",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 217,
+      "sunrise": 329,
+      "dhuhr": 770,
+      "asr": 1076,
+      "maghrib": 1214,
+      "isha": 1314
+    }
+  },
+  {
+    "city": "16",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 383,
+      "sunrise": 476,
+      "dhuhr": 766,
+      "asr": 956,
+      "maghrib": 1058,
+      "isha": 1143
+    }
+  },
+  {
+    "city": "1174872",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 350,
+      "sunrise": 426,
+      "dhuhr": 766,
+      "asr": 1009,
+      "maghrib": 1106,
+      "isha": 1183
+    }
+  },
+  {
+    "city": "1174872",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 254,
+      "sunrise": 343,
+      "dhuhr": 754,
+      "asr": 1036,
+      "maghrib": 1165,
+      "isha": 1253
+    }
+  },
+  {
+    "city": "1174872",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 350,
+      "sunrise": 432,
+      "dhuhr": 750,
+      "asr": 972,
+      "maghrib": 1068,
+      "isha": 1149
+    }
+  },
+  {
+    "city": "2988507",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 410,
+      "sunrise": 479,
+      "dhuhr": 785,
+      "asr": 983,
+      "maghrib": 1091,
+      "isha": 1160
+    }
+  },
+  {
+    "city": "2988507",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 253,
+      "sunrise": 347,
+      "dhuhr": 832,
+      "asr": 1164,
+      "maghrib": 1318,
+      "isha": 1412
+    }
+  },
+  {
+    "city": "2988507",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 443,
+      "sunrise": 521,
+      "dhuhr": 769,
+      "asr": 911,
+      "maghrib": 1016,
+      "isha": 1094
+    }
+  },
+  {
+    "city": "3413829",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 401,
+      "sunrise": 564,
+      "dhuhr": 822,
+      "asr": 956,
+      "maghrib": 1081,
+      "isha": 1234
+    }
+  },
+  {
+    "city": "3413829",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 124,
+      "sunrise": 175,
+      "dhuhr": 809,
+      "asr": 1185,
+      "maghrib": 1444,
+      "isha": 1492
+    }
+  },
+  {
+    "city": "3413829",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 473,
+      "sunrise": 682,
+      "dhuhr": 806,
+      "asr": 835,
+      "maghrib": 930,
+      "isha": 1128
+    }
+  },
+  {
+    "city": "524305",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 376,
+      "sunrise": 554,
+      "dhuhr": 782,
+      "asr": 881,
+      "maghrib": 1011,
+      "isha": 1178
+    }
+  },
+  {
+    "city": "524305",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 77,
+      "sunrise": 108,
+      "dhuhr": 769,
+      "asr": 1149,
+      "maghrib": 1431,
+      "isha": 1460
+    }
+  },
+  {
+    "city": "524305",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 456,
+      "sunrise": 658,
+      "dhuhr": 765,
+      "asr": 785,
+      "maghrib": 874,
+      "isha": 1065
+    }
+  },
+  {
+    "city": "2193733",
+    "date": "2027-02-15",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 317,
+      "sunrise": 411,
+      "dhuhr": 815,
+      "asr": 1102,
+      "maghrib": 1219,
+      "isha": 1307
+    }
+  },
+  {
+    "city": "2193733",
+    "date": "2027-06-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 361,
+      "sunrise": 454,
+      "dhuhr": 743,
+      "asr": 933,
+      "maghrib": 1032,
+      "isha": 1120
+    }
+  },
+  {
+    "city": "2193733",
+    "date": "2027-12-21",
+    "hanafi": true,
+    "minutes": {
+      "fajr": 246,
+      "sunrise": 358,
+      "dhuhr": 799,
+      "asr": 1105,
+      "maghrib": 1240,
+      "isha": 1344
+    }
   }
 ]

@@ -217,6 +217,7 @@ Rules for this list: an ID is never reused. "Must" is needed for the release, "S
 - AC-060-2: A country whose authority publishes a method has it. All the others have the method of the Muslim World League.
 - AC-060-3: The times are at the hour of the city, with its summer time, whatever the phone says.
 - AC-060-4: Every day has its six times in every city, also where the night is never dark or the sun does not set. An Isha after midnight belongs to the day before.
+- AC-060-5: The person can choose the Asr of the Hanafi school. Only Asr changes, with its adhan and its reminder. Until they choose, it is the one of the other schools, in every country.
 
 **FR-061 (Should, both) Reminders.** The app shall remind the person of each prayer they chose, some minutes before it, also after the phone restarts.
 - AC-061-1: Each prayer has its own choice, from none to one hour before. One choice can set all of them. Sunrise is not in the list.

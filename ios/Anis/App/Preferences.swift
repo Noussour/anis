@@ -39,6 +39,8 @@ final class Preferences {
     var startVerse: Int { didSet { defaults.set(startVerse, forKey: "startVerse") } }
     /// City of a guest. A person has one in the account.
     var guestCity: String { didSet { defaults.set(guestCity, forKey: "city") } }
+    /// Asr at the time of the Hanafi school. Not before the person asks for it (AC-060-5).
+    var hanafiAsr: Bool { didSet { defaults.set(hanafiAsr, forKey: "hanafiAsr") } }
     /// What the phone announces when it starts. Nothing, until the person chooses (AC-062-1).
     var announced: Set<Call> { didSet { defaults.set(announced.map(\.rawValue).sorted(), forKey: "announced") } }
     /// The recording of the adhan, or empty for the usual sound of the phone.
@@ -71,6 +73,7 @@ final class Preferences {
         speed = defaults.integer(forKey: "speed").clamped(to: Pace.speeds)
         startVerse = defaults.integer(forKey: "startVerse")
         guestCity = defaults.string(forKey: "city") ?? City.defaultCode
+        hanafiAsr = defaults.bool(forKey: "hanafiAsr")
         announced = Set((defaults.stringArray(forKey: "announced") ?? []).compactMap(Call.init))
         voice = defaults.string(forKey: "voice") ?? ""
         ownAdhan = Self.voice(defaults, forKey: "ownAdhan")
